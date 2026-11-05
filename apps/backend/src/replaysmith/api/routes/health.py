@@ -1,8 +1,8 @@
 """Health and readiness monitoring endpoints."""
 
 from datetime import datetime, timezone
-from fastapi import APIRouter, Response, status
-from replaysmith.core.config import get_settings
+from fastapi import APIRouter, Request, Response, status
+from replaysmith.core.config import Settings, get_settings
 from replaysmith.core.logging import get_correlation_id
 from replaysmith.db.health import check_database_health, sanitize_db_error
 from replaysmith.db.session import get_session_factory
@@ -24,9 +24,9 @@ router = APIRouter(prefix="/health", tags=["Health"])
     summary="Liveness Probe",
     description="Validates process vitality without probing backing infrastructure.",
 )
-async def get_liveness() -> LivenessResponse:
+async def get_liveness(request: Request) -> LivenessResponse:
     """Return process vitality status and application metadata."""
-    settings = get_settings()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
     data = LivenessData(
         alive=True,
         timestamp=datetime.now(timezone.utc),
@@ -51,9 +51,9 @@ async def get_liveness() -> LivenessResponse:
     summary="Readiness Probe",
     description="Validates that backing databases and services are reachable and ready to serve traffic.",
 )
-async def get_readiness(response: Response) -> ReadinessResponse:
+async def get_readiness(request: Request, response: Response) -> ReadinessResponse:
     """Evaluate backing database connectivity and report readiness."""
-    settings = get_settings()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
     components: dict[str, ComponentHealth] = {}
 
     # 1. Database Connectivity Probe

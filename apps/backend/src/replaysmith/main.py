@@ -41,6 +41,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     app = FastAPI(
         title=cfg.app_name,
         version=cfg.app_version,
+        debug=cfg.debug,
         description=(
             "ReplaySmith Control-Plane API: State-Aware Minimization and "
             "Verified Regression Testing for Failing API Workflows."
