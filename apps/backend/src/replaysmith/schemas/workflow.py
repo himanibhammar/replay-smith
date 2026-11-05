@@ -1,7 +1,7 @@
 """Pydantic schemas for workflow API request and response envelopes."""
 
 from datetime import datetime
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 
@@ -30,3 +30,21 @@ class WorkflowDescriptorResponse(BaseModel):
     request_count: int = Field(default=0, description="Interaction count.")
     target_origin: Optional[str] = Field(default=None, description="Dominant destination origin/host.")
     validation_status: str = Field(description="Validation status.")
+
+
+class WorkflowValueAnalysisResponse(BaseModel):
+    """Summary of dynamic value analysis, dependency correlation, and rebinding template synthesis."""
+
+    workflow_id: str = Field(description="Workflow identifier.")
+    schema_version: str = Field(description="Value graph schema version.")
+    total_extracted_values: int = Field(description="Total dynamic candidate values extracted.")
+    produced_values_count: int = Field(description="Count of values produced by responses.")
+    consumed_values_count: int = Field(description="Count of values consumed by requests.")
+    total_dependencies: int = Field(description="Total dependency edges discovered.")
+    confirmed_dependencies: int = Field(description="High-confidence or exact dependencies.")
+    ambiguous_candidates: int = Field(description="Dependencies with multiple competing producers.")
+    protected_credentials: int = Field(description="Sensitive or pseudonymized credentials.")
+    unresolved_consumers: int = Field(description="Consumed dynamic values without prior producer.")
+    total_placeholders: int = Field(description="Total placeholders generated in template.")
+    statistics: Dict[str, Any] = Field(default_factory=dict, description="Summary metrics.")
+    diagnostics: List[str] = Field(default_factory=list, description="Diagnostic logs.")

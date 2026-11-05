@@ -16,10 +16,14 @@ from replaysmith.engine.ingestion.services.ingestion_service import (
     WorkflowIngestionService,
 )
 from replaysmith.engine.ingestion.storage.artifact_store import WorkflowArtifactStore
+from replaysmith.engine.rebinding.analysis.workflow_value_analyzer import WorkflowValueAnalyzer
+from replaysmith.engine.rebinding.models.template import WorkflowTemplate
+from replaysmith.engine.rebinding.models.value_graph import WorkflowValueGraph
 from replaysmith.schemas.common import APIResponse
 from replaysmith.schemas.workflow import (
     WorkflowDescriptorResponse,
     WorkflowIngestResponse,
+    WorkflowValueAnalysisResponse,
 )
 
 logger = logging.getLogger("replaysmith.api.workflows")
@@ -30,6 +34,11 @@ router = APIRouter(prefix="/workflows", tags=["Workflows"])
 def _get_service(settings: Settings) -> WorkflowIngestionService:
     store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
     return WorkflowIngestionService(store=store)
+
+
+def _get_analyzer(settings: Settings) -> WorkflowValueAnalyzer:
+    store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
+    return WorkflowValueAnalyzer(artifact_store=store)
 
 
 @router.post(
@@ -270,4 +279,118 @@ async def export_workflow(
             "Content-Disposition": f'attachment; filename="{workflow_id}.json"',
             "X-Correlation-ID": get_correlation_id() or "",
         },
+    )
+
+
+@router.post(
+    "/{workflow_id}/analyze/values",
+    response_model=APIResponse[WorkflowValueAnalysisResponse],
+    status_code=status.HTTP_200_OK,
+    summary="Analyze Workflow Dynamic Values",
+    description="Extracts candidate values from requests and responses, infers producer-consumer dependencies, and persists value graph and templated workflow artifacts.",
+)
+async def analyze_workflow_values(
+    request: Request,
+    workflow_id: str,
+) -> APIResponse[WorkflowValueAnalysisResponse]:
+    """Execute dynamic value extraction and producer-consumer correlation on a stored workflow."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    analyzer = _get_analyzer(settings)
+
+    try:
+        graph, template = analyzer.analyze_by_id(workflow_id=workflow_id, persist=True)
+    except FileNotFoundError:
+        raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+    except ValueError as exc:
+        raise BadRequestError(str(exc))
+
+    stats = graph.statistics
+    data = WorkflowValueAnalysisResponse(
+        workflow_id=graph.workflow_id,
+        schema_version=graph.schema_version,
+        total_extracted_values=stats.get("total_extracted_values", 0),
+        produced_values_count=stats.get("produced_values_count", 0),
+        consumed_values_count=stats.get("consumed_values_count", 0),
+        total_dependencies=stats.get("total_dependencies", 0),
+        confirmed_dependencies=stats.get("confirmed_dependencies", 0),
+        ambiguous_candidates=stats.get("ambiguous_candidates", 0),
+        protected_credentials=stats.get("protected_credentials", 0),
+        unresolved_consumers=stats.get("unresolved_consumers", 0),
+        total_placeholders=template.total_placeholders,
+        statistics=stats,
+        diagnostics=graph.diagnostics,
+    )
+
+    return APIResponse[WorkflowValueAnalysisResponse](
+        status="success",
+        message="Workflow dynamic value analysis completed successfully.",
+        data=data,
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/{workflow_id}/value-graph",
+    response_model=APIResponse[WorkflowValueGraph],
+    status_code=status.HTTP_200_OK,
+    summary="Get Workflow Value Graph",
+    description="Retrieves the synthesized value dependency graph for a workflow.",
+)
+async def get_value_graph(
+    request: Request,
+    workflow_id: str,
+) -> APIResponse[WorkflowValueGraph]:
+    """Retrieve stored value graph for a workflow, executing analysis if not yet generated."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    analyzer = _get_analyzer(settings)
+
+    graph = analyzer.get_value_graph(workflow_id)
+    if graph is None:
+        try:
+            graph, _ = analyzer.analyze_by_id(workflow_id=workflow_id, persist=True)
+        except FileNotFoundError:
+            raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+        except ValueError as exc:
+            raise BadRequestError(str(exc))
+
+    return APIResponse[WorkflowValueGraph](
+        status="success",
+        message="Workflow value graph retrieved successfully.",
+        data=graph,
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/{workflow_id}/template",
+    response_model=APIResponse[WorkflowTemplate],
+    status_code=status.HTTP_200_OK,
+    summary="Get Templated Workflow",
+    description="Retrieves the templated workflow with dynamic values replaced by safe parameter rebinding placeholders.",
+)
+async def get_workflow_template(
+    request: Request,
+    workflow_id: str,
+) -> APIResponse[WorkflowTemplate]:
+    """Retrieve stored templated workflow, executing analysis if not yet generated."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    analyzer = _get_analyzer(settings)
+
+    template = analyzer.get_template(workflow_id)
+    if template is None:
+        try:
+            _, template = analyzer.analyze_by_id(workflow_id=workflow_id, persist=True)
+        except FileNotFoundError:
+            raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+        except ValueError as exc:
+            raise BadRequestError(str(exc))
+
+    return APIResponse[WorkflowTemplate](
+        status="success",
+        message="Workflow template retrieved successfully.",
+        data=template,
+        correlation_id=cid,
     )
