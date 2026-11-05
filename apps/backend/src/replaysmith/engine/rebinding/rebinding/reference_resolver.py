@@ -305,4 +305,5 @@ class ReferenceResolver:
             headers=resolved_headers,
             cookies=resolved_cookies,
             body=resolved_body,
+            timestamp=templated_req.timestamp,
         )

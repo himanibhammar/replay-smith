@@ -25,6 +25,7 @@ class TemplatedRequest(BaseModel):
     headers: List[HeaderItem] = Field(default_factory=list)
     cookies: List[CookieItem] = Field(default_factory=list)
     body: Optional[RequestBody] = None
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     placeholders_used: List[str] = Field(default_factory=list)
 
 

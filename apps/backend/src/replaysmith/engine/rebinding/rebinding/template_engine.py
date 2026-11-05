@@ -187,6 +187,7 @@ class TemplateEngine:
                 headers=headers,
                 cookies=cookies,
                 body=body,
+                timestamp=raw_req.timestamp,
                 placeholders_used=used_placeholders,
             )
 
