@@ -122,7 +122,7 @@ ReplaySmith is currently at **Phase 1: Repository and Application Foundation**.
 - [x] Project ignore rules and environment templates configured.
 - [x] Documentation structure (Architecture, Research, Decisions, Security) established.
 - [x] Phased 11-step implementation roadmap formulated.
-- [ ] Backend control-plane scaffold (Pending Phase 1 completion).
+- [x] Backend control-plane scaffold (FastAPI, SQLAlchemy 2.x, Pydantic Settings, Pytest suite).
 - [ ] Frontend dashboard scaffold (Pending Phase 1 completion).
 - [ ] Deterministic reference application (Pending Phase 1 completion).
 
@@ -148,26 +148,43 @@ For full details, consult the [Comprehensive Roadmap](docs/ROADMAP.md).
 
 ---
 
-## 9. Setup Instructions (Placeholder)
+## 9. Backend Setup and Local Development
 
-> [!NOTE]
-> **Pending Implementation:** Development environment setup scripts, Docker Compose service definitions, and local run configurations are scheduled for implementation during the completion of Phase 1. 
+The control-plane backend resides in `apps/backend`.
 
-Once initialized, local development will follow the standard orchestration workflow:
-
+### 9.1 Environment Setup
 ```bash
-# Clone the repository
-git clone https://github.com/himanibhammar/replay-smith.git
-cd replay-smith
+# Navigate to backend directory
+cd apps/backend
 
-# Configuration setup (Pending Phase 1)
-cp .env.example .env
+# Create virtual environment
+python -m venv .venv
 
-# Container orchestration (Pending Phase 1)
-docker compose -f docker-compose.dev.yml up --build
+# Activate virtual environment
+# Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# Linux / macOS:
+source .venv/bin/activate
+
+# Install dependencies in editable mode with test tools
+pip install -e ".[dev]"
 ```
 
-Detailed installation guides will be maintained in [`docs/architecture/SYSTEM_OVERVIEW.md`](docs/architecture/SYSTEM_OVERVIEW.md).
+### 9.2 Running the Backend Server
+```bash
+# Start development server with reload
+uvicorn replaysmith.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+- **Swagger UI:** [http://localhost:8000/docs](http://localhost:8000/docs)
+- **OpenAPI Schema:** [http://localhost:8000/openapi.json](http://localhost:8000/openapi.json)
+- **Liveness Probe:** [http://localhost:8000/health/live](http://localhost:8000/health/live)
+- **Readiness Probe:** [http://localhost:8000/health/ready](http://localhost:8000/health/ready)
+
+### 9.3 Running Backend Tests
+```bash
+pytest -v
+```
 
 ---
 
