@@ -105,6 +105,8 @@ class WorkflowArtifactStore:
         """List summary descriptors for all stored workflow artifacts."""
         summaries: List[Dict[str, Any]] = []
         for file_path in self.base_dir.glob("*.json"):
+            if file_path.name.endswith(("_value_graph.json", "_template.json", ".tmp")):
+                continue
             try:
                 with open(file_path, "r", encoding="utf-8") as f:
                     data = json.load(f)
@@ -121,3 +123,65 @@ class WorkflowArtifactStore:
                 logger.warning("Failed reading workflow descriptor %s: %s", file_path, exc)
 
         return sorted(summaries, key=lambda s: s.get("ingested_at") or "", reverse=True)
+
+    def save_value_graph(self, graph: Any) -> Path:
+        """Persist workflow value-flow dependency graph artifact to disk."""
+        target_path = self._resolve_safe_path(f"{graph.workflow_id}_value_graph")
+        temp_path = target_path.with_suffix(".tmp")
+
+        data = graph.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+
+        temp_path.replace(target_path)
+        logger.info("Persisted value graph artifact: %s", target_path)
+        return target_path
+
+    def load_value_graph(self, workflow_id: str) -> Optional[Any]:
+        """Read and deserialize workflow value-flow dependency graph artifact if present."""
+        try:
+            target_path = self._resolve_safe_path(f"{workflow_id}_value_graph")
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.rebinding.models.value_graph import WorkflowValueGraph
+            return WorkflowValueGraph.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading value graph for %s: %s", workflow_id, exc)
+            return None
+
+    def save_template(self, template: Any) -> Path:
+        """Persist workflow template artifact to disk."""
+        target_path = self._resolve_safe_path(f"{template.workflow_id}_template")
+        temp_path = target_path.with_suffix(".tmp")
+
+        data = template.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+
+        temp_path.replace(target_path)
+        logger.info("Persisted workflow template artifact: %s", target_path)
+        return target_path
+
+    def load_template(self, workflow_id: str) -> Optional[Any]:
+        """Read and deserialize workflow template artifact if present."""
+        try:
+            target_path = self._resolve_safe_path(f"{workflow_id}_template")
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.rebinding.models.template import WorkflowTemplate
+            return WorkflowTemplate.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading workflow template for %s: %s", workflow_id, exc)
+            return None
