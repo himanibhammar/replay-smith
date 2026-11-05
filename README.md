@@ -1,0 +1,178 @@
+# ReplaySmith
+
+**State-Aware Minimization and Verified Regression Testing for Failing API Workflows**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python: 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
+[![Next.js](https://img.shields.io/badge/Frontend-Next.js%2014-black.svg)](https://nextjs.org/)
+[![Docker](https://img.shields.io/badge/Environment-Docker%20Isolation-2496ED.svg)](https://www.docker.com/)
+[![Status](https://img.shields.io/badge/Status-Phase%201%20Foundation%20Under%20Active%20Development-orange.svg)](#current-implementation-status)
+
+---
+
+## 1. Project Overview
+
+**ReplaySmith** is an application-independent research and engineering platform designed to ingest noisy, multi-step production failure recordings (captured via interactive browser sessions or imported HTTP Archive [HAR] files) and automatically transform them into minimal, reproducible API workflows, verified regression test suites, fault-localization rankings, and safe, developer-approved code repairs.
+
+Rather than treating recorded traffic as static text or independent HTTP calls, ReplaySmith models workflows as stateful, ordered dependency graphs. It executes candidate workflows inside isolated, sandboxed environments, dynamically extracting and rebinding transient runtime identifiers (e.g., session cookies, CSRF tokens, cart IDs, order UUIDs). Through controlled replay experiments and database state injection, it isolates the true failure trigger and establishes reliable regression protection for modern web applications.
+
+---
+
+## 2. Problem Statement & Motivation
+
+Modern web applications are distributed, asynchronous, and deeply stateful. When production or staging failures occur, engineers typically obtain:
+- Lengthy browser recordings or HAR files with hundreds of irrelevant network requests (analytics, assets, polling, tracking).
+- Dynamic runtime values (database primary keys, timestamps, cryptographic tokens) that fail upon direct replay.
+- Interdependent multi-step sequences where later requests depend on hidden server-side state created by earlier steps.
+- Inconclusive bug reports that require days of manual trial-and-error to isolate the minimal repro sequence.
+
+Existing test-minimization techniques (such as classic delta debugging `ddmin`) assume independent, stateless inputs and fail when applied to stateful API workflows where removing a setup step causes catastrophic syntactic or semantic invalidation (e.g., missing authentication or nonexistent resource IDs). Furthermore, developers lack automated methods to distinguish between requests that **trigger** a failure versus requests that merely **set up** prerequisite state.
+
+ReplaySmith addresses this gap by combining dynamic dependency inference, state-aware delta debugging, counterfactual state injection, and automated test synthesis into a cohesive, mathematically grounded platform.
+
+---
+
+## 3. Main Objectives
+
+1. **Application-Independent Workflow Ingestion**: Ingest network activity via guided Playwright browser sessions or arbitrary HAR uploads without hardcoding application routes, schemas, or domain logic.
+2. **Deterministic Baseline Reproduction**: Execute workflows in isolated environments with automated database reset hooks to reliably reproduce target failure signatures.
+3. **Dynamic Value Extraction & Rebinding**: Discover and substitute volatile runtime identifiers (tokens, IDs, cookies) across request/response boundaries during replay.
+4. **State-Aware Workflow Minimization (ReplayDD)**: Prune irrelevant requests to achieve a verified 1-minimal workflow while preserving the exact failure signature.
+5. **Causal Explanation (Necessity Map)**: Conduct counterfactual state-injection experiments to classify each workflow step as *Trigger*, *Setup*, *Noise*, or *Symptom*.
+6. **Verified Regression Test Generation**: Synthesize standalone, executable test suites (pytest/declarative) that fail on the defect and pass on correct implementations.
+7. **Spectrum-Based Fault Localization & Validated Repair**: Pinpoint suspicious source lines using coverage differentials between failing and passing look-alike workflows, proposing candidate patches validated through automated multi-stage test gates.
+8. **Secure GitHub Delivery**: Integrate via GitHub App with least-privilege scoping to open pull requests with detailed reports, maintaining human-in-the-loop merge authorization.
+
+---
+
+## 4. Core Research Contributions
+
+ReplaySmith provides two principal research contributions alongside its engineering architecture:
+
+### A. ReplayDD: State-Aware & Rebinding-Informed Minimization
+ReplayDD is a novel workflow reducer tailored for stateful API sequences. Unlike classic delta debugging, ReplayDD:
+- Traverses a multi-layered dependency graph (differential value flow, HTTP semantics, and internal database read/write tracking) to compute a backward dependency slice.
+- Employs priority- and probability-guided candidate batching to eliminate high-probability noise early.
+- Learns from invalid replay candidates to uncover hidden state dependencies and refine reduction constraints.
+- Formally verifies **1-minimality** over defined removal groups under bounded replay budgets.
+
+### B. The Necessity Map & Counterfactual State Analysis
+The Necessity Map moves beyond black-box reduction by providing a causal taxonomy for each step in the workflow:
+- **Trigger**: The execution of the request itself is strictly required to induce the defect.
+- **Setup**: The request establishes prerequisite server-side state; replacing the request with direct database state injection still reproduces the failure.
+- **Noise**: The request can be omitted without altering the failure signature.
+- **Symptom**: The terminal request where the failure is directly observed.
+- **Unclear**: Evidence is insufficient or unstable to reach causal certainty.
+
+---
+
+## 5. High-Level System Workflow
+
+```
+[ User Interaction / HAR File ]
+             │
+             ▼
+[ 1. Ingestion & Sanitization ] ────► PII / Credential Redaction & Grouping
+             │
+             ▼
+[ 2. Baseline Replay & Sign ]   ────► Isolated Docker Sandbox + DB Reset
+             │                        Extracts Target Failure Signature
+             ▼
+[ 3. Dependency Graph ]         ────► Layer 1: Differential Value-Flow Analysis
+             │                        Layer 2: Protocol & Semantic Heuristics
+             │                        Layer 3: White-Box DB Read/Write Tracing
+             ▼
+[ 4. ReplayDD Reduction ]       ────► Backward Slicing -> Priority Search ->
+             │                        Invalid-Run Learning -> 1-Minimality Verification
+             ▼
+[ 5. Necessity Map Analysis ]   ────► Counterfactual State Injection & Look-Alike Synthesis
+             │
+             ▼
+[ 6. Test & Repair Pipeline ]   ────► Pytest Regression Test Generation
+             │                        Spectrum-Based Fault Localization
+             │                        Optional Patch Generation & Validation
+             ▼
+[ 7. Secure GitHub Delivery ]   ────► Scoped GitHub App PR (Branch, Diff, Evidence)
+```
+
+---
+
+## 6. Planned Technology Stack
+
+| Layer | Technologies | Rationale |
+|---|---|---|
+| **Presentation Layer** | Next.js 14, React, TypeScript, Tailwind CSS | High-performance, modern dashboard for project management, interactive graph visualization, and real-time execution logs. |
+| **Control Plane API** | Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy 2.0 | Async-first REST API handling job orchestration, project configurations, token scoping, and state management. |
+| **Relational Metadata** | PostgreSQL 16 | Relational store for users, projects, job traces, dependency edges, and experiment records. |
+| **Queue & Broker** | Redis 7, Celery / ARQ | Asynchronous background task dispatching and job scheduling across isolated workers. |
+| **Sandbox Execution** | Docker Engine, Docker Compose, Linux cgroups | Strict process isolation, CPU/memory quotas, deny-by-default network policies, and disposable volume mounts. |
+| **Browser Capture** | Playwright (Chromium) | Headless/headed guided browser automation for capturing user actions and raw network traces. |
+| **Target Reference App**| Python, FastAPI, SQLite / PostgreSQL | Deterministic reference e-commerce application with seeded fixtures and ground-truth bugs for benchmarking. |
+| **Code & PR Delivery** | GitHub App (REST API + Octokit / PyGithub) | Scoped, short-lived installation access tokens without storing persistent user credentials. |
+
+---
+
+## 7. Current Implementation Status
+
+ReplaySmith is currently at **Phase 1: Repository and Application Foundation**.
+
+- [x] Initial workspace inspection and Git foundation established.
+- [x] Comprehensive root documentation and technical specifications created.
+- [x] Project ignore rules and environment templates configured.
+- [x] Documentation structure (Architecture, Research, Decisions, Security) established.
+- [x] Phased 11-step implementation roadmap formulated.
+- [ ] Backend control-plane scaffold (Pending Phase 1 completion).
+- [ ] Frontend dashboard scaffold (Pending Phase 1 completion).
+- [ ] Deterministic reference application (Pending Phase 1 completion).
+
+---
+
+## 8. Development Roadmap Overview
+
+The ReplaySmith platform is engineered through eleven structured phases:
+
+1. **Phase 1: Repository and Application Foundation**
+2. **Phase 2: Dynamic Workflow Ingestion, HAR Parsing, and Replay**
+3. **Phase 3: Dynamic Value Extraction and Rebinding**
+4. **Phase 4: Dependency Inference and Graph Construction**
+5. **Phase 5: ReplayDD Implementation**
+6. **Phase 6: Necessity Map and Counterfactual Analysis**
+7. **Phase 7: Regression Test Synthesis**
+8. **Phase 8: Fault Localization and Automated Code Repair**
+9. **Phase 9: GitHub Integration and CI/CD**
+10. **Phase 10: Dashboard and Complete User Experience**
+11. **Phase 11: Benchmarking, Evaluation, Security, and Research-Paper Preparation**
+
+For full details, consult the [Comprehensive Roadmap](docs/ROADMAP.md).
+
+---
+
+## 9. Setup Instructions (Placeholder)
+
+> [!NOTE]
+> **Pending Implementation:** Development environment setup scripts, Docker Compose service definitions, and local run configurations are scheduled for implementation during the completion of Phase 1. 
+
+Once initialized, local development will follow the standard orchestration workflow:
+
+```bash
+# Clone the repository
+git clone https://github.com/himanibhammar/replay-smith.git
+cd replay-smith
+
+# Configuration setup (Pending Phase 1)
+cp .env.example .env
+
+# Container orchestration (Pending Phase 1)
+docker compose -f docker-compose.dev.yml up --build
+```
+
+Detailed installation guides will be maintained in [`docs/architecture/SYSTEM_OVERVIEW.md`](docs/architecture/SYSTEM_OVERVIEW.md).
+
+---
+
+## 10. License & Research Attribution
+
+This project is licensed under the [MIT License](LICENSE). 
+
+When citing or building upon ReplaySmith for academic literature, refer to the research documentation in [`docs/research/`](docs/research/).
