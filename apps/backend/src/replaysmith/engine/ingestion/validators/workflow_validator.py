@@ -9,6 +9,11 @@ from replaysmith.engine.ingestion.models.workflow import (
 )
 
 
+STANDARD_HTTP_METHODS = {
+    "GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "TRACE", "CONNECT"
+}
+
+
 class ValidationReport(BaseModel):
     """Structured diagnostics identifying fatal errors, recoverable warnings, and informational notices."""
 
@@ -36,7 +41,7 @@ class WorkflowValidator:
         # 1. Schema Version Check
         if workflow.schema_version not in cls.SUPPORTED_SCHEMA_VERSIONS:
             report.errors.append(
-                f"Unsupported workflow schema version '{workflow.schema_version}'. Supported: {list(cls.SUPPORTED_SCHEMA_VERSIONS)}"
+                f"Unsupported schema_version '{workflow.schema_version}'. Supported: {list(cls.SUPPORTED_SCHEMA_VERSIONS)}"
             )
 
         # 2. Workflow Identifiers & Counts
@@ -49,11 +54,12 @@ class WorkflowValidator:
             )
 
         if len(workflow.interactions) == 0:
-            report.warnings.append("Workflow contains zero interactions; cannot be executed.")
+            report.errors.append("Workflow must contain at least one interaction.")
 
         # 3. Interaction & Request Level Validation
         seen_request_ids: Set[str] = set()
         seen_interaction_ids: Set[str] = set()
+        seen_hosts: Set[str] = set()
         prev_timestamp = None
 
         for idx, interaction in enumerate(workflow.interactions):
@@ -70,7 +76,7 @@ class WorkflowValidator:
             # Sequence Continuity
             if interaction.sequence_index != idx:
                 report.errors.append(
-                    f"{ctx} sequence_index mismatch: expected {idx}, got {interaction.sequence_index}."
+                    f"{ctx} expected sequence_index {idx}, got {interaction.sequence_index}."
                 )
 
             # Request checks
@@ -87,16 +93,20 @@ class WorkflowValidator:
                 seen_request_ids.add(req.request_id)
 
             # HTTP Method
-            if not req.method or not req.method.strip():
-                report.errors.append(f"{ctx} has an empty HTTP method.")
+            if not req.method or req.method.upper() not in STANDARD_HTTP_METHODS:
+                report.errors.append(f"{ctx} has Invalid HTTP method: '{req.method}'.")
 
             # URL validation
-            if not req.normalized_url or not req.normalized_url.strip():
-                report.errors.append(f"{ctx} has an empty normalized_url.")
-            if not req.host or not req.host.strip():
-                report.errors.append(f"{ctx} URL is missing a valid host.")
-            if req.url_scheme not in ("http", "https"):
-                report.errors.append(f"{ctx} has invalid or unsupported URL scheme: '{req.url_scheme}'.")
+            if not req.normalized_url or not req.normalized_url.strip() or req.url_scheme not in ("http", "https") or not req.host:
+                report.errors.append(f"{ctx} has Invalid request URL or missing host.")
+            else:
+                seen_hosts.add(req.host)
+
+            # Response checks
+            if interaction.response is None:
+                report.warnings.append(f"{ctx} has no response recorded.")
+            elif interaction.response.is_incomplete:
+                report.warnings.append(f"{ctx} response is incomplete (status: {interaction.response.status_code}).")
 
             # Timestamp order observation (warning only, not fatal)
             if req.timestamp:
@@ -108,13 +118,13 @@ class WorkflowValidator:
             else:
                 report.warnings.append(f"{ctx} has no timestamp recorded.")
 
-            # Incomplete response observation
-            if interaction.response and interaction.response.is_incomplete:
-                report.info.append(f"{ctx} response was marked incomplete in capture.")
-
             # Static asset observation
             if not interaction.is_api_call:
                 report.info.append(f"{ctx} was classified as static/media asset ({req.path}).")
+
+        # Multi-host warning
+        if len(seen_hosts) > 1:
+            report.warnings.append(f"Workflow spans multiple hosts: {sorted(seen_hosts)}.")
 
         # 4. Synthesize final validation status
         if report.errors:

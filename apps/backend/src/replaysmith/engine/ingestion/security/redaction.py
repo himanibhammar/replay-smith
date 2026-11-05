@@ -6,7 +6,7 @@ import hashlib
 import json
 import logging
 import secrets
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple, Union
 from replaysmith.engine.ingestion.models.interaction import NormalizedInteraction
 from replaysmith.engine.ingestion.models.metadata import (
     RedactionCategory,
@@ -32,21 +32,23 @@ class SensitiveDataRedactor:
         sensitive_query_params: Optional[Set[str]] = None,
         sensitive_body_keys: Optional[Set[str]] = None,
         workflow_salt: Optional[bytes] = None,
+        salt: Optional[bytes] = None,
     ) -> None:
         self.sensitive_headers = sensitive_headers or set(DEFAULT_SENSITIVE_HEADERS)
         self.sensitive_query_params = sensitive_query_params or set(DEFAULT_SENSITIVE_QUERY_PARAMS)
         self.sensitive_body_keys = sensitive_body_keys or set(DEFAULT_SENSITIVE_BODY_KEYS)
         # Cryptographic salt unique to this redaction session; never persisted
-        self.salt = workflow_salt or secrets.token_bytes(32)
+        self.salt = salt or workflow_salt or secrets.token_bytes(32)
 
-    def pseudonymize(self, raw_value: str, category: RedactionCategory) -> str:
+    def pseudonymize(self, raw_value: str, category: Union[RedactionCategory, str]) -> str:
         """Derive a deterministic, non-reversible pseudonym token for a sensitive value."""
         if not raw_value:
             return ""
 
         digest = hmac.new(self.salt, raw_value.encode("utf-8"), hashlib.sha256).hexdigest()
         short_hash = digest[:12]
-        return f"PSEUDO_{category.value}_{short_hash}"
+        cat_str = category.value if hasattr(category, "value") else str(category).upper()
+        return f"PSEUDO_{cat_str}_{short_hash}"
 
     def redact_interactions(
         self, interactions: List[NormalizedInteraction]
@@ -205,9 +207,10 @@ class SensitiveDataRedactor:
                 pass
 
         # 2. Form Data Redaction
-        if body.form_data is not None:
+        form_data = getattr(body, "form_data", None)
+        if form_data is not None:
             new_form: Dict[str, Any] = {}
-            for k, v in body.form_data.items():
+            for k, v in form_data.items():
                 if k.lower() in self.sensitive_body_keys:
                     cat = self._infer_body_category(k)
                     str_val = str(v)

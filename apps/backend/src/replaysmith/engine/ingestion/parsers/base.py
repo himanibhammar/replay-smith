@@ -19,7 +19,7 @@ class ParseResult(BaseModel):
     @property
     def is_successful(self) -> bool:
         """True if parser encountered no fatal errors and extracted at least one entry."""
-        return len(self.errors) == 0
+        return len(self.errors) == 0 and len(self.interactions) > 0
 
 
 class BaseTrafficParser(ABC):

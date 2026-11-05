@@ -16,9 +16,14 @@ SAFE_WORKFLOW_ID_PATTERN = re.compile(r"^[a-zA-Z0-9_\-]+$")
 class WorkflowArtifactStore:
     """Safely persists and retrieves normalized workflow JSON artifacts."""
 
-    def __init__(self, base_directory: Optional[Union[str, Path]] = None) -> None:
-        if base_directory:
-            self.base_dir = Path(base_directory).resolve()
+    def __init__(
+        self,
+        base_directory: Optional[Union[str, Path]] = None,
+        base_dir: Optional[Union[str, Path]] = None,
+    ) -> None:
+        target = base_dir or base_directory
+        if target:
+            self.base_dir = Path(target).resolve()
         else:
             # Default to a local workspace storage path
             self.base_dir = Path("./storage/workflows").resolve()
@@ -61,16 +66,23 @@ class WorkflowArtifactStore:
         logger.info("Persisted workflow artifact: %s", target_path)
         return target_path
 
-    def get(self, workflow_id: str) -> Optional[NormalizedWorkflow]:
-        """Read and deserialize a stored normalized workflow artifact."""
+    def load(self, workflow_id: str) -> NormalizedWorkflow:
+        """Read and deserialize a stored normalized workflow artifact; raises FileNotFoundError if not found."""
         target_path = self._resolve_safe_path(workflow_id)
         if not target_path.exists() or not target_path.is_file():
-            return None
+            raise FileNotFoundError(f"Workflow artifact not found for ID '{workflow_id}'.")
 
         with open(target_path, "r", encoding="utf-8") as f:
             data = json.load(f)
 
         return NormalizedWorkflow.model_validate(data)
+
+    def get(self, workflow_id: str) -> Optional[NormalizedWorkflow]:
+        """Read and deserialize a stored normalized workflow artifact."""
+        try:
+            return self.load(workflow_id)
+        except (FileNotFoundError, ValueError):
+            return None
 
     def exists(self, workflow_id: str) -> bool:
         """Check if a workflow artifact exists on disk."""
@@ -80,11 +92,11 @@ class WorkflowArtifactStore:
         except ValueError:
             return False
 
-    def export_json(self, workflow_id: str) -> Optional[str]:
+    def export_json(self, workflow_id: str) -> str:
         """Export raw sanitized JSON string for downloading or sharing."""
         target_path = self._resolve_safe_path(workflow_id)
         if not target_path.exists() or not target_path.is_file():
-            return None
+            raise FileNotFoundError(f"Workflow artifact not found for ID '{workflow_id}'.")
 
         with open(target_path, "r", encoding="utf-8") as f:
             return f.read()

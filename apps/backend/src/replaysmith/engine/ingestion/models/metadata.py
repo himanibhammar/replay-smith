@@ -69,6 +69,15 @@ class RedactionSummary(BaseModel):
     records: List[RedactionRecord] = Field(default_factory=list)
     notes: Optional[str] = None
 
+    @property
+    def redactions_by_category(self) -> Dict[str, int]:
+        """Return breakdown count of redactions by category string."""
+        counts: Dict[str, int] = {}
+        for r in self.records:
+            cat_name = r.category.value if hasattr(r.category, "value") else str(r.category)
+            counts[cat_name] = counts.get(cat_name, 0) + 1
+        return counts
+
 
 class WorkflowMetadata(BaseModel):
     """General provenance and recording environment metadata."""

@@ -10,11 +10,16 @@ class ResponseNormalizer:
 
     @classmethod
     def normalize(
-        cls, response: Optional[NormalizedResponse], warnings: List[str], seq_idx: int
+        cls,
+        response: Optional[NormalizedResponse],
+        warnings: Optional[List[str]] = None,
+        seq_idx: int = 0,
     ) -> Optional[NormalizedResponse]:
         """Standardize headers, status codes, and incomplete flags."""
         if response is None:
             return None
+        if warnings is None:
+            warnings = []
 
         # Clean headers
         normalized_headers = [

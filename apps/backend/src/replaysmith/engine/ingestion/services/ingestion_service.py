@@ -185,20 +185,20 @@ class WorkflowIngestionService:
                         dependency_candidates.append({
                             "source_interaction": src["sequence_number"],
                             "source_key": src["key"],
-                            "target_interaction": inter.sequence_number,
+                            "target_interaction": inter.sequence_index,
                             "target_location": f"header:{h_item.name}",
                         })
             for val, src in seen_values.items():
-                if val in req.url:
+                if val in req.normalized_url:
                     dependency_candidates.append({
                         "source_interaction": src["sequence_number"],
                         "source_key": src["key"],
-                        "target_interaction": inter.sequence_number,
+                        "target_interaction": inter.sequence_index,
                         "target_location": "url",
                     })
 
             # Check response body for candidate dynamic values to track for future steps
-            if inter.response and inter.response.body and inter.response.body.parsed_json:
+            if inter.response and inter.response.body and inter.response.body.json_payload:
                 def extract_candidates(obj: Any, prefix: str = "") -> None:
                     if isinstance(obj, dict):
                         for k, v in obj.items():
@@ -212,11 +212,11 @@ class WorkflowIngestionService:
                             if sval.lower() not in {"true", "false", "null", "none", "ok", "success", "error"}:
                                 if sval not in seen_values:
                                     seen_values[sval] = {
-                                        "sequence_number": inter.sequence_number,
+                                        "sequence_number": inter.sequence_index,
                                         "key": prefix,
                                     }
 
-                extract_candidates(inter.response.body.parsed_json)
+                extract_candidates(inter.response.body.json_payload)
 
         stats = WorkflowStats(
             methods=methods,

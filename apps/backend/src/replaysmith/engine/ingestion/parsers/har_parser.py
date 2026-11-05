@@ -58,7 +58,7 @@ class HAR12Parser(BaseTrafficParser):
             return result
 
         if len(entries) == 0:
-            result.warnings.append("HAR archive contains zero entries.")
+            result.errors.append("HAR archive contains zero entries.")
             return result
 
         # 5. Process entries in preserved order
@@ -347,8 +347,8 @@ class HAR12Parser(BaseTrafficParser):
                         f"Entry #{index} has JSON MIME type '{mime_type}' but text failed JSON parsing."
                     )
 
-        # Try form-urlencoded parsing
-        if "form-urlencoded" in mime_type:
+        # Try form-urlencoded or multipart parsing
+        if "form" in mime_type or "multipart" in mime_type:
             if params and isinstance(params, list):
                 form_data = {
                     str(p["name"]): str(p.get("value", ""))
@@ -421,6 +421,8 @@ class HAR12Parser(BaseTrafficParser):
         )
 
         is_incomplete = status_code == 0 or (content.get("text") is None and body_size > 0 and not is_binary)
+        if is_incomplete:
+            result.warnings.append(f"Entry #{index} has incomplete response (status: {status_code}).")
 
         return NormalizedResponse(
             status_code=status_code,

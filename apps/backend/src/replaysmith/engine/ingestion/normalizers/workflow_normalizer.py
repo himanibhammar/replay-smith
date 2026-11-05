@@ -54,6 +54,17 @@ class WorkflowNormalizer:
             if end_time is None or ts > end_time:
                 end_time = ts
 
+        # Infer target origin if not explicitly provided
+        if target_origin is None and normalized_interactions:
+            origin_counts: dict[str, int] = {}
+            for inter in normalized_interactions:
+                req = inter.request
+                origin = f"{req.url_scheme}://{req.host}"
+                if req.port:
+                    origin = f"{origin}:{req.port}"
+                origin_counts[origin] = origin_counts.get(origin, 0) + 1
+            target_origin = max(origin_counts.items(), key=lambda kv: kv[1])[0]
+
         return NormalizedWorkflow(
             workflow_id=workflow_id,
             name=name,

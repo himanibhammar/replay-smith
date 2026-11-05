@@ -1,6 +1,6 @@
 """Normalization logic for HTTP requests."""
 
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 from urllib.parse import urlencode, urlparse, urlunparse
 from replaysmith.engine.ingestion.models.request import (
     HeaderItem,
@@ -17,8 +17,12 @@ class RequestNormalizer:
     """Normalizes recorded HTTP requests into canonical, reproducible structures."""
 
     @classmethod
-    def normalize(cls, request: NormalizedRequest, warnings: List[str]) -> NormalizedRequest:
+    def normalize(
+        cls, request: NormalizedRequest, warnings: Optional[List[str]] = None
+    ) -> NormalizedRequest:
         """Standardize method, URL, headers, and query parameters in a request."""
+        if warnings is None:
+            warnings = []
         # 1. Standardize HTTP Method
         method = request.method.strip().upper()
         if method not in STANDARD_HTTP_METHODS:
@@ -73,8 +77,8 @@ class RequestNormalizer:
             port = None
 
         path = parsed.path or "/"
-        # Query parameters
-        params = list(existing_params)
+        # Query parameters - sort canonically by key then value
+        params = sorted(existing_params, key=lambda q: (q.name, q.value))
 
         # Construct normalized netloc
         netloc = host if not port else f"{host}:{port}"
