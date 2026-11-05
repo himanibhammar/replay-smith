@@ -1,0 +1,172 @@
+# ==============================================================================
+# ReplaySmith .gitignore
+# Comprehensive ignore rules for Python, FastAPI, Next.js, Docker, & Sandboxes
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Secrets, Credentials, & Environment Configuration
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+*.id_rsa
+*.id_ed25519
+secrets/
+credentials/
+tokens/
+
+# ------------------------------------------------------------------------------
+# Python & FastAPI
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+venv/
+.venv/
+env/
+.env/
+ENV/
+env.bak/
+venv.bak/
+
+# ------------------------------------------------------------------------------
+# Node.js & Next.js
+# ------------------------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Next.js build output
+.next/
+out/
+
+# Vercel deployment
+.vercel/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# ------------------------------------------------------------------------------
+# Testing, Coverage, & Static Analysis
+# ------------------------------------------------------------------------------
+# pytest
+.pytest_cache/
+.tox/
+.nox/
+.hypothesis/
+
+# Coverage
+htmlcov/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+
+# Type checking & linting
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+.eslintcache/
+
+# ------------------------------------------------------------------------------
+# Databases & Local Persistent Storage
+# ------------------------------------------------------------------------------
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+pgdata/
+redisdata/
+data/
+dumps/
+*.sql.gz
+
+# ------------------------------------------------------------------------------
+# ReplaySmith Execution Artifacts & Sandboxes
+# ------------------------------------------------------------------------------
+# Disposable worker runtimes and workspaces
+artifacts/
+recordings/raw/
+workspaces/
+sandboxes/
+trace_cache/
+snapshots/
+*.har.raw
+
+# Logs
+logs/
+*.log
+*.log.*
+celerybeat-schedule
+celerybeat.pid
+
+# ------------------------------------------------------------------------------
+# Playwright & Browser Automation
+# ------------------------------------------------------------------------------
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# ------------------------------------------------------------------------------
+# Operating System & Editor Files
+# ------------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
+
+# IDEs & Editors
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+*.bak
