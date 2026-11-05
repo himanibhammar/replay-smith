@@ -32,14 +32,21 @@ apps/backend/
 │       │   ├── session.py        # Async engine, sessionmaker, and dependency
 │       │   └── health.py         # Database connectivity health checks
 │       ├── engine/
-│       │   └── ingestion/        # Generic traffic ingestion subsystem
-│       │       ├── models/       # Canonical workflow, interaction, request, and response IR
-│       │       ├── parsers/      # Traffic capture parsers (HAR 1.2)
-│       │       ├── security/     # Sensitive data redactor and HMAC pseudonymizer
-│       │       ├── normalizers/  # Request, response, and workflow canonicalizers
-│       │       ├── validators/   # Structural and semantic workflow validation
-│       │       ├── storage/      # Atomic artifact store with path traversal defenses
-│       │       └── services/     # Ingestion & preview orchestration service
+│       │   ├── ingestion/        # Generic traffic ingestion subsystem
+│       │   │   ├── models/       # Canonical workflow, interaction, request, and response IR
+│       │   │   ├── parsers/      # Traffic capture parsers (HAR 1.2)
+│       │   │   ├── security/     # Sensitive data redactor and HMAC pseudonymizer
+│       │   │   ├── normalizers/  # Request, response, and workflow canonicalizers
+│       │   │   ├── validators/   # Structural and semantic workflow validation
+│       │   │   ├── storage/      # Atomic artifact store with path traversal defenses
+│       │   │   └── services/     # Ingestion & preview orchestration service
+│       │   └── rebinding/        # Dynamic value extraction, correlation & rebinding
+│       │       ├── models/       # ValueReference, DynamicValue, ValueDependency, ValueGraph, Template
+│       │       ├── extractors/   # JSON, Header, Cookie, URL, Body extractors
+│       │       ├── classification/# Structural heuristics, Shannon entropy, sensitivity
+│       │       ├── correlation/  # Temporal matching, multi-producer ambiguity, confidence scoring
+│       │       ├── rebinding/    # PlaceholderManager, TemplateEngine, ReferenceResolver
+│       │       └── analysis/     # WorkflowValueAnalyzer central orchestration service
 │       └── schemas/
 │           ├── __init__.py
 │           ├── common.py         # Standardized API response envelopes
@@ -57,7 +64,12 @@ apps/backend/
 │   ├── test_normalization.py     # URL, method, header, and sequence normalization tests
 │   ├── test_workflow_validator.py# Workflow integrity and fatal error validation tests
 │   ├── test_artifact_storage.py  # Path traversal defense and atomic persistence tests
-│   └── test_workflow_api.py      # End-to-end FastAPI workflow endpoint tests
+│   ├── test_workflow_api.py      # End-to-end FastAPI workflow endpoint tests
+│   ├── test_rebinding_extractors.py       # JSON pointer, header, cookie, URL extractor tests
+│   ├── test_rebinding_classifier.py       # Structural heuristics and sensitivity tests
+│   ├── test_rebinding_correlation.py      # Temporal precedence and ambiguity handling tests
+│   ├── test_rebinding_template_resolver.py# Template synthesis and runtime resolver tests
+│   └── test_rebinding_service_api.py      # Value analyzer service and REST endpoint tests
 ├── pyproject.toml                # Project metadata, dependencies, and tool settings
 └── README.md
 ```
@@ -164,6 +176,24 @@ curl -X GET http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>
 Download the normalized workflow JSON as a file attachment:
 ```bash
 curl -X GET http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>/export -OJ
+```
+
+### 5.6 Analyze Dynamic Values and Inferred Dependencies
+Execute offline dynamic value extraction, producer-consumer correlation, and template synthesis:
+```bash
+curl -X POST http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>/analyze/values
+```
+
+### 5.7 Retrieve Workflow Value Graph
+Retrieve the synthesized dependency graph artifact with exact pointers, diagnostics, and confidence scores:
+```bash
+curl -X GET http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>/value-graph
+```
+
+### 5.8 Retrieve Templated Workflow
+Retrieve the derived workflow template with dynamic values replaced by safe parameter rebinding placeholders:
+```bash
+curl -X GET http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>/template
 ```
 
 ---
