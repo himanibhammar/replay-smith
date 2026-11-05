@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import List, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from demo_shop.config import get_settings
+from demo_shop.config import DemoShopSettings, get_settings
 from demo_shop.models.cart import Cart
 from demo_shop.models.order import Order
 from demo_shop.repositories.cart_repo import CartRepository
@@ -21,8 +21,11 @@ logger = logging.getLogger("demo_shop.checkout")
 class CheckoutService:
     """Coordinates atomic inventory locking, invoice calculation, and order generation."""
 
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(
+        self, session: AsyncSession, settings: Optional["DemoShopSettings"] = None
+    ) -> None:
         self.session = session
+        self.settings = settings or get_settings()
         self.cart_repo = CartRepository(session)
         self.product_repo = ProductRepository(session)
         self.coupon_repo = CouponRepository(session)
@@ -77,7 +80,7 @@ class CheckoutService:
 
     async def process_checkout(self, user_id: int) -> OrderResponse:
         """Execute transactional checkout."""
-        settings = get_settings()
+        settings = self.settings
 
         # 1. Fetch and validate active cart
         cart = await self.cart_repo.get_active_cart_for_user(user_id)
@@ -183,8 +186,12 @@ class CheckoutService:
         cart.status = "checked_out"
         await self.session.flush()
 
+        # Invalidate session cache for order items to reload line items
+        order_id = order.id
+        self.session.expire(order, ["items"])
+
         # Fetch finalized order with all relationships loaded
-        final_order = await self.order_repo.get_by_id(order.id)
+        final_order = await self.order_repo.get_by_id(order_id)
         if not final_order:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

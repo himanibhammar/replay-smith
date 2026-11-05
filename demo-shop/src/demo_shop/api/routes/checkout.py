@@ -1,6 +1,6 @@
 """Transactional checkout routes."""
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from demo_shop.api.dependencies import get_current_user
 from demo_shop.database import get_db
@@ -19,14 +19,17 @@ router = APIRouter(prefix="/checkout", tags=["Checkout"])
     summary="Execute Checkout",
 )
 async def checkout(
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> APIResponse[OrderResponse]:
     """Execute transactional checkout on the user's active cart."""
-    service = CheckoutService(db)
+    settings = getattr(request.app.state, "settings", None)
+    service = CheckoutService(db, settings=settings)
     order = await service.process_checkout(current_user.id)
     return APIResponse(
         status="success",
         message="Checkout completed and order created successfully.",
         data=order,
     )
+

@@ -53,13 +53,13 @@
         },
         "body": {
           "email": "alice@example.com",
-          "password": "Password123!"
+          "password": "AlicePassword123!"
         }
       },
       "variable_extractions": [
         {
           "variable": "auth_token",
-          "json_path": "$.access_token"
+          "json_path": "$.data.access_token"
         }
       ],
       "expected_status": 200
@@ -91,7 +91,7 @@
       "variable_extractions": [
         {
           "variable": "cart_id",
-          "json_path": "$.id"
+          "json_path": "$.data.id"
         }
       ],
       "expected_status": 200
@@ -115,10 +115,10 @@
       "variable_extractions": [
         {
           "variable": "primary_item_id",
-          "json_path": "$.id"
+          "json_path": "$.data.items[0].id"
         }
       ],
-      "expected_status": 201
+      "expected_status": 200
     },
     {
       "step": 5,
@@ -139,10 +139,10 @@
       "variable_extractions": [
         {
           "variable": "accessory_item_id",
-          "json_path": "$.id"
+          "json_path": "$.data.items[1].id"
         }
       ],
-      "expected_status": 201
+      "expected_status": 200
     },
     {
       "step": 6,
@@ -170,7 +170,7 @@
         },
         "body": {
           "code": "FLAT200",
-          "cart_subtotal": "1200.00"
+          "subtotal": "1200.00"
         }
       },
       "expected_status": 200
@@ -211,7 +211,7 @@
       "variable_extractions": [
         {
           "variable": "order_id",
-          "json_path": "$.id"
+          "json_path": "$.data.id"
         }
       ],
       "clean_mode_status": 201,

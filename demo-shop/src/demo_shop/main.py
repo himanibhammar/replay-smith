@@ -55,14 +55,21 @@ def create_app(settings: Optional[DemoShopSettings] = None) -> FastAPI:
         allow_headers=["*"],
     )
 
-    # Register API route modules
-    app.include_router(auth_router)
-    app.include_router(products_router)
-    app.include_router(cart_router)
-    app.include_router(coupons_router)
-    app.include_router(checkout_router)
-    app.include_router(orders_router)
-    app.include_router(admin_reset_router)
+    # Register API route modules under root and /api/v1
+    from fastapi import APIRouter
+    v1_router = APIRouter(prefix="/api/v1")
+    for r in [
+        auth_router,
+        products_router,
+        cart_router,
+        coupons_router,
+        checkout_router,
+        orders_router,
+        admin_reset_router,
+    ]:
+        v1_router.include_router(r)
+        app.include_router(r)
+    app.include_router(v1_router)
 
     @app.get("/health", tags=["Health"], summary="Liveness Probe")
     async def health_check() -> dict:

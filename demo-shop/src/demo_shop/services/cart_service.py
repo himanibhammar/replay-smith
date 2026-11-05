@@ -13,6 +13,7 @@ class CartService:
     """Orchestrates stateful shopping cart mutations and calculations."""
 
     def __init__(self, session: AsyncSession) -> None:
+        self.session = session
         self.cart_repo = CartRepository(session)
         self.product_repo = ProductRepository(session)
 
@@ -93,6 +94,7 @@ class CartService:
                 unit_price=product.price,
             )
 
+        self.session.expire(cart, ["items"])
         updated_cart = await self.cart_repo.get_active_cart_for_user(user_id)
         return self.format_cart_response(updated_cart)
 
@@ -120,6 +122,7 @@ class CartService:
             )
 
         await self.cart_repo.update_item_quantity(item, new_quantity)
+        self.session.expire(cart, ["items"])
         updated_cart = await self.cart_repo.get_active_cart_for_user(user_id)
         return self.format_cart_response(updated_cart)
 
@@ -134,5 +137,7 @@ class CartService:
             )
 
         await self.cart_repo.delete_item(item)
+        self.session.expire(cart, ["items"])
         updated_cart = await self.cart_repo.get_active_cart_for_user(user_id)
         return self.format_cart_response(updated_cart)
+
