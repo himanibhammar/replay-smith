@@ -1,5 +1,6 @@
 """DemoShop API route registrations."""
 
+from demo_shop.api.routes.admin_reset import router as admin_reset_router
 from demo_shop.api.routes.auth import router as auth_router
 from demo_shop.api.routes.cart import router as cart_router
 from demo_shop.api.routes.checkout import router as checkout_router
@@ -14,4 +15,5 @@ __all__ = [
     "coupons_router",
     "checkout_router",
     "orders_router",
+    "admin_reset_router",
 ]

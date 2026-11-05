@@ -6,6 +6,7 @@ from typing import AsyncGenerator, Optional
 from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from demo_shop.api.routes import (
+    admin_reset_router,
     auth_router,
     cart_router,
     checkout_router,
@@ -61,6 +62,7 @@ def create_app(settings: Optional[DemoShopSettings] = None) -> FastAPI:
     app.include_router(coupons_router)
     app.include_router(checkout_router)
     app.include_router(orders_router)
+    app.include_router(admin_reset_router)
 
     @app.get("/health", tags=["Health"], summary="Liveness Probe")
     async def health_check() -> dict:
