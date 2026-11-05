@@ -2,8 +2,10 @@
 
 from fastapi import APIRouter
 from replaysmith.api.routes.health import router as health_router
+from replaysmith.api.routes.workflows import router as workflows_router
 
 api_v1_router = APIRouter(prefix="/api/v1")
 
 # Mount route groups under version 1
 api_v1_router.include_router(health_router)
+api_v1_router.include_router(workflows_router)

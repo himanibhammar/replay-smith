@@ -40,6 +40,18 @@ class EntityNotFoundError(ReplaySmithException):
         )
 
 
+class BadRequestError(ReplaySmithException):
+    """Raised when client input is invalid, malformed, or violates size constraints."""
+
+    def __init__(self, message: str = "Bad request.", detail: Optional[Any] = None) -> None:
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_400_BAD_REQUEST,
+            error_code="BAD_REQUEST",
+            detail=detail,
+        )
+
+
 class EntityConflictError(ReplaySmithException):
     """Raised when an operation conflicts with existing entity state."""
 

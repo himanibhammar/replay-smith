@@ -8,6 +8,10 @@ from replaysmith.schemas.health import (
     ReadinessData,
     ReadinessResponse,
 )
+from replaysmith.schemas.workflow import (
+    WorkflowDescriptorResponse,
+    WorkflowIngestResponse,
+)
 
 __all__ = [
     "APIResponse",
@@ -17,4 +21,6 @@ __all__ = [
     "LivenessResponse",
     "ReadinessData",
     "ReadinessResponse",
+    "WorkflowDescriptorResponse",
+    "WorkflowIngestResponse",
 ]

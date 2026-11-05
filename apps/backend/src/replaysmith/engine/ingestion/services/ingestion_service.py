@@ -47,6 +47,7 @@ class WorkflowStats(BaseModel):
     total_requests: int = 0
     total_redactions: int = 0
     is_executable: bool = False
+    dependency_candidates: List[Dict[str, Any]] = Field(default_factory=list)
 
 
 class PreviewResult(BaseModel):
@@ -158,10 +159,12 @@ class WorkflowIngestionService:
 
         validation_report = WorkflowValidator.validate(wf)
 
-        # Compile stats
+        # Compile stats and detect candidate dynamic dependencies
         methods: Dict[str, int] = {}
         status_codes: Dict[int, int] = {}
         hosts: Dict[str, int] = {}
+        dependency_candidates: List[Dict[str, Any]] = []
+        seen_values: Dict[str, Dict[str, Any]] = {}
 
         for inter in wf.interactions:
             m = inter.request.method
@@ -174,6 +177,47 @@ class WorkflowIngestionService:
                 sc = inter.response.status_code
                 status_codes[sc] = status_codes.get(sc, 0) + 1
 
+            # Check if this request references previously seen dynamic values
+            req = inter.request
+            for h_item in req.headers:
+                for val, src in seen_values.items():
+                    if val in h_item.value:
+                        dependency_candidates.append({
+                            "source_interaction": src["sequence_number"],
+                            "source_key": src["key"],
+                            "target_interaction": inter.sequence_number,
+                            "target_location": f"header:{h_item.name}",
+                        })
+            for val, src in seen_values.items():
+                if val in req.url:
+                    dependency_candidates.append({
+                        "source_interaction": src["sequence_number"],
+                        "source_key": src["key"],
+                        "target_interaction": inter.sequence_number,
+                        "target_location": "url",
+                    })
+
+            # Check response body for candidate dynamic values to track for future steps
+            if inter.response and inter.response.body and inter.response.body.parsed_json:
+                def extract_candidates(obj: Any, prefix: str = "") -> None:
+                    if isinstance(obj, dict):
+                        for k, v in obj.items():
+                            extract_candidates(v, f"{prefix}.{k}" if prefix else k)
+                    elif isinstance(obj, list):
+                        for idx, v in enumerate(obj):
+                            extract_candidates(v, f"{prefix}[{idx}]")
+                    elif isinstance(obj, (str, int)) and not isinstance(obj, bool):
+                        sval = str(obj).strip()
+                        if len(sval) >= 4:
+                            if sval.lower() not in {"true", "false", "null", "none", "ok", "success", "error"}:
+                                if sval not in seen_values:
+                                    seen_values[sval] = {
+                                        "sequence_number": inter.sequence_number,
+                                        "key": prefix,
+                                    }
+
+                extract_candidates(inter.response.body.parsed_json)
+
         stats = WorkflowStats(
             methods=methods,
             status_codes=status_codes,
@@ -181,6 +225,7 @@ class WorkflowIngestionService:
             total_requests=wf.request_count,
             total_redactions=wf.redaction_summary.total_redactions,
             is_executable=wf.is_executable(),
+            dependency_candidates=dependency_candidates,
         )
 
         return PreviewResult(
