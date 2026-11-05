@@ -1,6 +1,6 @@
 # ReplaySmith Backend
 
-FastAPI-powered control-plane backend for ReplaySmith, responsible for workflow orchestration, project configuration, job scheduling, and results management.
+FastAPI-powered control-plane backend for ReplaySmith, responsible for workflow ingestion, traffic normalization, cryptographic sanitization, orchestration, and results management.
 
 ---
 
@@ -19,7 +19,8 @@ apps/backend/
 │       │   ├── router.py         # Versioned API router aggregation (/api/v1)
 │       │   └── routes/
 │       │       ├── __init__.py
-│       │       └── health.py     # Liveness (/health/live) and Readiness (/health/ready)
+│       │       ├── health.py     # Liveness (/health/live) and Readiness (/health/ready)
+│       │       └── workflows.py  # Workflow ingestion, preview, inspection, and export
 │       ├── core/
 │       │   ├── __init__.py
 │       │   ├── config.py         # Pydantic Settings centralized configuration
@@ -30,16 +31,33 @@ apps/backend/
 │       │   ├── base.py           # DeclarativeBase and common mixins
 │       │   ├── session.py        # Async engine, sessionmaker, and dependency
 │       │   └── health.py         # Database connectivity health checks
+│       ├── engine/
+│       │   └── ingestion/        # Generic traffic ingestion subsystem
+│       │       ├── models/       # Canonical workflow, interaction, request, and response IR
+│       │       ├── parsers/      # Traffic capture parsers (HAR 1.2)
+│       │       ├── security/     # Sensitive data redactor and HMAC pseudonymizer
+│       │       ├── normalizers/  # Request, response, and workflow canonicalizers
+│       │       ├── validators/   # Structural and semantic workflow validation
+│       │       ├── storage/      # Atomic artifact store with path traversal defenses
+│       │       └── services/     # Ingestion & preview orchestration service
 │       └── schemas/
 │           ├── __init__.py
 │           ├── common.py         # Standardized API response envelopes
-│           └── health.py         # Pydantic schemas for health checks
+│           ├── health.py         # Pydantic schemas for health checks
+│           └── workflow.py       # Pydantic request/response schemas for workflows
 ├── tests/
+│   ├── fixtures/har/             # Realistic and synthetic test fixtures (REST, auth, DemoShop)
 │   ├── conftest.py               # Pytest async fixtures and isolated test engine
 │   ├── test_config.py            # Settings validation and env loading tests
 │   ├── test_database.py          # SQLite engine and session lifecycle tests
 │   ├── test_health.py            # Liveness, readiness, and 503 fallback tests
-│   └── test_observability.py     # Correlation ID and exception handler tests
+│   ├── test_observability.py     # Correlation ID and exception handler tests
+│   ├── test_har_parser.py        # HAR 1.2 parser test suite
+│   ├── test_redaction.py         # Cryptographic redaction and pseudonymization tests
+│   ├── test_normalization.py     # URL, method, header, and sequence normalization tests
+│   ├── test_workflow_validator.py# Workflow integrity and fatal error validation tests
+│   ├── test_artifact_storage.py  # Path traversal defense and atomic persistence tests
+│   └── test_workflow_api.py      # End-to-end FastAPI workflow endpoint tests
 ├── pyproject.toml                # Project metadata, dependencies, and tool settings
 └── README.md
 ```
@@ -78,13 +96,8 @@ pip install -e ".[dev]"
 
 ## 3. Configuration
 
-The backend is configured via environment variables. For local development, copy the root `.env.example` to `.env`:
+The backend is configured via environment variables. Key settings in `replaysmith.core.config.Settings`:
 
-```bash
-cp ../../.env.example .env
-```
-
-Key environment variables:
 | Variable | Default | Purpose |
 |---|---|---|
 | `ENVIRONMENT` | `development` | Deployment environment (`development`, `testing`, `production`) |
@@ -94,7 +107,10 @@ Key environment variables:
 | `BACKEND_PORT` | `8000` | Bind port number |
 | `API_V1_PREFIX` | `/api/v1` | URL prefix for version 1 API endpoints |
 | `CORS_ORIGINS` | `["http://localhost:3000"]` | Allowed CORS origins for the frontend dashboard |
-| `DATABASE_URL` | `postgresql+asyncpg://...` | Database connection string (or `sqlite+aiosqlite:///...` for testing) |
+| `DATABASE_URL` | `postgresql+asyncpg://...` | Database connection string (`sqlite+aiosqlite:///...` in tests) |
+| `MAX_HAR_UPLOAD_SIZE_MB`| `50` | Maximum size for uploaded HAR archives in MB |
+| `WORKFLOW_STORAGE_DIR`  | `./storage/workflows` | Filesystem storage path for normalized JSON artifacts |
+| `REDACTION_MASK_SALT`   | *(Local Secret)* | Global salt fallback for pseudonymization |
 | `SECRET_KEY` | *(Placeholder)* | Control-plane secret key |
 
 ---
@@ -114,17 +130,52 @@ Interactive documentation:
 
 ---
 
-## 5. Health Endpoints
+## 5. Workflow Ingestion and Management API
 
-- **Liveness:** `GET /health/live` and `GET /api/v1/health/live`
-  - Validates process liveness without external dependencies.
-- **Readiness:** `GET /health/ready` and `GET /api/v1/health/ready`
-  - Validates connectivity to configured database via active `SELECT 1` ping.
-  - Returns `200 OK` when healthy, `503 Service Unavailable` when database fails.
+### 5.1 Ingest a HAR Recording
+Upload, redact, normalize, validate, and store a recorded HAR file:
+```bash
+curl -X POST http://localhost:8000/api/v1/workflows/ingest/har \
+  -F "file=@tests/fixtures/har/demoshop_motivating.har" \
+  -F "name=DemoShop Benchmark Failure"
+```
+
+### 5.2 Preview a Workflow Without Persisting
+Evaluate statistics, method distribution, and detect candidate dynamic dependencies without saving:
+```bash
+curl -X POST http://localhost:8000/api/v1/workflows/preview \
+  -H "Content-Type: application/json" \
+  -d @tests/fixtures/har/dynamic_identifiers.har
+```
+
+### 5.3 List Stored Workflows
+Retrieve metadata descriptors for all persisted workflows:
+```bash
+curl -X GET http://localhost:8000/api/v1/workflows
+```
+
+### 5.4 Get Workflow by ID
+Inspect the complete canonical JSON representation of a workflow:
+```bash
+curl -X GET http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>
+```
+
+### 5.5 Export Workflow Attachment
+Download the normalized workflow JSON as a file attachment:
+```bash
+curl -X GET http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>/export -OJ
+```
 
 ---
 
-## 6. Running Tests
+## 6. Health & Monitoring Endpoints
+
+- **Liveness:** `GET /health/live` and `GET /api/v1/health/live`
+- **Readiness:** `GET /health/ready` and `GET /api/v1/health/ready`
+
+---
+
+## 7. Running Tests
 
 Execute the automated test suite with pytest:
 
