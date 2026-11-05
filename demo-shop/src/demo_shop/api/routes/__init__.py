@@ -2,10 +2,16 @@
 
 from demo_shop.api.routes.auth import router as auth_router
 from demo_shop.api.routes.cart import router as cart_router
+from demo_shop.api.routes.checkout import router as checkout_router
+from demo_shop.api.routes.coupons import router as coupons_router
+from demo_shop.api.routes.orders import router as orders_router
 from demo_shop.api.routes.products import router as products_router
 
 __all__ = [
     "auth_router",
     "products_router",
     "cart_router",
+    "coupons_router",
+    "checkout_router",
+    "orders_router",
 ]

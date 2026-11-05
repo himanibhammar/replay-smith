@@ -8,6 +8,13 @@ from demo_shop.schemas.cart import (
     CartResponse,
 )
 from demo_shop.schemas.common import APIResponse, ErrorResponse
+from demo_shop.schemas.coupon import (
+    ApplyCouponRequest,
+    CouponResponse,
+    CouponValidateRequest,
+    CouponValidationResponse,
+)
+from demo_shop.schemas.order import CheckoutResponse, OrderItemResponse, OrderResponse
 from demo_shop.schemas.product import ProductCreateRequest, ProductResponse, ProductUpdateRequest
 
 __all__ = [
@@ -24,4 +31,11 @@ __all__ = [
     "CartItemUpdateRequest",
     "CartItemResponse",
     "CartResponse",
+    "CouponValidateRequest",
+    "ApplyCouponRequest",
+    "CouponResponse",
+    "CouponValidationResponse",
+    "OrderItemResponse",
+    "OrderResponse",
+    "CheckoutResponse",
 ]

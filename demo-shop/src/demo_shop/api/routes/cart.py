@@ -7,7 +7,9 @@ from demo_shop.database import get_db
 from demo_shop.models.user import User
 from demo_shop.schemas.cart import CartItemAddRequest, CartItemUpdateRequest, CartResponse
 from demo_shop.schemas.common import APIResponse
+from demo_shop.schemas.coupon import ApplyCouponRequest
 from demo_shop.services.cart_service import CartService
+from demo_shop.services.coupon_service import CouponService
 
 router = APIRouter(prefix="/cart", tags=["Shopping Cart"])
 
@@ -113,4 +115,25 @@ async def remove_item(
         status="success",
         message="Item removed from cart.",
         data=cart,
+    )
+
+
+@router.post(
+    "/apply-coupon",
+    response_model=APIResponse[CartResponse],
+    status_code=status.HTTP_200_OK,
+    summary="Apply Coupon to Active Cart",
+)
+async def apply_coupon(
+    req: ApplyCouponRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> APIResponse[CartResponse]:
+    """Validate and apply promotional coupon code to the user's active shopping cart."""
+    service = CouponService(db)
+    updated_cart = await service.apply_coupon_to_cart(current_user.id, req.code)
+    return APIResponse(
+        status="success",
+        message=f"Coupon '{req.code}' applied to cart successfully.",
+        data=updated_cart,
     )
