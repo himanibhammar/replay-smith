@@ -118,7 +118,34 @@ class CheckoutService:
                 cart.applied_coupon_code, subtotal
             )
             coupon_code = coupon.code
-            discount_amount = self.coupon_service.calculate_discount(coupon, subtotal)
+
+            # ------------------------------------------------------------------
+            # Controlled Benchmark Defect: BUG-001 (Coupon Calculation Defect)
+            # ------------------------------------------------------------------
+            if settings.bug_mode and coupon.discount_type == "fixed_amount":
+                # BUGGY VARIANT:
+                # The developer erroneously treated the fixed discount numeric value as a percentage
+                # rate (e.g., 200% instead of a flat ₹200.00 reduction).
+                # This causes the discount to blow up, violating invoice ledger constraints and
+                # triggering an internal 500 error when finalizing the order.
+                discount_amount = (subtotal * coupon.discount_value) / Decimal("100.00")
+                if discount_amount > subtotal:
+                    logger.error(
+                        "BUG-001 TRIGGERED: Computed discount %s exceeds subtotal %s",
+                        discount_amount,
+                        subtotal,
+                    )
+                    raise HTTPException(
+                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                        detail=(
+                            f"Internal invoice calculation failure: computed discount {discount_amount} "
+                            f"exceeds cart subtotal {subtotal}. Financial ledger integrity violated."
+                        ),
+                    )
+            else:
+                # FIXED / CLEAN VARIANT:
+                # Mathematically correct discount calculation bounded by subtotal.
+                discount_amount = self.coupon_service.calculate_discount(coupon, subtotal)
 
         # 5. Compute Tax & Final Total
         taxable_base = max(Decimal("0.00"), subtotal - discount_amount)

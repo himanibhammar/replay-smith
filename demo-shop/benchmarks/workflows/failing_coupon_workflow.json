@@ -1,0 +1,235 @@
+{
+  "workflow_id": "WF-COUPON-001",
+  "name": "Motivating E-Commerce Coupon Checkout Workflow",
+  "description": "Realistic 10-step user session leading to a financial ledger calculation failure (BUG-001) during order checkout when FLAT200 coupon is applied.",
+  "target_bug": "BUG-001",
+  "seed_prerequisites": {
+    "users": ["alice@example.com"],
+    "products": [1, 4],
+    "coupons": ["FLAT200"]
+  },
+  "expected_outcomes": {
+    "clean_mode": {
+      "bug_mode": false,
+      "terminal_step": 10,
+      "terminal_status": 200,
+      "checkout_status": 201,
+      "order_total": "1050.00"
+    },
+    "buggy_mode": {
+      "bug_mode": true,
+      "terminal_step": 9,
+      "terminal_status": 500,
+      "checkout_status": 500,
+      "error_detail": "Internal invoice calculation failure: computed discount 2400.00 exceeds cart subtotal 1200.00. Financial ledger integrity violated."
+    }
+  },
+  "research_ground_truth": {
+    "step_classifications": {
+      "1": "SETUP",
+      "2": "NOISE",
+      "3": "SETUP",
+      "4": "SETUP",
+      "5": "NOISE",
+      "6": "NOISE",
+      "7": "NOISE",
+      "8": "TRIGGER",
+      "9": "SYMPTOM",
+      "10": "ORACLE"
+    },
+    "replay_dd_minimal_trace": [1, 3, 4, 8, 9],
+    "passing_lookalike_trace": [1, 3, 4, 9]
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "User Authentication",
+      "classification": "SETUP",
+      "request": {
+        "method": "POST",
+        "url": "/api/v1/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "alice@example.com",
+          "password": "Password123!"
+        }
+      },
+      "variable_extractions": [
+        {
+          "variable": "auth_token",
+          "json_path": "$.access_token"
+        }
+      ],
+      "expected_status": 200
+    },
+    {
+      "step": 2,
+      "name": "Browse Catalog",
+      "classification": "NOISE",
+      "request": {
+        "method": "GET",
+        "url": "/api/v1/products",
+        "headers": {
+          "Authorization": "Bearer {{auth_token}}"
+        }
+      },
+      "expected_status": 200
+    },
+    {
+      "step": 3,
+      "name": "Initialize Active Cart",
+      "classification": "SETUP",
+      "request": {
+        "method": "POST",
+        "url": "/api/v1/cart",
+        "headers": {
+          "Authorization": "Bearer {{auth_token}}"
+        }
+      },
+      "variable_extractions": [
+        {
+          "variable": "cart_id",
+          "json_path": "$.id"
+        }
+      ],
+      "expected_status": 200
+    },
+    {
+      "step": 4,
+      "name": "Add Primary Target Item",
+      "classification": "SETUP",
+      "request": {
+        "method": "POST",
+        "url": "/api/v1/cart/items",
+        "headers": {
+          "Authorization": "Bearer {{auth_token}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "product_id": 1,
+          "quantity": 1
+        }
+      },
+      "variable_extractions": [
+        {
+          "variable": "primary_item_id",
+          "json_path": "$.id"
+        }
+      ],
+      "expected_status": 201
+    },
+    {
+      "step": 5,
+      "name": "Add Incidental Accessory",
+      "classification": "NOISE",
+      "request": {
+        "method": "POST",
+        "url": "/api/v1/cart/items",
+        "headers": {
+          "Authorization": "Bearer {{auth_token}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "product_id": 4,
+          "quantity": 1
+        }
+      },
+      "variable_extractions": [
+        {
+          "variable": "accessory_item_id",
+          "json_path": "$.id"
+        }
+      ],
+      "expected_status": 201
+    },
+    {
+      "step": 6,
+      "name": "Inspect Shopping Cart",
+      "classification": "NOISE",
+      "request": {
+        "method": "GET",
+        "url": "/api/v1/cart",
+        "headers": {
+          "Authorization": "Bearer {{auth_token}}"
+        }
+      },
+      "expected_status": 200
+    },
+    {
+      "step": 7,
+      "name": "Validate Coupon Code",
+      "classification": "NOISE",
+      "request": {
+        "method": "POST",
+        "url": "/api/v1/coupons/validate",
+        "headers": {
+          "Authorization": "Bearer {{auth_token}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "code": "FLAT200",
+          "cart_subtotal": "1200.00"
+        }
+      },
+      "expected_status": 200
+    },
+    {
+      "step": 8,
+      "name": "Apply Coupon to Cart",
+      "classification": "TRIGGER",
+      "request": {
+        "method": "POST",
+        "url": "/api/v1/cart/apply-coupon",
+        "headers": {
+          "Authorization": "Bearer {{auth_token}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "code": "FLAT200"
+        }
+      },
+      "expected_status": 200
+    },
+    {
+      "step": 9,
+      "name": "Process Order Checkout",
+      "classification": "SYMPTOM",
+      "request": {
+        "method": "POST",
+        "url": "/api/v1/checkout",
+        "headers": {
+          "Authorization": "Bearer {{auth_token}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "shipping_address": "123 Research Lane, Innovation Park, Tech City",
+          "payment_method": "credit_card"
+        }
+      },
+      "variable_extractions": [
+        {
+          "variable": "order_id",
+          "json_path": "$.id"
+        }
+      ],
+      "clean_mode_status": 201,
+      "buggy_mode_status": 500
+    },
+    {
+      "step": 10,
+      "name": "Query Order Confirmation",
+      "classification": "ORACLE",
+      "request": {
+        "method": "GET",
+        "url": "/api/v1/orders/{{order_id}}",
+        "headers": {
+          "Authorization": "Bearer {{auth_token}}"
+        }
+      },
+      "clean_mode_status": 200,
+      "buggy_mode_status": null
+    }
+  ]
+}
