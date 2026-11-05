@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     # Execution & Limits
     worker_timeout_seconds: int = Field(default=600, alias="WORKER_TIMEOUT_SECONDS")
     max_har_upload_size_mb: int = Field(default=50, alias="MAX_HAR_UPLOAD_SIZE_MB")
+    workflow_storage_dir: str = Field(default="./storage/workflows", alias="WORKFLOW_STORAGE_DIR")
 
     # Secrets & Cryptographic Tokens
     secret_key: SecretStr = Field(
