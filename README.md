@@ -123,8 +123,8 @@ ReplaySmith is currently at **Phase 1: Repository and Application Foundation**.
 - [x] Documentation structure (Architecture, Research, Decisions, Security) established.
 - [x] Phased 11-step implementation roadmap formulated.
 - [x] Backend control-plane scaffold (FastAPI, SQLAlchemy 2.x, Pydantic Settings, Pytest suite).
+- [x] Deterministic reference application (`demo-shop`: FastAPI, seeded SQLite/PostgreSQL, BUG-001 ground truth, 38 integration tests).
 - [ ] Frontend dashboard scaffold (Pending Phase 1 completion).
-- [ ] Deterministic reference application (Pending Phase 1 completion).
 
 ---
 
@@ -188,7 +188,23 @@ pytest -v
 
 ---
 
-## 10. License & Research Attribution
+## 10. Reference Application & Benchmark Suite (`demo-shop`)
+
+A realistic e-commerce application serving as the primary benchmark target for ReplaySmith research resides in `demo-shop/`.
+
+- **Deterministic Seed**: Users, products, and coupons initialized via `python demo-shop/scripts/reset_database.py --seed`.
+- **BUG-001 Ground Truth**: Toggleable via `BUG_MODE=enabled` (`DemoShopSettings.bug_mode = True`).
+- **Benchmark Catalog**: 10 controlled defects cataloged in [`demo-shop/benchmarks/BUG_CATALOG.md`](demo-shop/benchmarks/BUG_CATALOG.md).
+- **Automated Tests**: Complete integration and failure reproduction tests in `demo-shop/tests/`.
+
+```bash
+# Run benchmark tests
+pytest demo-shop/tests -v
+```
+
+---
+
+## 11. License & Research Attribution
 
 This project is licensed under the [MIT License](LICENSE). 
 
