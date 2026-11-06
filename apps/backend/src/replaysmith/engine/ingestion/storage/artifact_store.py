@@ -447,4 +447,108 @@ class WorkflowArtifactStore:
 
         return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
 
+    def _resolve_safe_synthesis_path(self, synthesis_id: str) -> Path:
+        """Resolve safe filesystem path for synthesis report within dedicated synthesis sub-directory."""
+        clean_id = str(synthesis_id).strip()
+        if not clean_id or not SAFE_WORKFLOW_ID_PATTERN.match(clean_id):
+            raise ValueError(
+                f"Invalid synthesis ID: '{synthesis_id}'. Must be alphanumeric with hyphens or underscores."
+            )
+
+        synthesis_dir = (self.base_dir / "synthesis").resolve()
+        synthesis_dir.mkdir(parents=True, exist_ok=True)
+
+        target = (synthesis_dir / f"{clean_id}.json").resolve()
+        try:
+            target.relative_to(synthesis_dir)
+        except ValueError:
+            raise ValueError(f"Path traversal detected for synthesis ID '{synthesis_id}'.")
+
+        return target
+
+    def save_synthesis_report(self, report: Any) -> Path:
+        """Persist SynthesisReport artifact to disk with atomic write."""
+        target_path = self._resolve_safe_synthesis_path(report.synthesis_id)
+        temp_path = target_path.with_suffix(".tmp")
+
+        data = report.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+
+        temp_path.replace(target_path)
+        logger.info("Persisted synthesis report artifact: %s", target_path)
+        return target_path
+
+    def load_synthesis_report(self, synthesis_id: str) -> Optional[Any]:
+        """Read and deserialize SynthesisReport artifact if found."""
+        try:
+            target_path = self._resolve_safe_synthesis_path(synthesis_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.synthesis.models.synthesis_report import SynthesisReport
+            return SynthesisReport.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading synthesis report %s: %s", synthesis_id, exc)
+            return None
+
+    def list_synthesis_reports(self, workflow_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """List summary descriptors of stored synthesis reports, optionally filtered by workflow ID."""
+        synthesis_dir = self.base_dir / "synthesis"
+        if not synthesis_dir.exists():
+            return []
+
+        summaries: List[Dict[str, Any]] = []
+        for file_path in synthesis_dir.glob("*.json"):
+            if file_path.name.endswith(".tmp"):
+                continue
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                s_wf_id = data.get("workflow_id")
+                if workflow_id and s_wf_id != workflow_id:
+                    continue
+
+                summaries.append({
+                    "synthesis_id": data.get("synthesis_id", file_path.stem),
+                    "workflow_id": s_wf_id,
+                    "target_failure_hash": data.get("target_failure_hash"),
+                    "created_at": data.get("created_at"),
+                    "overall_quality": data.get("quality_metrics", {}).get("overall_quality", "UNKNOWN"),
+                    "is_discriminating": data.get("verification", {}).get("is_discriminating") if data.get("verification") else None,
+                })
+            except Exception as exc:
+                logger.warning("Failed reading synthesis report descriptor %s: %s", file_path, exc)
+
+        return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
+
+    def save_generated_test_file(self, workflow_id: str, synthesis_id: str, code: str) -> Path:
+        """Save synthesized Python test script to generated_tests directory."""
+        tests_dir = (self.base_dir / "generated_tests").resolve()
+        tests_dir.mkdir(parents=True, exist_ok=True)
+        clean_wf = str(workflow_id).replace("-", "_")
+        clean_synth = str(synthesis_id).replace("-", "_")
+        target_path = (tests_dir / f"test_regression_{clean_wf}_{clean_synth}.py").resolve()
+
+        with open(target_path, "w", encoding="utf-8") as f:
+            f.write(code)
+
+        logger.info("Persisted generated test script: %s", target_path)
+        return target_path
+
+    def load_generated_test_file(self, workflow_id: str, synthesis_id: str) -> Optional[str]:
+        """Load synthesized Python test script if found."""
+        tests_dir = (self.base_dir / "generated_tests").resolve()
+        clean_wf = str(workflow_id).replace("-", "_")
+        clean_synth = str(synthesis_id).replace("-", "_")
+        target_path = (tests_dir / f"test_regression_{clean_wf}_{clean_synth}.py").resolve()
+        if not target_path.exists() or not target_path.is_file():
+            return None
+        return target_path.read_text(encoding="utf-8")
+
 

@@ -27,6 +27,11 @@ from replaysmith.engine.necessity.models.report import (
     NecessityMapReport,
 )
 from replaysmith.engine.necessity.services.necessity_service import NecessityService
+from replaysmith.engine.synthesis.models.synthesis_report import (
+    SynthesisConfiguration,
+    SynthesisReport,
+)
+from replaysmith.engine.synthesis.services.synthesis_service import SynthesisService
 from replaysmith.engine.replay.analysis.replay_orchestrator import ReplayOrchestrator
 from replaysmith.engine.replay.detection.reproduction_verifier import (
     ReproductionVerificationResult,
@@ -38,6 +43,7 @@ from replaysmith.schemas.common import APIResponse
 from replaysmith.schemas.minimization import WorkflowMinimizeRequest
 from replaysmith.schemas.necessity import WorkflowNecessityAnalyzeRequest
 from replaysmith.schemas.replay import VerifyReproductionRequest, WorkflowReplayRequest
+from replaysmith.schemas.synthesis import WorkflowSynthesizeRequest
 from replaysmith.schemas.workflow import (
     WorkflowDescriptorResponse,
     WorkflowIngestResponse,
@@ -74,6 +80,11 @@ def _get_necessity_service(settings: Settings) -> NecessityService:
     store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
     orchestrator = ReplayOrchestrator(artifact_store=store)
     return NecessityService(artifact_store=store, orchestrator=orchestrator)
+
+
+def _get_synthesis_service(settings: Settings) -> SynthesisService:
+    store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
+    return SynthesisService(artifact_store=store)
 
 
 @router.post(
@@ -750,5 +761,93 @@ async def list_workflow_necessity_analyses(
         data=analyses,
         correlation_id=cid,
     )
+
+
+@router.post(
+    "/{workflow_id}/synthesize",
+    response_model=APIResponse[SynthesisReport],
+    status_code=status.HTTP_200_OK,
+    summary="Synthesize Regression Test",
+    description="Transforms a workflow, failure fingerprint, and necessity classifications into an executable pytest test.",
+)
+async def synthesize_workflow_regression_test(
+    request: Request,
+    workflow_id: str,
+    payload: WorkflowSynthesizeRequest,
+) -> APIResponse[SynthesisReport]:
+    """Synthesize standalone regression test for workflow."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
+    if not store.exists(workflow_id):
+        raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+
+    service = _get_synthesis_service(settings)
+
+    config = SynthesisConfiguration(
+        test_framework=payload.test_framework,
+        output_async=payload.output_async,
+        enable_verification=payload.enable_verification,
+        verification_repetitions=payload.verification_repetitions,
+        explicit_user_assertions=payload.explicit_user_assertions,
+    )
+
+    try:
+        report = await service.synthesize_regression_test(
+            workflow_id=workflow_id,
+            target_failure_hash=payload.target_failure_hash,
+            config=config,
+            minimization_id=payload.minimization_id,
+            necessity_id=payload.necessity_id,
+            candidate_interaction_ids=payload.candidate_interaction_ids,
+            authorized_target_origin=payload.authorized_target_origin,
+            persist_report=True,
+        )
+    except FileNotFoundError:
+        raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+    except (BadRequestError, EntityNotFoundError):
+        raise
+    except Exception as exc:
+        logger.error("Regression test synthesis failed for %s: %s", workflow_id, exc)
+        raise BadRequestError(f"Regression test synthesis failed: {exc}") from exc
+
+    return APIResponse[SynthesisReport](
+        status="success",
+        message=(
+            f"Regression test synthesis completed: generated {len(report.test_case.steps)} steps and "
+            f"{len(report.test_case.assertions)} assertions (Quality: {report.quality_metrics.overall_quality})."
+        ),
+        data=report,
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/{workflow_id}/syntheses",
+    response_model=APIResponse[List[Dict[str, Any]]],
+    status_code=status.HTTP_200_OK,
+    summary="List Workflow Regression Test Syntheses",
+    description="Returns metadata summaries of all prior synthesized regression tests for a specific workflow.",
+)
+async def list_workflow_syntheses(
+    request: Request,
+    workflow_id: str,
+) -> APIResponse[List[Dict[str, Any]]]:
+    """List prior synthesis reports for a workflow."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
+
+    if not store.exists(workflow_id):
+        raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+
+    syntheses = store.list_synthesis_reports(workflow_id=workflow_id)
+    return APIResponse[List[Dict[str, Any]]](
+        status="success",
+        message=f"Retrieved {len(syntheses)} synthesis report(s) for workflow '{workflow_id}'.",
+        data=syntheses,
+        correlation_id=cid,
+    )
+
 
 
