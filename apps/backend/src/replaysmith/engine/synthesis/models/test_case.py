@@ -12,6 +12,8 @@ from replaysmith.engine.synthesis.models.test_step import SynthesizedTestStep
 class SynthesizedTestCase(BaseModel):
     """Complete specification of a synthesized regression test case."""
 
+    __test__ = False
+
     test_id: str = Field(
         default_factory=lambda: f"test-{uuid.uuid4().hex[:10]}",
         description="Unique test case identifier.",
