@@ -73,3 +73,4 @@ class TriggerIsolationExperimentRunner:
 
         experiment.result = result
         return experiment
+

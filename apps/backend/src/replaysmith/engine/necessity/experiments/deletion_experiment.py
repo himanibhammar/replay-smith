@@ -66,3 +66,4 @@ class DeletionExperimentRunner:
 
         experiment.result = result
         return experiment
+

@@ -49,6 +49,10 @@ class WorkflowNecessityAnalyzeRequest(BaseModel):
         ge=5.0,
         description="Per-experiment execution timeout in seconds.",
     )
+    secret_bindings: Dict[str, str] = Field(
+        default_factory=dict,
+        description="Secret credential bindings (e.g. passwords).",
+    )
     custom_state_injections: Dict[str, Dict[str, Any]] = Field(
         default_factory=dict,
         description="Custom state injection mappings keyed by interaction ID.",

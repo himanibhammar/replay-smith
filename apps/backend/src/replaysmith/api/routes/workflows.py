@@ -693,6 +693,7 @@ async def analyze_workflow_necessity(
         enable_symptom_isolation=payload.enable_symptom_isolation,
         max_experiments_per_interaction=payload.max_experiments_per_interaction,
         execution_timeout_seconds=payload.execution_timeout_seconds,
+        secret_bindings=payload.secret_bindings,
         custom_state_injections=payload.custom_state_injections,
         custom_input_mutations=payload.custom_input_mutations,
     )

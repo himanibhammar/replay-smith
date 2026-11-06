@@ -126,3 +126,4 @@ def test_necessity_map_report_model():
     assert report.role_distribution["TRIGGER"] == 1
     assert len(report.classifications) == 2
     assert report.configuration.enable_deletion is True
+

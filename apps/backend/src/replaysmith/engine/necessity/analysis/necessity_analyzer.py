@@ -196,3 +196,4 @@ class NecessityAnalyzer:
             narrative_parts.append(f"{len(noise)} interaction(s) were demonstrated to be NOISE.")
 
         return " ".join(narrative_parts)
+

@@ -43,6 +43,10 @@ class NecessityAnalysisConfiguration(BaseModel):
         ge=5.0,
         description="Per-experiment timeout limit in seconds.",
     )
+    secret_bindings: Dict[str, str] = Field(
+        default_factory=dict,
+        description="Secret credential bindings mapping placeholder names to concrete values.",
+    )
     custom_state_injections: Dict[str, Dict[str, Any]] = Field(
         default_factory=dict,
         description="Optional custom state injection mappings keyed by interaction ID.",

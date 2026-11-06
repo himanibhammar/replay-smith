@@ -126,3 +126,4 @@ async def test_necessity_api_lifecycle(api_client_with_store: AsyncClient):
     # 8. Test 404 for unknown report
     not_found_resp = await api_client_with_store.get("/api/v1/necessity/nec-nonexistent")
     assert not_found_resp.status_code == 404
+

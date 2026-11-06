@@ -6,7 +6,8 @@ import sys
 from typing import AsyncGenerator
 
 # Ensure demo-shop src is discoverable for integration benchmarks
-_demo_shop_src = Path(__file__).resolve().parent.parent.parent / "demo-shop" / "src"
+_repo_root = Path(__file__).resolve().parent.parent.parent.parent
+_demo_shop_src = _repo_root / "demo-shop" / "src"
 if _demo_shop_src.exists() and str(_demo_shop_src) not in sys.path:
     sys.path.insert(0, str(_demo_shop_src))
 

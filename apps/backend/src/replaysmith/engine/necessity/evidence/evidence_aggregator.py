@@ -88,3 +88,4 @@ class EvidenceAggregator:
             has_conflict=bool(conflicts),
             conflict_details=conflicts,
         )
+

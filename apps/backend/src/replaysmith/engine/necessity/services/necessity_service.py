@@ -84,6 +84,7 @@ class NecessityService:
             target_failure_hash=target_failure_hash,
             authorized_target_origin=authorized_target_origin,
             candidate_timeout_seconds=cfg.execution_timeout_seconds,
+            secret_bindings=cfg.secret_bindings,
         )
 
         oracle = CandidateExecutionOracle(

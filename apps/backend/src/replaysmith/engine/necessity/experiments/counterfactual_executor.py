@@ -125,6 +125,14 @@ class CounterfactualExecutor:
 
         try:
             evaluation = await oracle.evaluate_candidate(candidate)
+            sig = evaluation.failure_signature
+            logger.debug(
+                "Experiment %s: outcome=%s, matches=%s, observed_hash=%s",
+                experiment.experiment_id,
+                evaluation.outcome,
+                evaluation.matches_target_failure,
+                evaluation.observed_failure_hash,
+            )
             duration_ms = (time.perf_counter() - start_time) * 1000.0
 
             validity = ExperimentValidity.VALID
@@ -248,3 +256,4 @@ class CounterfactualExecutor:
                     inter.request.headers.append(HeaderItem(name=h_name, value=h_val))
 
         return cloned
+

@@ -71,6 +71,8 @@ class ReplayOrchestrator:
                 ready = await env.wait_ready(timeout_seconds=config.request_timeout_seconds)
                 if not ready:
                     raise RuntimeError(f"Target environment at '{config.authorized_target_origin}' failed readiness.")
+            elif hasattr(env, "get_transport") and env.get_transport() is None and hasattr(env, "start"):
+                await env.start(bug_mode=bug_mode)
 
             # Check if environment adapter provides custom ASGI transport (e.g. InProcess)
             custom_transport = getattr(env, "get_transport", lambda: None)()

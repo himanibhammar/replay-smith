@@ -229,3 +229,4 @@ class RoleClassifier:
         if status != ClassificationStatus.CONFIRMED:
             questions.append("Additional counterfactual discriminator experiments recommended to achieve CONFIRMED status.")
         return questions
+
