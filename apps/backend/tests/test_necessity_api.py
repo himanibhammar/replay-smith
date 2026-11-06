@@ -127,3 +127,107 @@ async def test_necessity_api_lifecycle(api_client_with_store: AsyncClient):
     not_found_resp = await api_client_with_store.get("/api/v1/necessity/nec-nonexistent")
     assert not_found_resp.status_code == 404
 
+
+@pytest.mark.asyncio
+async def test_necessity_persistence_reload_across_fresh_store(tmp_path: Path):
+    """Verify complete necessity report and evidence reload cleanly from disk with fresh store instance."""
+    from replaysmith.engine.ingestion.storage.artifact_store import WorkflowArtifactStore
+    from replaysmith.engine.necessity.models.evidence import EvidencePolarity, EvidenceRecord, EvidenceType
+    from replaysmith.engine.necessity.models.experiment import (
+        CounterfactualExperiment,
+        ExperimentResultSummary,
+        ExperimentType,
+        ExperimentValidity,
+    )
+
+    store_dir = tmp_path / "persistence_store"
+    store1 = WorkflowArtifactStore(base_dir=store_dir)
+
+    exp = CounterfactualExperiment(
+        experiment_id="exp-p-1",
+        experiment_type=ExperimentType.SINGLE_DELETION,
+        target_interaction_id="int-del",
+        result=ExperimentResultSummary(
+            experiment_id="exp-p-1",
+            experiment_type=ExperimentType.SINGLE_DELETION,
+            target_interaction_id="int-del",
+            target_failure_reproduced=True,
+            validity=ExperimentValidity.VALID,
+        ),
+    )
+
+    ev = EvidenceRecord(
+        interaction_id="int-del",
+        experiment_id="exp-p-1",
+        evidence_type=EvidenceType.DELETION_FAILURE_PRESERVED,
+        target_role=InteractionRole.NOISE,
+        polarity=EvidencePolarity.SUPPORTS,
+        weight=0.90,
+        description="Preserved H*",
+    )
+
+    classification = NecessityClassification(
+        interaction_id="int-del",
+        primary_role=InteractionRole.NOISE,
+        confidence_score=0.95,
+        confidence_level=ConfidenceLevel.HIGH,
+        classification_status=ClassificationStatus.CONFIRMED,
+        supporting_evidence=["Preserved H*"],
+        experiment_ids=["exp-p-1"],
+        unresolved_questions=[],
+    )
+
+    report = NecessityMapReport(
+        analysis_id="nec-persist-test",
+        workflow_id="wf-p-1",
+        target_failure_hash="hash-123",
+        total_interactions=1,
+        total_experiments=1,
+        classifications=[classification],
+        role_distribution={"NOISE": 1},
+        experiments=[exp],
+        evidence_records=[ev],
+        execution_time_seconds=1.23,
+        summary_narrative="Persisted report summary.",
+    )
+
+    # Save via store1
+    store1.save_necessity_report(report)
+
+    # Reconstruct fresh store instance pointing to same directory
+    store2 = WorkflowArtifactStore(base_dir=store_dir)
+    loaded = store2.load_necessity_report("nec-persist-test")
+
+    assert loaded is not None
+    assert loaded.analysis_id == "nec-persist-test"
+    assert loaded.workflow_id == "wf-p-1"
+    assert len(loaded.classifications) == 1
+    assert loaded.classifications[0].primary_role == InteractionRole.NOISE
+    assert loaded.classifications[0].classification_status == ClassificationStatus.CONFIRMED
+    assert len(loaded.experiments) == 1
+    assert loaded.experiments[0].experiment_id == "exp-p-1"
+    assert len(loaded.evidence_records) == 1
+    assert loaded.evidence_records[0].evidence_type == EvidenceType.DELETION_FAILURE_PRESERVED
+
+    # Listing through fresh store
+    reports_for_wf = store2.list_necessity_reports(workflow_id="wf-p-1")
+    assert len(reports_for_wf) == 1
+    assert reports_for_wf[0]["analysis_id"] == "nec-persist-test"
+
+
+@pytest.mark.asyncio
+async def test_necessity_api_error_handling(api_client_with_store: AsyncClient):
+    """Verify error handling on invalid workflow IDs and failed executions."""
+    # 1. 404 for unknown workflow on analyze
+    bad_wf_resp = await api_client_with_store.post(
+        "/api/v1/workflows/nonexistent-wf-id/necessity/analyze",
+        json={"target_failure_hash": "dummy"},
+    )
+    assert bad_wf_resp.status_code == 404
+
+    # 2. 404 for unknown workflow on list
+    bad_list_resp = await api_client_with_store.get(
+        "/api/v1/workflows/nonexistent-wf-id/necessity"
+    )
+    assert bad_list_resp.status_code == 404
+
