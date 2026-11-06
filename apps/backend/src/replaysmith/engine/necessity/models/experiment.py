@@ -96,6 +96,10 @@ class CounterfactualExperiment(BaseModel):
         default=None,
         description="Observed outcome of the experiment.",
     )
+    metadata: Dict[str, Any] = Field(
+        default_factory=dict,
+        description="Technical context, flags, or configuration details.",
+    )
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         description="Timestamp of experiment creation.",
