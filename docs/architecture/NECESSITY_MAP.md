@@ -35,11 +35,15 @@ Given a failing HTTP workflow $W = \langle i_0, i_1, \dots, i_{n-1} \rangle$ rep
 
 | Role | Formal Definition | Empirical Proof Criteria |
 | :--- | :--- | :--- |
-| `TRIGGER` | The interaction that directly introduces, activates, or triggers the faulty logic. | Mutating target input parameters while retaining all prerequisite state prevents the defect ($H^* \to \text{Success}$ or different outcome), while reintroducing original inputs restores $H^*$. |
-| `SETUP` | An interaction that establishes necessary application state, entities, or session credentials. | Deleting the request breaks the workflow, but direct state injection (e.g. injecting auth tokens or pre-seeding database records) restores $H^*$ without executing the HTTP interaction. |
+| `TRIGGER` | The interaction that directly introduces or supplies the parameter activating the faulty logic. | Mutating target input parameters while retaining all prerequisite state prevents the defect ($H^* \to \text{Success}$ or different outcome), while reintroducing original inputs restores $H^*$. Alternative input must be valid and applicable. |
+| `SETUP` | An interaction that establishes necessary application state, entities, or session credentials. | Deleting the request breaks the workflow. Direct state injection (e.g. injecting auth tokens or pre-seeding database records) restoring $H^*$ yields `CONFIRMED` status; failure-path necessity without direct state injection yields `PROVISIONAL` status (confidence $\le 0.65$). |
 | `NOISE` | An extraneous interaction whose omission has no causal impact on the defect. | Single-interaction deletion preserves the exact failure fingerprint $H^*$, or substitution with a no-op/cached response preserves $H^*$. |
-| `SYMPTOM` | The interaction where the defect is observed or manifested, rather than causally created. | Omitting this terminal step prevents the client-side error observation, but server-side state inspections confirm that faulty state already existed prior to this call. |
-| `UNCLEAR` | An interaction whose causal role cannot be certified from available experiments. | Experimental results contradict one another, state cannot be deterministically reproduced, or dependencies remain ambiguous. |
+| `SYMPTOM` | An interaction that purely observes or surfaces a pre-existing server-side defect. | Omitting this step prevents observing the client-side error, and server-side state verification confirms the fault pre-existed before the request was dispatched (e.g. a read-only query like `GET /order/{id}`). |
+| `UNCLEAR` | An interaction whose causal role exhibits epistemic ambiguity, contradiction, or incomplete evidence. | Experimental results contradict one another, an interaction couples defect calculation with symptom observation (e.g. `POST /checkout`), state injection was unverified, or baseline reproduction failed. |
+
+> [!IMPORTANT]
+> **Defect Execution Site vs. Pure Observation Point**:
+> When a failure occurs during a transactional or state-modifying request (e.g., `POST /checkout`), that interaction is the **defect execution site** where internal business calculations are performed and ledger constraints are checked. It is not merely a passive `SYMPTOM` probe. Because HTTP interfaces cannot decouple executing the calculation from receiving the error response, the interaction exhibits causal ambiguity and is classified as `UNCLEAR` (with secondary role `SYMPTOM` and status `INCONCLUSIVE`). Honest epistemic uncertainty is a core scientific property of Necessity Map.
 
 ---
 
@@ -67,8 +71,10 @@ flowchart TD
     
     M --> N{"Mutation Prevents H*?"}
     N -- Yes --> O["Confirmed TRIGGER (Input-Sensitive)"]
-    N -- No --> P["Phase 5: Symptom Isolation at Terminal Site"]
-    P --> Q["Confirmed SYMPTOM"]
+    N -- No --> P["Phase 5: Symptom Evaluation at Terminal Site"]
+    P --> Q{"Terminal Request Type?"}
+    Q -- "Pure Query (GET/HEAD)" --> R["Confirmed SYMPTOM (Passive Observation)"]
+    Q -- "Transactional (POST/PUT)" --> S["UNCLEAR (Defect Execution Site Ambiguity)"]
 ```
 
 ### 3.1 Intervention Types
@@ -174,3 +180,4 @@ Retrieves a formatted structured summary of interaction role classifications, ro
 
 ### 6.4 `GET /api/v1/workflows/{workflow_id}/necessity`
 Lists summary descriptors for all prior necessity analyses performed on the specified workflow.
+
