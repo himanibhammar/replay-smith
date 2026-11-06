@@ -134,7 +134,7 @@ def test_oracle_selector():
 
     assert any(a.provenance == AssertionProvenance.USER_SPECIFIED for a in assertions)
     assert any(a.assertion_type == AssertionType.HTTP_STATUS and a.expected_value == 201 for a in assertions)
-    assert any("data.get('discount_amount', 0) <= data.get('subtotal', 0)" in a.expression for a in assertions)
+    assert any("float(data.get('discount_amount', 0)) <= float(data.get('subtotal', 0))" in a.expression for a in assertions)
 
 
 def test_assertion_planner_plan_test_case():
