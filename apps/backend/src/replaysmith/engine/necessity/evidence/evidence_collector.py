@@ -232,6 +232,27 @@ class EvidenceCollector:
     ) -> List[EvidenceRecord]:
         records: List[EvidenceRecord] = []
         if not reproduced:
+            status_code = experiment.result.status_code_observed if experiment.result else None
+            # If the candidate workflow failed with a client error (e.g. 400 Bad Request on invalid coupon),
+            # this does not isolate the trigger parameter because the request itself was rejected.
+            if status_code and 400 <= status_code < 500:
+                records.append(
+                    EvidenceRecord(
+                        interaction_id=target_id,
+                        experiment_id=exp_id,
+                        evidence_type=EvidenceType.INPUT_MUTATION_PRESERVES_FAILURE,
+                        target_role=InteractionRole.TRIGGER,
+                        polarity=EvidencePolarity.CONTRADICTS,
+                        weight=0.75,
+                        description=(
+                            f"Alternative input mutation on {target_id} caused client error ({status_code}); "
+                            f"invalid alternative input does not establish trigger isolation."
+                        ),
+                        observed_details={"status_code": status_code, "mutations": experiment.mutations},
+                    )
+                )
+                return records
+
             records.append(
                 EvidenceRecord(
                     interaction_id=target_id,
@@ -285,23 +306,45 @@ class EvidenceCollector:
         experiment: CounterfactualExperiment,
     ) -> List[EvidenceRecord]:
         records: List[EvidenceRecord] = []
+        is_pure_query = bool(experiment.metadata.get("is_pure_query", False)) if experiment.metadata else False
+        http_method = experiment.metadata.get("http_method") if experiment.metadata else None
+
         # In symptom experiments, we test if the defect is observed or if server fault state pre-exists.
         if reproduced:
-            records.append(
-                EvidenceRecord(
-                    interaction_id=target_id,
-                    experiment_id=exp_id,
-                    evidence_type=EvidenceType.SYMPTOM_ISOLATION_FAILURE_OBSERVED,
-                    target_role=InteractionRole.SYMPTOM,
-                    polarity=EvidencePolarity.SUPPORTS,
-                    weight=0.90,
-                    description=(
-                        f"Target interaction {target_id} surfaces or records the failure, and "
-                        f"underlying faulty state was established prior to or at this interaction."
-                    ),
-                    observed_details={"mutations": experiment.mutations},
+            if is_pure_query:
+                records.append(
+                    EvidenceRecord(
+                        interaction_id=target_id,
+                        experiment_id=exp_id,
+                        evidence_type=EvidenceType.SYMPTOM_ISOLATION_FAILURE_OBSERVED,
+                        target_role=InteractionRole.SYMPTOM,
+                        polarity=EvidencePolarity.SUPPORTS,
+                        weight=0.90,
+                        description=(
+                            f"Target interaction {target_id} ({http_method or 'GET'}) is a pure observation query "
+                            f"surfacing the pre-existing server failure."
+                        ),
+                        observed_details={"mutations": experiment.mutations, "is_pure_query": True},
+                    )
                 )
-            )
+            else:
+                # Transactional / mutating interaction: defect execution site coupled with observation
+                records.append(
+                    EvidenceRecord(
+                        interaction_id=target_id,
+                        experiment_id=exp_id,
+                        evidence_type=EvidenceType.SYMPTOM_ISOLATION_FAILURE_OBSERVED,
+                        target_role=InteractionRole.SYMPTOM,
+                        polarity=EvidencePolarity.SUPPORTS,
+                        weight=0.50,
+                        description=(
+                            f"Target interaction {target_id} ({http_method or 'POST'}) manifests failure H*, but performs "
+                            f"internal calculations (defect execution site), exhibiting execution-observation coupling."
+                        ),
+                        observed_details={"mutations": experiment.mutations, "is_pure_query": False},
+                    )
+                )
+
             records.append(
                 EvidenceRecord(
                     interaction_id=target_id,

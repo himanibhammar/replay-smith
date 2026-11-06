@@ -29,6 +29,7 @@ class SymptomExperimentRunner:
         target_failure_hash: str,
         timeout_seconds: float = 60.0,
         authorized_target_origin: str = "http://localhost:8000",
+        http_method: Optional[str] = None,
     ) -> CounterfactualExperiment:
         """Execute symptom identification experiment evaluating observation role.
 
@@ -40,19 +41,28 @@ class SymptomExperimentRunner:
             target_failure_hash: Target failure fingerprint H*.
             timeout_seconds: Per-run timeout limit.
             authorized_target_origin: Base URL of target application.
+            http_method: Optional HTTP method (GET, POST, etc.) of target interaction.
 
         Returns:
             Completed CounterfactualExperiment with result summary.
         """
         exp_id = f"exp-sym-{uuid.uuid4().hex[:8]}"
 
+        is_pure_query = (http_method or "GET").upper() in ("GET", "HEAD")
+        desc = (
+            f"Symptom identification for pure observation query {target_interaction_id}"
+            if is_pure_query
+            else f"Defect execution & symptom manifestation analysis for transactional {target_interaction_id} ({http_method or 'POST'})"
+        )
+
         experiment = CounterfactualExperiment(
             experiment_id=exp_id,
             experiment_type=ExperimentType.SYMPTOM_IDENTIFICATION,
             target_interaction_id=target_interaction_id,
             target_interaction_index=target_interaction_index,
-            description=f"Symptom identification for terminal observation {target_interaction_id}",
+            description=desc,
             retained_interaction_ids=list(active_interaction_ids),
+            metadata={"http_method": http_method, "is_pure_query": is_pure_query},
         )
 
         result = await self.executor.execute_experiment(

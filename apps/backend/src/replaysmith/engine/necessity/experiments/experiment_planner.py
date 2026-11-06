@@ -159,6 +159,8 @@ class ExperimentPlanner:
         if self.config.enable_symptom_isolation and candidate_necessary_ids:
             # The terminal interaction in the necessary sequence is the prime symptom candidate
             terminal_id = candidate_necessary_ids[-1]
+            terminal_meta = interactions_by_id.get(terminal_id)
+            terminal_method = terminal_meta.request.method if terminal_meta else None
             sym_exp = await self.symptom_runner.run_symptom_isolation(
                 target_interaction_id=terminal_id,
                 target_interaction_index=active_ids.index(terminal_id) if terminal_id in active_ids else None,
@@ -167,6 +169,7 @@ class ExperimentPlanner:
                 target_failure_hash=target_failure_hash,
                 timeout_seconds=self.config.execution_timeout_seconds,
                 authorized_target_origin=authorized_target_origin,
+                http_method=terminal_method,
             )
             all_experiments.append(sym_exp)
 

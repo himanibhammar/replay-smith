@@ -70,7 +70,11 @@ class RoleClassifier:
         evidence_types = {r.evidence_type for r in aggregated.all_evidence}
 
         # Determine primary role
-        primary_role, secondary_roles = self._determine_roles(aggregated, evidence_types)
+        primary_role, secondary_roles = self._determine_roles(
+            aggregated=aggregated,
+            evidence_types=evidence_types,
+            http_method=http_method,
+        )
 
         # Calculate confidence
         confidence_score = self.confidence_scorer.calculate_confidence(primary_role, aggregated)
@@ -100,6 +104,7 @@ class RoleClassifier:
             primary_role=primary_role,
             evidence_types=evidence_types,
             status=status,
+            http_method=http_method,
         )
 
         return NecessityClassification(
@@ -123,6 +128,7 @@ class RoleClassifier:
         self,
         aggregated: AggregatedInteractionEvidence,
         evidence_types: set,
+        http_method: Optional[str] = None,
     ) -> tuple[InteractionRole, List[InteractionRole]]:
         """Determine primary role and secondary roles based on evidence hierarchy."""
         # 1. Gold standard for NOISE: deletion preserves target failure H*
@@ -140,8 +146,13 @@ class RoleClassifier:
         if EvidenceType.INPUT_MUTATION_PREVENTS_FAILURE in evidence_types:
             return InteractionRole.TRIGGER, []
 
-        # 4. Gold standard for SYMPTOM: failure observed at endpoint, but underlying state pre-exists
+        # 4. Evaluation for SYMPTOM: failure observed at endpoint
         if EvidenceType.SYMPTOM_ISOLATION_FAILURE_OBSERVED in evidence_types:
+            # If the interaction is a mutating/transactional HTTP request (POST, PUT, PATCH, DELETE),
+            # it executes internal business transactions/calculations (defect execution site) rather
+            # than serving purely as a passive observation point. This produces epistemic ambiguity.
+            if http_method and http_method.upper() in ("POST", "PUT", "PATCH", "DELETE"):
+                return InteractionRole.UNCLEAR, [InteractionRole.SYMPTOM]
             return InteractionRole.SYMPTOM, []
 
         # 5. Fallback based on net scores
@@ -213,6 +224,15 @@ class RoleClassifier:
                 f"Interaction {req_desc} is classified as SYMPTOM. It serves as the terminal observation "
                 f"site where the unhandled exception or status code 500 is surfaced to the client."
             )
+        elif primary_role == InteractionRole.UNCLEAR:
+            if EvidenceType.SYMPTOM_ISOLATION_FAILURE_OBSERVED in evidence_types:
+                return (
+                    f"Interaction {req_desc} is the terminal interaction where failure manifests. "
+                    f"However, because it is an active transactional request ({http_method or 'POST'}) executing internal "
+                    f"business logic and calculations (defect execution site), it cannot be confirmed purely as a SYMPTOM. "
+                    f"Its causal role exhibits epistemic ambiguity between defect execution and symptom manifestation."
+                )
+            return f"Interaction {req_desc} could not be conclusively classified from available experiments."
         return f"Interaction {req_desc} could not be conclusively classified from available experiments."
 
     def _build_unresolved_questions(
@@ -220,12 +240,18 @@ class RoleClassifier:
         primary_role: InteractionRole,
         evidence_types: set,
         status: ClassificationStatus,
+        http_method: Optional[str] = None,
     ) -> List[str]:
         questions: List[str] = []
         if primary_role == InteractionRole.SETUP and EvidenceType.STATE_INJECTION_RESTORES_FAILURE not in evidence_types:
             questions.append("Direct state injection has not yet been verified for this interaction.")
         if primary_role == InteractionRole.TRIGGER and EvidenceType.INPUT_MUTATION_PREVENTS_FAILURE not in evidence_types:
             questions.append("Input mutation space has not been fully explored to isolate specific trigger parameters.")
+        if EvidenceType.SYMPTOM_ISOLATION_FAILURE_OBSERVED in evidence_types and http_method and http_method.upper() in ("POST", "PUT", "PATCH", "DELETE"):
+            questions.append(
+                "Interaction performs internal business calculations (defect execution site) rather than merely "
+                "observing pre-existing corrupt state; cannot be decoupled at the HTTP interface."
+            )
         if status != ClassificationStatus.CONFIRMED:
             questions.append("Additional counterfactual discriminator experiments recommended to achieve CONFIRMED status.")
         return questions

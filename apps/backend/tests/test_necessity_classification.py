@@ -271,3 +271,67 @@ def test_role_classifier_classification():
     assert res_noise.primary_role == InteractionRole.NOISE
     assert res_noise.confidence_level == ConfidenceLevel.HIGH
     assert res_noise.classification_status == ClassificationStatus.CONFIRMED
+
+    # 4. Pure query observation SYMPTOM (e.g. GET query)
+    symptom_records_pure = [
+        EvidenceRecord(
+            interaction_id="int-8",
+            experiment_id="exp-del-8",
+            evidence_type=EvidenceType.DELETION_FAILURE_LOST,
+            target_role=InteractionRole.SYMPTOM,
+            polarity=EvidencePolarity.SUPPORTS,
+            weight=0.5,
+            description="Deletion breaks failure observation.",
+        ),
+        EvidenceRecord(
+            interaction_id="int-8",
+            experiment_id="exp-sym-8",
+            evidence_type=EvidenceType.SYMPTOM_ISOLATION_FAILURE_OBSERVED,
+            target_role=InteractionRole.SYMPTOM,
+            polarity=EvidencePolarity.SUPPORTS,
+            weight=0.9,
+            description="Pure query surfaces pre-existing failure.",
+        ),
+    ]
+    agg_sym_pure = aggregator.aggregate(symptom_records_pure)["int-8"]
+    val_sym_pure = validator.validate_interaction_evidence(agg_sym_pure)
+    res_sym_pure = classifier.classify(
+        interaction_id="int-8",
+        interaction_index=8,
+        http_method="GET",
+        endpoint="/api/orders/invoice",
+        aggregated=agg_sym_pure,
+        validation=val_sym_pure,
+    )
+    assert res_sym_pure.primary_role == InteractionRole.SYMPTOM
+    assert res_sym_pure.confidence_level == ConfidenceLevel.HIGH
+    assert res_sym_pure.classification_status == ClassificationStatus.CONFIRMED
+
+    # 5. Transactional execution-site ambiguity (e.g. POST checkout)
+    symptom_records_tx = [
+        EvidenceRecord(
+            interaction_id="int-8",
+            experiment_id="exp-sym-8",
+            evidence_type=EvidenceType.SYMPTOM_ISOLATION_FAILURE_OBSERVED,
+            target_role=InteractionRole.SYMPTOM,
+            polarity=EvidencePolarity.SUPPORTS,
+            weight=0.5,
+            description="Transactional endpoint executes defect calculation and surfaces 500.",
+        ),
+    ]
+    agg_sym_tx = aggregator.aggregate(symptom_records_tx)["int-8"]
+    val_sym_tx = validator.validate_interaction_evidence(agg_sym_tx)
+    res_sym_tx = classifier.classify(
+        interaction_id="int-8",
+        interaction_index=8,
+        http_method="POST",
+        endpoint="/api/checkout",
+        aggregated=agg_sym_tx,
+        validation=val_sym_tx,
+    )
+    assert res_sym_tx.primary_role == InteractionRole.UNCLEAR
+    assert InteractionRole.SYMPTOM in res_sym_tx.secondary_roles
+    assert res_sym_tx.confidence_level == ConfidenceLevel.LOW
+    assert res_sym_tx.classification_status == ClassificationStatus.INCONCLUSIVE
+    assert len(res_sym_tx.unresolved_questions) > 0
+    assert any("defect execution site" in q for q in res_sym_tx.unresolved_questions)

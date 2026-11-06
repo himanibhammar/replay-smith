@@ -176,11 +176,13 @@ class NecessityAnalyzer:
         setups = [c for c in classifications if c.primary_role == InteractionRole.SETUP]
         noise = [c for c in classifications if c.primary_role == InteractionRole.NOISE]
         symptoms = [c for c in classifications if c.primary_role == InteractionRole.SYMPTOM]
+        unclear = [c for c in classifications if c.primary_role == InteractionRole.UNCLEAR]
 
         narrative_parts = [
             f"Necessity analysis for workflow '{workflow_id}' under failure fingerprint {target_failure_hash[:12]}... "
             f"identified {role_counts.get('TRIGGER', 0)} TRIGGER(s), {role_counts.get('SETUP', 0)} SETUP interaction(s), "
-            f"{role_counts.get('NOISE', 0)} NOISE interaction(s), and {role_counts.get('SYMPTOM', 0)} SYMPTOM(s)."
+            f"{role_counts.get('NOISE', 0)} NOISE interaction(s), {role_counts.get('SYMPTOM', 0)} SYMPTOM(s), "
+            f"and {role_counts.get('UNCLEAR', 0)} UNCLEAR interaction(s)."
         ]
 
         if triggers:
@@ -192,6 +194,9 @@ class NecessityAnalyzer:
         if symptoms:
             sym_desc = ", ".join(f"{s.http_method or ''} {s.endpoint or s.interaction_id}" for s in symptoms)
             narrative_parts.append(f"Defect manifests at SYMPTOM site: {sym_desc}.")
+        if unclear:
+            u_desc = ", ".join(f"{u.http_method or ''} {u.endpoint or u.interaction_id}" for u in unclear)
+            narrative_parts.append(f"Epistemic causal ambiguity (UNCLEAR) observed on: {u_desc}.")
         if noise:
             narrative_parts.append(f"{len(noise)} interaction(s) were demonstrated to be NOISE.")
 

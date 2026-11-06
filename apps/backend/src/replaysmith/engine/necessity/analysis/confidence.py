@@ -40,6 +40,9 @@ class ConfidenceScorer:
             Float score between 0.0 and 1.0.
         """
         if primary_role == InteractionRole.UNCLEAR or not aggregated.all_evidence:
+            evidence_types: Set[EvidenceType] = {r.evidence_type for r in aggregated.all_evidence}
+            if EvidenceType.SYMPTOM_ISOLATION_FAILURE_OBSERVED in evidence_types:
+                return 0.40  # Epistemic ambiguity between defect execution site and observation point
             return 0.10
 
         # Collect distinct evidence types present
