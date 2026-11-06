@@ -209,6 +209,19 @@ uvicorn replaysmith.main:app --host 0.0.0.0 --port 8000 --reload
 pytest -v
 ```
 
+### 9.4 ReplayDD Workflow Minimization
+ReplayDD minimizes failing API workflows down to minimal reproduction traces preserving identical failure fingerprints.
+
+- **Algorithm Architecture:** [`docs/architecture/REPLAYDD_ALGORITHM.md`](docs/architecture/REPLAYDD_ALGORITHM.md)
+- **Empirical Evaluation Benchmark:** [`docs/research/REPLAYDD_EVALUATION.md`](docs/research/REPLAYDD_EVALUATION.md)
+
+Endpoints:
+- `POST /api/v1/workflows/{id}/minimize` — Launch ReplayDD or baseline ddmin minimization.
+- `GET /api/v1/minimizations/{id}` — Retrieve minimization status, audit steps, and report.
+- `GET /api/v1/minimizations/{id}/workflow` — Retrieve minimal runnable workflow template artifact.
+- `GET /api/v1/workflows/{id}/minimizations` — List prior minimization runs for a workflow.
+
+
 ---
 
 ## 10. Reference Application & Benchmark Suite (`demo-shop`)

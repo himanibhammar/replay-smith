@@ -47,14 +47,24 @@ apps/backend/
 │       │   │   ├── correlation/  # Temporal matching, multi-producer ambiguity, confidence scoring
 │       │   │   ├── rebinding/    # PlaceholderManager, TemplateEngine, ReferenceResolver
 │       │   │   └── analysis/     # WorkflowValueAnalyzer central orchestration service
-│       │   └── replay/           # Deterministic baseline replay & failure reproduction
-│       │       ├── models/       # ReplayConfiguration, Execution, InteractionResult, Report
-│       │       ├── security/     # TargetRegistry, NetworkGuard, RedirectValidator
-│       │       ├── environment/  # TargetEnvironment, DockerAdapter, LocalAdapter
-│       │       ├── state/        # StateManager, ResetStrategy
-│       │       ├── executor/     # WorkflowExecutor, RequestExecutor, ResponseCapture, SecretProvider
-│       │       ├── detection/    # FailureDetector, FailureFingerprintEngine, ReproductionVerifier
-│       │       └── analysis/     # ReplayOrchestrator master execution service
+│       │   ├── replay/           # Deterministic baseline replay & failure reproduction
+│       │   │   ├── models/       # ReplayConfiguration, Execution, InteractionResult, Report
+│       │   │   ├── security/     # TargetRegistry, NetworkGuard, RedirectValidator
+│       │   │   ├── environment/  # TargetEnvironment, DockerAdapter, LocalAdapter
+│       │   │   ├── state/        # StateManager, ResetStrategy
+│       │   │   ├── executor/     # WorkflowExecutor, RequestExecutor, ResponseCapture, SecretProvider
+│       │   │   ├── detection/    # FailureDetector, FailureFingerprintEngine, ReproductionVerifier
+│       │   │   └── analysis/     # ReplayOrchestrator master execution service
+│       │   └── minimization/     # ReplayDD: state-aware & dependency-aware workflow minimization
+│       │       ├── models/       # MinimizationConfiguration, CandidateWorkflow, Report, Step
+│       │       ├── construction/ # CandidateBuilder (sequence order & provenance preservation)
+│       │       ├── oracle/       # CandidateExecutionOracle, SlippageDetector, InvalidMemory
+│       │       ├── dependency/   # DependencyGrouper (transitive closures, atomic grouping)
+│       │       ├── validation/   # CandidateValidator (pre-execution reachability & closures)
+│       │       ├── ranking/      # CandidateRanker (noise probability heuristics)
+│       │       ├── algorithm/    # ReplayDDEngine, DDMinEngine, MinimalityVerifier
+│       │       ├── execution/    # BudgetManager, EvaluationCache
+│       │       └── services/     # MinimizationService master orchestration service
 │       └── schemas/
 │           ├── __init__.py
 │           ├── common.py         # Standardized API response envelopes
@@ -83,7 +93,12 @@ apps/backend/
 │   ├── test_replay_executor.py            # Dynamic request executor and secret injection
 │   ├── test_replay_detection.py           # Failure categorization and stable fingerprinting
 │   ├── test_replay_demoshop_e2e.py        # Real DemoShop reproduction and reset verification
-│   └── test_replay_api.py                 # FastAPI replay and reproduction endpoints tests
+│   ├── test_replay_api.py                 # FastAPI replay and reproduction endpoints tests
+│   ├── test_minimization_models.py        # ReplayDD domain models and candidate builder tests
+│   ├── test_minimization_components.py    # Validator, grouper, ranker, slippage, budget tests
+│   ├── test_minimization_algorithms.py    # ReplayDD, ddmin, and 1-minimality verifier tests
+│   ├── test_minimization_api.py           # REST API minimization endpoints integration tests
+│   └── test_replaydd_demoshop_benchmark.py# Real DemoShop BUG-001 empirical benchmark tests
 ├── pyproject.toml                # Project metadata, dependencies, and tool settings
 └── README.md
 ```
