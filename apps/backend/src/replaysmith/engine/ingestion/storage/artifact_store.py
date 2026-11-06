@@ -185,3 +185,90 @@ class WorkflowArtifactStore:
         except Exception as exc:
             logger.warning("Failed loading workflow template for %s: %s", workflow_id, exc)
             return None
+
+    def _resolve_safe_replay_path(self, replay_id: str) -> Path:
+        """Resolve safe filesystem path for replay report within dedicated replays sub-directory."""
+        clean_id = str(replay_id).strip()
+        if not clean_id or not SAFE_WORKFLOW_ID_PATTERN.match(clean_id):
+            raise ValueError(
+                f"Invalid replay ID: '{replay_id}'. Must be alphanumeric with hyphens or underscores."
+            )
+
+        replays_dir = (self.base_dir / "replays").resolve()
+        replays_dir.mkdir(parents=True, exist_ok=True)
+
+        target = (replays_dir / f"{clean_id}.json").resolve()
+        try:
+            target.relative_to(replays_dir)
+        except ValueError:
+            raise ValueError(f"Path traversal detected for replay ID '{replay_id}'.")
+
+        return target
+
+    def save_replay_report(self, report: Any) -> Path:
+        """Persist ReplayReport artifact to disk with atomic write."""
+        target_path = self._resolve_safe_replay_path(report.replay_id)
+        temp_path = target_path.with_suffix(".tmp")
+
+        data = report.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+
+        temp_path.replace(target_path)
+        logger.info("Persisted replay report artifact: %s", target_path)
+        return target_path
+
+    def load_replay_report(self, replay_id: str) -> Optional[Any]:
+        """Read and deserialize ReplayReport artifact if found."""
+        try:
+            target_path = self._resolve_safe_replay_path(replay_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.replay.models.report import ReplayReport
+            return ReplayReport.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading replay report %s: %s", replay_id, exc)
+            return None
+
+    def list_replay_reports(self, workflow_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """List summary descriptors of stored replay reports, optionally filtered by workflow ID."""
+        replays_dir = self.base_dir / "replays"
+        if not replays_dir.exists():
+            return []
+
+        summaries: List[Dict[str, Any]] = []
+        for file_path in replays_dir.glob("*.json"):
+            if file_path.name.endswith(".tmp"):
+                continue
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                r_wf_id = data.get("workflow_id")
+                if workflow_id and r_wf_id != workflow_id:
+                    continue
+
+                execution = data.get("execution", {})
+                observed_failure = data.get("observed_failure")
+                summaries.append({
+                    "replay_id": data.get("replay_id"),
+                    "workflow_id": r_wf_id,
+                    "schema_version": data.get("schema_version"),
+                    "status": execution.get("status"),
+                    "duration_ms": execution.get("duration_ms"),
+                    "interactions_attempted": execution.get("interactions_attempted", 0),
+                    "interactions_successful": execution.get("interactions_successful", 0),
+                    "interactions_failed": execution.get("interactions_failed", 0),
+                    "reproduction_assessment": data.get("reproduction_assessment"),
+                    "failure_category": observed_failure.get("failure_category") if observed_failure else None,
+                    "created_at": data.get("created_at"),
+                })
+            except Exception as exc:
+                logger.warning("Failed reading replay report descriptor %s: %s", file_path, exc)
+
+        return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
