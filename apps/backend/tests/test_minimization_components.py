@@ -347,3 +347,66 @@ def test_budget_manager_and_evaluation_cache():
     miss = cache.get("hash-2")
     assert miss is None
     assert cache.misses == 1
+
+    # Context-scoped cache keys
+    scoped_cache_a = EvaluationCache(enabled=True, context_key="env-target-a")
+    scoped_cache_b = EvaluationCache(enabled=True, context_key="env-target-b")
+    scoped_cache_a.put("same-hash", eval_item)
+    assert scoped_cache_a.get("same-hash") is not None
+    assert scoped_cache_b.get("same-hash") is None
+
+
+def test_dependency_grouper_ignores_unconfirmed_dependencies():
+    """Verify that unconfirmed candidate dependencies are not treated as mandatory blockers."""
+    deps = [
+        ValueDependency(
+            producer_interaction_id="inter-0",
+            consumer_interaction_id="inter-1",
+            producer_sequence_index=0,
+            consumer_sequence_index=1,
+            producer_reference=ValueReference(
+                location_type=ReferenceLocationType.RESPONSE_BODY,
+                interaction_id="inter-0",
+                sequence_index=0,
+                path="#/data/token",
+            ),
+            consumer_reference=ValueReference(
+                location_type=ReferenceLocationType.REQUEST_HEADER,
+                interaction_id="inter-1",
+                sequence_index=1,
+                path="Authorization",
+            ),
+            matching_method="exact",
+            confidence_score=0.99,
+            is_confirmed=True,
+        ),
+        ValueDependency(
+            producer_interaction_id="inter-1",
+            consumer_interaction_id="inter-2",
+            producer_sequence_index=1,
+            consumer_sequence_index=2,
+            producer_reference=ValueReference(
+                location_type=ReferenceLocationType.RESPONSE_BODY,
+                interaction_id="inter-1",
+                sequence_index=1,
+                path="#/data/code",
+            ),
+            consumer_reference=ValueReference(
+                location_type=ReferenceLocationType.REQUEST_BODY,
+                interaction_id="inter-2",
+                sequence_index=2,
+                path="#/code",
+            ),
+            matching_method="inferred",
+            confidence_score=0.5,
+            is_confirmed=False,
+        ),
+    ]
+    graph = WorkflowValueGraph(workflow_id="wf-unconfirmed-test", dependencies=deps)
+    grouper = DependencyGrouper(graph)
+
+    # inter-0 is a confirmed producer of inter-1
+    assert "inter-0" in grouper.get_producers("inter-1")
+
+    # inter-1 is NOT a confirmed producer of inter-2 (is_confirmed=False)
+    assert "inter-1" not in grouper.get_producers("inter-2")

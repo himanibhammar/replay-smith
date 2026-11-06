@@ -25,6 +25,13 @@ class DependencyGrouper:
         if not self.value_graph:
             return
         for dep in self.value_graph.dependencies:
+            # Only confirmed dependencies establish mandatory producer-consumer relationships.
+            # Ambiguous candidates and unconfirmed inferred edges are not hard constraints.
+            if not dep.is_confirmed:
+                continue
+            # Self-dependencies (e.g. login password) do not establish cross-interaction dependencies
+            if dep.producer_interaction_id == dep.consumer_interaction_id:
+                continue
             self.producers_by_consumer[dep.consumer_interaction_id].add(dep.producer_interaction_id)
             self.consumers_by_producer[dep.producer_interaction_id].add(dep.consumer_interaction_id)
 

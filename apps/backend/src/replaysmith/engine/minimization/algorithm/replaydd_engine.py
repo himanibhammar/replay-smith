@@ -61,7 +61,10 @@ class ReplayDDEngine:
             max_evaluations=config.max_evaluations,
             max_duration_seconds=config.max_duration_seconds,
         )
-        self.cache = EvaluationCache(enabled=config.cache_evaluations)
+        self.cache = EvaluationCache(
+            enabled=config.cache_evaluations,
+            context_key=f"{config.target_failure_hash}:{config.authorized_target_origin}",
+        )
         self.slippage_detector = SlippageDetector(
             target_failure_hash=config.target_failure_hash,
             target_interaction_id=config.target_interaction_id,
@@ -419,6 +422,7 @@ class ReplayDDEngine:
             )
             self.steps.extend(verify_steps)
             self.evaluations.extend(verify_evals)
+            self.invalid_candidates_avoided += verifier.invalid_candidates_avoided
             self.step_counter += len(verify_steps)
 
         # Synthesize final MinimizationReport

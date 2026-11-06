@@ -36,6 +36,7 @@ class MinimalityVerifier:
         self.eval_fn = eval_fn
         self.validator = validator
         self.budget_manager = budget_manager
+        self.invalid_candidates_avoided: int = 0
 
     async def verify(
         self,
@@ -86,6 +87,7 @@ class MinimalityVerifier:
                 if self.validator:
                     is_valid, reason = self.validator.validate_candidate(test_candidate)
                     if not is_valid:
+                        self.invalid_candidates_avoided += 1
                         # Cannot reproduce target failure if statically invalid -> interaction is necessary
                         step = MinimizationStep(
                             step_number=step_number,
@@ -105,10 +107,7 @@ class MinimalityVerifier:
                         step_number += 1
                         continue
 
-                # Oracle evaluation
-                if self.budget_manager:
-                    self.budget_manager.record_evaluation()
-
+                # Oracle evaluation via provided eval_fn (which checks and records budget)
                 eval_result = await self.eval_fn(test_candidate)
                 evaluations.append(eval_result)
 

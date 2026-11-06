@@ -46,7 +46,10 @@ class DDMinEngine:
             max_evaluations=config.max_evaluations,
             max_duration_seconds=config.max_duration_seconds,
         )
-        self.cache = EvaluationCache(enabled=config.cache_evaluations)
+        self.cache = EvaluationCache(
+            enabled=config.cache_evaluations,
+            context_key=f"{config.target_failure_hash}:{config.authorized_target_origin}",
+        )
         self.slippage_detector = SlippageDetector(
             target_failure_hash=config.target_failure_hash,
             target_interaction_id=config.target_interaction_id,
