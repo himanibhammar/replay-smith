@@ -85,22 +85,27 @@ $$\mathbf{H^*} = \mathbf{\text{d5e46f99564ba92a5c9325a26c898e04fb060a68c4ec6fac9
 
 ### 4.1 Primary Benchmark: Isolated Docker Container
 
-The table below reports measured empirical results executed against the live Docker container over real HTTP:
+The table below presents the exact, mathematically reconciled candidate accounting executed against the live Docker container over HTTP:
 
-| Metric | ReplayDD | Baseline $ddmin$ | Empirical Advantage |
-| :--- | :---: | :---: | :---: |
-| **Execution Environment** | **Docker Container (HTTP)** | **Docker Container (HTTP)** | Isolated sandbox |
-| **Original Interactions** | 9 | 9 | Baseline |
-| **Minimized Interactions** | **5** | **5** | Identical 1-minimal sequence |
-| **Reduction Ratio (%)** | **44.4%** | **44.4%** | Defect preserved |
-| **1-Minimality Certified** | **True** | **True** | Fully verified |
-| **Total Candidate Evaluations** | **13** | **59** | **-78.0% candidate proposals** |
-| **Live Oracle Executions** | **10** | **32** | **-68.8% live container replays** |
-| **Cached Evaluations** | 3 | 27 | Deterministic deduplication |
-| **Invalid Candidates Avoided** | **51** | **0** | **51 doomed runs eliminated (16 unique hashes)** |
-| **Target Failures Preserved** | 5 | 4 | Preserved $H^*$ |
-| **Failure Slippages Observed** | **4** | **20** | **-80.0% slippage incidents** |
-| **Execution Duration (s)** | **20.51s** | **40.03s** | **1.95x speedup** |
+| Metric | ReplayDD | Baseline $ddmin$ | Empirical Advantage / Explanation |
+| :--- | :---: | :---: | :--- |
+| **Execution Environment** | **Docker Container (HTTP)** | **Docker Container (HTTP)** | Isolated network sandbox |
+| **Original Interactions** | 9 | 9 | Baseline DemoShop workflow |
+| **Minimized Interactions** | **5** | **5** | Identical 1-minimal trace $\langle i_0, i_3, i_4, i_7, i_8 \rangle$ |
+| **Reduction Ratio (%)** | **44.4%** | **44.4%** | Target defect strictly preserved |
+| **1-Minimality Certified** | **True** | **True** | Verified under clean state reset |
+| **Total Candidate Proposals** | **64** | **59** | Proposals generated across partitioning & verification |
+| **Unique Candidate Hashes** | **26** | **32** | Distinct sub-workflows explored |
+| **Repeated Candidate Proposals** | **38** | **27** | Proposals seen multiple times across phases |
+| **Static Validation Rejections** | **51** | **0** | **51 doomed executions prevented statically** |
+| **Unique Statically Rejected Hashes** | **16** | **0** | **16 structurally doomed candidate graphs** |
+| **Total Evaluations (Oracle + Cache)** | **13** | **59** | **-78.0% candidate evaluations attempted** |
+| **Cache Hits (Costless Dedup)** | 3 | 27 | Memoized evaluations ($0$ms, $0$ network calls) |
+| **Live Oracle Executions (Budget $\le 40$)** | **10** | **32** | **-68.8% live container replays against Docker** |
+| **Target Failures Preserved ($H^*$)** | 5 | 4 | Replays reproducing exact target failure |
+| **Different Failures (Failure Slippage)** | **4** | **20** | **-80.0% slippage incidents into 401/400 errors** |
+| **Successful Replays (Bug Not Repro)** | **1** | **8** | Subsets failing to trigger coupon deficit |
+| **Execution Duration (s)** | **20.51s** | **40.03s** | **1.95x wall-clock speedup** |
 
 ---
 
@@ -231,7 +236,14 @@ Static Pre-Rejections Avoided:               51
 | **Rule 3: Dependency Closure** | **9** | **3** | Required producer $i_0$ (Login) missing from candidate | HTTP 401 Unauthorized token rejection |
 | **Total Avoided** | **51** | **16** | Fast static check ($<0.01$ms) | **~35 seconds of expensive Docker container replay saved** |
 
-The 51 rejections correspond to 16 unique candidate structures that are repeatedly proposed across different partition sizes ($n = 2, 4, 8$) during delta debugging. In baseline $ddmin$, all 51 proposals were repeatedly synthesized, sent over HTTP to Docker, and executed until hitting 401/400 errors or time budgets, demonstrating the critical necessity of dependency-aware pre-validation.
+The 51 static rejections correspond to 16 unique candidate structures that are repeatedly proposed across different partition sizes ($n = 2, 4, 8$) during delta debugging iterations.
+
+#### Cross-Algorithm Overlap and Correction of Prior Claims:
+Earlier documentation claimed that baseline $ddmin$ executed "all 51 candidates that ReplayDD statically rejected." A rigorous audit of persisted execution traces proves this claim unsupported:
+1. **Divergent Partitioning Paths**: Baseline $ddmin$ utilizes classical contiguous slicing (`_split_equal`), whereas ReplayDD utilizes dependency-informed grouping (`_split_into_partitions`). Consequently, the algorithms generate distinct candidate subsets.
+2. **Empirical Overlap (9 / 16 Unique Hashes)**: Of the 16 unique candidate structures statically pruned by ReplayDD, exactly **9 unique candidate hashes** were also synthesized and evaluated by baseline $ddmin$. Because $ddmin$ lacks static pre-validation, it was forced to execute these 9 doomed candidates over HTTP against the container, suffering extensive failure slippages (20 incidents) and premature aborts.
+3. **Unreached Candidates (7 / 16 Hashes)**: The remaining 7 unique candidate hashes rejected by ReplayDD were never proposed by $ddmin$ because $ddmin$'s equal-splitting path explored different intermediate subsets.
+4. **Conclusion**: Rather than executing "all 51 candidates," baseline $ddmin$ executed **32 unique candidates** (59 proposals in total) completely unfiltered, whereas ReplayDD evaluated only **10 unique candidates** (13 proposals in total) by intercepting 51 doomed proposal attempts (16 unique hashes) prior to execution.
 
 ---
 
