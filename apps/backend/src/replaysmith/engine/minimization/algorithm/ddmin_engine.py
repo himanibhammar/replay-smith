@@ -298,6 +298,7 @@ class DDMinEngine:
             reduction_ratio=reduction_ratio,
             is_1_minimal=is_1_minimal,
             total_evaluations=len(self.evaluations),
+            oracle_executions=len(self.evaluations) - self.cache.hits,
             cached_evaluations=self.cache.hits,
             invalid_candidates_avoided=0,  # Standard ddmin avoids none statically
             target_failures_observed=self.target_failures_observed,

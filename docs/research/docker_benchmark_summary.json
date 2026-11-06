@@ -3,6 +3,7 @@
   "image": "replaysmith/demo-shop:latest",
   "host_port": 8001,
   "target_failure_hash": "d5e46f99564ba92a5c9325a26c898e04fb060a68c4ec6fac9db21c1f661f9ab3",
+  "evaluation_budget_limit": 40,
   "replaydd": {
     "original_interactions": 9,
     "minimized_interactions": 5,
@@ -16,6 +17,7 @@
     "reduction_ratio": 0.4444,
     "is_1_minimal": true,
     "total_evaluations": 13,
+    "oracle_executions": 10,
     "cached_evaluations": 3,
     "invalid_candidates_avoided": 51,
     "target_failures_observed": 5,
@@ -35,6 +37,7 @@
     "reduction_ratio": 0.4444,
     "is_1_minimal": true,
     "total_evaluations": 59,
+    "oracle_executions": 32,
     "cached_evaluations": 27,
     "invalid_candidates_avoided": 0,
     "target_failures_observed": 4,

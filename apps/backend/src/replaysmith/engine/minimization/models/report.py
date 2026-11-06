@@ -50,7 +50,11 @@ class MinimizationReport(BaseModel):
     )
     total_evaluations: int = Field(
         default=0,
-        description="Total candidates evaluated against oracle.",
+        description="Total candidate evaluations attempted (uncached live executions + cached hits).",
+    )
+    oracle_executions: int = Field(
+        default=0,
+        description="Actual live oracle executions performed against target environment (uncached).",
     )
     cached_evaluations: int = Field(
         default=0,

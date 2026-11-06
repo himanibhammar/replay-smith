@@ -1,7 +1,15 @@
 """Pytest configuration and shared asynchronous test fixtures."""
 
 import os
+from pathlib import Path
+import sys
 from typing import AsyncGenerator
+
+# Ensure demo-shop src is discoverable for integration benchmarks
+_demo_shop_src = Path(__file__).resolve().parent.parent.parent / "demo-shop" / "src"
+if _demo_shop_src.exists() and str(_demo_shop_src) not in sys.path:
+    sys.path.insert(0, str(_demo_shop_src))
+
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
