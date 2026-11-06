@@ -18,12 +18,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN groupadd -g 1000 appgroup && \
     useradd -u 1000 -g appgroup -s /bin/bash -m appuser
 
-# Install python dependencies
-COPY pyproject.toml .
+# Install python dependencies and application
+COPY pyproject.toml README.md ./
+COPY src/ ./src/
 RUN pip install --no-cache-dir -e .
 
-# Copy application source code
-COPY src/ ./src/
+# Copy additional scripts and benchmarks
 COPY scripts/ ./scripts/
 COPY benchmarks/ ./benchmarks/
 

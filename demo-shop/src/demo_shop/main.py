@@ -25,6 +25,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Manage DemoShop startup and graceful resource cleanup."""
     settings: DemoShopSettings = app.state.settings
     logger.info("DemoShop starting up [Environment: %s, BugMode: %s]", settings.environment, settings.bug_mode)
+    if settings.environment in ("testing", "development"):
+        from demo_shop.seed import reset_and_seed_database
+        try:
+            await reset_and_seed_database()
+            logger.info("DemoShop initialized database schema and seed data.")
+        except Exception as exc:
+            logger.error("Failed to auto-seed database on startup: %s", exc)
     yield
     logger.info("DemoShop shutting down...")
     await dispose_db()
