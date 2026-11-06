@@ -35,6 +35,9 @@ $$H(c) = \text{SHA-256}\left(\bigoplus_{i \in c} \text{ID}(i)\right)$$
 ### 2.2 Dynamic Value Dependency Closures
 Let $G = (V, E)$ be the `WorkflowValueGraph`, where directed edge $(i_p \to i_c) \in E$ denotes that interaction $i_c$ consumes a dynamic value produced by interaction $i_p$ ($p < c$).
 
+> [!IMPORTANT]
+> **Dependency Evidence Discrimination**: ReplayDD distinguishes between *confirmed* dependencies (e.g. session tokens, entity IDs actively bound into template placeholders) and *unconfirmed / ambiguous candidates* (e.g. heuristic substring matches). Only confirmed dependencies establish mandatory producer-consumer constraints in $G$. Unconfirmed candidates and self-dependencies are not treated as hard constraints, ensuring that independent interactions are not artificially locked into the minimized trace.
+
 - **Forward Closure (Transitive Consumers)**:
   $$\text{Consumers}^*(i_p) = \{ i_c \in W \mid i_p \rightsquigarrow i_c \text{ in } G \}$$
 - **Backward Closure (Prerequisites)**:
@@ -104,6 +107,11 @@ When partitioning terminates, `MinimalityVerifier` tests the deletion of every s
 $$\forall i \in c, \quad \text{test } c \setminus \{i\}$$
 If any single-interaction deletion still reproduces $H^*$, the smaller candidate is adopted and the verification loop restarts. The workflow is formally certified 1-minimal if and only if **every** single-interaction removal loses the target defect.
 
+### 3.6 Scoped Evaluation Caching
+To prevent candidate cross-contamination across disparate configurations, target environments, or distinct defect signatures, `EvaluationCache` keys are scoped:
+$$\text{Key}(c) = \langle H^*, \text{TargetOrigin}, H(c) \rangle$$
+This guarantees safe evaluation reuse while maintaining absolute isolation between runs.
+
 ---
 
 ## 4. Subsystem Layout
@@ -137,3 +145,4 @@ apps/backend/src/replaysmith/engine/minimization/
 └── services/
     └── minimization_service.py # Orchestrates end-to-end minimization & artifact storage
 ```
+

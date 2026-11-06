@@ -1,0 +1,44 @@
+{
+  "environment": "docker_isolated_container",
+  "image": "replaysmith/demo-shop:latest",
+  "host_port": 8001,
+  "target_failure_hash": "d5e46f99564ba92a5c9325a26c898e04fb060a68c4ec6fac9db21c1f661f9ab3",
+  "replaydd": {
+    "original_interactions": 9,
+    "minimized_interactions": 5,
+    "minimized_ids": [
+      "d63704cc-703e-41df-af18-f8fe47c09520",
+      "af2d8f73-734b-4e8f-be11-90a63a57c78e",
+      "b54f6823-64d7-4eaa-895d-5b5cded4e1e9",
+      "234bea4e-cdaf-420d-8ae2-5a4940f948c3",
+      "37c9d4ea-40b8-4437-844e-0989e506f089"
+    ],
+    "reduction_ratio": 0.4444,
+    "is_1_minimal": true,
+    "total_evaluations": 13,
+    "cached_evaluations": 3,
+    "invalid_candidates_avoided": 51,
+    "target_failures_observed": 5,
+    "different_failures_observed": 4,
+    "duration_seconds": 20.51
+  },
+  "ddmin": {
+    "original_interactions": 9,
+    "minimized_interactions": 5,
+    "minimized_ids": [
+      "d63704cc-703e-41df-af18-f8fe47c09520",
+      "af2d8f73-734b-4e8f-be11-90a63a57c78e",
+      "b54f6823-64d7-4eaa-895d-5b5cded4e1e9",
+      "234bea4e-cdaf-420d-8ae2-5a4940f948c3",
+      "37c9d4ea-40b8-4437-844e-0989e506f089"
+    ],
+    "reduction_ratio": 0.4444,
+    "is_1_minimal": true,
+    "total_evaluations": 59,
+    "cached_evaluations": 27,
+    "invalid_candidates_avoided": 0,
+    "target_failures_observed": 4,
+    "different_failures_observed": 20,
+    "duration_seconds": 40.03
+  }
+}
