@@ -19,7 +19,15 @@ from replaysmith.engine.ingestion.storage.artifact_store import WorkflowArtifact
 from replaysmith.engine.rebinding.analysis.workflow_value_analyzer import WorkflowValueAnalyzer
 from replaysmith.engine.rebinding.models.template import WorkflowTemplate
 from replaysmith.engine.rebinding.models.value_graph import WorkflowValueGraph
+from replaysmith.engine.replay.analysis.replay_orchestrator import ReplayOrchestrator
+from replaysmith.engine.replay.detection.reproduction_verifier import (
+    ReproductionVerificationResult,
+    ReproductionVerifier,
+)
+from replaysmith.engine.replay.models.configuration import ReplayConfiguration
+from replaysmith.engine.replay.models.report import ReplayReport
 from replaysmith.schemas.common import APIResponse
+from replaysmith.schemas.replay import VerifyReproductionRequest, WorkflowReplayRequest
 from replaysmith.schemas.workflow import (
     WorkflowDescriptorResponse,
     WorkflowIngestResponse,
@@ -39,6 +47,11 @@ def _get_service(settings: Settings) -> WorkflowIngestionService:
 def _get_analyzer(settings: Settings) -> WorkflowValueAnalyzer:
     store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
     return WorkflowValueAnalyzer(artifact_store=store)
+
+
+def _get_orchestrator(settings: Settings) -> ReplayOrchestrator:
+    store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
+    return ReplayOrchestrator(artifact_store=store)
 
 
 @router.post(
@@ -392,5 +405,151 @@ async def get_workflow_template(
         status="success",
         message="Workflow template retrieved successfully.",
         data=template,
+        correlation_id=cid,
+    )
+
+
+@router.post(
+    "/{workflow_id}/replay",
+    response_model=APIResponse[ReplayReport],
+    status_code=status.HTTP_200_OK,
+    summary="Execute Workflow Replay",
+    description="Executes a deterministic replay of the workflow against an authorized target environment.",
+)
+async def replay_workflow(
+    request: Request,
+    workflow_id: str,
+    payload: WorkflowReplayRequest = Body(default_factory=WorkflowReplayRequest),
+) -> APIResponse[ReplayReport]:
+    """Execute baseline workflow replay against authorized target."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    orchestrator = _get_orchestrator(settings)
+
+    try:
+        config = ReplayConfiguration(
+            workflow_id=workflow_id,
+            authorized_target_origin=payload.authorized_target_origin,
+            execution_mode=payload.execution_mode,
+            request_timeout_seconds=payload.request_timeout_seconds,
+            redirect_policy=payload.redirect_policy,
+            inter_request_delay_ms=payload.inter_request_delay_ms,
+            state_reset_strategy=payload.state_reset_strategy,
+            secret_bindings=payload.secret_bindings,
+            execution_seed=payload.execution_seed,
+            environment_options=payload.environment_options,
+        )
+    except ValueError as exc:
+        raise BadRequestError(f"Invalid replay configuration: {exc}") from exc
+
+    try:
+        report = await orchestrator.replay_by_workflow_id(
+            workflow_id=workflow_id,
+            config=config,
+            bug_mode=payload.bug_mode,
+        )
+    except FileNotFoundError:
+        raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+    except PermissionError as exc:
+        raise BadRequestError(f"Security policy violation: {exc}") from exc
+    except ValueError as exc:
+        raise BadRequestError(str(exc)) from exc
+    except Exception as exc:
+        logger.error("Replay execution failed unexpectedly for workflow %s: %s", workflow_id, exc)
+        raise BadRequestError(f"Replay execution failed: {exc}") from exc
+
+    return APIResponse[ReplayReport](
+        status="success",
+        message=f"Replay execution completed with status '{report.execution.status.value}'.",
+        data=report,
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/{workflow_id}/replays",
+    response_model=APIResponse[List[Dict[str, Any]]],
+    status_code=status.HTTP_200_OK,
+    summary="List Workflow Replay Reports",
+    description="Returns metadata summaries of all prior replay executions for a specific workflow.",
+)
+async def list_workflow_replays(
+    request: Request,
+    workflow_id: str,
+) -> APIResponse[List[Dict[str, Any]]]:
+    """List prior replay reports for workflow."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
+
+    if not store.exists(workflow_id):
+        raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+
+    replays = store.list_replay_reports(workflow_id=workflow_id)
+    return APIResponse[List[Dict[str, Any]]](
+        status="success",
+        message=f"Retrieved {len(replays)} replay report(s) for workflow '{workflow_id}'.",
+        data=replays,
+        correlation_id=cid,
+    )
+
+
+@router.post(
+    "/{workflow_id}/verify-reproduction",
+    response_model=APIResponse[ReproductionVerificationResult],
+    status_code=status.HTTP_200_OK,
+    summary="Verify Defect Reproduction",
+    description="Executes a controlled multi-run experiment comparing buggy and fixed application modes to verify defect reproducibility.",
+)
+async def verify_defect_reproduction(
+    request: Request,
+    workflow_id: str,
+    payload: VerifyReproductionRequest = Body(default_factory=VerifyReproductionRequest),
+) -> APIResponse[ReproductionVerificationResult]:
+    """Execute multi-run controlled failure reproduction verification."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
+    orchestrator = _get_orchestrator(settings)
+
+    # Load template or synthesize
+    template = store.load_template(workflow_id)
+    if not template:
+        try:
+            analyzer = _get_analyzer(settings)
+            _, template = analyzer.analyze_by_id(workflow_id, persist=True)
+        except FileNotFoundError:
+            raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+        except ValueError as exc:
+            raise BadRequestError(str(exc))
+
+    try:
+        config = ReplayConfiguration(
+            workflow_id=workflow_id,
+            authorized_target_origin=payload.authorized_target_origin,
+            execution_mode=payload.execution_mode,
+            request_timeout_seconds=payload.request_timeout_seconds,
+            secret_bindings=payload.secret_bindings,
+        )
+    except ValueError as exc:
+        raise BadRequestError(f"Invalid verification configuration: {exc}") from exc
+
+    verifier = ReproductionVerifier(orchestrator=orchestrator)
+    try:
+        result = await verifier.verify_reproduction(
+            workflow=template,
+            config=config,
+            repetitions=payload.repetitions,
+        )
+    except PermissionError as exc:
+        raise BadRequestError(f"Security policy violation: {exc}") from exc
+    except Exception as exc:
+        logger.error("Reproduction verification failed for workflow %s: %s", workflow_id, exc)
+        raise BadRequestError(f"Reproduction verification failed: {exc}") from exc
+
+    return APIResponse[ReproductionVerificationResult](
+        status="success",
+        message=f"Reproduction verification completed: {result.verification_status}.",
+        data=result,
         correlation_id=cid,
     )
