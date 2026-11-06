@@ -276,6 +276,7 @@ class WorkflowArtifactStore:
 
         return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
 
+
     def _resolve_safe_minimization_path(self, minimization_id: str) -> Path:
         """Resolve safe filesystem path for minimization report within dedicated minimizations sub-directory."""
         clean_id = str(minimization_id).strip()
@@ -363,4 +364,87 @@ class WorkflowArtifactStore:
                 logger.warning("Failed reading minimization report descriptor %s: %s", file_path, exc)
 
         return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
+
+    def _resolve_safe_necessity_path(self, analysis_id: str) -> Path:
+        """Resolve safe filesystem path for necessity report within dedicated necessity sub-directory."""
+        clean_id = str(analysis_id).strip()
+        if not clean_id or not SAFE_WORKFLOW_ID_PATTERN.match(clean_id):
+            raise ValueError(
+                f"Invalid necessity analysis ID: '{analysis_id}'. Must be alphanumeric with hyphens or underscores."
+            )
+
+        necessity_dir = (self.base_dir / "necessity").resolve()
+        necessity_dir.mkdir(parents=True, exist_ok=True)
+
+        target = (necessity_dir / f"{clean_id}.json").resolve()
+        try:
+            target.relative_to(necessity_dir)
+        except ValueError:
+            raise ValueError(f"Path traversal detected for necessity analysis ID '{analysis_id}'.")
+
+        return target
+
+    def save_necessity_report(self, report: Any) -> Path:
+        """Persist NecessityMapReport artifact to disk with atomic write."""
+        target_path = self._resolve_safe_necessity_path(report.analysis_id)
+        temp_path = target_path.with_suffix(".tmp")
+
+        data = report.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+
+        temp_path.replace(target_path)
+        logger.info("Persisted necessity report artifact: %s", target_path)
+        return target_path
+
+    def load_necessity_report(self, analysis_id: str) -> Optional[Any]:
+        """Read and deserialize NecessityMapReport artifact if found."""
+        try:
+            target_path = self._resolve_safe_necessity_path(analysis_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.necessity.models.report import NecessityMapReport
+            return NecessityMapReport.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading necessity report %s: %s", analysis_id, exc)
+            return None
+
+    def list_necessity_reports(self, workflow_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """List summary descriptors of stored necessity reports, optionally filtered by workflow ID."""
+        necessity_dir = self.base_dir / "necessity"
+        if not necessity_dir.exists():
+            return []
+
+        summaries: List[Dict[str, Any]] = []
+        for file_path in necessity_dir.glob("*.json"):
+            if file_path.name.endswith(".tmp"):
+                continue
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                n_wf_id = data.get("workflow_id")
+                if workflow_id and n_wf_id != workflow_id:
+                    continue
+
+                summaries.append({
+                    "analysis_id": data.get("analysis_id"),
+                    "workflow_id": n_wf_id,
+                    "target_failure_hash": data.get("target_failure_hash"),
+                    "total_interactions": data.get("total_interactions"),
+                    "total_experiments": data.get("total_experiments"),
+                    "role_distribution": data.get("role_distribution"),
+                    "execution_time_seconds": data.get("execution_time_seconds"),
+                    "created_at": data.get("created_at"),
+                })
+            except Exception as exc:
+                logger.warning("Failed reading necessity report descriptor %s: %s", file_path, exc)
+
+        return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
+
 

@@ -22,6 +22,11 @@ from replaysmith.engine.minimization.services.minimization_service import Minimi
 from replaysmith.engine.rebinding.analysis.workflow_value_analyzer import WorkflowValueAnalyzer
 from replaysmith.engine.rebinding.models.template import WorkflowTemplate
 from replaysmith.engine.rebinding.models.value_graph import WorkflowValueGraph
+from replaysmith.engine.necessity.models.report import (
+    NecessityAnalysisConfiguration,
+    NecessityMapReport,
+)
+from replaysmith.engine.necessity.services.necessity_service import NecessityService
 from replaysmith.engine.replay.analysis.replay_orchestrator import ReplayOrchestrator
 from replaysmith.engine.replay.detection.reproduction_verifier import (
     ReproductionVerificationResult,
@@ -31,6 +36,7 @@ from replaysmith.engine.replay.models.configuration import ReplayConfiguration
 from replaysmith.engine.replay.models.report import ReplayReport
 from replaysmith.schemas.common import APIResponse
 from replaysmith.schemas.minimization import WorkflowMinimizeRequest
+from replaysmith.schemas.necessity import WorkflowNecessityAnalyzeRequest
 from replaysmith.schemas.replay import VerifyReproductionRequest, WorkflowReplayRequest
 from replaysmith.schemas.workflow import (
     WorkflowDescriptorResponse,
@@ -62,6 +68,12 @@ def _get_minimization_service(settings: Settings) -> MinimizationService:
     store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
     orchestrator = ReplayOrchestrator(artifact_store=store)
     return MinimizationService(artifact_store=store, orchestrator=orchestrator)
+
+
+def _get_necessity_service(settings: Settings) -> NecessityService:
+    store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
+    orchestrator = ReplayOrchestrator(artifact_store=store)
+    return NecessityService(artifact_store=store, orchestrator=orchestrator)
 
 
 @router.post(
@@ -654,4 +666,88 @@ async def list_workflow_minimizations(
         data=minimizations,
         correlation_id=cid,
     )
+
+
+@router.post(
+    "/{workflow_id}/necessity/analyze",
+    response_model=APIResponse[NecessityMapReport],
+    status_code=status.HTTP_200_OK,
+    summary="Analyze Workflow Necessity Map",
+    description="Classifies the causal and functional roles of interactions in a workflow using counterfactual experiments.",
+)
+async def analyze_workflow_necessity(
+    request: Request,
+    workflow_id: str,
+    payload: WorkflowNecessityAnalyzeRequest,
+) -> APIResponse[NecessityMapReport]:
+    """Execute counterfactual necessity analysis on a failing workflow."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    service = _get_necessity_service(settings)
+
+    config = NecessityAnalysisConfiguration(
+        enable_deletion=payload.enable_deletion,
+        enable_substitution=payload.enable_substitution,
+        enable_state_injection=payload.enable_state_injection,
+        enable_trigger_isolation=payload.enable_trigger_isolation,
+        enable_symptom_isolation=payload.enable_symptom_isolation,
+        max_experiments_per_interaction=payload.max_experiments_per_interaction,
+        execution_timeout_seconds=payload.execution_timeout_seconds,
+        custom_state_injections=payload.custom_state_injections,
+        custom_input_mutations=payload.custom_input_mutations,
+    )
+
+    try:
+        report = await service.run_analysis(
+            workflow_id=workflow_id,
+            target_failure_hash=payload.target_failure_hash,
+            config=config,
+            candidate_interaction_ids=payload.candidate_interaction_ids,
+            authorized_target_origin=payload.authorized_target_origin,
+            persist_report=True,
+        )
+    except FileNotFoundError:
+        raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+    except Exception as exc:
+        logger.error("Necessity analysis failed for %s: %s", workflow_id, exc)
+        raise BadRequestError(f"Necessity analysis failed: {exc}") from exc
+
+    return APIResponse[NecessityMapReport](
+        status="success",
+        message=(
+            f"Necessity analysis completed: analyzed {report.total_interactions} interactions across "
+            f"{report.total_experiments} counterfactual experiments."
+        ),
+        data=report,
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/{workflow_id}/necessity",
+    response_model=APIResponse[List[Dict[str, Any]]],
+    status_code=status.HTTP_200_OK,
+    summary="List Workflow Necessity Analyses",
+    description="Returns metadata summaries of all prior necessity analyses for a specific workflow.",
+)
+async def list_workflow_necessity_analyses(
+    request: Request,
+    workflow_id: str,
+) -> APIResponse[List[Dict[str, Any]]]:
+    """List prior necessity analysis reports for a workflow."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
+
+    if not store.exists(workflow_id):
+        raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+
+    analyses = store.list_necessity_reports(workflow_id=workflow_id)
+    return APIResponse[List[Dict[str, Any]]](
+        status="success",
+        message=f"Retrieved {len(analyses)} necessity analysis report(s) for workflow '{workflow_id}'.",
+        data=analyses,
+        correlation_id=cid,
+    )
+
 
