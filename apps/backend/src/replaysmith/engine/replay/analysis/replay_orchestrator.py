@@ -61,17 +61,8 @@ class ReplayOrchestrator:
         env = environment or EnvironmentManager.create_environment(config)
         env_managed_internally = environment is None
 
-        # Check if environment adapter provides custom ASGI transport (e.g. InProcess)
-        custom_transport = getattr(env, "get_transport", lambda: None)()
         active_client = http_client
         should_close_active_client = False
-        if not active_client and custom_transport:
-            active_client = httpx.AsyncClient(
-                transport=custom_transport,
-                base_url=config.authorized_target_origin,
-                timeout=config.request_timeout_seconds,
-            )
-            should_close_active_client = True
 
         try:
             if env_managed_internally:
@@ -80,6 +71,16 @@ class ReplayOrchestrator:
                 ready = await env.wait_ready(timeout_seconds=config.request_timeout_seconds)
                 if not ready:
                     raise RuntimeError(f"Target environment at '{config.authorized_target_origin}' failed readiness.")
+
+            # Check if environment adapter provides custom ASGI transport (e.g. InProcess)
+            custom_transport = getattr(env, "get_transport", lambda: None)()
+            if not active_client and custom_transport:
+                active_client = httpx.AsyncClient(
+                    transport=custom_transport,
+                    base_url=config.authorized_target_origin,
+                    timeout=config.request_timeout_seconds,
+                )
+                should_close_active_client = True
 
             # 3. Perform pre-replay application state reset
             state_mgr = StateManager(strategy_type=config.state_reset_strategy)

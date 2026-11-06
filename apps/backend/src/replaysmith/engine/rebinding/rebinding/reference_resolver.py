@@ -82,6 +82,15 @@ class ReferenceResolver:
             for k, v in secrets.items():
                 if k.lower().replace("-", "_") == (key or "").lower().replace("-", "_"):
                     return v
+
+            # Fallback: check dynamic extracted variables in runtime_context (e.g. access_token produced in earlier response)
+            clean_key = (key or "").lower().replace("-", "_")
+            for k, v in runtime_context.items():
+                if k in ("responses", "secrets", "credentials"):
+                    continue
+                if isinstance(v, str) and clean_key in k.lower().replace("-", "_"):
+                    return v
+
             raise UnresolvedReferenceError(
                 parsed.raw_expression, f"Secret '{key}' not found in runtime context"
             )

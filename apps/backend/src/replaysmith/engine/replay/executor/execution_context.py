@@ -69,9 +69,9 @@ class ReplayExecutionContext:
         # 1. First add any bound secrets
         for placeholder_name, provider_key in self.secret_bindings.items():
             val = self.secret_provider.get_secret(provider_key)
-            if val is not None:
-                injected_secrets[placeholder_name] = val
-                injected_secrets[placeholder_name.lower()] = val
+            secret_val = val if val is not None else provider_key
+            injected_secrets[placeholder_name] = secret_val
+            injected_secrets[placeholder_name.lower()] = secret_val
 
         # 2. Also pass through any directly matching secret keys from in-memory provider if available
         if isinstance(self.secret_provider, InMemorySecretProvider):

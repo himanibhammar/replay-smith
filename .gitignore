@@ -126,6 +126,7 @@ dumps/
 # ------------------------------------------------------------------------------
 # Disposable worker runtimes and workspaces
 artifacts/
+storage/
 recordings/raw/
 workspaces/
 sandboxes/

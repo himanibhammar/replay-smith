@@ -30,19 +30,20 @@ class InProcessEnvironmentAdapter(TargetEnvironment):
         pass
 
     async def start(self, bug_mode: bool = False) -> str:
-        from demo_shop.config import DemoShopSettings, get_settings
+        from demo_shop.config import get_settings
+        from demo_shop.database import dispose_db, reset_engine
         from demo_shop.main import create_app
+
+        os.environ["DEMO_SHOP_DATABASE_URL"] = "sqlite+aiosqlite:///./demoshop_replay.db"
+        os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///./demoshop_replay.db"
+        os.environ["BUG_MODE"] = "true" if bug_mode else "false"
 
         self._bug_mode = bug_mode
         get_settings.cache_clear()
+        await dispose_db()
+        reset_engine()
 
-        settings = DemoShopSettings(
-            app_name=f"DemoShop {'Buggy' if bug_mode else 'Clean'} Replay Target",
-            environment="testing",
-            debug=True,
-            database_url="sqlite+aiosqlite:///./demoshop_replay.db",
-            bug_mode=bug_mode,
-        )
+        settings = get_settings()
         self.app = create_app(settings=settings)
         self.transport = ASGITransport(app=self.app)
 
@@ -88,6 +89,12 @@ class InProcessEnvironmentAdapter(TargetEnvironment):
     async def stop(self) -> None:
         self.transport = None
         self.app = None
+        try:
+            from demo_shop.database import dispose_db, reset_engine
+            await dispose_db()
+            reset_engine()
+        except Exception:
+            pass
 
     async def cleanup(self) -> None:
         await self.stop()

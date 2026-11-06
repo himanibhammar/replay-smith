@@ -38,12 +38,15 @@ class CorrelationEngine:
         dependencies: List[ValueDependency] = []
         unresolved: List[DynamicValue] = []
 
-        # Index produced values by value string
+        # Index produced values by value string (and pseudonym hash for cross-category tokens)
         producers_by_value: Dict[str, List[DynamicValue]] = defaultdict(list)
         for prod in produced_values:
             val_str = prod.extracted_value
             if not is_ignorable_value(val_str):
                 producers_by_value[val_str].append(prod)
+                if val_str.startswith("PSEUDO_") and len(val_str.split("_")[-1]) >= 8:
+                    pseudo_hash_key = f"PSEUDO_HASH_{val_str.split('_')[-1]}"
+                    producers_by_value[pseudo_hash_key].append(prod)
 
         # Track which consumers found at least one confirmed producer
         for consumer in consumed_values:
@@ -52,16 +55,52 @@ class CorrelationEngine:
                 continue
 
             # Candidate producers must strictly precede the consumer in sequence order
+            matched_candidates = producers_by_value.get(val_str, [])
+            if not matched_candidates and val_str.startswith("PSEUDO_") and len(val_str.split("_")[-1]) >= 8:
+                pseudo_hash_key = f"PSEUDO_HASH_{val_str.split('_')[-1]}"
+                matched_candidates = producers_by_value.get(pseudo_hash_key, [])
+
             candidates = [
                 p
-                for p in producers_by_value.get(val_str, [])
+                for p in matched_candidates
                 if p.sequence_index < consumer.sequence_index
             ]
 
             if not candidates:
                 # Value was consumed without any prior producer in the workflow
-                # Only flag as unresolved if it appears to be a dynamic identifier, token, or session ID
-                if consumer.value_type in (
+                # Check if it is a sensitive pseudonym / credential requiring a {{secret.*}} binding
+                if (
+                    consumer.sensitivity in (SensitivityClassification.PSEUDONYMIZED_SECRET, SensitivityClassification.SENSITIVE_PROTECTED)
+                    or consumer.extracted_value.startswith("PSEUDO_PASSWORD_")
+                    or consumer.extracted_value.startswith("PSEUDO_API_KEY_")
+                ):
+                    secret_key = (
+                        consumer.original_location.header_name
+                        or consumer.original_location.cookie_name
+                        or (consumer.original_location.path or "").strip("#/").split("/")[-1]
+                        or "secret"
+                    ).lower().replace("-", "_")
+                    placeholder = PlaceholderManager.generate_placeholder(
+                        producer=consumer,
+                        secret_alias=secret_key,
+                    )
+                    dep = ValueDependency(
+                        producer_interaction_id=consumer.interaction_id,
+                        consumer_interaction_id=consumer.interaction_id,
+                        producer_sequence_index=consumer.sequence_index,
+                        consumer_sequence_index=consumer.sequence_index,
+                        producer_reference=consumer.original_location,
+                        consumer_reference=consumer.original_location,
+                        matching_method="secret_provider",
+                        confidence_score=1.0,
+                        is_confirmed=True,
+                        classification=DependencyClassification.PROTECTED_CREDENTIAL,
+                        placeholder=placeholder,
+                        matched_value_preview="[PROTECTED_SECRET]",
+                        evidence=["External credential input mapped to secret placeholder"],
+                    )
+                    dependencies.append(dep)
+                elif consumer.value_type in (
                     ValueType.UUID,
                     ValueType.TOKEN,
                     ValueType.SESSION_IDENTIFIER,

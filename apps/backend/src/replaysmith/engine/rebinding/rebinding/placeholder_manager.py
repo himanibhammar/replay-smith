@@ -6,6 +6,7 @@ from typing import Any, Dict, Optional
 from replaysmith.engine.rebinding.models.dynamic_value import (
     DynamicValue,
     SensitivityClassification,
+    SourceDirection,
 )
 from replaysmith.engine.rebinding.models.value_reference import ReferenceLocationType
 
@@ -45,10 +46,16 @@ class PlaceholderManager:
         cls,
         producer: DynamicValue,
         secret_alias: Optional[str] = None,
+        classification: Optional[Any] = None,
     ) -> str:
         """Format a canonical placeholder string according to producer location and sensitivity."""
         # 1. Protected credentials use {{secret.*}}
-        if producer.sensitivity == SensitivityClassification.PSEUDONYMIZED_SECRET:
+        class_val = getattr(classification, "value", str(classification or ""))
+        if (
+            class_val == "PROTECTED_CREDENTIAL"
+            or producer.sensitivity == SensitivityClassification.PSEUDONYMIZED_SECRET
+            or producer.source_direction == SourceDirection.REQUEST
+        ):
             key_name = (
                 secret_alias
                 or producer.original_location.header_name
