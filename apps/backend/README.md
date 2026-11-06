@@ -40,13 +40,21 @@ apps/backend/
 │       │   │   ├── validators/   # Structural and semantic workflow validation
 │       │   │   ├── storage/      # Atomic artifact store with path traversal defenses
 │       │   │   └── services/     # Ingestion & preview orchestration service
-│       │   └── rebinding/        # Dynamic value extraction, correlation & rebinding
-│       │       ├── models/       # ValueReference, DynamicValue, ValueDependency, ValueGraph, Template
-│       │       ├── extractors/   # JSON, Header, Cookie, URL, Body extractors
-│       │       ├── classification/# Structural heuristics, Shannon entropy, sensitivity
-│       │       ├── correlation/  # Temporal matching, multi-producer ambiguity, confidence scoring
-│       │       ├── rebinding/    # PlaceholderManager, TemplateEngine, ReferenceResolver
-│       │       └── analysis/     # WorkflowValueAnalyzer central orchestration service
+│       │   ├── rebinding/        # Dynamic value extraction, correlation & rebinding
+│       │   │   ├── models/       # ValueReference, DynamicValue, ValueDependency, ValueGraph, Template
+│       │   │   ├── extractors/   # JSON, Header, Cookie, URL, Body extractors
+│       │   │   ├── classification/# Structural heuristics, Shannon entropy, sensitivity
+│       │   │   ├── correlation/  # Temporal matching, multi-producer ambiguity, confidence scoring
+│       │   │   ├── rebinding/    # PlaceholderManager, TemplateEngine, ReferenceResolver
+│       │   │   └── analysis/     # WorkflowValueAnalyzer central orchestration service
+│       │   └── replay/           # Deterministic baseline replay & failure reproduction
+│       │       ├── models/       # ReplayConfiguration, Execution, InteractionResult, Report
+│       │       ├── security/     # TargetRegistry, NetworkGuard, RedirectValidator
+│       │       ├── environment/  # TargetEnvironment, DockerAdapter, LocalAdapter
+│       │       ├── state/        # StateManager, ResetStrategy
+│       │       ├── executor/     # WorkflowExecutor, RequestExecutor, ResponseCapture, SecretProvider
+│       │       ├── detection/    # FailureDetector, FailureFingerprintEngine, ReproductionVerifier
+│       │       └── analysis/     # ReplayOrchestrator master execution service
 │       └── schemas/
 │           ├── __init__.py
 │           ├── common.py         # Standardized API response envelopes
@@ -69,7 +77,13 @@ apps/backend/
 │   ├── test_rebinding_classifier.py       # Structural heuristics and sensitivity tests
 │   ├── test_rebinding_correlation.py      # Temporal precedence and ambiguity handling tests
 │   ├── test_rebinding_template_resolver.py# Template synthesis and runtime resolver tests
-│   └── test_rebinding_service_api.py      # Value analyzer service and REST endpoint tests
+│   ├── test_rebinding_service_api.py      # Value analyzer service and REST endpoint tests
+│   ├── test_replay_models_and_config.py   # Replay domain models and configuration validation
+│   ├── test_replay_security.py            # Target authorization, SSRF, and redirect tests
+│   ├── test_replay_executor.py            # Dynamic request executor and secret injection
+│   ├── test_replay_detection.py           # Failure categorization and stable fingerprinting
+│   ├── test_replay_demoshop_e2e.py        # Real DemoShop reproduction and reset verification
+│   └── test_replay_api.py                 # FastAPI replay and reproduction endpoints tests
 ├── pyproject.toml                # Project metadata, dependencies, and tool settings
 └── README.md
 ```
@@ -194,6 +208,42 @@ curl -X GET http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>/value-graph
 Retrieve the derived workflow template with dynamic values replaced by safe parameter rebinding placeholders:
 ```bash
 curl -X GET http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>/template
+```
+
+### 5.9 Execute Workflow Replay
+Execute a deterministic replay of a workflow against an authorized target environment:
+```bash
+curl -X POST http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>/replay \
+  -H "Content-Type: application/json" \
+  -d '{
+    "authorized_target_origin": "http://localhost:8001",
+    "secret_bindings": {"password": "AlicePassword123!"},
+    "bug_mode": true
+  }'
+```
+
+### 5.10 Retrieve Replay Report
+Retrieve a stored replay report artifact including per-interaction telemetry and observed failure signatures:
+```bash
+curl -X GET http://localhost:8000/api/v1/replays/<REPLAY_ID>
+```
+
+### 5.11 List Workflow Replay History
+List metadata summaries for all historical replays of a given workflow:
+```bash
+curl -X GET http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>/replays
+```
+
+### 5.12 Verify Defect Reproduction (Comparative Multi-Run)
+Execute a controlled multi-run experiment comparing buggy and fixed application modes:
+```bash
+curl -X POST http://localhost:8000/api/v1/workflows/<WORKFLOW_ID>/verify-reproduction \
+  -H "Content-Type: application/json" \
+  -d '{
+    "authorized_target_origin": "http://localhost:8001",
+    "secret_bindings": {"password": "AlicePassword123!"},
+    "repetitions": 3
+  }'
 ```
 
 ---
