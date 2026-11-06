@@ -1,0 +1,129 @@
+"""Selects, ranks, and prioritizes expected-behavior oracles and assertion candidates."""
+
+from typing import Any, Dict, List, Optional
+import uuid
+
+from replaysmith.engine.synthesis.analysis.contract_extractor import ExtractedContract
+from replaysmith.engine.synthesis.models.test_assertion import (
+    AssertionProvenance,
+    AssertionType,
+    SynthesizedAssertion,
+)
+
+
+class OracleSelector:
+    """Prioritizes oracles based on the Section 14 evidence hierarchy."""
+
+    def select_assertions(
+        self,
+        contract: ExtractedContract,
+        user_assertions: Optional[List[Dict[str, Any]]] = None,
+    ) -> List[SynthesizedAssertion]:
+        """Select concrete synthesized assertions for a single interaction contract.
+
+        Args:
+            contract: ExtractedContract for this interaction.
+            user_assertions: Optional explicit user-supplied assertions for this step.
+
+        Returns:
+            List of prioritized SynthesizedAssertion instances.
+        """
+        assertions: List[SynthesizedAssertion] = []
+        step_idx = contract.step_index
+
+        # 1. User-specified assertions (Highest priority: Section 14.1)
+        if user_assertions:
+            for u in user_assertions:
+                if u.get("target_step_index", u.get("step_index")) == step_idx:
+                    assertions.append(
+                        SynthesizedAssertion(
+                            assertion_id=f"assert-user-{uuid.uuid4().hex[:6]}",
+                            target_step_index=step_idx,
+                            assertion_type=AssertionType(u.get("assertion_type", AssertionType.BUSINESS_INVARIANT)),
+                            provenance=AssertionProvenance.USER_SPECIFIED,
+                            expression=u.get("expression", ""),
+                            expected_value=u.get("expected_value"),
+                            description=u.get("description", "Explicit user-specified invariant rule."),
+                            confidence=1.0,
+                            source_evidence=["User explicit rule input."],
+                        )
+                    )
+
+        # 2. HTTP Status Code assertion (API contract)
+        # Crucial safeguard: Never assert HTTP 500 error!
+        expected_status = contract.expected_status_code
+        if expected_status < 400:
+            assertions.append(
+                SynthesizedAssertion(
+                    assertion_id=f"assert-status-{step_idx}",
+                    target_step_index=step_idx,
+                    assertion_type=AssertionType.HTTP_STATUS,
+                    provenance=AssertionProvenance.API_CONTRACT,
+                    expression=f"response.status_code == {expected_status}",
+                    expected_value=expected_status,
+                    description=f"Expected successful HTTP status {expected_status} on {contract.endpoint}.",
+                    confidence=0.95,
+                    source_evidence=[f"Contract specification for {contract.http_method} {contract.endpoint}."],
+                )
+            )
+
+        # 3. Required response fields (Schema contract)
+        for field in contract.required_response_fields:
+            assertions.append(
+                SynthesizedAssertion(
+                    assertion_id=f"assert-field-{step_idx}-{field}",
+                    target_step_index=step_idx,
+                    assertion_type=AssertionType.RESPONSE_SCHEMA,
+                    provenance=AssertionProvenance.API_CONTRACT,
+                    expression=f"'{field}' in data",
+                    expected_value=True,
+                    description=f"Response JSON contains required field '{field}'.",
+                    confidence=0.90,
+                    source_evidence=[f"Schema requirement on {contract.endpoint}."],
+                )
+            )
+
+        # 4. Business invariants
+        for inv in contract.business_invariants:
+            # Map invariant expression into concrete python code operating on `data`
+            py_expr = self._format_invariant_expression(inv)
+            assertions.append(
+                SynthesizedAssertion(
+                    assertion_id=f"assert-inv-{step_idx}-{uuid.uuid4().hex[:6]}",
+                    target_step_index=step_idx,
+                    assertion_type=AssertionType.BUSINESS_INVARIANT,
+                    provenance=AssertionProvenance.INFERRED_INVARIANT,
+                    expression=py_expr,
+                    expected_value=True,
+                    description=f"Business invariant: {inv}",
+                    confidence=0.92,
+                    source_evidence=[f"Inferred business contract from {contract.description}."],
+                )
+            )
+
+        return assertions
+
+    def _format_invariant_expression(self, invariant_str: str) -> str:
+        """Convert a declarative invariant description into a safe python assertion expression."""
+        expr = invariant_str.strip()
+
+        # Handle discount <= subtotal
+        if expr == "discount_amount <= subtotal":
+            return "data.get('discount_amount', 0) <= data.get('subtotal', 0)"
+
+        if expr == "discount_amount >= 0.00":
+            return "data.get('discount_amount', 0) >= 0.0"
+
+        if expr == "total_amount == round((subtotal - discount_amount) + tax_amount, 2)":
+            return "data.get('total_amount', 0) == round((data.get('subtotal', 0) - data.get('discount_amount', 0)) + data.get('tax_amount', 0), 2)"
+
+        if expr == "len(access_token) > 0":
+            return "len(data.get('access_token', '')) > 0"
+
+        if expr == "applied_coupon_code is not None":
+            return "data.get('applied_coupon_code') is not None"
+
+        if expr == "len(items) > 0":
+            return "len(data.get('items', [])) > 0"
+
+        return expr
