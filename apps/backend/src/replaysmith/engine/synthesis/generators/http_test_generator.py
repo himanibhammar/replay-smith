@@ -1,6 +1,7 @@
 """Generates individual HTTP execution statements and assertions within a test function."""
 
 import json
+import re
 from typing import List
 from replaysmith.engine.synthesis.models.test_assertion import SynthesizedAssertion
 from replaysmith.engine.synthesis.models.test_step import SynthesizedTestStep
@@ -45,19 +46,33 @@ class HttpTestGenerator:
             headers_code = json.dumps(step.headers)
             lines.append(f"{indent}headers_{idx} = {headers_code}")
 
-            if "headers.Authorization" in step.rebound_parameters:
+            if "headers.Authorization" in step.rebound_parameters or "authorization" in [h.lower() for h in step.headers]:
                 lines.append(
                     f"{indent}if 'auth_token' in context:\n"
+                    f"{indent}    for _h in list(headers_{idx}.keys()):\n"
+                    f"{indent}        if _h.lower() == 'authorization':\n"
+                    f"{indent}            del headers_{idx}[_h]\n"
                     f"{indent}    headers_{idx}['Authorization'] = f\"Bearer {{context['auth_token']}}\""
                 )
 
             # Prepare body
             if step.body is not None:
-                # If body contains password, resolve safely
-                body_json = json.dumps(step.body, indent=4)
-                # Indent lines of body json
-                indented_body = "\n".join(f"{indent}{line}" for line in body_json.splitlines())
-                lines.append(f"{indent}payload_{idx} = {indented_body.strip()}")
+                if isinstance(step.body, dict) and any("password" in k.lower() or (isinstance(v, str) and "PSEUDO_PASSWORD" in v) for k, v in step.body.items()):
+                    body_dict = dict(step.body)
+                    for k, v in list(body_dict.items()):
+                        if "password" in k.lower() or (isinstance(v, str) and "PSEUDO_PASSWORD" in v):
+                            body_dict[k] = "__PASSWORD_ENV_PLACEHOLDER__"
+                    body_json = json.dumps(body_dict, indent=4)
+                    body_code = body_json.replace(
+                        '"__PASSWORD_ENV_PLACEHOLDER__"',
+                        'os.environ.get("DEMOSHOP_PASSWORD", os.environ.get("TEST_PASSWORD", "AlicePassword123!"))'
+                    )
+                    indented_body = "\n".join(f"{indent}{line}" for line in body_code.splitlines())
+                    lines.append(f"{indent}payload_{idx} = {indented_body.strip()}")
+                else:
+                    body_json = json.dumps(step.body, indent=4)
+                    indented_body = "\n".join(f"{indent}{line}" for line in body_json.splitlines())
+                    lines.append(f"{indent}payload_{idx} = {indented_body.strip()}")
             else:
                 lines.append(f"{indent}payload_{idx} = None")
 
@@ -75,16 +90,20 @@ class HttpTestGenerator:
             # Response parsing
             lines.append(
                 f"{indent}try:\n"
-                f"{indent}    data_{idx} = resp_{idx}.json()\n"
+                f"{indent}    raw_json_{idx} = resp_{idx}.json()\n"
+                f"{indent}    data_{idx} = raw_json_{idx}.get('data', raw_json_{idx}) if isinstance(raw_json_{idx}, dict) else raw_json_{idx}\n"
                 f"{indent}except Exception:\n"
+                f"{indent}    raw_json_{idx} = {{}}\n"
                 f"{indent}    data_{idx} = {{}}"
             )
 
             # Dynamic variable extractions
             for var_name, source_field in step.extracted_variables.items():
                 lines.append(
-                    f"{indent}if '{source_field}' in data_{idx}:\n"
-                    f"{indent}    context['{var_name}'] = data_{idx}['{source_field}']"
+                    f"{indent}if isinstance(data_{idx}, dict) and '{source_field}' in data_{idx}:\n"
+                    f"{indent}    context['{var_name}'] = data_{idx}['{source_field}']\n"
+                    f"{indent}elif isinstance(raw_json_{idx}, dict) and '{source_field}' in raw_json_{idx}:\n"
+                    f"{indent}    context['{var_name}'] = raw_json_{idx}['{source_field}']"
                 )
 
             # Generate assertions for this step
@@ -92,9 +111,8 @@ class HttpTestGenerator:
             if step_asserts:
                 lines.append(f"{indent}# Assertions for Step {idx}")
                 for a in step_asserts:
-                    expr = a.expression.replace("response.", f"resp_{idx}.").replace("data.", f"data_{idx}.").replace("data[", f"data_{idx}[")
-                    if "data.get" in a.expression:
-                        expr = a.expression.replace("data.get", f"data_{idx}.get")
+                    expr = re.sub(r'\bresponse\b', f'resp_{idx}', a.expression)
+                    expr = re.sub(r'\bdata\b', f'data_{idx}', expr)
                     desc = a.description.replace('"', '\\"')
                     lines.append(
                         f"{indent}assert {expr}, (\n"

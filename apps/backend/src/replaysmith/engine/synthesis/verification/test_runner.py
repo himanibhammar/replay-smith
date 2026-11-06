@@ -70,6 +70,8 @@ class TestRunner:
             "-v",
             "--no-header",
             "--tb=short",
+            "-o",
+            "asyncio_mode=auto",
         ]
 
         logger.debug("Executing test command: %s (variant=%s, iter=%d)", " ".join(cmd), variant, iteration)

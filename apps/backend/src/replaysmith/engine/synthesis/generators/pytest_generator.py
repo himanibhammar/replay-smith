@@ -45,10 +45,13 @@ Scenario Description:
 """'''
 
         imports = """
+import asyncio
 import os
 from typing import Any
 import httpx
 import pytest
+
+pytest_plugins = ["pytest_asyncio"]
 """
 
         fixtures = self.fixture_generator.generate_fixtures_block(default_target_origin=target_origin)

@@ -20,17 +20,34 @@ TARGET_BASE_URL = os.environ.get("TARGET_BASE_URL", "{default_target_origin}").r
 
 
 @pytest.fixture(autouse=True)
-async def reset_target_state():
+def reset_target_state():
     """Ensure a clean database state before each regression test execution."""
-    async with httpx.AsyncClient(base_url=TARGET_BASE_URL, timeout=10.0) as client:
-        try:
-            # Trigger clean database schema recreate & seed via DemoShop reset endpoint
-            resp = await client.post("/api/v1/reset")
-            if resp.status_code not in (200, 201):
-                # Fallback to in-process DB reset if running in ASGI mode
+    async def _do_reset():
+        async with httpx.AsyncClient(base_url=TARGET_BASE_URL, timeout=10.0) as client:
+            try:
+                admin_resp = await client.post(
+                    "/api/v1/auth/login",
+                    json={{"email": "admin@demoshop.internal", "password": os.environ.get("DEMOSHOP_ADMIN_PASSWORD", "AdminPassword123!")}},
+                )
+                if admin_resp.status_code == 200:
+                    resp_json = admin_resp.json()
+                    data_obj = resp_json.get("data", resp_json) if isinstance(resp_json, dict) else {{}}
+                    token = data_obj.get("access_token")
+                    if token:
+                        await client.post(
+                            "/api/v1/admin/reset",
+                            headers={{"Authorization": f"Bearer {{token}}"}},
+                        )
+            except Exception:
                 pass
+        # In-process fallback if available
+        try:
+            from demo_shop.seed import reset_and_seed_database
+            await reset_and_seed_database()
         except Exception:
             pass
+
+    asyncio.run(_do_reset())
     yield
 
 

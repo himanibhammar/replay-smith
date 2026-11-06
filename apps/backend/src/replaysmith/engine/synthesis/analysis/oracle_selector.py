@@ -109,13 +109,13 @@ class OracleSelector:
 
         # Handle discount <= subtotal
         if expr == "discount_amount <= subtotal":
-            return "data.get('discount_amount', 0) <= data.get('subtotal', 0)"
+            return "float(data.get('discount_amount', 0)) <= float(data.get('subtotal', 0))"
 
         if expr == "discount_amount >= 0.00":
-            return "data.get('discount_amount', 0) >= 0.0"
+            return "float(data.get('discount_amount', 0)) >= 0.0"
 
         if expr == "total_amount == round((subtotal - discount_amount) + tax_amount, 2)":
-            return "data.get('total_amount', 0) == round((data.get('subtotal', 0) - data.get('discount_amount', 0)) + data.get('tax_amount', 0), 2)"
+            return "float(data.get('total_amount', 0)) == round((float(data.get('subtotal', 0)) - float(data.get('discount_amount', 0))) + float(data.get('tax_amount', 0)), 2)"
 
         if expr == "len(access_token) > 0":
             return "len(data.get('access_token', '')) > 0"

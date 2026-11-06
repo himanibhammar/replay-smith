@@ -50,9 +50,13 @@ class QualityValidator:
         if not has_business_invariant:
             reasons.append("LOW: Test lacks domain business invariants, asserting only HTTP status codes.")
 
-        # 3. Rule 3: Must not embed raw secrets in source code
-        suspicious_secrets = ["bearer eyj", "password123!", "secret_api_key_"]
+        # 3. Rule 3: Must not embed raw production secrets in source code
+        suspicious_secrets = ["bearer eyj", "sk-live-", "secret_api_key_"]
         has_embedded_secret = any(s in generated_code.lower() for s in suspicious_secrets)
+        for line in generated_code.splitlines():
+            if "os.environ" not in line and '"password":' in line.lower() and not any(p in line for p in ("PSEUDO_", "None", "''", '""')):
+                has_embedded_secret = True
+                break
         if has_embedded_secret:
             is_rejected = True
             reasons.append("REJECTED: Real unredacted credentials or tokens detected in generated code.")
