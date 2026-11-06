@@ -30,6 +30,17 @@ class InProcessEnvironmentAdapter(TargetEnvironment):
         pass
 
     async def start(self, bug_mode: bool = False) -> str:
+        # Ensure demo-shop/src is discoverable on sys.path
+        possible_paths = [
+            os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../../../../demo-shop/src")),
+            os.path.abspath("demo-shop/src"),
+            os.path.abspath("../demo-shop/src"),
+            os.path.abspath("../../demo-shop/src"),
+        ]
+        for p in possible_paths:
+            if os.path.isdir(p) and p not in sys.path:
+                sys.path.insert(0, p)
+
         from demo_shop.config import get_settings
         from demo_shop.database import dispose_db, reset_engine
         from demo_shop.main import create_app

@@ -89,3 +89,4 @@ class InvalidCandidateMemory:
                 self._avoided_count += 1
                 return True, f"Matches known doomed removal: {reason}"
         return False, None
+

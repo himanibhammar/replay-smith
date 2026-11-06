@@ -94,6 +94,7 @@ class WorkflowExecutor:
                 request_spec=req_spec,
                 context=context,
                 expected_status=expected_status,
+                interaction_id=item.interaction_id,
             )
             interaction_results.append(result)
 

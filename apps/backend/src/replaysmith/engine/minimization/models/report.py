@@ -92,3 +92,4 @@ class MinimizationReport(BaseModel):
         default_factory=lambda: datetime.now(timezone.utc),
         description="Completion timestamp.",
     )
+

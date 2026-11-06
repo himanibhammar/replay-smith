@@ -46,25 +46,21 @@ class MinimizationService:
             config.algorithm,
         )
 
-        # 1. Load workflow (prefer WorkflowTemplate for dynamic rebinding; fall back to NormalizedWorkflow)
-        workflow = self.artifact_store.load_workflow_template(config.workflow_id)
-        if not workflow:
-            workflow = self.artifact_store.load(config.workflow_id)
-        if not workflow:
-            raise FileNotFoundError(f"Workflow '{config.workflow_id}' not found in artifact store.")
-
-        # 2. Load or synthesize value graph
+        # 1. Load workflow (prefer WorkflowTemplate for dynamic rebinding; synthesize if needed)
+        workflow = self.artifact_store.load_template(config.workflow_id)
         value_graph = self.artifact_store.load_value_graph(config.workflow_id)
-        if not value_graph and hasattr(workflow, "interactions"):
-            try:
-                # If we only have template or normalized workflow, synthesize value graph
-                normal_wf = self.artifact_store.load(config.workflow_id)
-                if normal_wf:
-                    analyzer = WorkflowValueAnalyzer()
-                    value_graph = analyzer.analyze(normal_wf)
-                    self.artifact_store.save_value_graph(value_graph)
-            except Exception as exc:
-                logger.warning("Could not synthesize value graph for %s: %s", config.workflow_id, exc)
+
+        if not workflow or not value_graph:
+            normal_wf = self.artifact_store.load(config.workflow_id)
+            if not normal_wf:
+                raise FileNotFoundError(f"Workflow '{config.workflow_id}' not found in artifact store.")
+            analyzer = WorkflowValueAnalyzer(artifact_store=self.artifact_store)
+            synth_vg, synth_template = analyzer.analyze(normal_wf, persist=True)
+            workflow = workflow or synth_template
+            value_graph = value_graph or synth_vg
+
+        if not workflow:
+            raise FileNotFoundError(f"Workflow '{config.workflow_id}' could not be loaded or synthesized.")
 
         # 3. Extract interaction methods
         methods: Dict[str, str] = {

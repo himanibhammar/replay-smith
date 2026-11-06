@@ -36,3 +36,4 @@ class WorkflowMinimizeRequest(BaseModel):
     execution_seed: Optional[str] = None
     secret_bindings: Dict[str, str] = Field(default_factory=dict)
     custom_parameters: Dict[str, Any] = Field(default_factory=dict)
+

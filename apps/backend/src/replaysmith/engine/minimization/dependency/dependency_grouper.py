@@ -134,3 +134,4 @@ class DependencyGrouper:
             ]
 
         return [g for g in groups if g]
+

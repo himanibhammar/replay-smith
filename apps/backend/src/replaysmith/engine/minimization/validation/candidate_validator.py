@@ -60,3 +60,4 @@ class CandidateValidator:
                 )
 
         return True, None
+

@@ -158,6 +158,8 @@ class WorkflowValueAnalyzer:
 
         return graph, template
 
+    analyze = analyze_workflow
+
     def analyze_by_id(
         self,
         workflow_id: str,

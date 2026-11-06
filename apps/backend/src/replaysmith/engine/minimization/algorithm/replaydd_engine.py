@@ -461,3 +461,4 @@ class ReplayDDEngine:
             report.total_duration_seconds,
         )
         return report
+

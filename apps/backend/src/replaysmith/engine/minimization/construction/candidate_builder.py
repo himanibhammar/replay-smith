@@ -113,3 +113,4 @@ class CandidateBuilder:
             estimated_noise_score=estimated_noise_score,
             dependency_closed=dependency_closed,
         )
+

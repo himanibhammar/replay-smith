@@ -6,3 +6,4 @@ from replaysmith.engine.minimization.construction.candidate_builder import (
 )
 
 __all__ = ["CandidateBuilder", "compute_candidate_hash"]
+

@@ -186,6 +186,9 @@ class WorkflowArtifactStore:
             logger.warning("Failed loading workflow template for %s: %s", workflow_id, exc)
             return None
 
+    load_workflow_template = load_template
+    save_workflow_template = save_template
+
     def _resolve_safe_replay_path(self, replay_id: str) -> Path:
         """Resolve safe filesystem path for replay report within dedicated replays sub-directory."""
         clean_id = str(replay_id).strip()

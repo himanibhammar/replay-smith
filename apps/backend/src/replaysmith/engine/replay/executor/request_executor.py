@@ -61,11 +61,12 @@ class RequestExecutor:
         request_spec: TemplatedRequest | NormalizedRequest,
         context: ReplayExecutionContext,
         expected_status: Optional[int] = None,
+        interaction_id: Optional[str] = None,
     ) -> ReplayInteractionResult:
         """
         Resolve placeholders, validate destination, execute HTTP request, and capture response.
         """
-        interaction_id = request_spec.request_id
+        interaction_id = interaction_id or getattr(request_spec, "interaction_id", None) or request_spec.request_id
         sequence_index = request_spec.sequence_index
         method = request_spec.method.upper()
 

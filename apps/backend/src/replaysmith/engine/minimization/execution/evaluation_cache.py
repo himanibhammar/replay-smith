@@ -50,3 +50,4 @@ class EvaluationCache:
         self._cache.clear()
         self.hits = 0
         self.misses = 0
+

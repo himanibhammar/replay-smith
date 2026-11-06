@@ -91,3 +91,4 @@ class MinimizationConfiguration(BaseModel):
         default_factory=lambda: datetime.now(timezone.utc),
         description="Creation timestamp.",
     )
+

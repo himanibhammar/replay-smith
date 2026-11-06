@@ -155,3 +155,4 @@ class MinimalityVerifier:
             len(current_candidate.retained_interaction_ids),
         )
         return current_candidate, verification_complete, steps, evaluations
+

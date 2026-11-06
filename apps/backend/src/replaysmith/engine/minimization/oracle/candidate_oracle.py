@@ -17,8 +17,15 @@ from replaysmith.engine.minimization.models.evaluation import (
 from replaysmith.engine.rebinding.rebinding.reference_resolver import UnresolvedReferenceError
 from replaysmith.engine.replay.analysis.replay_orchestrator import ReplayOrchestrator
 from replaysmith.engine.replay.environment.target_environment import TargetEnvironment
-from replaysmith.engine.replay.executor.secret_provider import SecretProvider
-from replaysmith.engine.replay.models.configuration import ReplayConfiguration
+from replaysmith.engine.replay.executor.secret_provider import (
+    InMemorySecretProvider,
+    SecretProvider,
+)
+from replaysmith.engine.replay.models.configuration import (
+    ExecutionMode,
+    ReplayConfiguration,
+    StateResetStrategyType,
+)
 
 logger = logging.getLogger("replaysmith.minimization.oracle")
 
@@ -40,7 +47,9 @@ class CandidateExecutionOracle:
         self.config = config
         self.orchestrator = orchestrator or ReplayOrchestrator()
         self.environment = environment
-        self.secret_provider = secret_provider
+        self.secret_provider = secret_provider or (
+            InMemorySecretProvider(config.secret_bindings) if config.secret_bindings else None
+        )
         self.http_client = http_client
 
     async def evaluate_candidate(
@@ -65,12 +74,17 @@ class CandidateExecutionOracle:
             )
 
         replay_id = f"eval-{uuid.uuid4().hex[:10]}"
+        strat = StateResetStrategyType.ADMIN_ENDPOINT
+        strat_key = str(self.config.state_reset_strategy).upper()
+        if strat_key in StateResetStrategyType.__members__:
+            strat = StateResetStrategyType[strat_key]
+
         replay_config = ReplayConfiguration(
             replay_id=replay_id,
             workflow_id=candidate.candidate_id,
             authorized_target_origin=self.config.authorized_target_origin,
-            execution_mode="reproduce",
-            state_reset_strategy=self.config.state_reset_strategy,
+            execution_mode=ExecutionMode.DOCKER,
+            state_reset_strategy=strat,
             execution_seed=self.config.execution_seed,
             request_timeout_seconds=self.config.candidate_timeout_seconds,
             secret_bindings=self.config.secret_bindings,

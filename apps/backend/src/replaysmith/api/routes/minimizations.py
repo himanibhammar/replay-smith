@@ -101,3 +101,4 @@ async def list_all_minimizations(
         data=summaries,
         correlation_id=cid,
     )
+

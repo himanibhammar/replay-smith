@@ -316,3 +316,4 @@ class DDMinEngine:
             report.total_duration_seconds,
         )
         return report
+

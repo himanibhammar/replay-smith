@@ -3,3 +3,4 @@
 from replaysmith.engine.minimization.services.minimization_service import MinimizationService
 
 __all__ = ["MinimizationService"]
+

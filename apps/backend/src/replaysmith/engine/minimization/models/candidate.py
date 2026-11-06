@@ -58,3 +58,4 @@ class CandidateWorkflow(BaseModel):
         default=False,
         description="Whether candidate has verified producer-consumer closure.",
     )
+

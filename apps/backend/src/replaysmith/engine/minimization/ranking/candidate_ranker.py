@@ -91,3 +91,4 @@ class CandidateRanker:
             cand.estimated_noise_score = self.score_candidate_removal(cand)
 
         return sorted(candidates, key=lambda c: c.estimated_noise_score, reverse=True)
+

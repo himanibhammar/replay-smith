@@ -71,3 +71,4 @@ class BudgetManager:
                 f"Time budget exhausted: elapsed {round(self.elapsed_seconds, 1)}s exceeded limit of {self.max_duration_seconds}s.",
             )
         return False, None
+

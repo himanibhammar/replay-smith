@@ -31,3 +31,4 @@ class MinimizationStep(BaseModel):
         default=None,
         description="Diagnostic or heuristic notes explaining step.",
     )
+
