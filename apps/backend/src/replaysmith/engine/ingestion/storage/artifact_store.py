@@ -272,3 +272,92 @@ class WorkflowArtifactStore:
                 logger.warning("Failed reading replay report descriptor %s: %s", file_path, exc)
 
         return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
+
+    def _resolve_safe_minimization_path(self, minimization_id: str) -> Path:
+        """Resolve safe filesystem path for minimization report within dedicated minimizations sub-directory."""
+        clean_id = str(minimization_id).strip()
+        if not clean_id or not SAFE_WORKFLOW_ID_PATTERN.match(clean_id):
+            raise ValueError(
+                f"Invalid minimization ID: '{minimization_id}'. Must be alphanumeric with hyphens or underscores."
+            )
+
+        minimizations_dir = (self.base_dir / "minimizations").resolve()
+        minimizations_dir.mkdir(parents=True, exist_ok=True)
+
+        target = (minimizations_dir / f"{clean_id}.json").resolve()
+        try:
+            target.relative_to(minimizations_dir)
+        except ValueError:
+            raise ValueError(f"Path traversal detected for minimization ID '{minimization_id}'.")
+
+        return target
+
+    def save_minimization_report(self, report: Any) -> Path:
+        """Persist MinimizationReport artifact to disk with atomic write."""
+        target_path = self._resolve_safe_minimization_path(report.minimization_id)
+        temp_path = target_path.with_suffix(".tmp")
+
+        data = report.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+
+        temp_path.replace(target_path)
+        logger.info("Persisted minimization report artifact: %s", target_path)
+        return target_path
+
+    def load_minimization_report(self, minimization_id: str) -> Optional[Any]:
+        """Read and deserialize MinimizationReport artifact if found."""
+        try:
+            target_path = self._resolve_safe_minimization_path(minimization_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.minimization.models.report import MinimizationReport
+            return MinimizationReport.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading minimization report %s: %s", minimization_id, exc)
+            return None
+
+    def list_minimization_reports(self, workflow_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """List summary descriptors of stored minimization reports, optionally filtered by workflow ID."""
+        minimizations_dir = self.base_dir / "minimizations"
+        if not minimizations_dir.exists():
+            return []
+
+        summaries: List[Dict[str, Any]] = []
+        for file_path in minimizations_dir.glob("*.json"):
+            if file_path.name.endswith(".tmp"):
+                continue
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                m_wf_id = data.get("workflow_id")
+                if workflow_id and m_wf_id != workflow_id:
+                    continue
+
+                summaries.append({
+                    "minimization_id": data.get("minimization_id"),
+                    "workflow_id": m_wf_id,
+                    "schema_version": data.get("schema_version"),
+                    "algorithm": data.get("algorithm"),
+                    "target_failure_hash": data.get("target_failure_hash"),
+                    "original_interaction_count": data.get("original_interaction_count"),
+                    "minimized_interaction_count": data.get("minimized_interaction_count"),
+                    "reduction_ratio": data.get("reduction_ratio"),
+                    "is_1_minimal": data.get("is_1_minimal"),
+                    "total_evaluations": data.get("total_evaluations"),
+                    "cached_evaluations": data.get("cached_evaluations"),
+                    "invalid_candidates_avoided": data.get("invalid_candidates_avoided"),
+                    "total_duration_seconds": data.get("total_duration_seconds"),
+                    "created_at": data.get("created_at"),
+                })
+            except Exception as exc:
+                logger.warning("Failed reading minimization report descriptor %s: %s", file_path, exc)
+
+        return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
+

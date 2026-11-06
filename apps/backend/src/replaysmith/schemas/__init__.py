@@ -8,6 +8,7 @@ from replaysmith.schemas.health import (
     ReadinessData,
     ReadinessResponse,
 )
+from replaysmith.schemas.minimization import WorkflowMinimizeRequest
 from replaysmith.schemas.workflow import (
     WorkflowDescriptorResponse,
     WorkflowIngestResponse,
@@ -23,4 +24,5 @@ __all__ = [
     "ReadinessResponse",
     "WorkflowDescriptorResponse",
     "WorkflowIngestResponse",
+    "WorkflowMinimizeRequest",
 ]

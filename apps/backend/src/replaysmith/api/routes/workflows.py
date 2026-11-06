@@ -16,6 +16,9 @@ from replaysmith.engine.ingestion.services.ingestion_service import (
     WorkflowIngestionService,
 )
 from replaysmith.engine.ingestion.storage.artifact_store import WorkflowArtifactStore
+from replaysmith.engine.minimization.models.configuration import MinimizationConfiguration
+from replaysmith.engine.minimization.models.report import MinimizationReport
+from replaysmith.engine.minimization.services.minimization_service import MinimizationService
 from replaysmith.engine.rebinding.analysis.workflow_value_analyzer import WorkflowValueAnalyzer
 from replaysmith.engine.rebinding.models.template import WorkflowTemplate
 from replaysmith.engine.rebinding.models.value_graph import WorkflowValueGraph
@@ -27,6 +30,7 @@ from replaysmith.engine.replay.detection.reproduction_verifier import (
 from replaysmith.engine.replay.models.configuration import ReplayConfiguration
 from replaysmith.engine.replay.models.report import ReplayReport
 from replaysmith.schemas.common import APIResponse
+from replaysmith.schemas.minimization import WorkflowMinimizeRequest
 from replaysmith.schemas.replay import VerifyReproductionRequest, WorkflowReplayRequest
 from replaysmith.schemas.workflow import (
     WorkflowDescriptorResponse,
@@ -52,6 +56,12 @@ def _get_analyzer(settings: Settings) -> WorkflowValueAnalyzer:
 def _get_orchestrator(settings: Settings) -> ReplayOrchestrator:
     store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
     return ReplayOrchestrator(artifact_store=store)
+
+
+def _get_minimization_service(settings: Settings) -> MinimizationService:
+    store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
+    orchestrator = ReplayOrchestrator(artifact_store=store)
+    return MinimizationService(artifact_store=store, orchestrator=orchestrator)
 
 
 @router.post(
@@ -553,3 +563,95 @@ async def verify_defect_reproduction(
         data=result,
         correlation_id=cid,
     )
+
+
+@router.post(
+    "/{workflow_id}/minimize",
+    response_model=APIResponse[MinimizationReport],
+    status_code=status.HTTP_200_OK,
+    summary="Minimize Failing Workflow",
+    description="Minimizes a failing workflow trace to a minimal reproduction subset using ReplayDD or ddmin.",
+)
+async def minimize_workflow(
+    request: Request,
+    workflow_id: str,
+    payload: WorkflowMinimizeRequest,
+) -> APIResponse[MinimizationReport]:
+    """Execute ReplayDD or ddmin minimization on a failing workflow."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    service = _get_minimization_service(settings)
+
+    try:
+        config = MinimizationConfiguration(
+            workflow_id=workflow_id,
+            authorized_target_origin=payload.authorized_target_origin,
+            target_failure_hash=payload.target_failure_hash,
+            target_interaction_id=payload.target_interaction_id,
+            algorithm=payload.algorithm,
+            initial_partitions=payload.initial_partitions,
+            min_partition_size=payload.min_partition_size,
+            max_evaluations=payload.max_evaluations,
+            max_duration_seconds=payload.max_duration_seconds,
+            candidate_timeout_seconds=payload.candidate_timeout_seconds,
+            dependency_grouping_enabled=payload.dependency_grouping_enabled,
+            probability_ranking_enabled=payload.probability_ranking_enabled,
+            verify_1_minimality=payload.verify_1_minimality,
+            cache_evaluations=payload.cache_evaluations,
+            state_reset_strategy=payload.state_reset_strategy,
+            execution_seed=payload.execution_seed,
+            secret_bindings=payload.secret_bindings,
+            custom_parameters=payload.custom_parameters,
+        )
+    except ValueError as exc:
+        raise BadRequestError(f"Invalid minimization configuration: {exc}") from exc
+
+    try:
+        report = await service.run_minimization(config=config, persist_report=True)
+    except FileNotFoundError:
+        raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+    except PermissionError as exc:
+        raise BadRequestError(f"Security policy violation: {exc}") from exc
+    except Exception as exc:
+        logger.error("Workflow minimization failed for %s: %s", workflow_id, exc)
+        raise BadRequestError(f"Workflow minimization failed: {exc}") from exc
+
+    return APIResponse[MinimizationReport](
+        status="success",
+        message=(
+            f"Minimization completed using '{config.algorithm}': reduced from "
+            f"{report.original_interaction_count} to {report.minimized_interaction_count} interactions "
+            f"({report.reduction_ratio * 100:.1f}% reduction, 1-minimal: {report.is_1_minimal})."
+        ),
+        data=report,
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/{workflow_id}/minimizations",
+    response_model=APIResponse[List[Dict[str, Any]]],
+    status_code=status.HTTP_200_OK,
+    summary="List Workflow Minimizations",
+    description="Returns metadata summaries of all prior minimization executions for a specific workflow.",
+)
+async def list_workflow_minimizations(
+    request: Request,
+    workflow_id: str,
+) -> APIResponse[List[Dict[str, Any]]]:
+    """List prior minimization reports for a workflow."""
+    cid = get_correlation_id()
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    store = WorkflowArtifactStore(base_dir=Path(settings.workflow_storage_dir))
+
+    if not store.exists(workflow_id):
+        raise EntityNotFoundError(f"Workflow '{workflow_id}' not found.")
+
+    minimizations = store.list_minimization_reports(workflow_id=workflow_id)
+    return APIResponse[List[Dict[str, Any]]](
+        status="success",
+        message=f"Retrieved {len(minimizations)} minimization report(s) for workflow '{workflow_id}'.",
+        data=minimizations,
+        correlation_id=cid,
+    )
+
