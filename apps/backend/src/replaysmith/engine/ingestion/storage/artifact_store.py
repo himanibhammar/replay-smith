@@ -551,4 +551,91 @@ class WorkflowArtifactStore:
             return None
         return target_path.read_text(encoding="utf-8")
 
+    def _resolve_safe_localization_path(self, localization_id: str) -> Path:
+        """Resolve safe filesystem path for localization report within dedicated localization sub-directory."""
+        clean_id = str(localization_id).strip()
+        if not clean_id or not SAFE_WORKFLOW_ID_PATTERN.match(clean_id):
+            raise ValueError(
+                f"Invalid localization ID: '{localization_id}'. Must be alphanumeric with hyphens or underscores."
+            )
+
+        localization_dir = (self.base_dir / "localization").resolve()
+        localization_dir.mkdir(parents=True, exist_ok=True)
+
+        target = (localization_dir / f"{clean_id}.json").resolve()
+        try:
+            target.relative_to(localization_dir)
+        except ValueError:
+            raise ValueError(f"Path traversal detected for localization ID '{localization_id}'.")
+
+        return target
+
+    def save_localization_report(self, report: Any) -> Path:
+        """Persist FaultLocalizationReport artifact to disk with atomic write."""
+        target_path = self._resolve_safe_localization_path(report.localization_id)
+        temp_path = target_path.with_suffix(".tmp")
+
+        data = report.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+
+        temp_path.replace(target_path)
+        logger.info("Persisted localization report artifact: %s", target_path)
+        return target_path
+
+    def load_localization_report(self, localization_id: str) -> Optional[Any]:
+        """Read and deserialize FaultLocalizationReport artifact if found."""
+        try:
+            target_path = self._resolve_safe_localization_path(localization_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.localization.models import FaultLocalizationReport
+            return FaultLocalizationReport.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading localization report %s: %s", localization_id, exc)
+            return None
+
+    def list_localization_reports(self, workflow_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """List summary descriptors of stored localization reports, optionally filtered by workflow ID."""
+        localization_dir = self.base_dir / "localization"
+        if not localization_dir.exists():
+            return []
+
+        summaries: List[Dict[str, Any]] = []
+        for file_path in localization_dir.glob("*.json"):
+            if file_path.name.endswith(".tmp"):
+                continue
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                loc_wf_id = data.get("workflow_id")
+                if workflow_id and loc_wf_id != workflow_id:
+                    continue
+
+                top_1 = data.get("top_1_location")
+                top_1_desc = f"{top_1.get('file_path')}:{top_1.get('line_number')}" if top_1 else None
+
+                summaries.append({
+                    "localization_id": data.get("localization_id", file_path.stem),
+                    "workflow_id": loc_wf_id,
+                    "target_failure_hash": data.get("target_failure_hash"),
+                    "synthesis_id": data.get("synthesis_id"),
+                    "created_at": data.get("created_at"),
+                    "quality_grade": data.get("evidence_summary", {}).get("quality_grade", "UNKNOWN"),
+                    "total_rankings": len(data.get("rankings", [])),
+                    "top_1_location": top_1_desc,
+                    "top_1_score": top_1.get("ochiai_score") if top_1 else None,
+                })
+            except Exception as exc:
+                logger.warning("Failed reading localization report descriptor %s: %s", file_path, exc)
+
+        return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
+
+
 
