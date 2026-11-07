@@ -88,16 +88,23 @@ flowchart TD
 
 ### 4.1 Behavior Contract Extraction (`ContractExtractor`)
 The `ContractExtractor` inspects the retained interaction sequence and infers expected behavior contracts generically without application hardcoding:
-1. **Generic HTTP/REST Semantic Inference**: Infers expected status codes from baseline workflow evidence. For interactions that succeeded in baseline, it preserves the observed status code (`200`, `201`, `204`). For failing interactions (status $\ge 400$ representing the defect symptom), it infers intended success (`201` for `POST` resource creation, `200` for others), rigorously rejecting status 500.
+1. **Generic HTTP/REST Semantic Inference**: Infers expected status codes from baseline workflow evidence. For interactions that succeeded in baseline (< 400), it preserves the observed status code (`200`, `201`, `204`). For failing interactions (status $\ge 400$ representing the defect symptom), the expected status is marked unknown (`None`) and is **never fabricated** as 200 or 201 without trustworthy explicit contract evidence.
 2. **Generic Schema Key Extraction**: For successful baseline responses ($< 400$), extracts JSON payload schema keys as required fields. Error responses are strictly excluded to prevent injecting defect payloads (e.g. `{"detail": ...}`) into success contracts.
 3. **Decoupled Domain Contract Overlay**: Business invariants and domain ledger checks (such as `discount_amount <= subtotal`, `discount_amount == 200.0`, `total_amount == (subtotal - discount_amount) + tax_amount`) are injected via external domain contract fixtures (e.g. `DEMOSHOP_BUG001_CONTRACTS` or `explicit_user_assertions`), completely isolating the generic engine from application domain logic.
 4. **Clean Variant Differential**: When clean execution traces exist, diffs observed success schemas against failure traces.
 
 ### 4.2 Oracle Selection Hierarchy (`OracleSelector`)
-Prioritizes assertion generation according to evidence confidence:
+Prioritizes assertion generation so that domain and financial invariants serve as the **Primary Regression Oracle**:
 1. **Level 1: Explicit User Assertions**: User-defined business invariants supplied via configuration or API overrides.
-2. **Level 2: API & Status Contracts**: Canonical REST status codes (`< 400`), explicitly rejecting status 500.
+2. **Level 2: Inferred Business & Financial Invariants**: Domain invariants (e.g. `discount_amount <= subtotal`, `total_amount == ...`, `len(items) > 0`) evaluated directly on response evidence (`data` envelope or structured `detail` error). Evaluated **first** so regressions report domain violations as primary diagnostics.
 3. **Level 3: Response Schema Contracts**: Structural entity checks confirming required payload fields are populated.
+4. **Level 4: API & Status Contracts**: Canonical REST status codes (`< 400`), strictly omitted if the expected status is unknown (`None`). Never asserts HTTP 500.
+
+### 4.3 Secure Credential Management
+Generated regression tests avoid embedding raw production or development password strings:
+- The generated preamble defines `_require_credential(var_name, fallback_var=None)`.
+- If credentials are unset, the test fails immediately with a clear `RuntimeError` configuration error rather than attempting replay with hardcoded fallbacks.
+- `QualityValidator` strictly scans generated test artifacts, rejecting any artifact containing embedded password defaults (`AlicePassword123!` or `AdminPassword123!`).
 4. **Level 4: Inferred Domain Invariants**: Numerical and relational constraints evaluated with float casting to eliminate lexicographical string comparison traps.
 
 ### 4.3 Test Code Generation (`PytestGenerator`)
