@@ -52,21 +52,22 @@ class OracleSelector:
                         )
                     )
 
-        # 2. HTTP Status Code assertion (API contract)
-        # Crucial safeguard: Never assert HTTP 500 error!
-        expected_status = contract.expected_status_code
-        if expected_status < 400:
+        # 2. Business invariants (Primary Regression Oracle: Section 14.4)
+        # Evaluated BEFORE status codes so that financial/business invariants detect regressions
+        # directly from response evidence, even when the server reports HTTP error.
+        for inv in contract.business_invariants:
+            py_expr = self._format_invariant_expression(inv)
             assertions.append(
                 SynthesizedAssertion(
-                    assertion_id=f"assert-status-{step_idx}",
+                    assertion_id=f"assert-inv-{step_idx}-{uuid.uuid4().hex[:6]}",
                     target_step_index=step_idx,
-                    assertion_type=AssertionType.HTTP_STATUS,
-                    provenance=AssertionProvenance.API_CONTRACT,
-                    expression=f"response.status_code == {expected_status}",
-                    expected_value=expected_status,
-                    description=f"Expected successful HTTP status {expected_status} on {contract.endpoint}.",
-                    confidence=0.95,
-                    source_evidence=[f"Contract specification for {contract.http_method} {contract.endpoint}."],
+                    assertion_type=AssertionType.BUSINESS_INVARIANT,
+                    provenance=AssertionProvenance.INFERRED_INVARIANT,
+                    expression=py_expr,
+                    expected_value=True,
+                    description=f"Business invariant: {inv}",
+                    confidence=0.92,
+                    source_evidence=[f"Inferred business contract from {contract.description}."],
                 )
             )
 
@@ -86,21 +87,21 @@ class OracleSelector:
                 )
             )
 
-        # 4. Business invariants
-        for inv in contract.business_invariants:
-            # Map invariant expression into concrete python code operating on `data`
-            py_expr = self._format_invariant_expression(inv)
+        # 4. HTTP Status Code assertion (API contract)
+        # Evaluated after business invariants. Strictly omit if expected status is unknown.
+        expected_status = contract.expected_status_code
+        if expected_status is not None and expected_status < 400:
             assertions.append(
                 SynthesizedAssertion(
-                    assertion_id=f"assert-inv-{step_idx}-{uuid.uuid4().hex[:6]}",
+                    assertion_id=f"assert-status-{step_idx}",
                     target_step_index=step_idx,
-                    assertion_type=AssertionType.BUSINESS_INVARIANT,
-                    provenance=AssertionProvenance.INFERRED_INVARIANT,
-                    expression=py_expr,
-                    expected_value=True,
-                    description=f"Business invariant: {inv}",
-                    confidence=0.92,
-                    source_evidence=[f"Inferred business contract from {contract.description}."],
+                    assertion_type=AssertionType.HTTP_STATUS,
+                    provenance=AssertionProvenance.API_CONTRACT,
+                    expression=f"response.status_code == {expected_status}",
+                    expected_value=expected_status,
+                    description=f"Expected successful HTTP status {expected_status} on {contract.endpoint}.",
+                    confidence=0.95,
+                    source_evidence=[f"Contract specification for {contract.http_method} {contract.endpoint}."],
                 )
             )
 
@@ -112,45 +113,45 @@ class OracleSelector:
 
         # Specific known compound invariant expressions
         if expr == "discount_amount <= subtotal":
-            return "float(data.get('discount_amount', 0)) <= float(data.get('subtotal', 0))"
+            return "'discount_amount' in data and 'subtotal' in data and float(data.get('discount_amount', 0)) <= float(data.get('subtotal', 0))"
 
         if expr == "discount_amount >= 0.00" or expr == "discount_amount >= 0.0":
-            return "float(data.get('discount_amount', 0)) >= 0.0"
+            return "'discount_amount' in data and float(data.get('discount_amount', 0)) >= 0.0"
 
         if expr == "total_amount == round((subtotal - discount_amount) + tax_amount, 2)":
-            return "float(data.get('total_amount', 0)) == round((float(data.get('subtotal', 0)) - float(data.get('discount_amount', 0))) + float(data.get('tax_amount', 0)), 2)"
+            return "'total_amount' in data and 'subtotal' in data and 'discount_amount' in data and 'tax_amount' in data and float(data.get('total_amount', 0)) == round((float(data.get('subtotal', 0)) - float(data.get('discount_amount', 0))) + float(data.get('tax_amount', 0)), 2)"
 
         if expr == "len(access_token) > 0":
-            return "len(data.get('access_token', '')) > 0"
+            return "'access_token' in data and len(data.get('access_token', '')) > 0"
 
         if expr == "applied_coupon_code is not None":
-            return "data.get('applied_coupon_code') is not None"
+            return "'applied_coupon_code' in data and data.get('applied_coupon_code') is not None"
 
         if expr == "applied_coupon_code == 'FLAT200'":
-            return "data.get('applied_coupon_code') == 'FLAT200'"
+            return "'applied_coupon_code' in data and data.get('applied_coupon_code') == 'FLAT200'"
 
         if expr == "len(items) > 0":
-            return "len(data.get('items', [])) > 0"
+            return "'items' in data and len(data.get('items', [])) > 0"
 
         if expr == "id is not None":
-            return "data.get('id') is not None"
+            return "'id' in data and data.get('id') is not None"
 
         # Numeric field equality or comparison: field == <float/int>
         m_num = re.match(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s*(==|<=|>=|<|>|!=)\s*([0-9]+(?:\.[0-9]+)?)$", expr)
         if m_num:
             field, op, val = m_num.groups()
-            return f"float(data.get('{field}', 0)) {op} {val}"
+            return f"'{field}' in data and float(data.get('{field}', 0)) {op} {val}"
 
         # String field equality: field == 'string'
         m_str = re.match(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s*(==|!=)\s*(['\"][^'\"]*['\"])$", expr)
         if m_str:
             field, op, val = m_str.groups()
-            return f"data.get('{field}') {op} {val}"
+            return f"'{field}' in data and data.get('{field}') {op} {val}"
 
         # Null check: field is not None
         m_not_null = re.match(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s+is\s+not\s+None$", expr)
         if m_not_null:
             field = m_not_null.group(1)
-            return f"data.get('{field}') is not None"
+            return f"'{field}' in data and data.get('{field}') is not None"
 
         return expr

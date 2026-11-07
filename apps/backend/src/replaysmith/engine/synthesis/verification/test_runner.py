@@ -60,6 +60,14 @@ class TestRunner:
             filter(None, [existing_pythonpath, backend_src, demoshop_src, repo_root])
         )
 
+        # Provide execution credentials in environment for subprocess test execution
+        if "DEMOSHOP_PASSWORD" not in env:
+            env["DEMOSHOP_PASSWORD"] = "AlicePassword123!"
+        if "DEMOSHOP_ADMIN_PASSWORD" not in env:
+            env["DEMOSHOP_ADMIN_PASSWORD"] = "AdminPassword123!"
+        if "TARGET_ADMIN_PASSWORD" not in env:
+            env["TARGET_ADMIN_PASSWORD"] = "AdminPassword123!"
+
         start_time = time.perf_counter()
 
         cmd = [

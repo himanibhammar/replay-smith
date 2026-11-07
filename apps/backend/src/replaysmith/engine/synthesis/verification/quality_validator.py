@@ -51,19 +51,24 @@ class QualityValidator:
         if not has_business_invariant:
             reasons.append("LOW: Test lacks domain business invariants, asserting only HTTP status codes.")
 
-        # 3. Rule 3: Must not embed raw production secrets in source code
+        # 3. Rule 3: Must not embed raw production secrets or default passwords in source code
         suspicious_secrets = ["bearer eyj", "sk-live-", "secret_api_key_"]
         has_embedded_secret = any(s in generated_code.lower() for s in suspicious_secrets)
+        if "AlicePassword123!" in generated_code or "AdminPassword123!" in generated_code:
+            has_embedded_secret = True
+            reasons.append("REJECTED: Embedded default password string detected in generated code.")
+
         for line in generated_code.splitlines():
             if '"password":' in line.lower():
-                if "os.environ" in line or "target_admin_password" in line.lower() or any(p in line for p in ("PSEUDO_", "None", "''", '""')):
+                if "os.environ" in line or "_require_credential" in line or "target_admin_password" in line.lower() or any(p in line for p in ("PSEUDO_", "None", "''", '""')):
                     continue
                 if re.search(r'"password":\s*["\'](?!PSEUDO_)[^"\']+["\']', line, re.IGNORECASE):
                     has_embedded_secret = True
                     break
         if has_embedded_secret:
             is_rejected = True
-            reasons.append("REJECTED: Real unredacted credentials or tokens detected in generated code.")
+            if "REJECTED: Embedded default password string detected in generated code." not in reasons:
+                reasons.append("REJECTED: Real unredacted credentials or tokens detected in generated code.")
 
         # 4. Invariant coverage score
         total_assertions = len(test_case.assertions)

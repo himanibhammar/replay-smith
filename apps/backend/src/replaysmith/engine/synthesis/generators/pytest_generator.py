@@ -52,6 +52,18 @@ import httpx
 import pytest
 
 pytest_plugins = ["pytest_asyncio"]
+
+
+def _require_credential(var_name: str, fallback_var: str | None = None) -> str:
+    \"\"\"Safely obtain required credential from environment, failing immediately if unset.\"\"\"
+    val = os.environ.get(var_name) or (os.environ.get(fallback_var) if fallback_var else None)
+    if not val:
+        fb_msg = f" or '{fallback_var}'" if fallback_var else ""
+        raise RuntimeError(
+            f"Configuration error: Missing required environment variable '{var_name}'{fb_msg}. "
+            f"Please set the credential in the execution environment."
+        )
+    return val
 """
 
         fixtures = self.fixture_generator.generate_fixtures_block(default_target_origin=target_origin)

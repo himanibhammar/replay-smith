@@ -65,7 +65,7 @@ class HttpTestGenerator:
                     body_json = json.dumps(body_dict, indent=4)
                     body_code = body_json.replace(
                         '"__PASSWORD_ENV_PLACEHOLDER__"',
-                        'os.environ.get("DEMOSHOP_PASSWORD", os.environ.get("TEST_PASSWORD", "AlicePassword123!"))'
+                        '_require_credential("DEMOSHOP_PASSWORD", "TEST_PASSWORD")'
                     )
                     indented_body = "\n".join(f"{indent}{line}" for line in body_code.splitlines())
                     lines.append(f"{indent}payload_{idx} = {indented_body.strip()}")
@@ -87,11 +87,19 @@ class HttpTestGenerator:
                 f"{indent})"
             )
 
-            # Response parsing
+            # Response parsing: extract data envelope, structured error detail, or raw json
             lines.append(
                 f"{indent}try:\n"
                 f"{indent}    raw_json_{idx} = resp_{idx}.json()\n"
-                f"{indent}    data_{idx} = raw_json_{idx}.get('data', raw_json_{idx}) if isinstance(raw_json_{idx}, dict) else raw_json_{idx}\n"
+                f"{indent}    if isinstance(raw_json_{idx}, dict):\n"
+                f"{indent}        if 'data' in raw_json_{idx} and isinstance(raw_json_{idx}['data'], dict):\n"
+                f"{indent}            data_{idx} = raw_json_{idx}['data']\n"
+                f"{indent}        elif 'detail' in raw_json_{idx} and isinstance(raw_json_{idx}['detail'], dict):\n"
+                f"{indent}            data_{idx} = raw_json_{idx}['detail']\n"
+                f"{indent}        else:\n"
+                f"{indent}            data_{idx} = raw_json_{idx}\n"
+                f"{indent}    else:\n"
+                f"{indent}        data_{idx} = {{}}\n"
                 f"{indent}except Exception:\n"
                 f"{indent}    raw_json_{idx} = {{}}\n"
                 f"{indent}    data_{idx} = {{}}"

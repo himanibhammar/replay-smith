@@ -14,7 +14,7 @@ class ExtractedContract(BaseModel):
     step_index: int = Field(..., description="Step index in synthesized test sequence.")
     endpoint: str = Field(..., description="Target URL path or route.")
     http_method: str = Field(..., description="HTTP method.")
-    expected_status_code: int = Field(default=200, description="Expected HTTP response status code.")
+    expected_status_code: Optional[int] = Field(default=None, description="Expected HTTP response status code if verified.")
     required_response_fields: List[str] = Field(
         default_factory=list,
         description="Fields required to be present in JSON response.",
@@ -126,19 +126,16 @@ class ContractExtractor:
         """Infer generic HTTP/REST contract from workflow evidence without application hardcoding."""
         # Baseline status code logic:
         # A test must NEVER assert HTTP 500 error!
-        # If baseline was 2xx (200, 201, 204), adopt that recorded status code.
-        # If baseline was >= 400 (defect symptom or error), determine REST convention:
-        # Canonical POST creating resource expects 201, other methods expect 200.
-        default_status = 200
+        # Expected status must be derived from:
+        # 1. Verified successful baseline execution (< 400).
+        # 2. Explicit API contracts (overlaid later).
+        # If baseline was >= 400 (defect symptom or error) or missing, the expected status is unknown (None).
+        # We must NEVER invent an expected status like 200 or 201 without trustworthy evidence.
+        expected_status: Optional[int] = None
         if baseline_response and hasattr(baseline_response, "status_code"):
             sc = baseline_response.status_code
             if 200 <= sc < 400:
-                default_status = sc
-            elif sc >= 400:
-                # Failing interaction in baseline: infer intended success status
-                default_status = 201 if method == "POST" else 200
-        elif method == "POST":
-            default_status = 201
+                expected_status = sc
 
         # Extract schema fields from baseline JSON payload if available and valid
         # ONLY extract required fields from successful baseline responses (< 400).
@@ -159,7 +156,7 @@ class ContractExtractor:
             step_index=step_idx,
             endpoint=path,
             http_method=method,
-            expected_status_code=default_status,
+            expected_status_code=expected_status,
             required_response_fields=required_fields,
             business_invariants=[],
             source="inferred_baseline",
