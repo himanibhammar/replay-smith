@@ -221,6 +221,30 @@ Endpoints:
 - `GET /api/v1/minimizations/{id}/workflow` — Retrieve minimal runnable workflow template artifact.
 - `GET /api/v1/workflows/{id}/minimizations` — List prior minimization runs for a workflow.
 
+### 9.5 Automated Regression Test Synthesis & Verification
+Synthesizes standalone, executable pytest regression tests with dynamic value rebinding and financial business-invariant assertions.
+
+- **Research Evaluation:** [`docs/research/REGRESSION_TEST_SYNTHESIS_EVALUATION.md`](docs/research/REGRESSION_TEST_SYNTHESIS_EVALUATION.md)
+
+Endpoints:
+- `POST /api/v1/synthesis/{workflow_id}/synthesize` — Synthesize verified regression test suite.
+- `GET  /api/v1/synthesis/{synthesis_id}` — Retrieve synthesis report artifact.
+- `GET  /api/v1/synthesis/{synthesis_id}/report` — Retrieve human-readable synthesis report summary.
+
+### 9.6 Spectrum-Based Fault Localization (Ochiai SBFL)
+Pinpoints root defect statements by comparing runtime line execution coverage across failing and passing test executions using the Ochiai suspiciousness coefficient.
+
+- **Formulation & Architecture:** [`docs/research/FAULT_LOCALIZATION.md`](docs/research/FAULT_LOCALIZATION.md)
+- **Benchmark Evaluation:** [`docs/research/FAULT_LOCALIZATION_EVALUATION.md`](docs/research/FAULT_LOCALIZATION_EVALUATION.md)
+
+Endpoints:
+- `POST /api/v1/localization/{workflow_id}/analyze` — Calculate Ochiai rankings across execution spectra.
+- `GET  /api/v1/localization/{localization_id}` — Retrieve full fault localization report artifact.
+- `GET  /api/v1/localization/{localization_id}/report` — Retrieve GitHub Flavored Markdown report.
+- `GET  /api/v1/localization/{localization_id}/rankings` — Retrieve ranked suspicious statements with source context.
+- `GET  /api/v1/localization/{localization_id}/executions` — Retrieve execution evidence summary and diversity score.
+- `GET  /api/v1/localization` — List stored fault localization reports.
+
 
 ---
 

@@ -57,9 +57,11 @@ ReplaySmith addresses this problem as a foundational research inquiry, unifying 
 - Formally resolves the expected-behaviour oracle problem through a prioritized hierarchy: user-specified assertions, API contracts, fixed-version differential assertions, and validated candidate invariants.
 
 ### Pillar 4: Fault Localization & Multi-Stage Patch Validation
-- Leverages execution traces of the minimized failing workflow alongside the passing look-alike to compute spectrum-based fault localization (SBFL) suspiciousness rankings.
-- Feeds minimized context, localization rankings, and Necessity Maps to code repair modules.
-- Enforces multi-gate patch validation: checking against generated regression tests, original test suites, build gates, and repeated stability runs.
+- Leverages statement-level coverage traces of the minimized failing workflow alongside passing executions (e.g. passing look-alikes or baseline test suites) to compute spectrum-based fault localization (SBFL) suspiciousness rankings using the Ochiai metric.
+- Implements deterministic tie-breaking hierarchy (`-score`, `-ef`, `ep`, `file_path`, `line_number`) and path-traversal-defended source context extraction.
+- Enforces evidence sufficiency checks (requiring both passing and failing executions) and multi-revision consistency checks before ranking.
+- Verified on DemoShop BUG-001 achieving Rank 1 / MRR 1.0000 on the root discount arithmetic defect.
+- Feeds minimized context, localization rankings, and Necessity Maps to code repair modules (planned Prompt 11).
 
 ---
 

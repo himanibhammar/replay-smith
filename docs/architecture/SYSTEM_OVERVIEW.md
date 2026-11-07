@@ -171,8 +171,21 @@ The platform data model maps directly to relational entities in PostgreSQL:
 
 ## 6. Implementation Status Distinction
 
-To maintain technical integrity, the architecture distinguishes implemented versus planned components:
+To maintain technical integrity, the architecture tracks subsystem implementation status:
 
-- **Confirmed Decisions**: Multi-plane architecture, credential isolation, state machine transitions, relational entity schema, non-root sandbox execution, and GitHub App token broker model.
-- **Planned Functionality (Phase 1)**: Control plane FastAPI scaffolding, worker orchestration manager, PostgreSQL/Redis service configurations.
-- **Planned Functionality (Subsequent Phases)**: Dynamic rebinding engine, ReplayDD reducer, Necessity Map state injection, and Next.js presentation dashboard.
+- **Implemented Subsystems**:
+  - FastAPI backend foundation, database session management, and configuration.
+  - DemoShop reference e-commerce benchmark application with controlled BUG-001 defect.
+  - Generic workflow representation, HAR ingestion, sensitive data redaction, and normalization.
+  - Dynamic value extraction, producer-consumer correlation, and runtime value rebinding.
+  - Deterministic replay engine, failure detection, and structural fingerprinting ($H^*$).
+  - Target authorization and network policy guards with Docker and local process adapters.
+  - ReplayDD dependency-aware, state-aware workflow minimization with 1-minimality verification.
+  - Necessity Map counterfactual interaction role classification (Trigger, Setup, Noise, Symptom).
+  - Automated regression test synthesis with financial business-invariant assertions and dual verification.
+  - Spectrum-based fault localization engine (Ochiai SBFL) with runtime line coverage instrumentation, deterministic tie-breaking, and empirical benchmark evaluation.
+
+- **Planned Functionality (Subsequent Milestones)**:
+  - Automated candidate repair patch generation and validation gates (Prompt 11).
+  - GitHub App scoped delivery and pull request automation.
+  - Next.js presentation dashboard and interactive DAG visualizer.

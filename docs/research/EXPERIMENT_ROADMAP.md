@@ -95,7 +95,10 @@ To isolate the contribution of individual ReplayDD architectural components (add
 4. **Preservation Accuracy**: Percentage of minimization runs where the terminal failure signature exactly matches the baseline failure signature.
 5. **Failure Slippage Rate**: Percentage of runs where minimization converged on a different, unintended failure.
 6. **Necessity Categorization Precision & Recall**: Accuracy of Trigger vs. Setup labels evaluated against ground truth.
-7. **Fault Localization EXAM Score**: Percentage of program statements that must be examined before encountering the first fault location.
+7. **Fault Localization EXAM Score & MRR**:
+   - $\text{EXAM} = \frac{\text{Rank of First Defect Statement}}{\text{Total Executable Statements}} \times 100\%$
+   - $\text{MRR} = \frac{1}{\text{Rank of First Defect Statement}}$
+   - On DemoShop BUG-001: Rank 1 achieved ($\text{MRR} = 1.0000$, $\text{EXAM} = 1.89\%$ within business services module).
 8. **Patch Validation Gate Rate**: Proportion of synthesized patches that clear all validation tiers (generated tests, original tests, build gates, repeated runs).
 
 ---
