@@ -140,10 +140,16 @@ class CheckoutService:
                     )
                     raise HTTPException(
                         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                        detail=(
-                            f"Internal invoice calculation failure: computed discount {discount_amount} "
-                            f"exceeds cart subtotal {subtotal}. Financial ledger integrity violated."
-                        ),
+                        detail={
+                            "error_code": "INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL",
+                            "message": (
+                                f"Internal invoice calculation failure: computed discount {discount_amount} "
+                                f"exceeds cart subtotal {subtotal}. Financial ledger integrity violated."
+                            ),
+                            "discount_amount": str(discount_amount),
+                            "subtotal": str(subtotal),
+                            "violated_invariant": "discount_amount <= subtotal",
+                        },
                     )
             else:
                 # FIXED / CLEAN VARIANT:

@@ -176,8 +176,16 @@ async def test_motivating_workflow_bug_mode_fails(test_engine):
         checkout_resp = await client.post("/api/v1/checkout", headers=headers)
         assert checkout_resp.status_code == 500
         detail = checkout_resp.json()["detail"]
-        assert "Internal invoice calculation failure" in detail
-        assert "exceeds cart subtotal" in detail
+        if isinstance(detail, dict):
+            assert detail["error_code"] == "INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL"
+            assert detail["discount_amount"] == "2400.00"
+            assert detail["subtotal"] == "1200.00"
+            assert detail["violated_invariant"] == "discount_amount <= subtotal"
+            detail_str = detail.get("message", "")
+        else:
+            detail_str = detail
+        assert "Internal invoice calculation failure" in detail_str
+        assert "exceeds cart subtotal" in detail_str
 
 
 @pytest.mark.asyncio

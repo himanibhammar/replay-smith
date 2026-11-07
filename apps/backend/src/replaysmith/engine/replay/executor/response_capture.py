@@ -104,11 +104,21 @@ class ResponseCapture:
             error_class = f"HTTP_{status_code}"
             # Extract error message if present in JSON payload or text
             if isinstance(json_payload, dict):
-                error_detail = (
-                    json_payload.get("detail")
-                    or json_payload.get("message")
-                    or json_payload.get("error")
-                )
+                detail_val = json_payload.get("detail")
+                if isinstance(detail_val, dict):
+                    error_detail = (
+                        detail_val.get("message")
+                        or detail_val.get("error")
+                        or detail_val.get("error_code")
+                    )
+                else:
+                    error_detail = detail_val
+
+                if not error_detail:
+                    error_detail = (
+                        json_payload.get("message")
+                        or json_payload.get("error")
+                    )
             if not error_detail and text_content:
                 error_detail = text_content[:256]
 
