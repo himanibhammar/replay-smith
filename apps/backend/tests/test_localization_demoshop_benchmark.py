@@ -13,6 +13,8 @@ from replaysmith.engine.localization.collector.execution_adapter import TargetCo
 from replaysmith.engine.localization.models import (
     EvidenceQualityGrade,
     LocalizationConfiguration,
+    LocalizationDiscriminationGrade,
+    SpectrumAdequacyGrade,
     TestExecutionCoverage,
     TestExecutionOutcome,
 )
@@ -389,6 +391,7 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
             workflow_id="wf_demoshop_bug001_single",
             known_defect_info=known_defect,
         )
+        assert single_report.evidence_summary.spectrum_adequacy == SpectrumAdequacyGrade.MEDIUM
         assert single_report.evidence_summary.quality_grade == EvidenceQualityGrade.MEDIUM, (
             "A single failing scenario must be graded MEDIUM under the calibrated rubric."
         )
@@ -405,9 +408,10 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
             known_defect_info=known_defect,
         )
 
-        # Verify Report Rigor
+        # Verify Report Rigor - Dimension A: Spectrum Adequacy
         assert report is not None
         assert report.localization_id.startswith("loc_")
+        assert report.evidence_summary.spectrum_adequacy == SpectrumAdequacyGrade.HIGH
         assert report.evidence_summary.quality_grade == EvidenceQualityGrade.HIGH
         assert report.evidence_summary.failing_executions_count == 2
         assert report.evidence_summary.distinct_failing_scenarios_count == 2
@@ -415,6 +419,13 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
         assert report.evidence_summary.distinct_passing_scenarios_count == 5
         assert report.evidence_summary.is_single_revision is True
         assert len(report.rankings) > 0
+
+        # Verify Report Rigor - Dimension B: Localization Discrimination
+        assert report.discrimination_summary is not None
+        assert report.discrimination_summary.grade == LocalizationDiscriminationGrade.LIMITED
+        assert report.discrimination_summary.highest_scoring_tie_group_size == 15
+        assert report.discrimination_summary.highest_suspiciousness_score == 1.0
+        assert report.discrimination_summary.is_defect_distinguishable is False
 
         # Ground truth evaluation checks (Tie-Aware)
         tie_eval = report.tie_aware_evaluation
@@ -437,6 +448,17 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
         assert tie_eval["conservative_mrr"] == pytest.approx(0.0667, abs=1e-3)
         assert tie_eval["expected_exam_score"] == pytest.approx(15.0943, abs=1e-2)
         assert tie_eval["conservative_exam_score"] == pytest.approx(28.3019, abs=1e-2)
+
+        # Expected Top-K Probabilities:
+        # Top-1: 1/15 = 6.67%
+        # Top-3: 3/15 = 20.00%
+        # Top-5: 5/15 = 33.33%
+        assert tie_eval["expected_top_1_prob"] == pytest.approx(0.0667, abs=1e-3)
+        assert tie_eval["expected_top_3_prob"] == pytest.approx(0.2000, abs=1e-3)
+        assert tie_eval["expected_top_5_prob"] == pytest.approx(0.3333, abs=1e-3)
+        assert tie_eval["discrimination_grade"] == "LIMITED"
+        assert tie_eval["highest_score_tie_group_size"] == 15
+        assert tie_eval["is_defect_distinguishable"] is False
 
         top_loc = report.top_1_location
         assert top_loc is not None
@@ -461,7 +483,9 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
         metrics_file = bench_dir / "loc_demoshop_bug001_metrics.json"
         metrics_data = {
             "localization_id": report.localization_id,
+            "spectrum_adequacy": report.evidence_summary.spectrum_adequacy.value,
             "evidence_quality": report.evidence_summary.quality_grade.value,
+            "discrimination_grade": report.discrimination_summary.grade.value,
             "diversity_score": report.evidence_summary.diversity_score,
             "failing_executions": report.evidence_summary.failing_executions_count,
             "distinct_failing_scenarios": report.evidence_summary.distinct_failing_scenarios_count,
@@ -478,12 +502,18 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
             "conservative_top_1": tie_eval["conservative_top_1"],
             "conservative_top_3": tie_eval["conservative_top_3"],
             "conservative_top_5": tie_eval["conservative_top_5"],
+            "expected_top_1_prob": tie_eval["expected_top_1_prob"],
+            "expected_top_3_prob": tie_eval["expected_top_3_prob"],
+            "expected_top_5_prob": tie_eval["expected_top_5_prob"],
             "expected_rank": tie_eval["expected_rank"],
             "conservative_rank": tie_eval["conservative_rank"],
             "expected_mrr": tie_eval["expected_mrr"],
             "conservative_mrr": tie_eval["conservative_mrr"],
             "expected_exam_score": tie_eval["expected_exam_score"],
             "conservative_exam_score": tie_eval["conservative_exam_score"],
+            "unique_suspiciousness_scores_count": tie_eval["unique_suspiciousness_scores_count"],
+            "highest_score_tie_group_size": tie_eval["highest_score_tie_group_size"],
+            "is_defect_distinguishable": tie_eval["is_defect_distinguishable"],
             "top_location": f"{top_loc.file_path}:{top_loc.line_number}",
             "top_score": top_loc.ochiai_score,
             "evaluation_denominator": tie_eval["total_executable_statements"],
