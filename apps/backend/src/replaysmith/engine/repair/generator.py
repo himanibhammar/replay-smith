@@ -84,73 +84,38 @@ class MockPatchGenerator(PatchGenerator):
         if self.registered_candidates:
             return self.registered_candidates[: config.max_candidates]
 
-        # Generate a candidate based on DemoShop BUG-001 if applicable
-        candidates: List[PatchCandidate] = []
-        if "checkout_service.py" in context.source_code_context or any(
-            "checkout_service.py" in str(l.get("file_path")) for l in context.suspicious_locations
-        ):
-            # Formulate the mathematically sound fix for BUG-001
-            diff_text = (
-                "--- a/demo_shop/services/checkout_service.py\n"
-                "+++ b/demo_shop/services/checkout_service.py\n"
-                "@@ -128,7 +128,7 @@\n"
-                "-            if settings.bug_mode and coupon.discount_type == \"fixed_amount\":\n"
-                "-                discount_amount = (subtotal * coupon.discount_value) / Decimal(\"100.00\")\n"
-                "-                if discount_amount > subtotal:\n"
-                "-                    raise HTTPException(status_code=500, detail=\"discount exceeds subtotal\")\n"
-                "+            if False:\n"
-                "+                pass\n"
-                "             else:\n"
-                "                 discount_amount = self.coupon_service.calculate_discount(coupon, subtotal)\n"
-            )
-            # Validate through DiffValidator
-            val_res = DiffValidator.validate_diff(
-                diff_text,
-                synthesized_test_path=context.synthesized_test_path,
-            )
-            candidate = PatchCandidate(
-                repair_id=context.repair_id,
-                candidate_description="Correct fixed-amount coupon calculation by delegating to calculate_discount",
-                hypothesis="BUG-001 causes fixed discount to be computed as percentage exceeding subtotal.",
-                unified_diff=diff_text,
-                files_changed=val_res.files_changed,
-                lines_added=val_res.lines_added,
-                lines_removed=val_res.lines_removed,
-                generation_provider="mock",
-                model_metadata={"mode": "deterministic_mock"},
-                source_revision=context.source_revision,
-                validation_status=CandidateValidationStatus.GENERATED,
-            )
-            candidates.append(candidate)
-        else:
-            # Generic mock candidate for unit testing and offline development
-            diff_text = (
-                "--- a/demo_shop/services/checkout_service.py\n"
-                "+++ b/demo_shop/services/checkout_service.py\n"
-                "@@ -10,3 +10,3 @@\n"
-                "-# placeholder\n"
-                "+# repaired placeholder\n"
-            )
-            val_res = DiffValidator.validate_diff(
-                diff_text,
-                synthesized_test_path=context.synthesized_test_path,
-            )
-            candidate = PatchCandidate(
-                repair_id=context.repair_id,
-                candidate_description="Mock generic repair candidate",
-                hypothesis="Generic placeholder hypothesis",
-                unified_diff=diff_text,
-                files_changed=val_res.files_changed,
-                lines_added=val_res.lines_added,
-                lines_removed=val_res.lines_removed,
-                generation_provider="mock",
-                model_metadata={"mode": "generic_mock"},
-                source_revision=context.source_revision,
-                validation_status=CandidateValidationStatus.GENERATED,
-            )
-            candidates.append(candidate)
+        # Generic mock candidate for unit testing and offline development (NO application-specific logic)
+        target_file = "app/service.py"
+        if context.suspicious_locations:
+            target_file = context.suspicious_locations[0].get("file_path", target_file)
+        elif context.source_code_context:
+            target_file = next(iter(context.source_code_context.keys()))
 
-        return candidates[: config.max_candidates]
+        diff_text = (
+            f"--- a/{target_file}\n"
+            f"+++ b/{target_file}\n"
+            "@@ -1,2 +1,2 @@\n"
+            "-# placeholder\n"
+            "+# repaired placeholder\n"
+        )
+        val_res = DiffValidator.validate_diff(
+            diff_text,
+            synthesized_test_path=context.synthesized_test_path,
+        )
+        candidate = PatchCandidate(
+            repair_id=context.repair_id,
+            candidate_description="Mock generic repair candidate",
+            hypothesis="Generic placeholder hypothesis",
+            unified_diff=diff_text,
+            files_changed=val_res.files_changed,
+            lines_added=val_res.lines_added,
+            lines_removed=val_res.lines_removed,
+            generation_provider="mock",
+            model_metadata={"mode": "generic_mock"},
+            source_revision=context.source_revision,
+            validation_status=CandidateValidationStatus.GENERATED,
+        )
+        return [candidate]
 
 
 class LLMPatchGenerator(PatchGenerator):

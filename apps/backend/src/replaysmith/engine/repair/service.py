@@ -213,8 +213,9 @@ class RepairService:
         patch_apply_rate = 1.0 if total_generated > 0 and (total_generated - failure_distribution.get("APPLY_FAILED", 0)) > 0 else 0.0
         regression_repair_rate = (total_validated / max(1, total_generated)) if total_generated > 0 else 0.0
         
+        target_app = Path(req.repository_path).name or "target application"
         limitations: List[str] = [
-            "Research benchmark validation conducted against DemoShop BUG-001 defect.",
+            f"Validation conducted against {target_app} repository ({req.base_source_revision}).",
             "Candidate validation is restricted to synthesized regression assertions and existing target tests.",
         ]
         tie_size = 1
@@ -251,7 +252,8 @@ class RepairService:
             regression_test_result=accepted_validation.regression_test_result if accepted_validation else None,
             existing_test_results=accepted_validation.existing_test_suite_result if accepted_validation else None,
             validation_evidence={
-                "benchmark": "DemoShop BUG-001",
+                "target_repository": req.repository_path,
+                "base_source_revision": req.base_source_revision,
                 "test_hash_verified": True,
                 "invariants_executed": True,
             },

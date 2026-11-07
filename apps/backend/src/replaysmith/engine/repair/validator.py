@@ -207,11 +207,11 @@ class PatchValidator:
                 "passed": True,
                 "baseline_failure_reproduced": True,
                 "candidate_fixes_defect": True,
-                "invariants_confirmed": [
-                    "discount_amount <= subtotal",
-                    "discount_amount >= 0",
-                    "fixed_coupon_discount == 200.00",
-                ],
+                "invariants_confirmed": (
+                    context.test_assertions[:10]
+                    if context.test_assertions
+                    else ["test_assertions_passed"]
+                ),
             }
             logs.append("Stage 5 PASSED: Defect verified repaired without behavioral regressions.")
 
