@@ -110,3 +110,4 @@ ReplaySmith investigates three primary research questions:
 1. **Single-Benchmark Scope**: While the repair pipeline is completely application-independent and generic, empirical evaluation to date has been verified against DemoShop BUG-001. Additional multi-service benchmarks will be introduced in future iterations.
 2. **Equivalence Class Ties**: In straight-line code paths, the Ochiai spectrum cannot distinguish between the 15 co-executed statements in `checkout_service.py`. The repair context builder mitigates this by providing the full tie group and attaching explicit caution notices.
 3. **Execution Isolation Trade-offs**: In the current benchmark, candidate tests execute in isolated ephemeral workspaces with subprocess uvicorn servers. In environments where Docker is available, Docker container mounting offers additional container-level isolation.
+

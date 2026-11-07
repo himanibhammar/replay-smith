@@ -190,3 +190,4 @@ The repair subsystem exposes versioned endpoints under `/api/v1/repairs`:
 3. **Prohibited Path Enforcement**: Diffs attempting to modify test or benchmark directories are rejected immediately.
 4. **Credential Redaction**: Sensitive authorization headers and passwords are stripped from prompt context.
 5. **No Automatic Commits or Pushes**: The engine produces validation reports; it never pushes or merges code automatically.
+
