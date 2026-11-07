@@ -133,6 +133,10 @@ class LocalizationEvidenceSummary(BaseModel):
     is_single_revision: bool = Field(..., description="True if all executions share the identical revision.")
     quality_reasons: List[str] = Field(default_factory=list, description="Diagnostic audit findings.")
     diversity_score: float = Field(default=0.0, description="Test diversity score (0.0 to 1.0).")
+    distinct_test_names_count: int = Field(default=0, description="Count of unique test case names.")
+    distinct_failing_scenarios_count: int = Field(default=0, description="Count of distinct failing test scenarios.")
+    distinct_passing_scenarios_count: int = Field(default=0, description="Count of distinct passing test scenarios.")
+    distinct_test_types_count: int = Field(default=0, description="Count of distinct test categories.")
 
 
 class RevisionDiffSummary(BaseModel):
@@ -185,6 +189,10 @@ class FaultLocalizationReport(BaseModel):
     known_defect_evaluation: Optional[Dict[str, Any]] = Field(
         default=None,
         description="Empirical benchmark comparison against known ground truth (if available).",
+    )
+    tie_aware_evaluation: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description="Tie-aware benchmark evaluation distinguishing display rank from true discrimination.",
     )
     revision_diff: Optional[RevisionDiffSummary] = Field(
         default=None,

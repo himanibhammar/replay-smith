@@ -120,23 +120,55 @@ class EvidenceAnalyzer:
                 diversity_score=0.0,
             )
 
-        # 4. Compute Test Diversity Score
-        # Diversity measures how many distinct endpoints/test categories are exercised
-        distinct_test_types = len({e.test_type for e in compatible_executions})
-        distinct_test_names = len({e.test_name for e in compatible_executions})
+        # 4. Compute Test Diversity Score & Distinct Counts
+        # Separate total execution counts from distinct test scenarios
+        distinct_fail_names = {e.test_name for e in failing_execs if e.test_name}
+        distinct_pass_names = {e.test_name for e in passing_execs if e.test_name}
+        distinct_test_names = len({e.test_name for e in compatible_executions if e.test_name})
+        distinct_test_types = len({e.test_type for e in compatible_executions if e.test_type})
+
+        n_distinct_fail = max(1, len(distinct_fail_names)) if failing_execs else 0
+        n_distinct_pass = len(distinct_pass_names)
+
         diversity_score = round(min(1.0, (distinct_test_names / max(1, len(compatible_executions))) * 0.7 + (distinct_test_types / 3.0) * 0.3), 2)
 
-        # 5. Determine Final Quality Grade
-        if n_fail >= 1 and n_pass >= 3 and is_single_revision and not partial_or_failed:
-            grade = EvidenceQualityGrade.HIGH
-            reasons.append(f"HIGH: Sufficient comparable execution diversity ({n_fail} failing, {n_pass} passing on revision '{revisions_detected[0]}').")
-        elif n_fail >= 1 and n_pass >= 1 and is_single_revision:
-            grade = EvidenceQualityGrade.MEDIUM
-            reasons.append(f"MEDIUM: Limited passing execution count ({n_pass} passing). Consider adding more passing functional tests.")
-        elif not is_single_revision or partial_or_failed:
+        # 5. Determine Calibrated Evidence Quality Grade
+        # Rigorous Scientific Standard:
+        # A single failing test cannot differentiate statements within the executed basic block / slice.
+        # HIGH requires multiple distinct failing scenarios (>= 2) + diverse passing contrast (>= 3).
+        # MEDIUM is assigned when there is 1 failing scenario with solid passing contrast (>= 2).
+        if not is_single_revision:
             grade = EvidenceQualityGrade.LOW
+            reasons.append("LOW: Incompatible source revisions detected. Line semantic correlation is degraded.")
+        elif partial_or_failed:
+            grade = EvidenceQualityGrade.LOW
+            reasons.append("LOW: Truncated or failed runtime coverage collections observed.")
+        elif n_distinct_fail >= 2 and n_distinct_pass >= 3 and is_single_revision:
+            grade = EvidenceQualityGrade.HIGH
+            reasons.append(
+                f"HIGH: Multiple distinct failing scenarios ({n_distinct_fail} distinct failing tests) "
+                f"and robust passing contrast ({n_distinct_pass} passing tests) on single revision '{revisions_detected[0]}'."
+            )
+        elif n_fail >= 1 and n_distinct_pass >= 2 and is_single_revision:
+            grade = EvidenceQualityGrade.MEDIUM
+            if n_distinct_fail <= 1:
+                reasons.append(
+                    f"MEDIUM: Single failure scenario observed ({n_distinct_fail} distinct failing test case). "
+                    f"Passing contrast is strong ({n_distinct_pass} tests on revision '{revisions_detected[0]}'), "
+                    f"but fault discrimination within the executed failure path is bounded. "
+                    f"Multiple distinct failing scenarios are required for HIGH grade."
+                )
+            else:
+                reasons.append(
+                    f"MEDIUM: Limited passing execution count ({n_distinct_pass} passing tests). "
+                    f"Additional passing tests required for HIGH grade."
+                )
         else:
             grade = EvidenceQualityGrade.LOW
+            reasons.append(
+                f"LOW: Sparse execution spectra ({n_fail} failing, {n_pass} passing). "
+                f"Insufficient execution diversity for confident discrimination."
+            )
 
         return LocalizationEvidenceSummary(
             quality_grade=grade,
@@ -150,4 +182,8 @@ class EvidenceAnalyzer:
             is_single_revision=is_single_revision,
             quality_reasons=reasons,
             diversity_score=diversity_score,
+            distinct_test_names_count=distinct_test_names,
+            distinct_failing_scenarios_count=n_distinct_fail,
+            distinct_passing_scenarios_count=n_distinct_pass,
+            distinct_test_types_count=distinct_test_types,
         )
