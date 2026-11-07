@@ -147,6 +147,7 @@ class FaultLocalizationReportGenerator:
         target_failure_hash: Optional[str] = None,
         synthesis_id: Optional[str] = None,
         known_defect_evaluation: Optional[Dict[str, Any]] = None,
+        tie_aware_evaluation: Optional[Dict[str, Any]] = None,
         revision_diff: Optional[RevisionDiffSummary] = None,
     ) -> FaultLocalizationReport:
         """Construct full FaultLocalizationReport with source context and explanations."""
@@ -207,6 +208,7 @@ class FaultLocalizationReportGenerator:
             rankings=suspicious_locations,
             top_1_location=top_1,
             known_defect_evaluation=known_defect_evaluation,
+            tie_aware_evaluation=tie_aware_evaluation,
             revision_diff=revision_diff,
         )
 
@@ -223,6 +225,8 @@ class FaultLocalizationReportGenerator:
             f"- **Executions**: {report.evidence_summary.compatible_executions_count} compatible "
             f"({report.evidence_summary.failing_executions_count} failing, "
             f"{report.evidence_summary.passing_executions_count} passing)",
+            f"- **Distinct Tests**: {report.evidence_summary.distinct_failing_scenarios_count} failing scenario(s), "
+            f"{report.evidence_summary.distinct_passing_scenarios_count} passing scenario(s)",
             "",
             "## Suspicious Locations Ranking (Ochiai)",
             "",
@@ -237,7 +241,35 @@ class FaultLocalizationReportGenerator:
                 f"| #{loc.rank} | `{loc.file_path}` | {loc.line_number} | **{score_str}** | {loc.ef} | {loc.ep} | {expl_short} |"
             )
 
-        if report.known_defect_evaluation:
+        if report.tie_aware_evaluation:
+            te = report.tie_aware_evaluation
+            lines.extend([
+                "",
+                "## Ground Truth Benchmark Evaluation (Tie-Aware)",
+                "",
+                f"- **Defect File**: `{te.get('defect_file')}`",
+                f"- **Defect Lines**: `{te.get('defect_lines')}`",
+                f"- **Evaluation Denominator**: {te.get('total_executable_statements')} executable statements",
+                f"- **Tied Equivalence Group**: {'Yes' if te.get('is_tied') else 'No'} (Group size: {te.get('tie_group_size')}, Rank interval: {te.get('rank_interval')})",
+                f"- **Belongs to Top Tie Group**: {'Yes' if te.get('in_top_tie_group') else 'No'}",
+                "",
+                "### Metric Calibration Matrix",
+                "",
+                "| Metric | Deterministic Display | Tie-Aware Expected | Conservative (Worst-Case) |",
+                "| :--- | :---: | :---: | :---: |",
+                f"| **Rank** | #{te.get('deterministic_display_rank')} | #{te.get('expected_rank')} | #{te.get('conservative_rank')} |",
+                f"| **Top-1 Hit** | {'Yes' if te.get('optimistic_top_1') else 'No'} | {'Yes' if te.get('expected_rank', 99) <= 1.0 else 'No'} | {'Yes' if te.get('conservative_top_1') else 'No'} |",
+                f"| **Top-3 Hit** | {'Yes' if te.get('optimistic_top_3') else 'No'} | {'Yes' if te.get('expected_rank', 99) <= 3.0 else 'No'} | {'Yes' if te.get('conservative_top_3') else 'No'} |",
+                f"| **Top-5 Hit** | {'Yes' if te.get('optimistic_top_5') else 'No'} | {'Yes' if te.get('expected_rank', 99) <= 5.0 else 'No'} | {'Yes' if te.get('conservative_top_5') else 'No'} |",
+                f"| **Reciprocal Rank (MRR)** | `{te.get('deterministic_mrr', 0.0):.4f}` | `{te.get('expected_mrr', 0.0):.4f}` | `{te.get('conservative_mrr', 0.0):.4f}` |",
+                f"| **EXAM Score** | `{te.get('deterministic_exam_score', 0.0):.2f}%` | `{te.get('expected_exam_score', 0.0):.2f}%` | `{te.get('conservative_exam_score', 0.0):.2f}%` |",
+                "",
+                "### Evaluation Diagnostic Notes",
+                "",
+            ])
+            for note in te.get("evaluation_notes", []):
+                lines.append(f"> [!NOTE]  \n> {note}")
+        elif report.known_defect_evaluation:
             lines.extend([
                 "",
                 "## Ground Truth Benchmark Evaluation",

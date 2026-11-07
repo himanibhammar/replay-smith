@@ -43,6 +43,7 @@ class TargetCoverageAdapter:
         self.admin_email = admin_email
         self.admin_password = admin_password
         self.admin_token = admin_token
+        self.active_session_id: Optional[str] = None
 
     def _get_headers(self) -> Dict[str, str]:
         headers: Dict[str, str] = {}
@@ -98,15 +99,21 @@ class TargetCoverageAdapter:
             logger.warning("Failed checking coverage status on %s: %s", url, exc)
             return {"available": False, "active": False, "error": str(exc)}
 
-    def start_coverage(self) -> bool:
-        """Signal target application to start in-process coverage recording."""
+    def start_coverage(self, session_id: Optional[str] = None, force: bool = False) -> bool:
+        """Signal target application to start in-process coverage recording with optional session ID."""
         url = f"{self.base_url}/api/v1/admin/coverage/start"
+        payload: Dict[str, Any] = {}
+        if session_id:
+            payload["session_id"] = session_id
+        if force:
+            payload["force"] = True
         try:
             with httpx.Client(timeout=self.timeout) as client:
-                resp = client.post(url, headers=self._get_headers())
+                resp = client.post(url, json=payload, headers=self._get_headers())
                 if resp.status_code == 200:
                     data = resp.json()
                     inner = data.get("data", data)
+                    self.active_session_id = inner.get("session_id") or session_id
                     return inner.get("active") is True or data.get("status") in ("success", "active", "already_active", "started")
                 logger.warning("Target coverage start returned HTTP %s: %s", resp.status_code, resp.text)
                 return False
@@ -114,50 +121,68 @@ class TargetCoverageAdapter:
             logger.error("Failed to start coverage on target %s: %s", url, exc)
             return False
 
-    def stop_coverage(self) -> Dict[str, Any]:
+    def stop_coverage(self, session_id: Optional[str] = None) -> Dict[str, Any]:
         """Signal target application to stop coverage recording and return executed statements."""
         url = f"{self.base_url}/api/v1/admin/coverage/stop"
+        target_sid = session_id or self.active_session_id
+        payload: Dict[str, Any] = {}
+        if target_sid:
+            payload["session_id"] = target_sid
         try:
             with httpx.Client(timeout=self.timeout) as client:
-                resp = client.post(url, headers=self._get_headers())
+                resp = client.post(url, json=payload, headers=self._get_headers())
+                self.active_session_id = None
                 if resp.status_code == 200:
                     return resp.json()
                 logger.warning("Target coverage stop returned HTTP %s: %s", resp.status_code, resp.text)
                 return {"status": "error", "message": f"HTTP {resp.status_code}"}
         except Exception as exc:
+            self.active_session_id = None
             logger.error("Failed to stop coverage on target %s: %s", url, exc)
             return {"status": "error", "message": str(exc)}
 
     # Asynchronous methods
-    async def astart_coverage(self) -> bool:
+    async def astart_coverage(self, session_id: Optional[str] = None, force: bool = False) -> bool:
         """Asynchronously signal target application to start coverage."""
         url = f"{self.base_url}/api/v1/admin/coverage/start"
+        payload: Dict[str, Any] = {}
+        if session_id:
+            payload["session_id"] = session_id
+        if force:
+            payload["force"] = True
         try:
             headers = await self._aget_headers()
             async with httpx.AsyncClient(timeout=self.timeout) as client:
-                resp = await client.post(url, headers=headers)
+                resp = await client.post(url, json=payload, headers=headers)
                 if resp.status_code == 200:
                     data = resp.json()
                     inner = data.get("data", data)
+                    self.active_session_id = inner.get("session_id") or session_id
                     return inner.get("active") is True or data.get("status") in ("success", "active", "already_active", "started")
                 return False
         except Exception as exc:
             logger.error("Async coverage start failed: %s", exc)
             return False
 
-    async def astop_coverage(self) -> Dict[str, Any]:
+    async def astop_coverage(self, session_id: Optional[str] = None) -> Dict[str, Any]:
         """Asynchronously signal target application to stop coverage and return data."""
         url = f"{self.base_url}/api/v1/admin/coverage/stop"
+        target_sid = session_id or self.active_session_id
+        payload: Dict[str, Any] = {}
+        if target_sid:
+            payload["session_id"] = target_sid
         try:
             headers = await self._aget_headers()
             async with httpx.AsyncClient(timeout=self.timeout) as client:
-                resp = await client.post(url, headers=headers)
+                resp = await client.post(url, json=payload, headers=headers)
+                self.active_session_id = None
                 if resp.status_code == 200:
                     return resp.json()
                 return {"status": "error", "message": f"HTTP {resp.status_code}"}
         except Exception as exc:
+            self.active_session_id = None
             logger.error("Async coverage stop failed: %s", exc)
-            return False
+            return {"status": "error", "message": str(exc)}
 
     def execute_and_collect(
         self,

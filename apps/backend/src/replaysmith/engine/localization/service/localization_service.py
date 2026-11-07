@@ -10,6 +10,10 @@ from replaysmith.engine.localization.analysis.evidence_analyzer import EvidenceA
 from replaysmith.engine.localization.analysis.ochiai import rank_spectrum_locations
 from replaysmith.engine.localization.analysis.revision_comparator import RevisionComparator
 from replaysmith.engine.localization.analysis.spectrum_builder import SpectrumBuilder
+from replaysmith.engine.localization.analysis.tie_aware_evaluator import (
+    TieAwareBenchmarkEvaluation,
+    TieAwareEvaluator,
+)
 from replaysmith.engine.localization.models import (
     FaultLocalizationReport,
     LocalizationConfiguration,
@@ -83,42 +87,47 @@ class FaultLocalizationService:
 
         # 5. Evaluate against known defect ground truth (if benchmark info provided)
         known_defect_evaluation: Optional[Dict[str, Any]] = None
+        tie_aware_evaluation: Optional[Dict[str, Any]] = None
         if known_defect_info:
             defect_file = known_defect_info.get("file_path", "")
-            defect_lines_set = set(known_defect_info.get("lines", []))
+            defect_lines = list(known_defect_info.get("lines", []))
             
-            best_rank: Optional[int] = None
-            matched_statements: List[Dict[str, Any]] = []
-
-            norm_defect_file = defect_file.replace("\\", "/").lstrip("/")
-
-            for ranked in ranked_locations:
-                r_file = ranked.file_path.replace("\\", "/").lstrip("/")
-                if r_file.endswith(norm_defect_file) or norm_defect_file.endswith(r_file):
-                    if ranked.line_number in defect_lines_set:
-                        if best_rank is None:
-                            best_rank = ranked.rank
-                        matched_statements.append({
-                            "rank": ranked.rank,
-                            "file_path": ranked.file_path,
-                            "line_number": ranked.line_number,
-                            "ochiai_score": ranked.ochiai_score,
-                        })
-
-            top_1 = (best_rank == 1) if best_rank is not None else False
-            top_3 = (best_rank <= 3) if best_rank is not None else False
-            top_5 = (best_rank <= 5) if best_rank is not None else False
-            mrr = (1.0 / best_rank) if best_rank is not None else 0.0
-
+            # Determine evaluation denominator:
+            # If explicit total statements provided, use that; else total locations analyzed in spectrum
+            denom = known_defect_info.get("total_executable_statements") or len(spectrum_locations) or len(ranked_locations)
+            
+            tie_eval = TieAwareEvaluator.evaluate(
+                ranked_locations=ranked_locations,
+                defect_file=defect_file,
+                defect_lines=defect_lines,
+                total_executable_statements=denom,
+            )
+            tie_aware_evaluation = tie_eval.model_dump()
+            
+            # Backward-compatible known_defect_evaluation dictionary enriched with tie metrics:
             known_defect_evaluation = {
                 "defect_file": defect_file,
-                "defect_lines": sorted(list(defect_lines_set)),
-                "best_rank": best_rank,
-                "top_1_hit": top_1,
-                "top_3_hit": top_3,
-                "top_5_hit": top_5,
-                "mrr": round(mrr, 4),
-                "matched_statements": matched_statements,
+                "defect_lines": sorted(defect_lines),
+                "best_rank": tie_eval.deterministic_display_rank,
+                "top_1_hit": tie_eval.optimistic_top_1,
+                "top_3_hit": tie_eval.optimistic_top_3,
+                "top_5_hit": tie_eval.optimistic_top_5,
+                "mrr": tie_eval.deterministic_mrr,
+                "matched_statements": tie_eval.matched_statements,
+                # Tie-aware additions:
+                "is_tied": tie_eval.is_tied,
+                "tie_group_size": tie_eval.tie_group_size,
+                "rank_interval": tie_eval.rank_interval,
+                "in_top_tie_group": tie_eval.in_top_tie_group,
+                "conservative_top_1": tie_eval.conservative_top_1,
+                "conservative_top_3": tie_eval.conservative_top_3,
+                "conservative_top_5": tie_eval.conservative_top_5,
+                "expected_rank": tie_eval.expected_rank,
+                "expected_mrr": tie_eval.expected_mrr,
+                "conservative_mrr": tie_eval.conservative_mrr,
+                "expected_exam_score": tie_eval.expected_exam_score,
+                "conservative_exam_score": tie_eval.conservative_exam_score,
+                "evaluation_notes": tie_eval.evaluation_notes,
             }
 
         # 6. Generate report
@@ -131,6 +140,7 @@ class FaultLocalizationService:
             target_failure_hash=target_failure_hash,
             synthesis_id=synthesis_id,
             known_defect_evaluation=known_defect_evaluation,
+            tie_aware_evaluation=tie_aware_evaluation,
             revision_diff=revision_diff,
         )
 
