@@ -88,6 +88,7 @@ class FaultLocalizationService:
         # 5. Evaluate against known defect ground truth (if benchmark info provided)
         known_defect_evaluation: Optional[Dict[str, Any]] = None
         tie_aware_evaluation: Optional[Dict[str, Any]] = None
+        tie_eval_obj = None
         if known_defect_info:
             defect_file = known_defect_info.get("file_path", "")
             defect_lines = list(known_defect_info.get("lines", []))
@@ -102,6 +103,7 @@ class FaultLocalizationService:
                 defect_lines=defect_lines,
                 total_executable_statements=denom,
             )
+            tie_eval_obj = tie_eval
             tie_aware_evaluation = tie_eval.model_dump()
             
             # Backward-compatible known_defect_evaluation dictionary enriched with tie metrics:
@@ -127,8 +129,21 @@ class FaultLocalizationService:
                 "conservative_mrr": tie_eval.conservative_mrr,
                 "expected_exam_score": tie_eval.expected_exam_score,
                 "conservative_exam_score": tie_eval.conservative_exam_score,
+                "expected_top_1_prob": tie_eval.expected_top_1_prob,
+                "expected_top_3_prob": tie_eval.expected_top_3_prob,
+                "expected_top_5_prob": tie_eval.expected_top_5_prob,
+                "discrimination_grade": tie_eval.discrimination_grade.value,
+                "unique_suspiciousness_scores_count": tie_eval.unique_suspiciousness_scores_count,
+                "highest_score_tie_group_size": tie_eval.highest_score_tie_group_size,
+                "is_defect_distinguishable": tie_eval.is_defect_distinguishable,
                 "evaluation_notes": tie_eval.evaluation_notes,
             }
+
+        # Dimension B: Localization Discrimination Summary
+        discrimination_summary = TieAwareEvaluator.build_discrimination_summary(
+            ranked_locations=ranked_locations,
+            tie_eval=tie_eval_obj,
+        )
 
         # 6. Generate report
         report = self.report_generator.generate_report(
@@ -141,6 +156,7 @@ class FaultLocalizationService:
             synthesis_id=synthesis_id,
             known_defect_evaluation=known_defect_evaluation,
             tie_aware_evaluation=tie_aware_evaluation,
+            discrimination_summary=discrimination_summary,
             revision_diff=revision_diff,
         )
 

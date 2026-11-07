@@ -9,6 +9,7 @@ from replaysmith.engine.localization.models import (
     EvidenceQualityGrade,
     FaultLocalizationReport,
     LocalizationConfiguration,
+    LocalizationDiscriminationSummary,
     LocalizationEvidenceSummary,
     RevisionDiffSummary,
     SourceContextLine,
@@ -148,6 +149,7 @@ class FaultLocalizationReportGenerator:
         synthesis_id: Optional[str] = None,
         known_defect_evaluation: Optional[Dict[str, Any]] = None,
         tie_aware_evaluation: Optional[Dict[str, Any]] = None,
+        discrimination_summary: Optional[LocalizationDiscriminationSummary] = None,
         revision_diff: Optional[RevisionDiffSummary] = None,
     ) -> FaultLocalizationReport:
         """Construct full FaultLocalizationReport with source context and explanations."""
@@ -209,30 +211,59 @@ class FaultLocalizationReportGenerator:
             top_1_location=top_1,
             known_defect_evaluation=known_defect_evaluation,
             tie_aware_evaluation=tie_aware_evaluation,
+            discrimination_summary=discrimination_summary,
             revision_diff=revision_diff,
         )
 
     @staticmethod
     def format_markdown(report: FaultLocalizationReport) -> str:
-        """Format the report into clean GitHub Flavored Markdown."""
+        """Format the report into clean GitHub Flavored Markdown distinguishing Spectrum Adequacy and Localization Discrimination."""
         lines = [
             f"# Fault Localization Report: `{report.localization_id}`",
             "",
             f"- **Workflow ID**: `{report.workflow_id or 'N/A'}`",
             f"- **Failure Fingerprint**: `{report.target_failure_hash or 'N/A'}`",
-            f"- **Quality Grade**: **{report.evidence_summary.quality_grade.value}**",
+            "",
+            "## Evidence Evaluation Dimensions",
+            "",
+            "### Dimension A: Spectrum Adequacy",
+            f"- **Adequacy Grade**: **{report.evidence_summary.spectrum_adequacy.value}**",
             f"- **Diversity Score**: `{report.evidence_summary.diversity_score:.2f}`",
-            f"- **Executions**: {report.evidence_summary.compatible_executions_count} compatible "
+            f"- **Compatible Executions**: {report.evidence_summary.compatible_executions_count} "
             f"({report.evidence_summary.failing_executions_count} failing, "
             f"{report.evidence_summary.passing_executions_count} passing)",
-            f"- **Distinct Tests**: {report.evidence_summary.distinct_failing_scenarios_count} failing scenario(s), "
+            f"- **Distinct Scenarios**: {report.evidence_summary.distinct_failing_scenarios_count} failing scenario(s), "
             f"{report.evidence_summary.distinct_passing_scenarios_count} passing scenario(s)",
+            f"- **Single Revision**: {'Yes' if report.evidence_summary.is_single_revision else 'No'}",
+        ]
+
+        if report.discrimination_summary:
+            ds = report.discrimination_summary
+            p1_str = f"{ds.expected_top_1_prob * 100.0:.2f}%" if ds.expected_top_1_prob is not None else "N/A"
+            p3_str = f"{ds.expected_top_3_prob * 100.0:.2f}%" if ds.expected_top_3_prob is not None else "N/A"
+            p5_str = f"{ds.expected_top_5_prob * 100.0:.2f}%" if ds.expected_top_5_prob is not None else "N/A"
+            lines.extend([
+                "",
+                "### Dimension B: Localization Discrimination",
+                f"- **Discrimination Grade**: **{ds.grade.value}**",
+                f"- **Highest Suspiciousness Score**: `{ds.highest_suspiciousness_score:.4f}`",
+                f"- **Highest-Score Tie Group Size**: {ds.highest_scoring_tie_group_size} statement(s)",
+                f"- **Unique Suspiciousness Scores**: {ds.unique_suspiciousness_scores_count}",
+                f"- **Defect Distinguishable**: {'Yes' if ds.is_defect_distinguishable else 'No (Tied in basic block)'}",
+                f"- **Expected Rank**: #{ds.expected_rank if ds.expected_rank is not None else 'N/A'}",
+                f"- **Expected MRR**: `{ds.expected_mrr:.4f}`" if ds.expected_mrr is not None else "- **Expected MRR**: `N/A`",
+                f"- **Expected Top-1 Probability**: `{p1_str}`",
+                f"- **Expected Top-3 Probability**: `{p3_str}`",
+                f"- **Expected Top-5 Probability**: `{p5_str}`",
+            ])
+
+        lines.extend([
             "",
             "## Suspicious Locations Ranking (Ochiai)",
             "",
             "| Rank | File | Line | Ochiai Score | ef (Fail) | ep (Pass) | Explanation |",
             "| :--- | :--- | :--- | :----------- | :-------- | :-------- | :---------- |",
-        ]
+        ])
 
         for loc in report.rankings[:15]:
             score_str = f"{loc.ochiai_score:.4f}"
@@ -243,6 +274,12 @@ class FaultLocalizationReportGenerator:
 
         if report.tie_aware_evaluation:
             te = report.tie_aware_evaluation
+            p1_val = te.get('expected_top_1_prob', 0.0) * 100.0
+            p3_val = te.get('expected_top_3_prob', 0.0) * 100.0
+            p5_val = te.get('expected_top_5_prob', 0.0) * 100.0
+            disc_grade_val = te.get('discrimination_grade', 'N/A')
+            if hasattr(disc_grade_val, 'value'):
+                disc_grade_val = disc_grade_val.value
             lines.extend([
                 "",
                 "## Ground Truth Benchmark Evaluation (Tie-Aware)",
@@ -252,15 +289,16 @@ class FaultLocalizationReportGenerator:
                 f"- **Evaluation Denominator**: {te.get('total_executable_statements')} executable statements",
                 f"- **Tied Equivalence Group**: {'Yes' if te.get('is_tied') else 'No'} (Group size: {te.get('tie_group_size')}, Rank interval: {te.get('rank_interval')})",
                 f"- **Belongs to Top Tie Group**: {'Yes' if te.get('in_top_tie_group') else 'No'}",
+                f"- **Localization Discrimination**: **{disc_grade_val}**",
                 "",
                 "### Metric Calibration Matrix",
                 "",
                 "| Metric | Deterministic Display | Tie-Aware Expected | Conservative (Worst-Case) |",
                 "| :--- | :---: | :---: | :---: |",
                 f"| **Rank** | #{te.get('deterministic_display_rank')} | #{te.get('expected_rank')} | #{te.get('conservative_rank')} |",
-                f"| **Top-1 Hit** | {'Yes' if te.get('optimistic_top_1') else 'No'} | {'Yes' if te.get('expected_rank', 99) <= 1.0 else 'No'} | {'Yes' if te.get('conservative_top_1') else 'No'} |",
-                f"| **Top-3 Hit** | {'Yes' if te.get('optimistic_top_3') else 'No'} | {'Yes' if te.get('expected_rank', 99) <= 3.0 else 'No'} | {'Yes' if te.get('conservative_top_3') else 'No'} |",
-                f"| **Top-5 Hit** | {'Yes' if te.get('optimistic_top_5') else 'No'} | {'Yes' if te.get('expected_rank', 99) <= 5.0 else 'No'} | {'Yes' if te.get('conservative_top_5') else 'No'} |",
+                f"| **Top-1** | {'Yes (Optimistic)' if te.get('optimistic_top_1') else 'No (Optimistic)'} | {p1_val:.2f}% (Expected Prob) | {'Yes (Conservative)' if te.get('conservative_top_1') else 'No (Conservative)'} |",
+                f"| **Top-3** | {'Yes (Optimistic)' if te.get('optimistic_top_3') else 'No (Optimistic)'} | {p3_val:.2f}% (Expected Prob) | {'Yes (Conservative)' if te.get('conservative_top_3') else 'No (Conservative)'} |",
+                f"| **Top-5** | {'Yes (Optimistic)' if te.get('optimistic_top_5') else 'No (Optimistic)'} | {p5_val:.2f}% (Expected Prob) | {'Yes (Conservative)' if te.get('conservative_top_5') else 'No (Conservative)'} |",
                 f"| **Reciprocal Rank (MRR)** | `{te.get('deterministic_mrr', 0.0):.4f}` | `{te.get('expected_mrr', 0.0):.4f}` | `{te.get('conservative_mrr', 0.0):.4f}` |",
                 f"| **EXAM Score** | `{te.get('deterministic_exam_score', 0.0):.2f}%` | `{te.get('expected_exam_score', 0.0):.2f}%` | `{te.get('conservative_exam_score', 0.0):.2f}%` |",
                 "",
@@ -282,5 +320,7 @@ class FaultLocalizationReportGenerator:
                 f"- **Top-5 Hit**: {'Yes' if report.known_defect_evaluation.get('top_5_hit') else 'No'}",
                 f"- **MRR (Mean Reciprocal Rank)**: `{report.known_defect_evaluation.get('mrr', 0.0):.4f}`",
             ])
+
+        return "\n".join(lines)
 
         return "\n".join(lines)

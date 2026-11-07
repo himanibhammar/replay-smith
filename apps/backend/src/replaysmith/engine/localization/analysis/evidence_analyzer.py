@@ -5,6 +5,7 @@ from replaysmith.engine.localization.models import (
     CoverageCollectionStatus,
     EvidenceQualityGrade,
     LocalizationEvidenceSummary,
+    SpectrumAdequacyGrade,
     TestExecutionCoverage,
     TestExecutionOutcome,
 )
@@ -88,6 +89,7 @@ class EvidenceAnalyzer:
         if n_fail == 0:
             reasons.append("INSUFFICIENT: Zero failing test executions available. Cannot localize without failure evidence.")
             return LocalizationEvidenceSummary(
+                spectrum_adequacy=SpectrumAdequacyGrade.INSUFFICIENT,
                 quality_grade=EvidenceQualityGrade.INSUFFICIENT,
                 total_executions=len(all_executions),
                 passing_executions_count=n_pass,
@@ -107,6 +109,7 @@ class EvidenceAnalyzer:
                 "Ochiai coefficient requires both passing and failing spectra to discriminate suspicious statements."
             )
             return LocalizationEvidenceSummary(
+                spectrum_adequacy=SpectrumAdequacyGrade.INSUFFICIENT,
                 quality_grade=EvidenceQualityGrade.INSUFFICIENT,
                 total_executions=len(all_executions),
                 passing_executions_count=n_pass,
@@ -171,6 +174,7 @@ class EvidenceAnalyzer:
             )
 
         return LocalizationEvidenceSummary(
+            spectrum_adequacy=grade,
             quality_grade=grade,
             total_executions=len(all_executions),
             passing_executions_count=n_pass,

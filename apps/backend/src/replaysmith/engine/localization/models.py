@@ -23,10 +23,23 @@ class CoverageCollectionStatus(str, Enum):
     UNSUPPORTED = "UNSUPPORTED"
 
 
-class EvidenceQualityGrade(str, Enum):
-    """Scientific confidence grade based on test diversity and revision comparability."""
+class SpectrumAdequacyGrade(str, Enum):
+    """Scientific audit grade measuring whether collected spectra are suitable for analysis (Dimension A)."""
     HIGH = "HIGH"
     MEDIUM = "MEDIUM"
+    LOW = "LOW"
+    INSUFFICIENT = "INSUFFICIENT"
+
+
+# Backward-compatible alias for SpectrumAdequacyGrade
+EvidenceQualityGrade = SpectrumAdequacyGrade
+
+
+class LocalizationDiscriminationGrade(str, Enum):
+    """Scientific audit grade measuring the resolution and tie characteristics of localization rankings (Dimension B)."""
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LIMITED = "LIMITED"
     LOW = "LOW"
     INSUFFICIENT = "INSUFFICIENT"
 
@@ -121,8 +134,15 @@ class SuspiciousLocation(BaseModel):
 
 
 class LocalizationEvidenceSummary(BaseModel):
-    """Scientific audit metrics regarding execution diversity and revision compatibility."""
-    quality_grade: EvidenceQualityGrade = Field(..., description="Aggregate evidence quality.")
+    """Scientific audit metrics regarding execution diversity and revision compatibility (Dimension A: Spectrum Adequacy)."""
+    spectrum_adequacy: SpectrumAdequacyGrade = Field(
+        default=SpectrumAdequacyGrade.HIGH,
+        description="Suitability of collected spectra for analysis (Dimension A).",
+    )
+    quality_grade: EvidenceQualityGrade = Field(
+        default=EvidenceQualityGrade.HIGH,
+        description="Backward-compatible alias for spectrum_adequacy.",
+    )
     total_executions: int = Field(..., description="Total execution records provided.")
     passing_executions_count: int = Field(..., description="Number of passing test executions.")
     failing_executions_count: int = Field(..., description="Number of failing test executions.")
@@ -137,6 +157,54 @@ class LocalizationEvidenceSummary(BaseModel):
     distinct_failing_scenarios_count: int = Field(default=0, description="Count of distinct failing test scenarios.")
     distinct_passing_scenarios_count: int = Field(default=0, description="Count of distinct passing test scenarios.")
     distinct_test_types_count: int = Field(default=0, description="Count of distinct test categories.")
+
+
+class LocalizationDiscriminationSummary(BaseModel):
+    """Scientific audit metrics evaluating localization discrimination power and tie characteristics (Dimension B)."""
+    grade: LocalizationDiscriminationGrade = Field(
+        ...,
+        description="Discrimination grade (HIGH, MEDIUM, LIMITED, LOW, INSUFFICIENT).",
+    )
+    unique_suspiciousness_scores_count: int = Field(
+        default=0,
+        description="Number of unique Ochiai suspiciousness scores across all ranked statements.",
+    )
+    highest_scoring_tie_group_size: int = Field(
+        default=0,
+        description="Size of the equivalence class sharing the highest suspiciousness score.",
+    )
+    highest_suspiciousness_score: float = Field(
+        default=0.0,
+        description="Highest suspiciousness score observed.",
+    )
+    is_defect_distinguishable: bool = Field(
+        default=False,
+        description="True if the ground-truth defect is uniquely distinguished (tie group size == 1).",
+    )
+    expected_rank: Optional[float] = Field(
+        default=None,
+        description="Tie-aware expected rank of the defect.",
+    )
+    expected_mrr: Optional[float] = Field(
+        default=None,
+        description="Tie-aware expected Mean Reciprocal Rank.",
+    )
+    expected_top_1_prob: Optional[float] = Field(
+        default=None,
+        description="Expected probability that the defect ranks <= 1 under uniform inspection (0.0 to 1.0).",
+    )
+    expected_top_3_prob: Optional[float] = Field(
+        default=None,
+        description="Expected probability that the defect ranks <= 3 under uniform inspection (0.0 to 1.0).",
+    )
+    expected_top_5_prob: Optional[float] = Field(
+        default=None,
+        description="Expected probability that the defect ranks <= 5 under uniform inspection (0.0 to 1.0).",
+    )
+    reasons: List[str] = Field(
+        default_factory=list,
+        description="Diagnostic explanations and rubric justifications for discrimination grade.",
+    )
 
 
 class RevisionDiffSummary(BaseModel):
@@ -193,6 +261,10 @@ class FaultLocalizationReport(BaseModel):
     tie_aware_evaluation: Optional[Dict[str, Any]] = Field(
         default=None,
         description="Tie-aware benchmark evaluation distinguishing display rank from true discrimination.",
+    )
+    discrimination_summary: Optional[LocalizationDiscriminationSummary] = Field(
+        default=None,
+        description="Localization discrimination evaluation (Dimension B).",
     )
     revision_diff: Optional[RevisionDiffSummary] = Field(
         default=None,
