@@ -124,12 +124,29 @@ Measures the ability of the localization output to isolate the defect to a small
 - Tie-aware expected rank ($r_{expected}$) and expected MRR ($\text{MRR}_{expected}$)
 - Expected Top-1, Top-3, and Top-5 probabilities ($P(r \le K)$)
 
-**Localization Discrimination Rubric:**
-- **`HIGH`**: Defect is uniquely distinguished ($|T| = 1, r = 1$), expected Top-1 probability = 100%.
-- **`MEDIUM`**: Defect is isolated to a small equivalence cluster ($2 \le |T| \le 4$), expected Top-1 probability $\ge 25\%$.
-- **`LIMITED`**: Defect is tied across a basic block / execution path ($5 \le |T| \le 20$), expected Top-1 probability $\le 20\%$. (E.g. DemoShop BUG-001 with $|T| = 15$, Top-1 = 6.67%, Top-3 = 20%, Top-5 = 33.33%).
-- **`LOW`**: Large unpruned equivalence group ($|T| > 20$) or defect ranked outside the top tie group.
-- **`INSUFFICIENT`**: Ground truth defect not ranked or unanalyzable spectra.
+**Localization Discrimination Rubric (7 Canonical Cases):**
+1. **Case 1: Unique defect at rank 1** ($|T| = 1, r_{min} = 1$):
+   - Grade: **`HIGH`**.
+   - Defect is uniquely isolated without ties at the top of the spectrum ($P(\text{rank} \le 1) = 100.0\%$).
+2. **Case 2: Unique defect below rank 1** ($|T| = 1, r_{min} > 1$):
+   - Grade: **`MEDIUM`** (if $r_{min} \le 3$), **`LIMITED`** (if $r_{min} \le 5$), or **`LOW`** (if $r_{min} > 5$).
+   - *Rule*: Never awards `HIGH` solely because a score is unique if the defect is not ranked first ($P(\text{rank} \le 1) = 0.0\%$).
+3. **Case 3: Small tie group at the top** ($2 \le |T| \le 4, r_{min} = 1$):
+   - Grade: **`MEDIUM`**.
+   - Defect is bounded to a small cluster of 2–4 statements at the top ($P(\text{rank} \le 1) \ge 25.0\%$, $P(\text{rank} \le 3) \ge 75.0\%$).
+4. **Case 4: Small tie group at a lower rank** ($2 \le |T| \le 4, r_{min} > 1$):
+   - Grade: **`LIMITED`** (if $r_{max} \le 5$) or **`LOW`** (if $r_{max} > 5$).
+   - Tied statements submerged below rank 1 offer bounded discrimination.
+5. **Case 5: Large tie group** ($|T| \ge 5$):
+   - Grade: **`LIMITED`** (if $5 \le |T| \le 20$ and $r_{min} = 1$; e.g. DemoShop BUG-001 with $|T|=15$) or **`LOW`** (if $|T| > 20$ or $r_{min} > 1$).
+   - Reflects straight-line basic block execution where the defect statement cannot be decoupled from adjacent statements via spectrum contrast alone.
+6. **Case 6: Defect not present in rankings**:
+   - Grade: **`INSUFFICIENT`**.
+   - Ground truth defect statement was not executed in failing runs or was filtered out.
+7. **Case 7: Inadequate spectra**:
+   - Handled orthogonally by Dimension A (Spectrum Adequacy = `INSUFFICIENT` or `LOW`).
+   - Dimension B attaches an explicit caution notice: *"Localization rankings and discrimination grades are uncertified due to inadequate execution spectra."*
+   - Spectrum Adequacy and Localization Discrimination remain completely independent.
 
 ---
 
