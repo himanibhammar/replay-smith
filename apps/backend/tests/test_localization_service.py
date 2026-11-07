@@ -134,7 +134,8 @@ def test_localization_service_analyze_and_rank() -> None:
         assert report.localization_id.startswith("loc_")
         assert report.workflow_id == "wf_bench_01"
         assert report.target_failure_hash == "hash_bug_001"
-        assert report.evidence_summary.quality_grade == EvidenceQualityGrade.HIGH
+        assert report.evidence_summary.quality_grade == EvidenceQualityGrade.MEDIUM
+        assert report.evidence_summary.distinct_failing_scenarios_count == 1
         assert report.evidence_summary.failing_executions_count == 1
         assert report.evidence_summary.passing_executions_count == 4
 

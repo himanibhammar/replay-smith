@@ -100,14 +100,15 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
                     )
 
         # ----------------------------------------------------------------------
-        # TEST 1: FAILING TEST - Checkout with FLAT200 Coupon (BUG-001 Trigger)
+        # TEST 1A: FAILING TEST 1 - Checkout with FLAT200 Coupon (Cart A: Alice)
         # ----------------------------------------------------------------------
         await reset_db()
-        adapter.start_coverage()
+        sess_fail_a = "sess_fail_cart_a"
+        adapter.start_coverage(session_id=sess_fail_a)
 
-        fail_outcome = TestExecutionOutcome.FAILED
+        fail_outcome_a = TestExecutionOutcome.FAILED
         async with httpx.AsyncClient(timeout=10.0) as client:
-            # Login
+            # Login Alice
             login_r = await client.post(
                 f"{base_url}/api/v1/auth/login",
                 json={"email": "alice@example.com", "password": "AlicePassword123!"},
@@ -129,31 +130,83 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
                 headers=headers,
             )
             if checkout_r.status_code == 500:
-                fail_outcome = TestExecutionOutcome.FAILED
+                fail_outcome_a = TestExecutionOutcome.FAILED
             else:
-                fail_outcome = TestExecutionOutcome.PASSED
+                fail_outcome_a = TestExecutionOutcome.PASSED
 
-        cov_resp = adapter.stop_coverage()
+        cov_resp = adapter.stop_coverage(session_id=sess_fail_a)
         raw_cov = cov_resp.get("data", {})
-        exec_fail = collector.build_test_execution_coverage(
-            execution_id="exec_demoshop_bug001_fail",
-            test_name="test_checkout_flat200_failing",
-            outcome=fail_outcome,
+        exec_fail_a = collector.build_test_execution_coverage(
+            execution_id="exec_demoshop_bug001_fail_cart_a",
+            test_name="test_checkout_flat200_cart_a",
+            outcome=fail_outcome_a,
             raw_coverage_data=raw_cov,
             test_type="synthesized_regression",
             source_revision="demo-shop-bug001",
             application_variant="buggy",
             environment_id="docker-8041",
-            exit_code=1 if fail_outcome == TestExecutionOutcome.FAILED else 0,
+            exit_code=1 if fail_outcome_a == TestExecutionOutcome.FAILED else 0,
         )
-        executions.append(exec_fail)
-        assert fail_outcome == TestExecutionOutcome.FAILED, "BUG-001 did not trigger as expected!"
+        executions.append(exec_fail_a)
+        assert fail_outcome_a == TestExecutionOutcome.FAILED, "BUG-001 (Scenario A) did not trigger as expected!"
+
+        # ----------------------------------------------------------------------
+        # TEST 1B: FAILING TEST 2 - Checkout with FLAT200 Coupon (Cart B: Bob)
+        # ----------------------------------------------------------------------
+        await reset_db()
+        sess_fail_b = "sess_fail_cart_b"
+        adapter.start_coverage(session_id=sess_fail_b)
+
+        fail_outcome_b = TestExecutionOutcome.FAILED
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            # Login Bob
+            login_r = await client.post(
+                f"{base_url}/api/v1/auth/login",
+                json={"email": "bob@example.com", "password": "BobPassword123!"},
+            )
+            token = login_r.json()["data"]["access_token"]
+            headers = {"Authorization": f"Bearer {token}"}
+
+            # Add items: product_id 2 (250) and product_id 3 (500) -> subtotal 750
+            await client.post(f"{base_url}/api/v1/cart/items", json={"product_id": 2, "quantity": 1}, headers=headers)
+            await client.post(f"{base_url}/api/v1/cart/items", json={"product_id": 3, "quantity": 1}, headers=headers)
+
+            # Apply FLAT200
+            await client.post(f"{base_url}/api/v1/cart/apply-coupon", json={"code": "FLAT200"}, headers=headers)
+
+            # Checkout -> Triggers BUG-001 (500 Internal Server Error)
+            checkout_r = await client.post(
+                f"{base_url}/api/v1/checkout",
+                json={"shipping_address": "789 Industry Park, Hyderabad", "payment_method": "credit_card"},
+                headers=headers,
+            )
+            if checkout_r.status_code == 500:
+                fail_outcome_b = TestExecutionOutcome.FAILED
+            else:
+                fail_outcome_b = TestExecutionOutcome.PASSED
+
+        cov_resp = adapter.stop_coverage(session_id=sess_fail_b)
+        raw_cov = cov_resp.get("data", {})
+        exec_fail_b = collector.build_test_execution_coverage(
+            execution_id="exec_demoshop_bug001_fail_cart_b",
+            test_name="test_checkout_flat200_cart_b",
+            outcome=fail_outcome_b,
+            raw_coverage_data=raw_cov,
+            test_type="synthesized_regression",
+            source_revision="demo-shop-bug001",
+            application_variant="buggy",
+            environment_id="docker-8041",
+            exit_code=1 if fail_outcome_b == TestExecutionOutcome.FAILED else 0,
+        )
+        executions.append(exec_fail_b)
+        assert fail_outcome_b == TestExecutionOutcome.FAILED, "BUG-001 (Scenario B) did not trigger as expected!"
 
         # ----------------------------------------------------------------------
         # TEST 2: PASSING TEST 1 - User Authentication
         # ----------------------------------------------------------------------
         await reset_db()
-        adapter.start_coverage()
+        sess_auth = "sess_pass_auth"
+        adapter.start_coverage(session_id=sess_auth)
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.post(
                 f"{base_url}/api/v1/auth/login",
@@ -161,7 +214,7 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
             )
             assert resp.status_code == 200
 
-        cov_resp = adapter.stop_coverage()
+        cov_resp = adapter.stop_coverage(session_id=sess_auth)
         executions.append(
             collector.build_test_execution_coverage(
                 execution_id="exec_pass_auth",
@@ -178,14 +231,15 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
         # TEST 3: PASSING TEST 2 - Product Catalog Browsing
         # ----------------------------------------------------------------------
         await reset_db()
-        adapter.start_coverage()
+        sess_cat = "sess_pass_cat"
+        adapter.start_coverage(session_id=sess_cat)
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp1 = await client.get(f"{base_url}/api/v1/products")
             assert resp1.status_code == 200
             resp2 = await client.get(f"{base_url}/api/v1/products/1")
             assert resp2.status_code == 200
 
-        cov_resp = adapter.stop_coverage()
+        cov_resp = adapter.stop_coverage(session_id=sess_cat)
         executions.append(
             collector.build_test_execution_coverage(
                 execution_id="exec_pass_catalog",
@@ -202,7 +256,8 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
         # TEST 4: PASSING TEST 3 - Cart Management
         # ----------------------------------------------------------------------
         await reset_db()
-        adapter.start_coverage()
+        sess_cart = "sess_pass_cart"
+        adapter.start_coverage(session_id=sess_cart)
         async with httpx.AsyncClient(timeout=10.0) as client:
             login_r = await client.post(
                 f"{base_url}/api/v1/auth/login",
@@ -216,7 +271,7 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
             cart_r = await client.get(f"{base_url}/api/v1/cart", headers=headers)
             assert cart_r.status_code == 200
 
-        cov_resp = adapter.stop_coverage()
+        cov_resp = adapter.stop_coverage(session_id=sess_cart)
         executions.append(
             collector.build_test_execution_coverage(
                 execution_id="exec_pass_cart",
@@ -233,7 +288,8 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
         # TEST 5: PASSING TEST 4 - Checkout WITHOUT Coupon (Standard Clean Path)
         # ----------------------------------------------------------------------
         await reset_db()
-        adapter.start_coverage()
+        sess_nocoupon = "sess_pass_nocoupon"
+        adapter.start_coverage(session_id=sess_nocoupon)
         async with httpx.AsyncClient(timeout=10.0) as client:
             login_r = await client.post(
                 f"{base_url}/api/v1/auth/login",
@@ -251,7 +307,7 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
             )
             assert checkout_r.status_code == 201
 
-        cov_resp = adapter.stop_coverage()
+        cov_resp = adapter.stop_coverage(session_id=sess_nocoupon)
         executions.append(
             collector.build_test_execution_coverage(
                 execution_id="exec_pass_checkout_nocoupon",
@@ -268,7 +324,8 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
         # TEST 6: PASSING TEST 5 - Checkout WITH Percentage Coupon (WELCOME10)
         # ----------------------------------------------------------------------
         await reset_db()
-        adapter.start_coverage()
+        sess_pct = "sess_pass_pct"
+        adapter.start_coverage(session_id=sess_pct)
         async with httpx.AsyncClient(timeout=10.0) as client:
             login_r = await client.post(
                 f"{base_url}/api/v1/auth/login",
@@ -287,7 +344,7 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
             )
             assert checkout_r.status_code == 201
 
-        cov_resp = adapter.stop_coverage()
+        cov_resp = adapter.stop_coverage(session_id=sess_pct)
         executions.append(
             collector.build_test_execution_coverage(
                 execution_id="exec_pass_checkout_percent_coupon",
@@ -308,9 +365,11 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
             source_roots=[Path(__file__).resolve().parent.parent.parent.parent],
         )
 
+        # Ground truth root defect is specifically line 134 (discount arithmetic error)
         known_defect = {
             "file_path": "demo_shop/services/checkout_service.py",
-            "lines": list(range(128, 155)),
+            "lines": [134],
+            "total_executable_statements": 53,  # Statements in demo_shop/services/
         }
 
         config = LocalizationConfiguration(
@@ -322,6 +381,22 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
             strict_single_revision=True,
         )
 
+        # 1. Evaluate single-failure execution set to verify evidence calibration (MEDIUM grade)
+        single_fail_executions = [exec_fail_a] + executions[2:]
+        single_report = service.analyze_executions(
+            executions=single_fail_executions,
+            configuration=config,
+            workflow_id="wf_demoshop_bug001_single",
+            known_defect_info=known_defect,
+        )
+        assert single_report.evidence_summary.quality_grade == EvidenceQualityGrade.MEDIUM, (
+            "A single failing scenario must be graded MEDIUM under the calibrated rubric."
+        )
+        assert single_report.evidence_summary.distinct_failing_scenarios_count == 1
+        assert single_report.evidence_summary.passing_executions_count == 5
+        assert any("Single failure scenario observed" in r for r in single_report.evidence_summary.quality_reasons)
+
+        # 2. Evaluate full benchmark execution set (2 distinct failing scenarios + 5 passing -> HIGH grade)
         report = service.analyze_executions(
             executions=executions,
             configuration=config,
@@ -334,27 +409,41 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
         assert report is not None
         assert report.localization_id.startswith("loc_")
         assert report.evidence_summary.quality_grade == EvidenceQualityGrade.HIGH
-        assert report.evidence_summary.failing_executions_count == 1
+        assert report.evidence_summary.failing_executions_count == 2
+        assert report.evidence_summary.distinct_failing_scenarios_count == 2
         assert report.evidence_summary.passing_executions_count == 5
+        assert report.evidence_summary.distinct_passing_scenarios_count == 5
         assert report.evidence_summary.is_single_revision is True
         assert len(report.rankings) > 0
 
-        # Ground truth evaluation checks
-        defect_eval = report.known_defect_evaluation
-        assert defect_eval is not None
-        assert defect_eval["best_rank"] is not None
-        assert defect_eval["best_rank"] == 1, f"Expected defect at Rank 1, found at #{defect_eval['best_rank']}"
-        assert defect_eval["top_1_hit"] is True
-        assert defect_eval["top_3_hit"] is True
-        assert defect_eval["top_5_hit"] is True
-        assert defect_eval["mrr"] == 1.0
+        # Ground truth evaluation checks (Tie-Aware)
+        tie_eval = report.tie_aware_evaluation
+        assert tie_eval is not None
+        assert tie_eval["defect_file"] == "demo_shop/services/checkout_service.py"
+        assert tie_eval["defect_lines"] == [134]
+        assert tie_eval["is_tied"] is True, "Defect at 134 must be recognized as tied with basic-block statements"
+        assert tie_eval["in_top_tie_group"] is True, "Defect belongs to highest Ochiai score group"
+        assert tie_eval["tie_group_size"] == 15, f"Expected tied group of 15 statements, got {tie_eval['tie_group_size']}"
+        assert tie_eval["rank_interval"] == [1, 15], f"Expected rank interval [1, 15], got {tie_eval['rank_interval']}"
+
+        # Display Rank vs Algorithmic Discrimination
+        assert tie_eval["deterministic_display_rank"] == 1
+        assert tie_eval["deterministic_mrr"] == 1.0
+        assert tie_eval["optimistic_top_1"] is True
+        assert tie_eval["conservative_top_1"] is False, "Conservative Top-1 must be False because fault is tied"
+        assert tie_eval["conservative_top_5"] is False, "Conservative Top-5 is False because tied group has 15 statements"
+        assert tie_eval["expected_rank"] == 8.0, f"Expected rank should be (1+15)/2=8.0, got {tie_eval['expected_rank']}"
+        assert tie_eval["expected_mrr"] == pytest.approx(0.2212, abs=1e-3)
+        assert tie_eval["conservative_mrr"] == pytest.approx(0.0667, abs=1e-3)
+        assert tie_eval["expected_exam_score"] == pytest.approx(15.0943, abs=1e-2)
+        assert tie_eval["conservative_exam_score"] == pytest.approx(28.3019, abs=1e-2)
 
         top_loc = report.top_1_location
         assert top_loc is not None
         assert top_loc.file_path == "demo_shop/services/checkout_service.py"
-        assert 128 <= top_loc.line_number <= 154
+        assert top_loc.line_number == 134
         assert top_loc.ochiai_score == 1.0
-        assert top_loc.ef == 1
+        assert top_loc.ef == 2
         assert top_loc.ep == 0
 
         # Persist benchmark records to storage/benchmarks/localization
@@ -375,18 +464,41 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
             "evidence_quality": report.evidence_summary.quality_grade.value,
             "diversity_score": report.evidence_summary.diversity_score,
             "failing_executions": report.evidence_summary.failing_executions_count,
+            "distinct_failing_scenarios": report.evidence_summary.distinct_failing_scenarios_count,
             "passing_executions": report.evidence_summary.passing_executions_count,
-            "top_1_hit": defect_eval["top_1_hit"],
-            "top_3_hit": defect_eval["top_3_hit"],
-            "top_5_hit": defect_eval["top_5_hit"],
-            "best_rank": defect_eval["best_rank"],
-            "mrr": defect_eval["mrr"],
+            "distinct_passing_scenarios": report.evidence_summary.distinct_passing_scenarios_count,
+            "is_tied": tie_eval["is_tied"],
+            "tie_group_size": tie_eval["tie_group_size"],
+            "rank_interval": tie_eval["rank_interval"],
+            "in_top_tie_group": tie_eval["in_top_tie_group"],
+            "deterministic_display_rank": tie_eval["deterministic_display_rank"],
+            "deterministic_mrr": tie_eval["deterministic_mrr"],
+            "deterministic_exam_score": tie_eval["deterministic_exam_score"],
+            "optimistic_top_1": tie_eval["optimistic_top_1"],
+            "conservative_top_1": tie_eval["conservative_top_1"],
+            "conservative_top_3": tie_eval["conservative_top_3"],
+            "conservative_top_5": tie_eval["conservative_top_5"],
+            "expected_rank": tie_eval["expected_rank"],
+            "conservative_rank": tie_eval["conservative_rank"],
+            "expected_mrr": tie_eval["expected_mrr"],
+            "conservative_mrr": tie_eval["conservative_mrr"],
+            "expected_exam_score": tie_eval["expected_exam_score"],
+            "conservative_exam_score": tie_eval["conservative_exam_score"],
             "top_location": f"{top_loc.file_path}:{top_loc.line_number}",
             "top_score": top_loc.ochiai_score,
+            "evaluation_denominator": tie_eval["total_executable_statements"],
         }
         metrics_file.write_text(json.dumps(metrics_data, indent=2), encoding="utf-8")
 
-        logger.info("DemoShop Fault Localization Benchmark completed successfully: Top-1 hit at %s:%d (MRR=1.0)", top_loc.file_path, top_loc.line_number)
+        logger.info(
+            "DemoShop Fault Localization Benchmark completed successfully: "
+            "Display rank #%d, Expected rank #%.1f, Expected MRR=%.4f, Conservative Top-1=%s, Conservative Top-5=%s",
+            tie_eval["deterministic_display_rank"],
+            tie_eval["expected_rank"],
+            tie_eval["expected_mrr"],
+            tie_eval["conservative_top_1"],
+            tie_eval["conservative_top_5"],
+        )
 
     finally:
         # Tear down container safely
