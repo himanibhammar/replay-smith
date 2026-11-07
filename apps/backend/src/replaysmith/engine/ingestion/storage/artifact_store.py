@@ -637,5 +637,217 @@ class WorkflowArtifactStore:
 
         return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
 
+    # -------------------------------------------------------------------------
+    # Automated Program Repair (APR) Artifact Persistence
+    # -------------------------------------------------------------------------
+
+    def _resolve_safe_repair_path(self, subfolder: str, item_id: str) -> Path:
+        """Enforce path traversal defense for repair artifacts."""
+        clean_id = str(item_id).strip()
+        if not clean_id or not SAFE_WORKFLOW_ID_PATTERN.match(clean_id):
+            raise ValueError(
+                f"Invalid repair artifact ID: '{item_id}'. Must be alphanumeric with hyphens or underscores."
+            )
+        repair_dir = (self.base_dir / "repair" / subfolder).resolve()
+        repair_dir.mkdir(parents=True, exist_ok=True)
+        target = (repair_dir / f"{clean_id}.json").resolve()
+        try:
+            target.relative_to(self.base_dir)
+        except ValueError:
+            raise ValueError(f"Path traversal detected for repair artifact ID '{item_id}'.")
+        return target
+
+    def save_repair_request(self, req: Any) -> Path:
+        """Persist RepairRequest artifact atomically to disk."""
+        target_path = self._resolve_safe_repair_path("requests", req.repair_id)
+        temp_path = target_path.with_suffix(".tmp")
+        data = req.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+        temp_path.replace(target_path)
+        logger.info("Persisted repair request artifact: %s", target_path)
+        return target_path
+
+    def load_repair_request(self, repair_id: str) -> Optional[Any]:
+        """Load and deserialize RepairRequest artifact."""
+        try:
+            target_path = self._resolve_safe_repair_path("requests", repair_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.repair.models import RepairRequest
+            return RepairRequest.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading repair request %s: %s", repair_id, exc)
+            return None
+
+    def list_repair_requests(self, workflow_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """List summary descriptors of stored repair requests."""
+        req_dir = self.base_dir / "repair" / "requests"
+        if not req_dir.exists():
+            return []
+        summaries: List[Dict[str, Any]] = []
+        for file_path in req_dir.glob("*.json"):
+            if file_path.name.endswith(".tmp"):
+                continue
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if workflow_id and data.get("workflow_id") != workflow_id:
+                    continue
+                summaries.append({
+                    "repair_id": data.get("repair_id", file_path.stem),
+                    "workflow_id": data.get("workflow_id"),
+                    "status": data.get("status"),
+                    "created_at": data.get("created_at"),
+                    "base_source_revision": data.get("base_source_revision"),
+                })
+            except Exception as exc:
+                logger.warning("Failed reading repair request descriptor %s: %s", file_path, exc)
+        return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
+
+    def save_repair_candidate(self, candidate: Any) -> Path:
+        """Persist PatchCandidate artifact atomically to disk."""
+        target_path = self._resolve_safe_repair_path("candidates", candidate.candidate_id)
+        temp_path = target_path.with_suffix(".tmp")
+        data = candidate.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+        temp_path.replace(target_path)
+        logger.info("Persisted repair candidate artifact: %s", target_path)
+        return target_path
+
+    def load_repair_candidate(self, candidate_id: str) -> Optional[Any]:
+        """Load and deserialize PatchCandidate artifact."""
+        try:
+            target_path = self._resolve_safe_repair_path("candidates", candidate_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.repair.models import PatchCandidate
+            return PatchCandidate.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading repair candidate %s: %s", candidate_id, exc)
+            return None
+
+    def list_repair_candidates(self, repair_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """List summary descriptors of stored repair candidates."""
+        cand_dir = self.base_dir / "repair" / "candidates"
+        if not cand_dir.exists():
+            return []
+        summaries: List[Dict[str, Any]] = []
+        for file_path in cand_dir.glob("*.json"):
+            if file_path.name.endswith(".tmp"):
+                continue
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if repair_id and data.get("repair_id") != repair_id:
+                    continue
+                summaries.append({
+                    "candidate_id": data.get("candidate_id", file_path.stem),
+                    "repair_id": data.get("repair_id"),
+                    "validation_status": data.get("validation_status"),
+                    "generation_provider": data.get("generation_provider"),
+                    "files_changed": data.get("files_changed", []),
+                    "lines_added": data.get("lines_added", 0),
+                    "lines_removed": data.get("lines_removed", 0),
+                    "generation_timestamp": data.get("generation_timestamp"),
+                })
+            except Exception as exc:
+                logger.warning("Failed reading repair candidate descriptor %s: %s", file_path, exc)
+        return sorted(summaries, key=lambda s: s.get("generation_timestamp") or "", reverse=True)
+
+    def save_repair_validation(self, validation: Any) -> Path:
+        """Persist PatchValidationResult artifact atomically to disk."""
+        target_path = self._resolve_safe_repair_path("validations", validation.candidate_id)
+        temp_path = target_path.with_suffix(".tmp")
+        data = validation.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+        temp_path.replace(target_path)
+        logger.info("Persisted repair validation artifact: %s", target_path)
+        return target_path
+
+    def load_repair_validation(self, candidate_id: str) -> Optional[Any]:
+        """Load and deserialize PatchValidationResult artifact."""
+        try:
+            target_path = self._resolve_safe_repair_path("validations", candidate_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.repair.models import PatchValidationResult
+            return PatchValidationResult.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading repair validation %s: %s", candidate_id, exc)
+            return None
+
+    def save_repair_report(self, report: Any) -> Path:
+        """Persist RepairReport artifact atomically to disk."""
+        target_path = self._resolve_safe_repair_path("reports", report.repair_id)
+        temp_path = target_path.with_suffix(".tmp")
+        data = report.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+        temp_path.replace(target_path)
+        logger.info("Persisted repair report artifact: %s", target_path)
+        return target_path
+
+    def load_repair_report(self, repair_id: str) -> Optional[Any]:
+        """Load and deserialize RepairReport artifact."""
+        try:
+            target_path = self._resolve_safe_repair_path("reports", repair_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.repair.models import RepairReport
+            return RepairReport.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading repair report %s: %s", repair_id, exc)
+            return None
+
+    def list_repair_reports(self, workflow_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """List summary descriptors of stored repair reports."""
+        rep_dir = self.base_dir / "repair" / "reports"
+        if not rep_dir.exists():
+            return []
+        summaries: List[Dict[str, Any]] = []
+        for file_path in rep_dir.glob("*.json"):
+            if file_path.name.endswith(".tmp"):
+                continue
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if workflow_id and data.get("workflow_id") != workflow_id:
+                    continue
+                summaries.append({
+                    "repair_id": data.get("repair_id", file_path.stem),
+                    "workflow_id": data.get("workflow_id"),
+                    "outcome": data.get("outcome"),
+                    "candidates_generated": data.get("candidates_generated_count", 0),
+                    "candidates_validated": data.get("candidates_validated_count", 0),
+                    "accepted_candidate_id": data.get("accepted_candidate_id"),
+                    "created_at": data.get("created_at"),
+                })
+            except Exception as exc:
+                logger.warning("Failed reading repair report descriptor %s: %s", file_path, exc)
+        return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
+
 
 
