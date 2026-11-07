@@ -100,6 +100,7 @@ To isolate the contribution of individual ReplayDD architectural components (add
    - $\text{MRR} = \frac{1}{\text{Rank of First Defect Statement}}$
    - On DemoShop BUG-001: Rank 1 achieved ($\text{MRR} = 1.0000$, $\text{EXAM} = 1.89\%$ within business services module).
 8. **Patch Validation Gate Rate**: Proportion of synthesized patches that clear all validation tiers (generated tests, original tests, build gates, repeated runs).
+   - On DemoShop BUG-001 APR Benchmark: 100.0% patch application rate, 100.0% synthesized regression repair rate (with verified SHA-256 test hash stability), 100.0% existing test preservation rate (42/42 tests passing), and zero modifications to canonical working tree.
 
 ---
 

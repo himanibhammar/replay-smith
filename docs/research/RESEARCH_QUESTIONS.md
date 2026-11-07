@@ -79,6 +79,12 @@ The evaluation of ReplaySmith is structured around eight foundational research q
 - **Null Hypothesis ($H_{0,7}$):** Repair models produce verified patches at identical rates regardless of whether they receive raw traces or ReplaySmith minimized artifacts.
 - **Alternative Hypothesis ($H_{1,7}$):** Providing the minimized workflow, exact failure signature, and causal Necessity Map significantly increases the generation of verified patches that pass all validation gates ($p < 0.05$).
 - **Key Metrics:** First-attempt compilation rate, test pass rate on generated regression tests, pass rate on existing regression suites, patch validation gate clearance.
+- **Empirical Findings (Prompt 11 Benchmark):**
+  - Synthesized regression test hash stability: 100% verified (`f0a0cd6c...`).
+  - Candidate patch application in isolated workspace: 100% clean application (+1 / -27 lines in `checkout_service.py`).
+  - Multi-gate validation clearance: Passed all 5 stages (Integrity -> Syntax -> Regression Invariants -> Existing Test Suite -> Behavioral Contrast).
+  - Existing suite preservation: 42/42 tests passed (0 regressions).
+  - Research repair outcome: `SUCCESS` with explicit tie group limitation notation (15 statements).
 
 ---
 

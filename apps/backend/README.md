@@ -65,6 +65,15 @@ apps/backend/
 │       │       ├── algorithm/    # ReplayDDEngine, DDMinEngine, MinimalityVerifier
 │       │       ├── execution/    # BudgetManager, EvaluationCache
 │       │       └── services/     # MinimizationService master orchestration service
+│       │   ├── localization/     # Fault localization engine (Ochiai, spectra, tie-aware evaluation)
+│       │   └── repair/           # Automated Program Repair (APR) engine
+│       │       ├── models.py     # RepairRequest, RepairContext, PatchCandidate, RepairReport
+│       │       ├── context_builder.py # Evidence-backed context compilation & secret redactor
+│       │       ├── diff_validator.py  # Unified diff strict validator & anti-tamper checker
+│       │       ├── generator.py       # Provider-independent patch generator interface & adapters
+│       │       ├── workspace.py       # Ephemeral isolated workspace & hunk application
+│       │       ├── validator.py       # 5-stage empirical validation pipeline
+│       │       └── service.py         # RepairService master coordinator
 │       └── schemas/
 │           ├── __init__.py
 │           ├── common.py         # Standardized API response envelopes
