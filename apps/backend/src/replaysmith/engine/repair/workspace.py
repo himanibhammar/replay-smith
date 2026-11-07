@@ -8,7 +8,7 @@ import re
 import shutil
 import subprocess
 import tempfile
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from replaysmith.engine.repair.diff_validator import DiffValidationError, DiffValidator
 from replaysmith.engine.repair.models import PatchCandidate

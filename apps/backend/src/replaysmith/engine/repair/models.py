@@ -266,3 +266,4 @@ class RepairReport(BaseModel):
         description="Report timestamp.",
     )
     duration_seconds: float = Field(default=0.0, description="Total campaign duration in seconds.")
+

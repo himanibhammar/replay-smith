@@ -90,15 +90,17 @@ class DiffValidator:
                 if current_file not in files_changed:
                     files_changed.append(current_file)
 
-                # Validate file extension
-                if not any(current_file.endswith(ext) for ext in extensions):
-                    return DiffValidationResult(
-                        False,
-                        files_changed,
-                        0,
-                        0,
-                        f"Target file {current_file} does not have an allowed extension: {extensions}",
-                    )
+                # Specific anti-tamper: cannot modify synthesized regression test
+                if synthesized_test_path:
+                    norm_synth = Path(synthesized_test_path).name
+                    if current_file.endswith(norm_synth) or norm_synth in current_file:
+                        return DiffValidationResult(
+                            False,
+                            files_changed,
+                            0,
+                            0,
+                            f"Patch attempts to modify synthesized regression test artifact: {current_file}",
+                        )
 
                 # Anti-tamper check: cannot modify tests, benchmarks, or storage
                 for pat in cls.PROHIBITED_PATTERNS:
@@ -111,17 +113,15 @@ class DiffValidator:
                             f"Patch attempts to modify prohibited path: {current_file}",
                         )
 
-                # Specific anti-tamper: cannot modify synthesized regression test
-                if synthesized_test_path:
-                    norm_synth = Path(synthesized_test_path).name
-                    if current_file.endswith(norm_synth) or norm_synth in current_file:
-                        return DiffValidationResult(
-                            False,
-                            files_changed,
-                            0,
-                            0,
-                            f"Patch attempts to modify synthesized regression test artifact: {current_file}",
-                        )
+                # Validate file extension
+                if not any(current_file.endswith(ext) for ext in extensions):
+                    return DiffValidationResult(
+                        False,
+                        files_changed,
+                        0,
+                        0,
+                        f"Target file {current_file} does not have an allowed extension: {extensions}",
+                    )
 
             elif line.startswith("@@"):
                 match = CHUNK_HEADER_PATTERN.match(line)

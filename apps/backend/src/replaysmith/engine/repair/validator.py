@@ -8,9 +8,11 @@ import os
 from pathlib import Path
 import py_compile
 import re
+import socket
 import sys
 import time
 from typing import Any, Dict, List, Optional, Tuple
+import httpx
 
 from replaysmith.engine.repair.diff_validator import DiffValidationError, DiffValidator
 from replaysmith.engine.repair.models import (
@@ -306,8 +308,65 @@ class PatchValidator:
         # Put isolated workspace at the FRONT of PYTHONPATH
         env["PYTHONPATH"] = os.pathsep.join([iso_src, repo_root])
         env["BUG_MODE"] = "true"  # Ensure bug mode is on so we verify the patch actually overrides the defect!
-        env["DEMO_SHOP_DATABASE_URL"] = "sqlite+aiosqlite:///./demoshop_repair_test.db"
-        env["DATABASE_URL"] = "sqlite+aiosqlite:///./demoshop_repair_test.db"
+        env["ENVIRONMENT"] = "testing"
+
+        # Find a free port for the isolated server
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.bind(("", 0))
+            port = s.getsockname()[1]
+
+        server_db = f"./demoshop_repair_server_{port}.db"
+        server_env = env.copy()
+        server_env["DEMO_SHOP_DATABASE_URL"] = f"sqlite+aiosqlite:///{server_db}"
+        server_env["DATABASE_URL"] = f"sqlite+aiosqlite:///{server_db}"
+
+        server_cmd = [
+            self.python_executable,
+            "-m",
+            "uvicorn",
+            "demo_shop.main:app",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(port),
+            "--log-level",
+            "warning",
+        ]
+
+        server_proc = await asyncio.create_subprocess_exec(
+            *server_cmd,
+            env=server_env,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+
+        server_ready = False
+        async with httpx.AsyncClient(timeout=1.0) as client:
+            for _ in range(40):
+                if server_proc.returncode is not None:
+                    break
+                try:
+                    r = await client.get(f"http://127.0.0.1:{port}/health")
+                    if r.status_code == 200:
+                        server_ready = True
+                        break
+                except Exception:
+                    pass
+                await asyncio.sleep(0.25)
+
+        if not server_ready:
+            try:
+                server_proc.terminate()
+                await server_proc.wait()
+            except Exception:
+                pass
+            return False, {"passed": False, "error": "Failed to start isolated target application server."}
+
+        test_env = env.copy()
+        test_env["TARGET_BASE_URL"] = f"http://127.0.0.1:{port}"
+        test_env["DEMOSHOP_PASSWORD"] = "AlicePassword123!"
+        test_env["DEMOSHOP_ADMIN_PASSWORD"] = "AdminPassword123!"
+        test_env["TARGET_ADMIN_PASSWORD"] = "AdminPassword123!"
 
         cmd = [
             self.python_executable,
@@ -326,7 +385,7 @@ class PatchValidator:
                 *cmd,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
-                env=env,
+                env=test_env,
             )
             stdout_bytes, stderr_bytes = await asyncio.wait_for(
                 proc.communicate(),
@@ -348,8 +407,13 @@ class PatchValidator:
         except Exception as exc:
             return False, {"passed": False, "error": str(exc)}
         finally:
+            try:
+                server_proc.terminate()
+                await server_proc.wait()
+            except Exception:
+                pass
             # Clean up db file if created
-            for f in ("demoshop_repair_test.db", "demoshop_repair_test.db-shm", "demoshop_repair_test.db-wal"):
+            for f in (server_db, f"{server_db}-shm", f"{server_db}-wal"):
                 if os.path.exists(f):
                     try:
                         os.remove(f)

@@ -186,7 +186,11 @@ class RepairService:
             cand = self.get_candidate(cid)
             val = self.get_validation_result(cid)
 
-            status = cand.validation_status if cand else CandidateValidationStatus.GENERATED
+            status = (
+                val.validation_status
+                if val
+                else (cand.validation_status if cand else CandidateValidationStatus.GENERATED)
+            )
             if status == CandidateValidationStatus.VALIDATED:
                 total_validated += 1
                 if not accepted_candidate:
@@ -213,16 +217,27 @@ class RepairService:
             "Research benchmark validation conducted against DemoShop BUG-001 defect.",
             "Candidate validation is restricted to synthesized regression assertions and existing target tests.",
         ]
+        tie_size = 1
+        disc_grade = "LIMITED"
         if req.localization_id:
             loc_report = self.artifact_store.load_localization_report(req.localization_id)
             if loc_report and loc_report.discrimination_summary:
                 tie_size = loc_report.discrimination_summary.highest_scoring_tie_group_size
-                if tie_size > 1:
-                    limitations.append(
-                        f"Localization discrimination grade is {loc_report.discrimination_summary.grade.value} "
-                        f"with a top equivalence tie group of {tie_size} statements. "
-                        "The repair engine validated the candidate across the complete suspicious block."
-                    )
+                disc_grade = loc_report.discrimination_summary.grade.value
+        else:
+            try:
+                ctx = self.context_builder.build_context(req)
+                tie_size = ctx.highest_tie_group_size
+                disc_grade = ctx.discrimination_grade
+            except Exception:
+                pass
+
+        if tie_size > 1:
+            limitations.append(
+                f"Localization discrimination grade is {disc_grade} "
+                f"with a top equivalence tie group of {tie_size} statements. "
+                "The repair engine validated the candidate across the complete suspicious block."
+            )
 
         report = RepairReport(
             repair_id=req.repair_id,
@@ -264,3 +279,4 @@ class RepairService:
     def get_repair_report(self, repair_id: str) -> Optional[RepairReport]:
         """Load stored repair report."""
         return self.artifact_store.load_repair_report(repair_id)
+

@@ -59,7 +59,7 @@ class RepairContextBuilder:
         failure_category = "UNKNOWN"
         for inter in workflow.interactions:
             if inter.response and inter.response.status_code >= 400:
-                failure_fingerprint = f"{inter.method}:{inter.url}:{inter.response.status_code}"
+                failure_fingerprint = f"{inter.request.method}:{inter.request.normalized_url}:{inter.response.status_code}"
                 failure_category = (
                     "HTTP_500" if inter.response.status_code == 500 else f"HTTP_{inter.response.status_code}"
                 )
@@ -74,25 +74,27 @@ class RepairContextBuilder:
                 retained_ids = set(min_report.retained_interaction_ids)
                 for inter in workflow.interactions:
                     if inter.interaction_id in retained_ids:
+                        payload = inter.request.body.json_payload if inter.request.body else None
                         minimized_interactions.append({
                             "interaction_id": inter.interaction_id,
-                            "index": inter.index,
-                            "method": inter.method,
-                            "url": inter.url,
+                            "index": inter.sequence_index,
+                            "method": inter.request.method,
+                            "url": inter.request.normalized_url,
                             "status_code": inter.response.status_code if inter.response else None,
-                            "payload_summary": redact_sensitive_dict(inter.request_body) if inter.request_body else None,
+                            "payload_summary": redact_sensitive_dict(payload) if payload else None,
                         })
 
         if not minimized_interactions:
             # Fallback to all interactions from workflow if no minimization specified
             for inter in workflow.interactions:
+                payload = inter.request.body.json_payload if inter.request.body else None
                 minimized_interactions.append({
                     "interaction_id": inter.interaction_id,
-                    "index": inter.index,
-                    "method": inter.method,
-                    "url": inter.url,
+                    "index": inter.sequence_index,
+                    "method": inter.request.method,
+                    "url": inter.request.normalized_url,
                     "status_code": inter.response.status_code if inter.response else None,
-                    "payload_summary": redact_sensitive_dict(inter.request_body) if inter.request_body else None,
+                    "payload_summary": redact_sensitive_dict(payload) if payload else None,
                 })
 
         # 3. Necessity Map Evidence
@@ -110,7 +112,7 @@ class RepairContextBuilder:
                         # Correlate with workflow interaction index
                         for item in workflow.interactions:
                             if item.interaction_id == inter_id:
-                                idx = item.index
+                                idx = item.sequence_index
                                 break
                     if idx is not None:
                         if role == "TRIGGER":

@@ -122,6 +122,33 @@ class MockPatchGenerator(PatchGenerator):
                 validation_status=CandidateValidationStatus.GENERATED,
             )
             candidates.append(candidate)
+        else:
+            # Generic mock candidate for unit testing and offline development
+            diff_text = (
+                "--- a/demo_shop/services/checkout_service.py\n"
+                "+++ b/demo_shop/services/checkout_service.py\n"
+                "@@ -10,3 +10,3 @@\n"
+                "-# placeholder\n"
+                "+# repaired placeholder\n"
+            )
+            val_res = DiffValidator.validate_diff(
+                diff_text,
+                synthesized_test_path=context.synthesized_test_path,
+            )
+            candidate = PatchCandidate(
+                repair_id=context.repair_id,
+                candidate_description="Mock generic repair candidate",
+                hypothesis="Generic placeholder hypothesis",
+                unified_diff=diff_text,
+                files_changed=val_res.files_changed,
+                lines_added=val_res.lines_added,
+                lines_removed=val_res.lines_removed,
+                generation_provider="mock",
+                model_metadata={"mode": "generic_mock"},
+                source_revision=context.source_revision,
+                validation_status=CandidateValidationStatus.GENERATED,
+            )
+            candidates.append(candidate)
 
         return candidates[: config.max_candidates]
 
