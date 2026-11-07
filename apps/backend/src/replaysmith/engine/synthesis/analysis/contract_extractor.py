@@ -24,14 +24,17 @@ class ExtractedContract(BaseModel):
         description="Logical business assertions expected to hold.",
     )
     source: str = Field(
-        default="api_contract",
-        description="Provenance of contract ('api_contract', 'clean_variant', 'user_specified').",
+        default="inferred_baseline",
+        description="Provenance of contract ('inferred_baseline', 'domain_contract', 'clean_variant', 'user_specified').",
     )
     description: str = Field(default="", description="Human-readable description of contract.")
 
 
 class ContractExtractor:
     """Extracts expected behavior contracts without hardcoding domain-specific rules."""
+
+    def __init__(self, domain_contracts: Optional[List[Dict[str, Any]]] = None) -> None:
+        self.domain_contracts = domain_contracts or []
 
     def extract_contracts(
         self,
@@ -46,7 +49,7 @@ class ContractExtractor:
             template: WorkflowTemplate containing templated interactions.
             retained_interaction_ids: IDs of interactions retained in minimized workflow.
             necessity_report: Optional NecessityMapReport containing causal roles.
-            explicit_contracts: Optional user-supplied explicit contract rules.
+            explicit_contracts: Optional user-supplied or benchmark explicit contract rules.
 
         Returns:
             Dictionary mapping step index to ExtractedContract.
@@ -78,19 +81,37 @@ class ContractExtractor:
             )
             contracts[step_idx] = contract
 
-        # Overlay any user-specified explicit contracts
+        # Combine configured domain contracts with explicit contracts
+        all_overlay_contracts = list(self.domain_contracts)
         if explicit_contracts:
-            for exp in explicit_contracts:
-                s_idx = exp.get("step_index")
-                if s_idx in contracts:
-                    c = contracts[s_idx]
-                    if "expected_status_code" in exp:
-                        c.expected_status_code = exp["expected_status_code"]
-                    if "business_invariants" in exp:
-                        c.business_invariants.extend(exp["business_invariants"])
-                    if "required_response_fields" in exp:
-                        c.required_response_fields.extend(exp["required_response_fields"])
-                    c.source = "user_specified"
+            all_overlay_contracts.extend(explicit_contracts)
+
+        # Overlay any domain or user-specified explicit contracts
+        for exp in all_overlay_contracts:
+            s_idx = exp.get("step_index", exp.get("target_step_index"))
+            ep_match = exp.get("endpoint")
+
+            target_indices: List[int] = []
+            if s_idx is not None and s_idx in contracts:
+                target_indices.append(s_idx)
+            elif ep_match:
+                for idx, c in contracts.items():
+                    if ep_match.lower() in c.endpoint.lower():
+                        target_indices.append(idx)
+
+            for target_idx in target_indices:
+                c = contracts[target_idx]
+                if "expected_status_code" in exp:
+                    c.expected_status_code = exp["expected_status_code"]
+                if "business_invariants" in exp:
+                    for inv in exp["business_invariants"]:
+                        if inv not in c.business_invariants:
+                            c.business_invariants.append(inv)
+                if "required_response_fields" in exp:
+                    c.required_response_fields = list(exp["required_response_fields"])
+                if "description" in exp:
+                    c.description = exp["description"]
+                c.source = exp.get("source", "domain_contract")
 
         return contracts
 
@@ -102,79 +123,45 @@ class ContractExtractor:
         role: Optional[InteractionRole],
         baseline_response: Optional[Any],
     ) -> ExtractedContract:
-        path_lower = path.lower()
-
-        # Terminal / Checkout / Transaction finalization
-        if "checkout" in path_lower or "orders" in path_lower and method == "POST":
-            # An order creation / checkout completion canonically returns 201 Created
-            return ExtractedContract(
-                step_index=step_idx,
-                endpoint=path,
-                http_method=method,
-                expected_status_code=201,
-                required_response_fields=["id", "subtotal", "discount_amount", "tax_amount", "total_amount"],
-                business_invariants=[
-                    "discount_amount <= subtotal",
-                    "discount_amount >= 0.00",
-                    "total_amount == round((subtotal - discount_amount) + tax_amount, 2)",
-                ],
-                source="api_contract",
-                description="Order creation and checkout invoice ledger constraints.",
-            )
-
-        # Authentication / Token generation
-        if "login" in path_lower or "auth" in path_lower:
-            return ExtractedContract(
-                step_index=step_idx,
-                endpoint=path,
-                http_method=method,
-                expected_status_code=200,
-                required_response_fields=["access_token"],
-                business_invariants=["len(access_token) > 0"],
-                source="api_contract",
-                description="Authentication establishing session bearer token.",
-            )
-
-        # Coupon application
-        if "coupon" in path_lower and "apply" in path_lower:
-            return ExtractedContract(
-                step_index=step_idx,
-                endpoint=path,
-                http_method=method,
-                expected_status_code=200,
-                required_response_fields=["applied_coupon_code"],
-                business_invariants=["applied_coupon_code is not None"],
-                source="api_contract",
-                description="Coupon successfully bound to active cart.",
-            )
-
-        # Cart item mutation
-        if "cart" in path_lower and "items" in path_lower:
-            return ExtractedContract(
-                step_index=step_idx,
-                endpoint=path,
-                http_method=method,
-                expected_status_code=200,
-                required_response_fields=["items"],
-                business_invariants=["len(items) > 0"],
-                source="api_contract",
-                description="Cart item addition establishing required subtotal.",
-            )
-
-        # Default standard REST contract
+        """Infer generic HTTP/REST contract from workflow evidence without application hardcoding."""
+        # Baseline status code logic:
+        # A test must NEVER assert HTTP 500 error!
+        # If baseline was 2xx (200, 201, 204), adopt that recorded status code.
+        # If baseline was >= 400 (defect symptom or error), determine REST convention:
+        # Canonical POST creating resource expects 201, other methods expect 200.
         default_status = 200
-        if method == "POST":
-            # If baseline observed response was 201, or resource creation
-            if baseline_response and getattr(baseline_response, "status_code", None) == 201:
-                default_status = 201
+        if baseline_response and hasattr(baseline_response, "status_code"):
+            sc = baseline_response.status_code
+            if 200 <= sc < 400:
+                default_status = sc
+            elif sc >= 400:
+                # Failing interaction in baseline: infer intended success status
+                default_status = 201 if method == "POST" else 200
+        elif method == "POST":
+            default_status = 201
+
+        # Extract schema fields from baseline JSON payload if available and valid
+        # ONLY extract required fields from successful baseline responses (< 400).
+        # Never treat error payloads (e.g. {"detail": ...}) as required success schema fields!
+        required_fields: List[str] = []
+        if baseline_response and hasattr(baseline_response, "body") and baseline_response.body:
+            sc = getattr(baseline_response, "status_code", 200)
+            if sc < 400:
+                json_data = getattr(baseline_response.body, "json_payload", None)
+                if isinstance(json_data, dict):
+                    inner = json_data.get("data", json_data) if "data" in json_data and isinstance(json_data.get("data"), dict) else json_data
+                    if isinstance(inner, dict):
+                        for k in inner.keys():
+                            if isinstance(k, str) and not k.startswith("_"):
+                                required_fields.append(k)
 
         return ExtractedContract(
             step_index=step_idx,
             endpoint=path,
             http_method=method,
             expected_status_code=default_status,
-            required_response_fields=[],
+            required_response_fields=required_fields,
             business_invariants=[],
-            source="api_contract",
-            description=f"Standard successful {method} response.",
+            source="inferred_baseline",
+            description=f"Inferred {method} contract on {path} from workflow baseline evidence.",
         )

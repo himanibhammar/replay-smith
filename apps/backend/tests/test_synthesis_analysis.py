@@ -2,6 +2,7 @@
 
 import pytest
 from replaysmith.engine.ingestion.models.request import HeaderItem, RequestBody
+from replaysmith.engine.ingestion.models.response import NormalizedResponse, ResponseBody
 from replaysmith.engine.necessity.models.necessity import InteractionRole
 from replaysmith.engine.necessity.models.report import NecessityMapReport
 from replaysmith.engine.rebinding.models.template import (
@@ -36,6 +37,10 @@ def _make_sample_template() -> WorkflowTemplate:
                 headers=[HeaderItem(name="Content-Type", value="application/json")],
                 body=RequestBody(raw_text='{"email": "alice@example.com", "password": "pass"}'),
             ),
+            baseline_response=NormalizedResponse(
+                status_code=200,
+                body=ResponseBody(json_payload={"data": {"access_token": "token123"}}),
+            ),
         ),
         TemplatedInteraction(
             interaction_id="int-3",
@@ -51,6 +56,10 @@ def _make_sample_template() -> WorkflowTemplate:
                 path="/api/v1/cart/items",
                 headers=[HeaderItem(name="Content-Type", value="application/json")],
                 body=RequestBody(raw_text='{"product_id": 1, "quantity": 1}'),
+            ),
+            baseline_response=NormalizedResponse(
+                status_code=200,
+                body=ResponseBody(json_payload={"data": {"items": [1]}}),
             ),
         ),
         TemplatedInteraction(
@@ -68,6 +77,10 @@ def _make_sample_template() -> WorkflowTemplate:
                 headers=[HeaderItem(name="Content-Type", value="application/json")],
                 body=RequestBody(raw_text='{"code": "FLAT200"}'),
             ),
+            baseline_response=NormalizedResponse(
+                status_code=200,
+                body=ResponseBody(json_payload={"data": {"applied_coupon_code": "FLAT200"}}),
+            ),
         ),
         TemplatedInteraction(
             interaction_id="int-8",
@@ -84,6 +97,10 @@ def _make_sample_template() -> WorkflowTemplate:
                 headers=[HeaderItem(name="Content-Type", value="application/json")],
                 body=RequestBody(raw_text='{"shipping_address": "123 Main St"}'),
             ),
+            baseline_response=NormalizedResponse(
+                status_code=500,
+                body=ResponseBody(json_payload={"error": "Internal Server Error"}),
+            ),
         ),
     ]
     return WorkflowTemplate(workflow_id="wf-sample-1", interactions=interactions)
@@ -94,7 +111,27 @@ def test_contract_extractor():
     extractor = ContractExtractor()
     template = _make_sample_template()
 
-    contracts = extractor.extract_contracts(template)
+    # Generic extraction without explicit contracts
+    generic_contracts = extractor.extract_contracts(template)
+    assert len(generic_contracts) == 4
+    assert generic_contracts[0].expected_status_code == 200
+    assert generic_contracts[3].expected_status_code == 201
+    assert generic_contracts[3].expected_status_code != 500
+
+    # With domain explicit contracts
+    explicit = [
+        {
+            "step_index": 0,
+            "required_response_fields": ["access_token"],
+            "business_invariants": ["len(access_token) > 0"],
+        },
+        {
+            "step_index": 3,
+            "expected_status_code": 201,
+            "business_invariants": ["discount_amount <= subtotal"],
+        },
+    ]
+    contracts = extractor.extract_contracts(template, explicit_contracts=explicit)
     assert len(contracts) == 4
 
     # Step 0: Login
@@ -115,7 +152,14 @@ def test_oracle_selector():
     extractor = ContractExtractor()
     template = _make_sample_template()
 
-    contracts = extractor.extract_contracts(template)
+    explicit = [
+        {
+            "step_index": 3,
+            "expected_status_code": 201,
+            "business_invariants": ["discount_amount <= subtotal"],
+        },
+    ]
+    contracts = extractor.extract_contracts(template, explicit_contracts=explicit)
     checkout_contract = contracts[3]
 
     user_rule = [
@@ -142,10 +186,22 @@ def test_assertion_planner_plan_test_case():
     planner = AssertionPlanner()
     template = _make_sample_template()
 
+    explicit = [
+        {
+            "step_index": 0,
+            "required_response_fields": ["access_token"],
+        },
+        {
+            "step_index": 3,
+            "expected_status_code": 201,
+            "business_invariants": ["discount_amount <= subtotal"],
+        },
+    ]
+
     tc = planner.plan_test_case(
         template=template,
         target_failure_hash="hash-12345",
-        config=SynthesisConfiguration(test_framework="pytest"),
+        config=SynthesisConfiguration(test_framework="pytest", explicit_user_assertions=explicit),
     )
 
     assert tc.workflow_id == "wf-sample-1"

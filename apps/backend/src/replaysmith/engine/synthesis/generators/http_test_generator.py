@@ -111,7 +111,9 @@ class HttpTestGenerator:
             if step_asserts:
                 lines.append(f"{indent}# Assertions for Step {idx}")
                 for a in step_asserts:
-                    expr = re.sub(r'\bresponse\b', f'resp_{idx}', a.expression)
+                    if not a.expression or not a.expression.strip():
+                        continue
+                    expr = re.sub(r'\bresponse\b', f'resp_{idx}', a.expression.strip())
                     expr = re.sub(r'\bdata\b', f'data_{idx}', expr)
                     desc = a.description.replace('"', '\\"')
                     lines.append(

@@ -4,9 +4,11 @@ import logging
 from pathlib import Path
 import pytest
 
+from apps.backend.tests.fixtures.demoshop_contracts import DEMOSHOP_BUG001_CONTRACTS
 from replaysmith.engine.ingestion.services.ingestion_service import WorkflowIngestionService
 from replaysmith.engine.ingestion.storage.artifact_store import WorkflowArtifactStore
 from replaysmith.engine.rebinding.analysis.workflow_value_analyzer import WorkflowValueAnalyzer
+from replaysmith.engine.replay.environment.docker_adapter import DockerEnvironmentAdapter
 from replaysmith.engine.replay.environment.local_adapter import LocalProcessEnvironmentAdapter
 from replaysmith.engine.synthesis.models.synthesis_report import SynthesisConfiguration
 from replaysmith.engine.synthesis.models.verification import VerificationOutcome
@@ -64,17 +66,18 @@ async def test_demoshop_regression_test_synthesis_benchmark(tmp_path: Path):
     minimized_ids = [int_ids[0], int_ids[3], int_ids[4], int_ids[7], int_ids[8]]
 
     # 3. Setup isolated environments for Buggy and Fixed variants
-    # Use distinct local ports to avoid collision
-    buggy_env = LocalProcessEnvironmentAdapter(port=8031)
-    fixed_env = LocalProcessEnvironmentAdapter(port=8032)
-
-    await buggy_env.start(bug_mode=True)
-    await fixed_env.start(bug_mode=False)
-
-    ready_buggy = await buggy_env.wait_ready(timeout_seconds=15.0)
-    ready_fixed = await fixed_env.wait_ready(timeout_seconds=15.0)
-    assert ready_buggy, "Buggy environment failed to start and report healthy."
-    assert ready_fixed, "Fixed environment failed to start and report healthy."
+    # Prefer Docker container execution when Docker daemon is available
+    use_docker = DockerEnvironmentAdapter.is_docker_available()
+    if use_docker:
+        logger.info("Docker daemon detected: Running benchmark against isolated Docker containers.")
+        buggy_env = DockerEnvironmentAdapter(host_port=8031, container_name_prefix="demoshop_buggy_bench")
+        fixed_env = DockerEnvironmentAdapter(host_port=8032, container_name_prefix="demoshop_fixed_bench")
+        await buggy_env.prepare()
+        await fixed_env.prepare()
+    else:
+        logger.info("Docker daemon not available: Falling back to isolated local process adapters.")
+        buggy_env = LocalProcessEnvironmentAdapter(port=8031)
+        fixed_env = LocalProcessEnvironmentAdapter(port=8032)
 
     try:
         # 4. Synthesize regression test with dual verification (N=5 repetitions)
@@ -85,6 +88,7 @@ async def test_demoshop_regression_test_synthesis_benchmark(tmp_path: Path):
             include_traceability_comments=True,
             enable_verification=True,
             verification_repetitions=5,
+            explicit_user_assertions=DEMOSHOP_BUG001_CONTRACTS,
         )
 
         logger.info("=== RUNNING DEMOSHOP REGRESSION TEST SYNTHESIS BENCHMARK ===")
@@ -134,6 +138,11 @@ async def test_demoshop_regression_test_synthesis_benchmark(tmp_path: Path):
         assert "resp_4.status_code == 201" in report.generated_code
         assert "float(data_4.get('discount_amount', 0)) <= float(data_4.get('subtotal', 0))" in report.generated_code
         assert "float(data_4.get('total_amount', 0)) == round" in report.generated_code
+        assert "float(data_4.get('discount_amount', 0)) == 200.0" in report.generated_code
+        assert "float(data_4.get('subtotal', 0)) == 1200.0" in report.generated_code
+        assert "float(data_4.get('tax_amount', 0)) == 50.0" in report.generated_code
+        assert "float(data_4.get('total_amount', 0)) == 1050.0" in report.generated_code
+        assert "data_4.get('id') is not None" in report.generated_code
 
         # 6. Verify Dual Buggy/Fixed Verification Results
         verif = report.verification
@@ -173,6 +182,15 @@ async def test_demoshop_regression_test_synthesis_benchmark(tmp_path: Path):
         assert test_file.exists()
         saved_code = test_file.read_text(encoding="utf-8")
         assert saved_code == report.generated_code
+
+        # Persist a permanent copy in storage/benchmarks/synthesis for audit stability
+        repo_root = Path(__file__).resolve().parent.parent.parent.parent
+        permanent_benchmark_dir = repo_root / "storage" / "benchmarks" / "synthesis"
+        permanent_benchmark_dir.mkdir(parents=True, exist_ok=True)
+        perm_test_file = permanent_benchmark_dir / test_file.name
+        perm_test_file.write_text(saved_code, encoding="utf-8")
+        perm_report_file = permanent_benchmark_dir / f"{report.synthesis_id}.json"
+        perm_report_file.write_text(report.model_dump_json(indent=2), encoding="utf-8")
 
         # Reload report from disk through fresh store instance
         reloaded_store = WorkflowArtifactStore(base_dir=store_dir)

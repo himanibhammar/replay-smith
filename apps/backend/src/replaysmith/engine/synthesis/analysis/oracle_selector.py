@@ -1,5 +1,6 @@
 """Selects, ranks, and prioritizes expected-behavior oracles and assertion candidates."""
 
+import re
 from typing import Any, Dict, List, Optional
 import uuid
 
@@ -34,14 +35,16 @@ class OracleSelector:
         # 1. User-specified assertions (Highest priority: Section 14.1)
         if user_assertions:
             for u in user_assertions:
-                if u.get("target_step_index", u.get("step_index")) == step_idx:
+                if u.get("target_step_index", u.get("step_index")) == step_idx and u.get("expression"):
+                    raw_expr = u.get("expression", "").strip()
+                    py_expr = self._format_invariant_expression(raw_expr)
                     assertions.append(
                         SynthesizedAssertion(
                             assertion_id=f"assert-user-{uuid.uuid4().hex[:6]}",
                             target_step_index=step_idx,
                             assertion_type=AssertionType(u.get("assertion_type", AssertionType.BUSINESS_INVARIANT)),
                             provenance=AssertionProvenance.USER_SPECIFIED,
-                            expression=u.get("expression", ""),
+                            expression=py_expr,
                             expected_value=u.get("expected_value"),
                             description=u.get("description", "Explicit user-specified invariant rule."),
                             confidence=1.0,
@@ -107,11 +110,11 @@ class OracleSelector:
         """Convert a declarative invariant description into a safe python assertion expression."""
         expr = invariant_str.strip()
 
-        # Handle discount <= subtotal
+        # Specific known compound invariant expressions
         if expr == "discount_amount <= subtotal":
             return "float(data.get('discount_amount', 0)) <= float(data.get('subtotal', 0))"
 
-        if expr == "discount_amount >= 0.00":
+        if expr == "discount_amount >= 0.00" or expr == "discount_amount >= 0.0":
             return "float(data.get('discount_amount', 0)) >= 0.0"
 
         if expr == "total_amount == round((subtotal - discount_amount) + tax_amount, 2)":
@@ -123,7 +126,31 @@ class OracleSelector:
         if expr == "applied_coupon_code is not None":
             return "data.get('applied_coupon_code') is not None"
 
+        if expr == "applied_coupon_code == 'FLAT200'":
+            return "data.get('applied_coupon_code') == 'FLAT200'"
+
         if expr == "len(items) > 0":
             return "len(data.get('items', [])) > 0"
+
+        if expr == "id is not None":
+            return "data.get('id') is not None"
+
+        # Numeric field equality or comparison: field == <float/int>
+        m_num = re.match(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s*(==|<=|>=|<|>|!=)\s*([0-9]+(?:\.[0-9]+)?)$", expr)
+        if m_num:
+            field, op, val = m_num.groups()
+            return f"float(data.get('{field}', 0)) {op} {val}"
+
+        # String field equality: field == 'string'
+        m_str = re.match(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s*(==|!=)\s*(['\"][^'\"]*['\"])$", expr)
+        if m_str:
+            field, op, val = m_str.groups()
+            return f"data.get('{field}') {op} {val}"
+
+        # Null check: field is not None
+        m_not_null = re.match(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s+is\s+not\s+None$", expr)
+        if m_not_null:
+            field = m_not_null.group(1)
+            return f"data.get('{field}') is not None"
 
         return expr

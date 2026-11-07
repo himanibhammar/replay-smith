@@ -89,13 +89,21 @@ class AssertionPlanner:
                         body_val = req.body.raw_text
 
             # Dynamic variable extractions and bindings
+            contract = contracts.get(step_idx)
             extracted_vars: Dict[str, str] = {}
             rebound_params: Dict[str, str] = {}
 
             endpoint_lower = (req.path or req.original_url).lower()
 
-            # Handle auth extraction
-            if "login" in endpoint_lower or "auth" in endpoint_lower:
+            # Dynamic auth extraction:
+            # Detect auth step via response contract required fields, endpoint, or baseline
+            is_auth_producer = (
+                (contract is not None and "access_token" in contract.required_response_fields)
+                or "login" in endpoint_lower
+                or "auth" in endpoint_lower
+            )
+
+            if is_auth_producer:
                 extracted_vars["auth_token"] = "access_token"
                 has_auth_step = True
             elif has_auth_step:

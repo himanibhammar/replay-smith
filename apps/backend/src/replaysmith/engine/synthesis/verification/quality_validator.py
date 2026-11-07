@@ -1,5 +1,6 @@
 """Validates synthesis quality and rejects weak, trivial, or misleading regression tests."""
 
+import re
 from typing import List, Optional
 
 from replaysmith.engine.synthesis.models.synthesis_report import SynthesisQualityMetrics
@@ -54,9 +55,12 @@ class QualityValidator:
         suspicious_secrets = ["bearer eyj", "sk-live-", "secret_api_key_"]
         has_embedded_secret = any(s in generated_code.lower() for s in suspicious_secrets)
         for line in generated_code.splitlines():
-            if "os.environ" not in line and '"password":' in line.lower() and not any(p in line for p in ("PSEUDO_", "None", "''", '""')):
-                has_embedded_secret = True
-                break
+            if '"password":' in line.lower():
+                if "os.environ" in line or "target_admin_password" in line.lower() or any(p in line for p in ("PSEUDO_", "None", "''", '""')):
+                    continue
+                if re.search(r'"password":\s*["\'](?!PSEUDO_)[^"\']+["\']', line, re.IGNORECASE):
+                    has_embedded_secret = True
+                    break
         if has_embedded_secret:
             is_rejected = True
             reasons.append("REJECTED: Real unredacted credentials or tokens detected in generated code.")

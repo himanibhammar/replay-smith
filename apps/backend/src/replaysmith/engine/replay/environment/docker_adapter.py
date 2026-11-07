@@ -28,7 +28,7 @@ class DockerEnvironmentAdapter(TargetEnvironment):
         self.container_port = container_port
         self.network_name = network_name
         self.container_name = f"{container_name_prefix}_{host_port}"
-        self.base_url = f"http://localhost:{host_port}"
+        self.base_url = f"http://127.0.0.1:{host_port}"
         self._is_running = False
         self._bug_mode = False
 
@@ -92,6 +92,9 @@ class DockerEnvironmentAdapter(TargetEnvironment):
 
         self._is_running = True
         logger.info("Launched Docker container '%s' on %s", self.container_name, self.base_url)
+        ready = await self.wait_ready(timeout_seconds=20.0)
+        if not ready:
+            raise RuntimeError(f"Container '{self.container_name}' failed readiness check after launch.")
         return self.base_url
 
     async def wait_ready(self, timeout_seconds: float = 30.0) -> bool:
