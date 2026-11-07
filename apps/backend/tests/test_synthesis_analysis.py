@@ -111,11 +111,11 @@ def test_contract_extractor():
     extractor = ContractExtractor()
     template = _make_sample_template()
 
-    # Generic extraction without explicit contracts
+    # Generic extraction without explicit contracts: failing baseline status (500) must NOT fabricate 201
     generic_contracts = extractor.extract_contracts(template)
     assert len(generic_contracts) == 4
     assert generic_contracts[0].expected_status_code == 200
-    assert generic_contracts[3].expected_status_code == 201
+    assert generic_contracts[3].expected_status_code is None
     assert generic_contracts[3].expected_status_code != 500
 
     # With domain explicit contracts

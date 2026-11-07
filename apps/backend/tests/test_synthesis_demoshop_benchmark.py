@@ -124,8 +124,10 @@ async def test_demoshop_regression_test_synthesis_benchmark(tmp_path: Path):
         assert "context['auth_token']" in report.generated_code
         assert "Bearer {context['auth_token']}" in report.generated_code
 
-        # Safety: Production secrets must not be hardcoded
-        assert "AlicePassword123!" not in report.generated_code or "os.environ" in report.generated_code
+        # Safety: Production secrets must not be hardcoded; secure retrieval required
+        assert "AlicePassword123!" not in report.generated_code
+        assert "AdminPassword123!" not in report.generated_code
+        assert "_require_credential" in report.generated_code
 
         # Anti-pattern check: Must NEVER assert HTTP 500 error
         assert "resp_4.status_code == 500" not in report.generated_code
@@ -157,7 +159,7 @@ async def test_demoshop_regression_test_synthesis_benchmark(tmp_path: Path):
             assert run.variant == "buggy"
             assert not run.passed, f"Buggy run {idx} unexpectedly passed!"
             assert run.exit_code != 0
-            assert "HTTP 500" in (run.failure_reason or "") or "201" in (run.failure_reason or "")
+            assert "discount_amount <= subtotal" in (run.failure_reason or "") or "HTTP 500" in (run.failure_reason or "")
 
         # Fixed runs: All 5 MUST pass cleanly on the exact same test file
         assert len(verif.fixed_runs) == 5
