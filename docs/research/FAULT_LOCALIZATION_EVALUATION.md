@@ -52,25 +52,47 @@ All passing executions were executed against the same buggy container with clean
 
 ---
 
-## 4. Empirical Research Findings & Metric Calibration
+## 4. Empirical Research Findings: Two Independent Evidence Dimensions
 
-The Fault Localization Engine ingested all execution traces, validated strict single-revision consistency, aggregated line-level statement coverage, and computed suspiciousness rankings via the Ochiai coefficient.
+The Fault Localization Engine evaluated all execution traces and independently graded two orthogonal scientific dimensions:
 
-### 4.1 Ground Truth Evaluation Matrix
+### 4.1 Dimension A: Spectrum Adequacy
+- **Adequacy Grade**: **HIGH**
+- **Test Diversity Score**: `1.00`
+- **Execution Spectra**: 7 executions (2 distinct failing scenarios, 5 distinct passing scenarios)
+- **Revision Consistency**: Strict single revision (`demo-shop-bug001`, 100% compatible)
+- **Coverage Extraction**: 100% clean statement coverage across target services
+
+### 4.2 Dimension B: Localization Discrimination
+- **Discrimination Grade**: **LIMITED**
+- **Highest Suspiciousness Score**: `1.0000`
+- **Highest-Score Tie Group**: **15 statements** (`demo_shop/services/checkout_service.py:134-151`)
+- **Unique Suspiciousness Scores**: 2 (`1.0000` and `0.8165`)
+- **Defect Distinguishability**: Indistinguishable via spectrum contrast (unbreakable basic block)
+- **Expected Rank**: **#8.0**
+- **Expected Reciprocal Rank ($\text{MRR}_{expected}$)**: **`0.2212`**
+- **Expected Top-1 Probability**: **`6.67%`** (1/15)
+- **Expected Top-3 Probability**: **`20.00%`** (3/15)
+- **Expected Top-5 Probability**: **`33.33%`** (5/15)
+
+> [!IMPORTANT]
+> The overall localization outcome is NOT described as "HIGH" merely because the execution count is sufficient.
+> While Spectrum Adequacy is HIGH, Localization Discrimination is explicitly documented as **LIMITED** due to the 15-statement tie.
+
+### 4.3 Ground Truth Evaluation Matrix
 
 The evaluation denominator consists of the **53 executable statements** within the business services domain (`demo_shop/services/`).
 
 | Metric Category | Deterministic Display | Tie-Aware Expected | Conservative (Worst-Case) |
 | :--- | :---: | :---: | :---: |
 | **Defect Rank** | **#1** | **#8.0** | **#15** |
-| **Top-1 Hit** | **Yes** (Optimistic) | **No** ($8.0 > 1$) | **No** ($15 > 1$) |
-| **Top-3 Hit** | **Yes** (Optimistic) | **No** ($8.0 > 3$) | **No** ($15 > 3$) |
-| **Top-5 Hit** | **Yes** (Optimistic) | **No** ($8.0 > 5$) | **No** ($15 > 5$) |
+| **Top-1** | **Yes** (Optimistic) | **6.67%** (Expected Prob) | **No** (Conservative) |
+| **Top-3** | **Yes** (Optimistic) | **20.00%** (Expected Prob) | **No** (Conservative) |
+| **Top-5** | **Yes** (Optimistic) | **33.33%** (Expected Prob) | **No** (Conservative) |
 | **Reciprocal Rank (MRR)** | **`1.0000`** | **`0.2212`** | **`0.0667`** |
 | **EXAM Score** | **`1.89%`** | **`15.09%`** | **`28.30%`** |
-| **Evidence Quality Grade** | **HIGH** ($N_{fail}=2, N_{pass}=5$) | — | — |
-| **Test Diversity Score** | **`1.00`** | — | — |
-| **Revision Compatibility** | **100% (7/7 Compatible)** | — | — |
+| **Dimension A: Spectrum Adequacy** | **HIGH** ($N_{fail}=2, N_{pass}=5$) | — | — |
+| **Dimension B: Localization Discrimination** | **LIMITED** ($|T|=15$) | — | — |
 
 ---
 
@@ -149,7 +171,7 @@ To evaluate the evidence analyzer's calibration rubric:
 
 ---
 
-## 6. Persisted Artifacts
+## 8. Persisted Artifacts
 
 The complete benchmark execution artifacts have been persisted for audit stability:
 

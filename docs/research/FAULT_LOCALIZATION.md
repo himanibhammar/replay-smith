@@ -78,36 +78,58 @@ Statements sharing the same suspiciousness score are grouped into an equivalence
 6. **Conservative Top-$K$ Accuracy**:
    $$\text{Top-}K_{conservative} = (r_{max} \le K)$$
    *Note: True ONLY if all statements in the tied group fit within Top-$K$.*
-7. **EXAM Score**:
+7. **Expected Top-$K$ Probabilities ($P(\text{rank} \le K)$)**:
+   For an arbitrary tie group spanning $[r_{min}, r_{max}]$ where the defect is uniformly distributed:
+   $$P(\text{rank} \le K) = \begin{cases} 0.0 & \text{if } K < r_{min} \\ 1.0 & \text{if } K \ge r_{max} \\ \frac{K - r_{min} + 1}{r_{max} - r_{min} + 1} & \text{if } r_{min} \le K < r_{max} \end{cases}$$
+   For DemoShop BUG-001 ($r_{min} = 1, r_{max} = 15, |T| = 15$):
+   - **Expected Top-1 Probability**: $\frac{1 - 1 + 1}{15} = \frac{1}{15} \approx \mathbf{6.67\%}$
+   - **Expected Top-3 Probability**: $\frac{3 - 1 + 1}{15} = \frac{3}{15} = \mathbf{20.00\%}$
+   - **Expected Top-5 Probability**: $\frac{5 - 1 + 1}{15} = \frac{5}{15} \approx \mathbf{33.33\%}$
+8. **EXAM Score**:
    $$\text{EXAM}_{expected} = \frac{r_{expected}}{\text{Evaluation Denominator}} \times 100\%$$
    $$\text{EXAM}_{conservative} = \frac{r_{max}}{\text{Evaluation Denominator}} \times 100\%$$
    Where the evaluation denominator is the count of eligible executable statements within the target scope.
 
 ---
 
-## 5. Evidence Calibration & Scientific Integrity
+## 5. Separation of Evidence Dimensions: Adequacy vs. Discrimination
 
-A central research commitment of ReplaySmith is to avoid fabricating artificially confident rankings when evidence is structurally flawed or insufficient:
+A critical research principle in ReplaySmith is to decouple execution adequacy from localization discrimination:
 
-### 5.1 Strict Single-Revision Enforcement
-Line numbers are only semantically meaningful within the **identical source code revision**. When test executions span multiple Git commits or Docker image builds:
-- ReplaySmith identifies the dominant revision from failing executions.
-- Incompatible executions from disparate revisions are **automatically excluded** from the Ochiai spectrum.
-- Any cross-revision analysis is performed as comparative diff mapping ([`RevisionComparator`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/localization/analysis/revision_comparator.py)), never by silently conflating line numbers across revisions.
+> [!IMPORTANT]
+> A benchmark suite may have ample test executions, diverse passing contrast, and clean single-revision execution—yielding **HIGH Spectrum Adequacy**.
+> However, if the target defect resides in an unbreakable straight-line basic block of 15 statements, those 15 statements execute unconditionally together in every failure and never in passing runs, receiving identical Ochiai scores.
+> Describing the overall localization outcome as "HIGH" based purely on execution counts conflates data collection volume with causal localization resolution. ReplaySmith independently reports two orthogonal dimensions without inventing a blended score.
 
-### 5.2 Calibrated Evidence Quality Rubric
-ReplaySmith separates total execution counts from distinct test cases and distinct failure scenarios:
-- **`HIGH`**: $\ge 2$ distinct failing scenarios ($N_{fail\_scenarios} \ge 2$), $\ge 3$ distinct passing test scenarios, single revision, and zero partial coverage extractions.
-  *Rationale*: Multiple distinct failure scenarios provide diversity to decouple execution paths, while passing tests provide contrast.
-- **`MEDIUM`**: Single failing scenario ($N_{fail\_scenarios} = 1$) with strong passing contrast ($\ge 2$ passing tests) on a single revision.
-  *Rationale*: Actionable, but mathematically bounded because statements in the executed failure slice cannot be decoupled.
+### 5.1 Dimension A: Spectrum Adequacy
+Measures whether the collected spectra are suitable and reliable for analysis:
+- Execution count ($N_{total}$, $N_{fail}$, $N_{pass}$)
+- Distinct failing scenario count ($N_{distinct\_fail} \ge 2$ required for `HIGH`)
+- Distinct passing test-case count ($N_{distinct\_pass} \ge 3$ required for `HIGH`)
+- Source revision consistency (strict single revision)
+- Coverage completeness (zero failed/partial extractions)
+- Coverage diversity score
+
+**Spectrum Adequacy Rubric:**
+- **`HIGH`**: $\ge 2$ distinct failing scenarios, $\ge 3$ distinct passing test scenarios, single revision, and complete coverage.
+- **`MEDIUM`**: 1 failing scenario with strong passing contrast ($\ge 2$ passing tests) on a single revision.
 - **`LOW`**: Disparate revisions, partial coverage extractions, or sparse test counts.
 - **`INSUFFICIENT`**: $N_f = 0$ or $N_p = 0$.
 
-### 5.3 Test Diversity Metric
-The engine evaluates execution diversity across distinct test names and categories:
+### 5.2 Dimension B: Localization Discrimination
+Measures the ability of the localization output to isolate the defect to a small set of statements:
+- Unique suspiciousness score count
+- Size of the highest-scoring equivalence group ($|T_{top}|$)
+- Whether the known defect is uniquely distinguishable from surrounding statements ($|T| == 1$)
+- Tie-aware expected rank ($r_{expected}$) and expected MRR ($\text{MRR}_{expected}$)
+- Expected Top-1, Top-3, and Top-5 probabilities ($P(r \le K)$)
 
-$$\text{DiversityScore} = \min\left(1.0, \, \frac{|\text{Unique Test Names}|}{N} \cdot 0.7 + \frac{|\text{Unique Test Types}|}{3} \cdot 0.3\right)$$
+**Localization Discrimination Rubric:**
+- **`HIGH`**: Defect is uniquely distinguished ($|T| = 1, r = 1$), expected Top-1 probability = 100%.
+- **`MEDIUM`**: Defect is isolated to a small equivalence cluster ($2 \le |T| \le 4$), expected Top-1 probability $\ge 25\%$.
+- **`LIMITED`**: Defect is tied across a basic block / execution path ($5 \le |T| \le 20$), expected Top-1 probability $\le 20\%$. (E.g. DemoShop BUG-001 with $|T| = 15$, Top-1 = 6.67%, Top-3 = 20%, Top-5 = 33.33%).
+- **`LOW`**: Large unpruned equivalence group ($|T| > 20$) or defect ranked outside the top tie group.
+- **`INSUFFICIENT`**: Ground truth defect not ranked or unanalyzable spectra.
 
 ---
 
