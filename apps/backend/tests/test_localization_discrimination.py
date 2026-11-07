@@ -350,3 +350,125 @@ def test_inadequate_spectra_with_apparently_unique_highest_score() -> None:
     # The spectrum adequacy remains INSUFFICIENT despite the unique statement rank
     assert evidence_summary.spectrum_adequacy == SpectrumAdequacyGrade.INSUFFICIENT
 
+
+# ==============================================================================
+# 7. Comprehensive Rubric Audit: All 7 Required Cases
+# ==============================================================================
+
+def test_rubric_case_1_unique_defect_at_rank_1() -> None:
+    """Case 1: Unique defect at rank 1 -> HIGH."""
+    locs = [
+        _make_loc(rank=1, file_path="app/service.py", line=10, score=1.0000),
+        _make_loc(rank=2, file_path="app/service.py", line=20, score=0.8000),
+    ]
+    eval_res = TieAwareEvaluator.evaluate(locs, "app/service.py", [10], 50)
+    assert eval_res.discrimination_grade == LocalizationDiscriminationGrade.HIGH
+    assert eval_res.expected_top_1_prob == 1.0
+    assert eval_res.is_defect_distinguishable is True
+
+
+def test_rubric_case_2_unique_defect_below_rank_1() -> None:
+    """Case 2: Unique defect below rank 1 must NEVER be awarded HIGH."""
+    # Rank 2 (Top-3): MEDIUM
+    locs_top3 = [
+        _make_loc(rank=1, file_path="app/service.py", line=99, score=1.0000),
+        _make_loc(rank=2, file_path="app/service.py", line=10, score=0.8500),
+        _make_loc(rank=3, file_path="app/service.py", line=20, score=0.7000),
+    ]
+    eval_top3 = TieAwareEvaluator.evaluate(locs_top3, "app/service.py", [10], 50)
+    assert eval_top3.discrimination_grade == LocalizationDiscriminationGrade.MEDIUM
+    assert eval_top3.discrimination_grade != LocalizationDiscriminationGrade.HIGH
+    assert eval_top3.deterministic_display_rank == 2
+    assert eval_top3.expected_top_1_prob == 0.0
+
+    # Rank 4 (Top-5): LIMITED
+    locs_top5 = [
+        _make_loc(rank=1, file_path="app/service.py", line=91, score=1.0000),
+        _make_loc(rank=2, file_path="app/service.py", line=92, score=0.9000),
+        _make_loc(rank=3, file_path="app/service.py", line=93, score=0.8000),
+        _make_loc(rank=4, file_path="app/service.py", line=10, score=0.7500),
+        _make_loc(rank=5, file_path="app/service.py", line=95, score=0.6000),
+    ]
+    eval_top5 = TieAwareEvaluator.evaluate(locs_top5, "app/service.py", [10], 50)
+    assert eval_top5.discrimination_grade == LocalizationDiscriminationGrade.LIMITED
+    assert eval_top5.discrimination_grade != LocalizationDiscriminationGrade.HIGH
+
+    # Rank 8 (> Top-5): LOW
+    locs_low = [
+        _make_loc(rank=i, file_path="app/service.py", line=100 + i, score=1.0 - (i * 0.05))
+        for i in range(1, 10)
+    ]
+    locs_low[7] = _make_loc(rank=8, file_path="app/service.py", line=10, score=0.4000)
+    eval_low = TieAwareEvaluator.evaluate(locs_low, "app/service.py", [10], 50)
+    assert eval_low.discrimination_grade == LocalizationDiscriminationGrade.LOW
+
+
+def test_rubric_case_3_small_tie_group_at_top() -> None:
+    """Case 3: Small tie group at the top (size 2-4, ranks [1, 3]) -> MEDIUM."""
+    locs = [
+        _make_loc(rank=1, file_path="app/service.py", line=10, score=1.0000),
+        _make_loc(rank=2, file_path="app/service.py", line=11, score=1.0000),
+        _make_loc(rank=3, file_path="app/service.py", line=12, score=1.0000),
+        _make_loc(rank=4, file_path="app/service.py", line=20, score=0.6000),
+    ]
+    eval_res = TieAwareEvaluator.evaluate(locs, "app/service.py", [11], 50)
+    assert eval_res.discrimination_grade == LocalizationDiscriminationGrade.MEDIUM
+    assert eval_res.tie_group_size == 3
+    assert eval_res.rank_interval == [1, 3]
+    assert round(eval_res.expected_top_1_prob, 4) == round(1 / 3, 4)
+
+
+def test_rubric_case_4_small_tie_group_at_lower_rank() -> None:
+    """Case 4: Small tie group at a lower rank (ranks [2, 4]) -> LIMITED."""
+    locs = [
+        _make_loc(rank=1, file_path="app/service.py", line=99, score=1.0000),
+        _make_loc(rank=2, file_path="app/service.py", line=10, score=0.8000),
+        _make_loc(rank=3, file_path="app/service.py", line=11, score=0.8000),
+        _make_loc(rank=4, file_path="app/service.py", line=12, score=0.8000),
+        _make_loc(rank=5, file_path="app/service.py", line=20, score=0.5000),
+    ]
+    eval_res = TieAwareEvaluator.evaluate(locs, "app/service.py", [11], 50)
+    assert eval_res.discrimination_grade == LocalizationDiscriminationGrade.LIMITED
+    assert eval_res.tie_group_size == 3
+    assert eval_res.rank_interval == [2, 4]
+
+
+def test_rubric_case_5_large_tie_group() -> None:
+    """Case 5: Large tie group (size 25) -> LOW."""
+    locs = [
+        _make_loc(rank=i, file_path="app/service.py", line=100 + i, score=1.0000)
+        for i in range(1, 26)
+    ]
+    eval_res = TieAwareEvaluator.evaluate(locs, "app/service.py", [105], 50)
+    assert eval_res.discrimination_grade == LocalizationDiscriminationGrade.LOW
+    assert eval_res.tie_group_size == 25
+
+
+def test_rubric_case_6_defect_not_present() -> None:
+    """Case 6: Defect not present in rankings -> INSUFFICIENT."""
+    locs = [
+        _make_loc(rank=1, file_path="app/service.py", line=10, score=1.0000),
+    ]
+    eval_res = TieAwareEvaluator.evaluate(locs, "app/other.py", [999], 50)
+    assert eval_res.discrimination_grade == LocalizationDiscriminationGrade.INSUFFICIENT
+    assert eval_res.expected_rank is None
+    assert any("not found" in r.lower() for r in eval_res.discrimination_reasons)
+
+
+def test_rubric_case_7_inadequate_spectra_warning() -> None:
+    """Case 7: Inadequate spectra attaches caution note, keeping dimensions independent."""
+    locs = [
+        _make_loc(rank=1, file_path="app/service.py", line=10, score=1.0000),
+    ]
+    eval_res = TieAwareEvaluator.evaluate(
+        ranked_locations=locs,
+        defect_file="app/service.py",
+        defect_lines=[10],
+        total_executable_statements=50,
+        spectrum_adequacy=SpectrumAdequacyGrade.INSUFFICIENT,
+    )
+    # Discrimination evaluates the ranking properties (HIGH for unique at rank 1),
+    # but explicitly notes caution due to Spectrum Adequacy = INSUFFICIENT
+    assert any("CAUTION: Spectrum Adequacy is INSUFFICIENT" in note for note in eval_res.evaluation_notes)
+
+
