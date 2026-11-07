@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from replaysmith.engine.localization.models import (
     LocalizationDiscriminationGrade,
     LocalizationDiscriminationSummary,
+    SpectrumAdequacyGrade,
     SuspiciousLocation,
 )
 
@@ -198,12 +199,129 @@ class TieAwareEvaluator:
     """Evaluates fault localization rankings against known ground-truth defects with tie calibration."""
 
     @classmethod
+    def grade_discrimination(
+        cls,
+        tie_groups: List[TieGroupInfo],
+        defect_group: Optional[TieGroupInfo],
+        best_display_rank: Optional[int],
+        spectrum_adequacy: Optional[SpectrumAdequacyGrade] = None,
+    ) -> Tuple[LocalizationDiscriminationGrade, List[str]]:
+        """Calibrated rubric grading localization discrimination power across 7 distinct cases.
+
+        Cases:
+        1. Unique defect at rank 1 -> HIGH
+        2. Unique defect below rank 1 -> MEDIUM (Top-3) / LIMITED (Top-5) / LOW (>5) (Never HIGH!)
+        3. Small tie group at the top (size 2-4, r_min=1) -> MEDIUM
+        4. Small tie group at a lower rank (size 2-4, r_min>1) -> LIMITED (Top-5) / LOW (>5)
+        5. Large tie group (size 5-20 at top -> LIMITED; size > 20 -> LOW)
+        6. Defect not present in rankings -> INSUFFICIENT
+        7. Inadequate spectra -> Warning note attached, dimensions remain independent
+        """
+        reasons: List[str] = []
+
+        # Case 7: Note inadequate spectra if present
+        if spectrum_adequacy in (SpectrumAdequacyGrade.INSUFFICIENT, SpectrumAdequacyGrade.LOW):
+            reasons.append(
+                f"CAUTION: Spectrum Adequacy is {spectrum_adequacy.value}. "
+                "Localization rankings and discrimination grades are uncertified due to inadequate execution spectra."
+            )
+
+        # Case 6: Defect not present in rankings
+        if defect_group is None or best_display_rank is None:
+            reasons.append("INSUFFICIENT: Ground-truth defect was not found among the returned ranked locations.")
+            return LocalizationDiscriminationGrade.INSUFFICIENT, reasons
+
+        group_size = defect_group.size
+        r_min, r_max = defect_group.rank_interval
+        in_top_tie_group = bool(tie_groups and defect_group == tie_groups[0])
+        highest_score = tie_groups[0].score if tie_groups else 0.0
+
+        p1 = calculate_expected_top_k_probability(r_min, r_max, 1)
+        p3 = calculate_expected_top_k_probability(r_min, r_max, 3)
+        p5 = calculate_expected_top_k_probability(r_min, r_max, 5)
+
+        # Case 1: Unique defect at rank 1
+        if in_top_tie_group and group_size == 1 and r_min == 1:
+            grade = LocalizationDiscriminationGrade.HIGH
+            reasons.append(
+                f"HIGH: Defect is uniquely distinguished at rank #1 without ties (Ochiai={defect_group.score:.4f}). "
+                f"Expected Top-1 probability is 100.0%."
+            )
+
+        # Case 3: Small tie group at the top (size 2-4, r_min=1)
+        elif in_top_tie_group and 2 <= group_size <= 4 and r_min == 1:
+            grade = LocalizationDiscriminationGrade.MEDIUM
+            reasons.append(
+                f"MEDIUM: Defect is isolated to a small top equivalence cluster of {group_size} statements "
+                f"(Ochiai={defect_group.score:.4f}, ranks [{r_min}, {r_max}]). "
+                f"Expected Top-1 probability: {p1 * 100.0:.1f}%, Top-3: {p3 * 100.0:.1f}%."
+            )
+
+        # Case 5: Large tie group at the top (size 5-20, r_min=1)
+        elif in_top_tie_group and 5 <= group_size <= 20 and r_min == 1:
+            grade = LocalizationDiscriminationGrade.LIMITED
+            reasons.append(
+                f"LIMITED: Defect is tied across a basic block / execution path of {group_size} statements "
+                f"(Ochiai={defect_group.score:.4f}, ranks [{r_min}, {r_max}]). "
+                f"Expected Top-1 probability: {p1 * 100.0:.2f}%, Top-3: {p3 * 100.0:.2f}%, Top-5: {p5 * 100.0:.2f}%. "
+                f"Causal statement is not distinguishable from surrounding statements via spectrum contrast alone."
+            )
+
+        # Case 2: Unique defect below rank 1 (size == 1, r_min > 1)
+        # Avoid awarding HIGH solely because a defect has a unique score if it is not ranked first!
+        elif group_size == 1 and r_min > 1:
+            if r_max <= 3:
+                grade = LocalizationDiscriminationGrade.MEDIUM
+                reasons.append(
+                    f"MEDIUM: Defect is uniquely identified at rank #{r_min} (Top-3, Ochiai={defect_group.score:.4f}), "
+                    f"below top-ranked statement(s) (top score {highest_score:.4f})."
+                )
+            elif r_max <= 5:
+                grade = LocalizationDiscriminationGrade.LIMITED
+                reasons.append(
+                    f"LIMITED: Defect is uniquely identified at rank #{r_min} (Top-5, Ochiai={defect_group.score:.4f}), "
+                    f"below top-ranked statement(s) (top score {highest_score:.4f})."
+                )
+            else:
+                grade = LocalizationDiscriminationGrade.LOW
+                reasons.append(
+                    f"LOW: Defect is uniquely identified at rank #{r_min} (Ochiai={defect_group.score:.4f}), "
+                    f"significantly below top-ranked statement(s) (top score {highest_score:.4f})."
+                )
+
+        # Case 4: Small tie group at a lower rank (size 2-4, r_min > 1)
+        elif 2 <= group_size <= 4 and r_min > 1:
+            if r_max <= 5:
+                grade = LocalizationDiscriminationGrade.LIMITED
+                reasons.append(
+                    f"LIMITED: Defect is in a small tie group of {group_size} statements at lower ranks [{r_min}, {r_max}] "
+                    f"(Ochiai={defect_group.score:.4f} vs top score {highest_score:.4f})."
+                )
+            else:
+                grade = LocalizationDiscriminationGrade.LOW
+                reasons.append(
+                    f"LOW: Defect is in a tie group of {group_size} statements at lower ranks [{r_min}, {r_max}] "
+                    f"(Ochiai={defect_group.score:.4f} vs top score {highest_score:.4f})."
+                )
+
+        # Case 5b: Very large tie group (size > 20) or arbitrary lower rank
+        else:
+            grade = LocalizationDiscriminationGrade.LOW
+            reasons.append(
+                f"LOW: Large unpruned equivalence group of {group_size} statements (ranks [{r_min}, {r_max}], "
+                f"Ochiai={defect_group.score:.4f} vs top score {highest_score:.4f})."
+            )
+
+        return grade, reasons
+
+    @classmethod
     def evaluate(
         cls,
         ranked_locations: List[SuspiciousLocation],
         defect_file: str,
         defect_lines: List[int],
         total_executable_statements: int,
+        spectrum_adequacy: Optional[SpectrumAdequacyGrade] = None,
     ) -> TieAwareBenchmarkEvaluation:
         """Perform comprehensive, tie-aware benchmark evaluation.
 
@@ -382,41 +500,12 @@ class TieAwareEvaluator:
         cons_exam = round((cons_rank / denom) * 100.0, 4)
 
         # Dimension B: Localization Discrimination Rubric Evaluation
-        disc_reasons: List[str] = []
-        if not in_top_tie_group:
-            disc_grade = LocalizationDiscriminationGrade.LOW
-            disc_reasons.append(
-                f"LOW: Defect does not belong to the top tie group (rank interval [{r_min}, {r_max}], "
-                f"Ochiai={defect_group.score:.4f} vs top score {highest_score:.4f})."
-            )
-        elif group_size == 1:
-            disc_grade = LocalizationDiscriminationGrade.HIGH
-            disc_reasons.append(
-                f"HIGH: Defect is uniquely distinguished at rank #1 without ties (Ochiai={defect_group.score:.4f}). "
-                f"Expected Top-1 probability is 100.0%."
-            )
-        elif 2 <= group_size <= 4:
-            disc_grade = LocalizationDiscriminationGrade.MEDIUM
-            disc_reasons.append(
-                f"MEDIUM: Defect is isolated to a small equivalence cluster of {group_size} statements "
-                f"(Ochiai={defect_group.score:.4f}, ranks [{r_min}, {r_max}]). "
-                f"Expected Top-1 probability: {exp_top_1_prob * 100.0:.1f}%."
-            )
-        elif 5 <= group_size <= 20:
-            disc_grade = LocalizationDiscriminationGrade.LIMITED
-            disc_reasons.append(
-                f"LIMITED: Defect is tied across a basic block / execution path of {group_size} statements "
-                f"(Ochiai={defect_group.score:.4f}, ranks [{r_min}, {r_max}]). "
-                f"Expected Top-1 probability: {exp_top_1_prob * 100.0:.2f}%, "
-                f"Top-3: {exp_top_3_prob * 100.0:.2f}%, Top-5: {exp_top_5_prob * 100.0:.2f}%. "
-                f"Causal statement is not distinguishable from surrounding statements via spectrum contrast alone."
-            )
-        else:
-            disc_grade = LocalizationDiscriminationGrade.LOW
-            disc_reasons.append(
-                f"LOW: Large unpruned equivalence group of {group_size} statements (ranks [{r_min}, {r_max}]). "
-                f"Spectrum contrast is insufficient to isolate defect."
-            )
+        disc_grade, disc_reasons = cls.grade_discrimination(
+            tie_groups=tie_groups,
+            defect_group=defect_group,
+            best_display_rank=best_display_rank,
+            spectrum_adequacy=spectrum_adequacy,
+        )
 
         if is_tied:
             notes.append(
@@ -436,17 +525,22 @@ class TieAwareEvaluator:
                 f"Expected Top-K Probabilities: Top-1={exp_top_1_prob * 100.0:.2f}%, "
                 f"Top-3={exp_top_3_prob * 100.0:.2f}%, Top-5={exp_top_5_prob * 100.0:.2f}%."
             )
-            notes.append(
-                f"Dimension B (Localization Discrimination): {disc_grade.value}. {disc_reasons[0]}"
-            )
         else:
             notes.append(
                 f"Defect location is uniquely distinguished at rank #{best_display_rank} without ties "
                 f"(Ochiai={defect_group.score:.4f})."
             )
             notes.append(
-                f"Expected Top-1 probability: 100.0%. Dimension B (Localization Discrimination): HIGH."
+                f"Expected Top-1 probability: {exp_top_1_prob * 100.0:.1f}%."
             )
+
+        for reason in disc_reasons:
+            if "CAUTION:" in reason:
+                notes.append(reason)
+
+        notes.append(
+            f"Dimension B (Localization Discrimination): {disc_grade.value}. {disc_reasons[-1]}"
+        )
 
         return TieAwareBenchmarkEvaluation(
             defect_file=defect_file,

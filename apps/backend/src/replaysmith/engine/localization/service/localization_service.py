@@ -102,6 +102,7 @@ class FaultLocalizationService:
                 defect_file=defect_file,
                 defect_lines=defect_lines,
                 total_executable_statements=denom,
+                spectrum_adequacy=evidence_summary.spectrum_adequacy,
             )
             tie_eval_obj = tie_eval
             tie_aware_evaluation = tie_eval.model_dump()
