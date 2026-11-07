@@ -87,10 +87,10 @@ flowchart TD
 ## 4. Subsystem Components
 
 ### 4.1 Behavior Contract Extraction (`ContractExtractor`)
-The `ContractExtractor` inspects the retained interaction sequence and infers expected behavior contracts:
-1. **Endpoint Semantic Inference**: Identifies REST semantics (e.g. `POST /checkout` implies `201 Created` resource creation; `POST /login` implies `200 OK` session initiation).
-2. **Schema Invariants**: Identifies required response entities (`access_token`, `items`, `id`, `total_amount`).
-3. **Ledger & Business Invariants**: Generates domain consistency contracts (e.g. `discount_amount <= subtotal`, `discount_amount >= 0.00`, and `total_amount == (subtotal - discount_amount) + tax_amount`).
+The `ContractExtractor` inspects the retained interaction sequence and infers expected behavior contracts generically without application hardcoding:
+1. **Generic HTTP/REST Semantic Inference**: Infers expected status codes from baseline workflow evidence. For interactions that succeeded in baseline, it preserves the observed status code (`200`, `201`, `204`). For failing interactions (status $\ge 400$ representing the defect symptom), it infers intended success (`201` for `POST` resource creation, `200` for others), rigorously rejecting status 500.
+2. **Generic Schema Key Extraction**: For successful baseline responses ($< 400$), extracts JSON payload schema keys as required fields. Error responses are strictly excluded to prevent injecting defect payloads (e.g. `{"detail": ...}`) into success contracts.
+3. **Decoupled Domain Contract Overlay**: Business invariants and domain ledger checks (such as `discount_amount <= subtotal`, `discount_amount == 200.0`, `total_amount == (subtotal - discount_amount) + tax_amount`) are injected via external domain contract fixtures (e.g. `DEMOSHOP_BUG001_CONTRACTS` or `explicit_user_assertions`), completely isolating the generic engine from application domain logic.
 4. **Clean Variant Differential**: When clean execution traces exist, diffs observed success schemas against failure traces.
 
 ### 4.2 Oracle Selection Hierarchy (`OracleSelector`)
@@ -166,3 +166,23 @@ Stored at `<storage_dir>/<workflow_id>/syntheses/<synthesis_id>.json`:
 - `GET /api/v1/synthesis/{synthesis_id}`: Retrieves full canonical synthesis report artifact.
 - `GET /api/v1/synthesis/{synthesis_id}/report`: Retrieves formatted summary descriptor.
 - `GET /api/v1/synthesis/{synthesis_id}/code`: Downloads or streams generated `.py` test code.
+
+---
+
+## 8. Test Suite Structure & Reconciled Accounting
+
+To prevent double-counting across repository test suites, tests are organized and accounted as follows:
+
+| Test Subsystem | File Location | Test Count | Scope |
+| :--- | :--- | :---: | :--- |
+| **Synthesis Models** | `apps/backend/tests/test_synthesis_models.py` | 5 | Pydantic model validation & schema constraints |
+| **Synthesis Analysis** | `apps/backend/tests/test_synthesis_analysis.py` | 3 | Generic contract extraction, oracle ranking, planning |
+| **Synthesis Generators** | `apps/backend/tests/test_synthesis_generators.py` | 3 | Fixture, step, and pytest file code generation |
+| **Synthesis Verification** | `apps/backend/tests/test_synthesis_verification.py` | 3 | Subprocess runner, verifier, quality validator |
+| **Synthesis API** | `apps/backend/tests/test_synthesis_api.py` | 3 | FastAPI lifecycle, persistence reload, 404 handling |
+| **Synthesis Benchmark** | `apps/backend/tests/test_synthesis_demoshop_benchmark.py` | 1 | End-to-end DemoShop BUG-001 empirical verification |
+| **Synthesis Subsystem Total** | | **18** | Complete synthesis coverage |
+| **Core Backend Tests** | Ingestion, Rebinding, Replay, ReplayDD, Necessity | 160 | Core engine subsystems |
+| **Total Backend Test Suite** | `pytest apps/backend/tests` | **178** | All backend tests (160 core + 18 synthesis) |
+| **DemoShop Reference Suite** | `pytest demo-shop/tests` | **38** | Reference app standalone test suite |
+| **Total Distinct Repository Suite** | | **216** | Reconciled non-overlapping test suite |

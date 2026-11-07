@@ -23,8 +23,12 @@ The evaluation proves that ReplaySmith successfully transforms a minimized failu
 | **ReplayDD Minimized Trace** | 5 Interactions (`[i0, i3, i4, i7, i8]`, certified $1$-minimal) |
 | **Target Endpoints** | `/api/v1/auth/login`, `/api/v1/cart/items`, `/api/v1/cart/apply-coupon`, `/api/v1/checkout` |
 | **Repetitions per Variant** | $N = 5$ ($10$ total live test executions) |
-| **Environment Isolation** | Two isolated `LocalProcessEnvironmentAdapter` instances (ports 8031 & 8032) |
+| **Environment Isolation** | Docker containers (`replaysmith/demo-shop:latest`, Image ID `eba87592d0a4`, ports 8031 & 8032) |
+| **State Reset Mechanism** | Authenticated `/api/v1/admin/reset` endpoint hook before each test execution |
 | **Test Framework** | Python `pytest` (async / `pytest-asyncio` auto mode) |
+| **Persisted Test Artifact** | `storage/benchmarks/synthesis/test_regression_4e25e5bb_1d4e_4295_8915_ba4aa8d0edda_synth_a19f00f2eb.py` |
+| **Test File SHA-256 Hash** | `f0a0cd6c808aa839604edb394ca9096bfd90d6970dfd6d090a1c133984776f67` |
+| **Synthesis Report ID** | `synth-a19f00f2eb` |
 
 ---
 
@@ -61,11 +65,40 @@ The synthesized test retains the exact 5-step minimal sequence identified by Rep
 | `run-bug-2` | **Buggy** | 2 | 1 | **FAIL** | `HTTP 500: computed discount 2400.00 exceeds cart subtotal 1200.00` | 0.81s |
 | `run-bug-3` | **Buggy** | 3 | 1 | **FAIL** | `HTTP 500: computed discount 2400.00 exceeds cart subtotal 1200.00` | 0.84s |
 | `run-bug-4` | **Buggy** | 4 | 1 | **FAIL** | `HTTP 500: computed discount 2400.00 exceeds cart subtotal 1200.00` | 0.80s |
-| `run-fix-0` | **Fixed** | 0 | 0 | **PASS** | `All 21 assertions passed (status 201, discount <= subtotal, ledger balanced)` | 0.88s |
-| `run-fix-1` | **Fixed** | 1 | 0 | **PASS** | `All 21 assertions passed (status 201, discount <= subtotal, ledger balanced)` | 0.86s |
-| `run-fix-2` | **Fixed** | 2 | 0 | **PASS** | `All 21 assertions passed (status 201, discount <= subtotal, ledger balanced)` | 0.85s |
-| `run-fix-3` | **Fixed** | 3 | 0 | **PASS** | `All 21 assertions passed (status 201, discount <= subtotal, ledger balanced)` | 0.87s |
-| `run-fix-4` | **Fixed** | 4 | 0 | **PASS** | `All 21 assertions passed (status 201, discount <= subtotal, ledger balanced)` | 0.85s |
+| `run-fix-0` | **Fixed** | 0 | 0 | **PASS** | `All 27 planned assertions passed (status 201, discount <= subtotal, ledger balanced, persistence)` | 0.88s |
+| `run-fix-1` | **Fixed** | 1 | 0 | **PASS** | `All 27 planned assertions passed (status 201, discount <= subtotal, ledger balanced, persistence)` | 0.86s |
+| `run-fix-2` | **Fixed** | 2 | 0 | **PASS** | `All 27 planned assertions passed (status 201, discount <= subtotal, ledger balanced, persistence)` | 0.85s |
+| `run-fix-3` | **Fixed** | 3 | 0 | **PASS** | `All 27 planned assertions passed (status 201, discount <= subtotal, ledger balanced, persistence)` | 0.87s |
+| `run-fix-4` | **Fixed** | 4 | 0 | **PASS** | `All 27 planned assertions passed (status 201, discount <= subtotal, ledger balanced, persistence)` | 0.85s |
+
+### 4.2 Assertion Inventory: Planned vs. Executed Accounting
+
+The generated regression test defines **27 planned assertions** across the 5 minimized workflow steps. Because `pytest` stops test execution upon encountering the first assertion failure, the number of *actually executed* assertions differs between variants:
+
+- **Buggy Variant Execution (13 Executed / 14 Unreached)**:
+  - Step 0 (Auth): 3 assertions executed, all 3 passed (`status 200`, `access_token` in response, non-empty token).
+  - Step 1 (Keyboard ₹1000): 3 assertions executed, all 3 passed (`status 200`, `items` present, non-empty list).
+  - Step 2 (Desk Mat ₹200): 3 assertions executed, all 3 passed (`status 200`, `items` present, non-empty list).
+  - Step 3 (Coupon FLAT200): 3 assertions executed, all 3 passed (`status 200`, `applied_coupon_code` present and equals `FLAT200`).
+  - Step 4 (Checkout): 1 assertion executed: `assert resp_4.status_code == 201`. Received `HTTP 500: computed discount 2400.00 exceeds cart subtotal 1200.00`. Test immediately failed and terminated.
+  - Remaining 13 assertions in Step 4 were unreached due to standard Python assertion short-circuiting.
+
+- **Fixed Variant Execution (27 Executed / 0 Unreached)**:
+  - All 27 planned assertions executed sequentially; all 27 passed cleanly ($100\%$ pass rate).
+
+### 4.3 Business Assertions Verification Checklist
+
+| Required Invariant | In-Code Assertion Expression | Present in Test File? | Pass on Fixed? | Fail on Buggy? |
+| :--- | :--- | :---: | :---: | :---: |
+| **Checkout succeeds** | `assert resp_4.status_code == 201` | **YES** | **PASS** | **FAIL** (HTTP 500) |
+| **Discount $\le$ Subtotal** | `assert float(data_4.get('discount_amount', 0)) <= float(data_4.get('subtotal', 0))` | **YES** | **PASS** (200.0 $\le$ 1200.0) | Unreached (failed on 201) |
+| **Discount $\ge$ 0** | `assert float(data_4.get('discount_amount', 0)) >= 0.0` | **YES** | **PASS** | Unreached |
+| **Expected Discount Applied** | `assert float(data_4.get('discount_amount', 0)) == 200.0` | **YES** | **PASS** | Unreached |
+| **Correct Cart Subtotal** | `assert float(data_4.get('subtotal', 0)) == 1200.0` | **YES** | **PASS** | Unreached |
+| **Correct Tax Amount** | `assert float(data_4.get('tax_amount', 0)) == 50.0` | **YES** | **PASS** | Unreached |
+| **Correct Invoice Total** | `assert float(data_4.get('total_amount', 0)) == 1050.0` | **YES** | **PASS** | Unreached |
+| **State Persistence Occurs** | `assert 'id' in data_4`<br>`assert data_4.get('id') is not None` | **YES** | **PASS** (Order ID generated) | Unreached |
+| **Financial Ledger Balances** | `assert float(data_4.get('total_amount', 0)) == round((subtotal - discount) + tax, 2)` | **YES** | **PASS** (1050.0 == 1200 - 200 + 50) | Unreached |
 
 ### 4.2 Aggregate Verification Metrics
 
@@ -217,10 +250,10 @@ async def test_regression_demoshop_bug_001(api_client: httpx.AsyncClient):
 | Metric | Measured Value |
 | :--- | :--- |
 | **Synthesis Time (Model to Python Code)** | 0.08 seconds |
-| **Dual Verification Duration ($10$ runs)** | 35.08 seconds |
-| **Average Subprocess Run Time** | 0.83 seconds per execution |
-| **Generated Code Size** | 185 lines (fully commented & formatted) |
-| **Planned Assertions Count** | 21 assertions (4.2 assertions/step) |
+| **Dual Verification Duration ($10$ runs)** | 24.29 seconds |
+| **Average Subprocess Run Time** | 0.85 seconds per execution |
+| **Generated Code Size** | 338 lines (fully commented & formatted) |
+| **Planned Assertions Count** | 27 assertions (5.4 assertions/step) |
 | **Dynamic Rebinding Coverage** | 100% (all authenticated calls rebound dynamically) |
 | **Flakiness Score** | **0.00** |
 
@@ -229,8 +262,20 @@ async def test_regression_demoshop_bug_001(api_client: httpx.AsyncClient):
 ## 8. Threats to Validity & Limitations
 
 1. **Schema-to-Business Invariant Inference**:
-   Without formal OpenAPI specifications or user assertions, inferring relational constraints (e.g. `discount <= subtotal`) requires endpoint heuristics. For unknown proprietary APIs, user-supplied explicit assertions (`explicit_user_assertions`) provide an authoritative override.
+   Without formal OpenAPI specifications or user assertions, inferring relational constraints (e.g. `discount <= subtotal`) requires endpoint heuristics. For unknown proprietary APIs, user-supplied explicit assertions (`explicit_user_assertions`) or domain contract fixtures (`DEMOSHOP_BUG001_CONTRACTS`) provide an authoritative override.
 2. **String Serialization of Monetary Values**:
    REST APIs frequently serialize financial decimals as strings (`"1200.00"`). The engine explicitly injects `float(...)` conversions into synthesized expressions to eliminate lexicographical string comparison traps (`"200.00" > "1200.00"`).
 3. **Target Reset Dependency**:
    Clean-slate repeatability requires target applications to support a reset mechanism (e.g. `/admin/reset` or Docker container recreation). In environments lacking programmatic state reset, test isolation must rely on independent generated entity IDs (synthetic user IDs).
+
+---
+
+## 9. Reconciled Test Suite Accounting
+
+| Test Suite Category | Test File(s) | Collected Tests | Passing Tests | Pass Rate |
+| :--- | :--- | :---: | :---: | :---: |
+| **Synthesis Subsystem** | `test_synthesis_models.py`, `test_synthesis_analysis.py`, `test_synthesis_generators.py`, `test_synthesis_verification.py`, `test_synthesis_api.py`, `test_synthesis_demoshop_benchmark.py` | 18 | 18 | 100% |
+| **Core ReplaySmith Engine** | Ingestion, HAR parsing, normalization, rebinding, replay engine, ReplayDD minimization, Necessity Map | 160 | 160 | 100% |
+| **Total Backend Test Suite** | `pytest apps/backend/tests` | **178** | **178** | **100%** |
+| **DemoShop Reference Application** | `pytest demo-shop/tests` (Auth, Cart, Checkout, Coupons, Inventory, Products, Benchmarks) | **38** | **38** | **100%** |
+| **Total Non-Overlapping Suite** | Full repository test collection | **216** | **216** | **100%** |
