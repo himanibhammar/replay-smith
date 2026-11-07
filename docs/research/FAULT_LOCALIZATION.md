@@ -148,6 +148,19 @@ Measures the ability of the localization output to isolate the defect to a small
    - Dimension B attaches an explicit caution notice: *"Localization rankings and discrimination grades are uncertified due to inadequate execution spectra."*
    - Spectrum Adequacy and Localization Discrimination remain completely independent.
 
+### 5.3 Relationship Between Legacy `evidence_quality` and Independent Dimensions
+
+In persisted reports and JSON benchmark artifacts:
+- **`spectrum_adequacy`** (Dimension A) explicitly captures whether the execution spectra are sufficient, diverse, and revision-consistent for analysis.
+- **`evidence_quality`** is maintained as a **backward-compatible alias** for `spectrum_adequacy` across the Pydantic data schemas (`EvidenceQualityGrade = SpectrumAdequacyGrade`).
+- **`discrimination_grade`** (Dimension B) captures whether the suspiciousness ranking isolates the causal statement from surrounding code.
+
+> [!CAUTION]
+> **Semantic Clarification**:
+> A rating of `evidence_quality: HIGH` (or `spectrum_adequacy: HIGH`) certifies ONLY that the input test traces are valid, diverse, and suitable for spectrum calculation.
+> It does **NOT** mean that the defect was uniquely isolated, nor that localization discrimination is high.
+> For DemoShop BUG-001, `evidence_quality` and `spectrum_adequacy` are both `HIGH` (reflecting 2 distinct failing scenarios and 5 passing contrast tests on a single revision), while `discrimination_grade` is explicitly **`LIMITED`** (due to the 15-statement tie).
+
 ---
 
 ## 6. Coverage Instrumentation Architecture & Limitations

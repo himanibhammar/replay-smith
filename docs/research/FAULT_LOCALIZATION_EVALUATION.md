@@ -57,11 +57,16 @@ All passing executions were executed against the same buggy container with clean
 The Fault Localization Engine evaluated all execution traces and independently graded two orthogonal scientific dimensions:
 
 ### 4.1 Dimension A: Spectrum Adequacy
-- **Adequacy Grade**: **HIGH**
+- **Adequacy Grade**: **HIGH** (also recorded in schema as `evidence_quality: HIGH` for backward compatibility)
 - **Test Diversity Score**: `1.00`
 - **Execution Spectra**: 7 executions (2 distinct failing scenarios, 5 distinct passing scenarios)
 - **Revision Consistency**: Strict single revision (`demo-shop-bug001`, 100% compatible)
 - **Coverage Extraction**: 100% clean statement coverage across target services
+
+> [!NOTE]
+> `evidence_quality` is a backward-compatible field representing Spectrum Adequacy (Dimension A).
+> It certifies that the test executions provide diverse and unpolluted coverage traces suitable for SBFL analysis.
+> It does **not** signify that the defect was uniquely isolated at statement resolution; statement-level resolution is governed independently by **Localization Discrimination** (Dimension B).
 
 ### 4.2 Dimension B: Localization Discrimination
 - **Discrimination Grade**: **LIMITED**
