@@ -849,5 +849,34 @@ class WorkflowArtifactStore:
                 logger.warning("Failed reading repair report descriptor %s: %s", file_path, exc)
         return sorted(summaries, key=lambda s: s.get("created_at") or "", reverse=True)
 
+    def save_repair_agent_state(self, state: Any) -> Path:
+        """Persist AgentState artifact atomically to disk."""
+        target_path = self._resolve_safe_repair_path("agent_states", state.repair_id)
+        temp_path = target_path.with_suffix(".tmp")
+        data = state.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+        temp_path.replace(target_path)
+        logger.info("Persisted repair agent state artifact: %s", target_path)
+        return target_path
+
+    def load_repair_agent_state(self, repair_id: str) -> Optional[Any]:
+        """Load and deserialize AgentState artifact."""
+        try:
+            target_path = self._resolve_safe_repair_path("agent_states", repair_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.repair.agent.agent_state import AgentState
+            return AgentState.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading repair agent state %s: %s", repair_id, exc)
+            return None
+
+
 
 

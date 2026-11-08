@@ -282,3 +282,83 @@ class RepairService:
         """Load stored repair report."""
         return self.artifact_store.load_repair_report(repair_id)
 
+    async def start_agent_repair(
+        self,
+        repair_id: str,
+        provider_name: Optional[str] = None,
+        llm_client: Optional[Any] = None,
+    ) -> Any:
+        """Start an autonomous LLM-powered repair campaign with bounded iterations."""
+        req = self.get_repair_request(repair_id)
+        if not req:
+            raise EntityNotFoundError(f"Repair request '{repair_id}' does not exist.")
+
+        if provider_name:
+            req.repair_config.provider_name = provider_name
+
+        from replaysmith.engine.repair.agent.repair_agent import AutonomousRepairAgent
+        from replaysmith.engine.repair.provider.client import ProviderFactory
+
+        context = self.context_builder.build_context(req)
+        client = llm_client or ProviderFactory.create_client()
+
+        agent = AutonomousRepairAgent(
+            request=req,
+            context=context,
+            artifact_store=self.artifact_store,
+            llm_client=client,
+        )
+        if not hasattr(self, "_active_agents"):
+            self._active_agents = {}
+        self._active_agents[repair_id] = agent
+
+        return await agent.run()
+
+    def get_agent_state(self, repair_id: str) -> Optional[Any]:
+        """Retrieve current lifecycle state and telemetry of an autonomous repair agent."""
+        if hasattr(self, "_active_agents") and repair_id in self._active_agents:
+            return self._active_agents[repair_id].state
+        return self.artifact_store.load_repair_agent_state(repair_id)
+
+    def get_agent_iterations(self, repair_id: str) -> List[Any]:
+        """Retrieve recorded iteration records for a repair agent."""
+        state = self.get_agent_state(repair_id)
+        if not state:
+            return []
+        return state.iterations
+
+    def get_agent_trace(self, repair_id: str) -> Dict[str, Any]:
+        """Retrieve comprehensive agent reasoning trace and telemetry."""
+        state = self.get_agent_state(repair_id)
+        if not state:
+            raise EntityNotFoundError(f"No agent state found for repair '{repair_id}'.")
+        return {
+            "repair_id": state.repair_id,
+            "workflow_id": state.workflow_id,
+            "lifecycle_state": state.lifecycle_state.value,
+            "current_iteration": state.current_iteration,
+            "max_iterations": state.max_iterations,
+            "iterations_count": len(state.iterations),
+            "hypotheses": state.hypotheses,
+            "iterations": [it.model_dump(mode="json") for it in state.iterations],
+            "final_decision": state.final_decision.value if state.final_decision else None,
+            "total_tokens_used": state.total_tokens_used,
+            "total_duration_seconds": state.total_duration_seconds,
+            "research_metrics": state.research_metrics,
+            "failure_reasons": state.failure_reasons,
+        }
+
+    def stop_agent_repair(self, repair_id: str) -> Any:
+        """Signal an active autonomous repair agent to stop execution."""
+        if hasattr(self, "_active_agents") and repair_id in self._active_agents:
+            self._active_agents[repair_id].request_stop()
+            return self._active_agents[repair_id].state
+        state = self.get_agent_state(repair_id)
+        if not state:
+            raise EntityNotFoundError(f"Active repair agent '{repair_id}' not found.")
+        from replaysmith.engine.repair.agent.agent_state import AgentLifecycleState
+        state.lifecycle_state = AgentLifecycleState.STOPPED
+        self.artifact_store.save_repair_agent_state(state)
+        return state
+
+

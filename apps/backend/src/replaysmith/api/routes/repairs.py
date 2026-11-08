@@ -253,3 +253,138 @@ async def get_repair_report(
         correlation_id=cid,
     )
 
+
+class StartAgentPayload(BaseModel):
+    """Optional configuration override when launching autonomous repair agent."""
+    provider_name: Optional[str] = Field(default=None, description="Model provider ('openai', 'mock', etc.).")
+
+
+@router.post(
+    "/{repair_id}/agent/start",
+    response_model=APIResponse[Dict[str, Any]],
+    status_code=status.HTTP_200_OK,
+    summary="Start Autonomous Repair Agent",
+    description="Launches the autonomous LLM-powered repair agent with bounded iterations, evidence collection, and Docker sandbox execution.",
+)
+async def start_repair_agent(
+    request: Request,
+    repair_id: str,
+    payload: Optional[StartAgentPayload] = None,
+) -> APIResponse[Dict[str, Any]]:
+    """Start autonomous repair agent execution."""
+    cid = get_correlation_id()
+    service = _get_service(request)
+    provider = payload.provider_name if payload else None
+    state = await service.start_agent_repair(repair_id=repair_id, provider_name=provider)
+    return APIResponse(
+        status="success",
+        message=f"Autonomous repair agent completed with state '{state.lifecycle_state.value}'.",
+        data=state.model_dump(mode="json"),
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/{repair_id}/agent/status",
+    response_model=APIResponse[Dict[str, Any]],
+    status_code=status.HTTP_200_OK,
+    summary="Get Repair Agent Status",
+    description="Retrieves current lifecycle state, active iteration, and decision metrics for the repair agent.",
+)
+async def get_repair_agent_status(
+    request: Request,
+    repair_id: str,
+) -> APIResponse[Dict[str, Any]]:
+    """Retrieve repair agent lifecycle status."""
+    cid = get_correlation_id()
+    service = _get_service(request)
+    state = service.get_agent_state(repair_id)
+    if not state:
+        raise EntityNotFoundError(f"No agent state found for repair '{repair_id}'.")
+    return APIResponse(
+        status="success",
+        message=f"Agent status: {state.lifecycle_state.value}",
+        data={
+            "repair_id": state.repair_id,
+            "lifecycle_state": state.lifecycle_state.value,
+            "current_iteration": state.current_iteration,
+            "max_iterations": state.max_iterations,
+            "final_decision": state.final_decision.value if state.final_decision else None,
+            "total_tokens_used": state.total_tokens_used,
+            "total_duration_seconds": state.total_duration_seconds,
+            "has_accepted_candidate": state.accepted_candidate is not None,
+            "failure_reasons": state.failure_reasons,
+        },
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/{repair_id}/agent/iterations",
+    response_model=APIResponse[List[Dict[str, Any]]],
+    status_code=status.HTTP_200_OK,
+    summary="Get Repair Agent Iterations",
+    description="Retrieves iteration history, hypotheses, and tool telemetry for each reasoning cycle.",
+)
+async def get_repair_agent_iterations(
+    request: Request,
+    repair_id: str,
+) -> APIResponse[List[Dict[str, Any]]]:
+    """Retrieve iterations recorded by repair agent."""
+    cid = get_correlation_id()
+    service = _get_service(request)
+    iterations = service.get_agent_iterations(repair_id)
+    return APIResponse(
+        status="success",
+        message=f"Retrieved {len(iterations)} agent iterations.",
+        data=[it.model_dump(mode="json") for it in iterations],
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/{repair_id}/agent/trace",
+    response_model=APIResponse[Dict[str, Any]],
+    status_code=status.HTTP_200_OK,
+    summary="Get Complete Agent Telemetry Trace",
+    description="Retrieves end-to-end reasoning trace, tool calls, patch evaluations, and research metrics.",
+)
+async def get_repair_agent_trace(
+    request: Request,
+    repair_id: str,
+) -> APIResponse[Dict[str, Any]]:
+    """Retrieve complete agent telemetry trace."""
+    cid = get_correlation_id()
+    service = _get_service(request)
+    trace = service.get_agent_trace(repair_id)
+    return APIResponse(
+        status="success",
+        message="Agent telemetry trace retrieved successfully.",
+        data=trace,
+        correlation_id=cid,
+    )
+
+
+@router.post(
+    "/{repair_id}/agent/stop",
+    response_model=APIResponse[Dict[str, Any]],
+    status_code=status.HTTP_200_OK,
+    summary="Stop Repair Agent Execution",
+    description="Signals an active autonomous repair agent to stop execution cleanly.",
+)
+async def stop_repair_agent(
+    request: Request,
+    repair_id: str,
+) -> APIResponse[Dict[str, Any]]:
+    """Request clean termination of active repair agent."""
+    cid = get_correlation_id()
+    service = _get_service(request)
+    state = service.stop_agent_repair(repair_id)
+    return APIResponse(
+        status="success",
+        message="Agent stop requested.",
+        data=state.model_dump(mode="json"),
+        correlation_id=cid,
+    )
+
+

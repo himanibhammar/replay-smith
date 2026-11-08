@@ -145,6 +145,7 @@ class PatchValidator:
                 workspace_path=ws_path,
                 context=context,
                 timeout_seconds=cfg.timeout_seconds,
+                config=cfg,
             )
             stage3_regression = reg_details
 
@@ -280,6 +281,7 @@ class PatchValidator:
         workspace_path: Path,
         context: RepairContext,
         timeout_seconds: float,
+        config: Optional[RepairConfiguration] = None,
     ) -> Tuple[bool, Dict[str, Any]]:
         """Run the exact synthesized regression test against the isolated workspace code."""
         test_file = Path(context.synthesized_test_path)
@@ -296,7 +298,76 @@ class PatchValidator:
                 "error": f"Regression test hash mismatch! Expected {context.synthesized_test_hash}, found {current_hash}",
             }
 
-        # Setup environment pointing to isolated workspace
+        # Docker Sandbox Execution Path
+        if config and config.use_docker_sandbox:
+            from replaysmith.engine.repair.sandbox.docker_sandbox import DockerExecutionSandbox
+            if not DockerExecutionSandbox.is_docker_available():
+                return False, {
+                    "passed": False,
+                    "error": "SANDBOX_UNAVAILABLE: Docker daemon is not accessible for secure execution.",
+                    "sandbox_status": "UNAVAILABLE",
+                }
+
+            sandbox = DockerExecutionSandbox()
+            container_info = None
+            try:
+                container_info = await sandbox.start_candidate_server(workspace_path, bug_mode=True)
+                base_url = container_info["base_url"]
+                container_name = container_info["container_name"]
+            except Exception as exc:
+                return False, {"passed": False, "error": f"Failed launching sandbox container: {exc}"}
+
+            test_env = os.environ.copy()
+            test_env["TARGET_BASE_URL"] = base_url
+            test_env["DEMOSHOP_PASSWORD"] = "AlicePassword123!"
+            test_env["DEMOSHOP_ADMIN_PASSWORD"] = "AdminPassword123!"
+            test_env["TARGET_ADMIN_PASSWORD"] = "AdminPassword123!"
+
+            cmd = [
+                self.python_executable,
+                "-m",
+                "pytest",
+                str(test_file),
+                "-v",
+                "--no-header",
+                "--tb=short",
+                "-o",
+                "asyncio_mode=auto",
+            ]
+
+            try:
+                proc = await asyncio.create_subprocess_exec(
+                    *cmd,
+                    env=test_env,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE,
+                )
+                stdout, stderr = await asyncio.wait_for(
+                    proc.communicate(),
+                    timeout=timeout_seconds,
+                )
+                out_str = stdout.decode("utf-8", errors="replace")
+                err_str = stderr.decode("utf-8", errors="replace")
+                passed = proc.returncode == 0
+                return passed, {
+                    "passed": passed,
+                    "exit_code": proc.returncode,
+                    "stdout": out_str[-2000:],
+                    "stderr": err_str[-2000:],
+                    "execution_mode": "docker_sandbox",
+                }
+            except asyncio.TimeoutError:
+                return False, {
+                    "passed": False,
+                    "exit_code": -1,
+                    "error": f"Regression test timed out after {timeout_seconds}s in Docker sandbox.",
+                    "execution_mode": "docker_sandbox",
+                }
+            finally:
+                if container_info and "container_name" in container_info:
+                    await sandbox.stop_and_remove_container(container_info["container_name"])
+
+        # Host Isolated Workspace Execution Path
         env = os.environ.copy()
         repo_root = str(Path.cwd().resolve())
         iso_src = str((workspace_path / "demo-shop" / "src").resolve())

@@ -47,6 +47,7 @@ class RepairConfiguration(BaseModel):
         description="Glob patterns strictly prohibited from patch modification.",
     )
     run_existing_tests: bool = Field(default=True, description="Whether to execute existing test suite.")
+    use_docker_sandbox: bool = Field(default=False, description="Whether to execute candidate application in restricted Docker container.")
     isolated_workspace_mode: str = Field(
         default="copy",
         description="Workspace isolation mechanism: 'copy', 'worktree', or 'in_place' (testing only).",
