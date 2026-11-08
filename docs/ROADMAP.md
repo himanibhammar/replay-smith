@@ -127,14 +127,18 @@ ReplaySmith is developed through eleven sequential, milestone-driven phases. Eac
 
 ---
 
-### Phase 8: Fault Localization and Automated Code Repair
-- **Focus:** Localizing defects and validating candidate code fixes.
+### Phase 8: Fault Localization and Automated Code Repair [COMPLETED]
+- **Focus:** Localizing defects and validating candidate code fixes with autonomous multi-model repair intelligence.
 - **Key Deliverables:**
-  - Spectrum-based fault localization (SBFL) engine computing Ochiai, DStar, and Tarantula rankings by contrasting coverage of failing and passing look-alike workflows.
-  - Suspiciousness ranking report highlighting top candidate files, functions, and line numbers.
-  - Optional patch generator using localized context, failure signatures, and Necessity Maps.
-  - Multi-gate patch validator running generated regression tests, original test suites, build gates, and repeated stability runs.
-- **Success Criteria:** Accurate Top-k localization; patches that clear all gates receive a verified scorecard; failing patches are rejected with diagnostics.
+  - Spectrum-based fault localization (SBFL) engine computing Ochiai suspiciousness by contrasting coverage spectra of failing and passing workflows, reporting Spectrum Adequacy and Localization Discrimination independently.
+  - Suspiciousness ranking report highlighting top candidate files, functions, and statement line numbers.
+  - Evidence-grounded Autonomous Code Repair Agent with native Google Gemini (`google-genai` SDK) and local Qwen 2.5 Coder (`qwen2.5-coder:7b-instruct` via Ollama) providers.
+  - Repository intelligence indexing symbols, call graphs, and dynamic token-budgeted context retrieval across 10 evidence categories.
+  - Structured epistemic root-cause hypothesis generation (`RepairHypothesis`) and multi-file repair plans (`RepairPlan`).
+  - Independent 9-criterion patch review (`PatchReviewer`), automated anti-tampering guards, and deterministic candidate selection rubric (`CandidateSelector`).
+  - Controlled research experiment runner (E1: One-shot, E2: Repo-aware, E3: Iterative test-feedback, E4: Full methodology) with 14 quantitative repair metrics.
+  - Multi-gate patch validator running generated regression tests, original test suites, build gates, and repeated stability runs in non-root Docker sandboxes.
+- **Success Criteria:** Accurate Top-k localization; patches that clear all gates receive a verified scorecard; failing patches are rejected with diagnostics; multi-model provider interface cleanly supports Gemini and Ollama with transparent health checks.
 
 ---
 

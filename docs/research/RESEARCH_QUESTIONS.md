@@ -91,6 +91,15 @@ The evaluation of ReplaySmith is structured around eight foundational research q
   - Test tampering defense: Proactively blocks modification of synthesized tests or existing test assertions.
   - Isolation guarantees: Candidate execution performed inside restricted Docker containers with capability dropping (`ALL`), non-root user (`1000:1000`), `no-new-privileges`, and isolated bridge network.
   - Honest status reporting: Live DemoShop benchmark reports `BLOCKED` awaiting active API credentials, avoiding simulated or falsified model outputs.
+- **Empirical Findings (Prompt 13 - Evidence-Grounded Multi-Model Framework):**
+  - Multi-model provider architecture: Implemented native Gemini integration via official `google-genai` SDK and local Qwen 2.5 Coder integration via Ollama with uniform abstract interface.
+  - Repository intelligence: Python AST analysis extracts symbols, call hierarchies, containing classes, and related models; token budget manager ensures high-priority evidence fits within context limits.
+  - Evidence-grounded hypotheses: `RepairHypothesis` models explicitly distinguish `OBSERVED_FACT` from `MODEL_HYPOTHESIS`.
+  - Independent patch review: Multi-criterion verification evaluates 9 research rules (root-cause resolution, minimality, test bypass prevention, security).
+  - Deterministic candidate selection: Rubric ranks patches based on review approval, mandatory regression test pass, existing suite preservation, and code minimality.
+  - Controlled research experiments (E1–E4): Standardized configurations isolate contributions of repository awareness, iterative test feedback, independent review, and candidate selection.
+  - 14 evaluation metrics: Automated tracking of repair success, minimality, token consumption, cost, and latency.
+  - Empirical verification: Probed real Gemini API (detected 403 project permissions/billing requirement, reported `BLOCKED` transparently) and real Ollama server (detected active server on `http://localhost:11434` with missing `qwen2.5-coder:7b-instruct`, reported `BLOCKED` safely without unauthorized downloads). All 61 offline unit/integration tests pass with 100% reliability.
 
 ---
 

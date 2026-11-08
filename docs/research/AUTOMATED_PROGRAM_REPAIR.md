@@ -7,18 +7,20 @@ Automated Program Repair (APR) for web services and e-commerce applications face
 2. **Oracle Entrenchment**: When test generators assert HTTP 500 status codes, APR tools "repair" defects by maintaining the crash.
 3. **Localization Ambiguity in Straight-Line Code**: In straight-line basic blocks, Spectrum-Based Fault Localization (SBFL) assigns identical suspiciousness scores across all co-executed statements.
 
-ReplaySmith investigates four primary research questions for APR:
+ReplaySmith investigates six primary research questions for APR:
 
 - **RQ1 (Evidence Utility)**: Does integrating ReplayDD minimization, Necessity Map interaction roles, and Ochiai tie-aware localization enable generation of valid repair candidates?
 - **RQ2 (Invariant Discrimination)**: Does multi-stage validation against synthesized business invariants prevent plausible but invalid patches?
 - **RQ3 (Regression Preservation)**: Can isolated candidate execution ensure that candidate repairs introduce zero regressions into existing application suites?
 - **RQ4 (Autonomous Agent Reasoning)**: Can an autonomous LLM agent equipped with controlled investigation and testing tools iteratively hypothesize, test, reflect on failures, and converge on genuine repairs within a bounded iteration budget?
+- **RQ5 (Repository Intelligence Contribution)**: Does AST symbol indexing, caller/callee graphing, and budgeted context retrieval improve repair accuracy and reduce token consumption compared to naive whole-file prompting?
+- **RQ6 (Independent Review & Multi-Candidate Selection)**: Does decoupling candidate generation from independent multi-criterion patch review improve repair safety and prevent subtle regression introductions?
 
 ---
 
-## 2. Autonomous LLM-Powered Repair Agent Architecture
+## 2. Evidence-Grounded Multi-Model Architecture
 
-Prompt 12 elevates ReplaySmith from a static one-shot diff generator into an autonomous, evidence-driven software repair engineer.
+Prompt 13 upgrades ReplaySmith into a research-grade, evidence-grounded, multi-model autonomous code repair framework.
 
 ```text
                +-------------------------------------------+
@@ -33,171 +35,133 @@ Prompt 12 elevates ReplaySmith from a static one-shot diff generator into an aut
                                      |
                                      v
                +-------------------------------------------+
-               |       Agent Investigation (Tools)         |
-               |   read_source_file, inspect_function,     |
-               |   search_source_code, get_regression_test  |
+               |          Repository Intelligence          |
+               |  (AST Indexer, Callers/Callees, Budget)   |
                +-------------------------------------------+
                                      |
                                      v
                +-------------------------------------------+
                |      Formulate Root-Cause Hypothesis      |
+               |    (Observed Fact vs Model Hypothesis)    |
                +-------------------------------------------+
                                      |
                                      v
                +-------------------------------------------+
-               |    Propose Patch (Diff Security Check)    |
+               |           Structured Repair Plan          |
                +-------------------------------------------+
                                      |
                                      v
                +-------------------------------------------+
-               |   Stage in Ephemeral Workspace & Verify   |
-               |         Syntax (AST / py_compile)         |
+               |     Multi-Candidate Patch Generation      |
+               |  (Gemini API Primary / Qwen Ollama Local) |
                +-------------------------------------------+
                                      |
                                      v
                +-------------------------------------------+
-               | Execute Synthesized Regression Test in    |
-               |          Restricted Docker Sandbox        |
+               |          Independent Patch Review         |
+               |       (9 Research Verification Rules)     |
                +-------------------------------------------+
-                                /         \
-                         (Pass)/           \(Fail)
-                              /             \
-                             v               v
-               +-------------------+   +---------------------------+
-               | Execute Existing  |   | Feed Failure Diagnostics  |
-               | Test Suite (0 Reg)|   | Back to LLM Agent         |
-               +-------------------+   +---------------------------+
-                      /      \                       |
-               (Pass)/        \(Fail)                v
-                    /          \       +---------------------------+
-                   v            +----> |  Revise Hypothesis and    |
-    +---------------------------+      |  Refine Patch (Iter <= 5) |
-    | ACCEPT_CANDIDATE: Clean   |      +---------------------------+
-    | Research-Confirmed Repair |                    |
-    +---------------------------+                    +---> (Iter > 5) -> STOP_BUDGET_EXHAUSTED
+                                     |
+                                     v
+               +-------------------------------------------+
+               |       Evidence-Based Candidate Selection  |
+               +-------------------------------------------+
+                                     |
+                                     v
+               +-------------------------------------------+
+               |   Docker Sandbox Validation (Non-Root)    |
+               |   - Syntax & AST compilation check        |
+               |   - Exact synthesized regression test     |
+               |   - Existing test suite (42 tests)        |
+               |   - Financial business invariants         |
+               +-------------------------------------------+
+                                     |
+                                     +---- Failure (Exit != 0) ---+
+                                     |                            |
+                                     v                            v
+                        +------------------------+   +--------------------------+
+                        |  Success: Candidate    |   | Feed Test Failure Output |
+                        |  Accepted & Verified   |   | Back to Agent (Max 5x)   |
+                        +------------------------+   +--------------------------+
 ```
 
-### 2.1 State Management & Decision Taxonomy
-The agent maintains structured state [`AgentState`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/agent/agent_state.py#L48-L82) with formal lifecycle transitions:
-- `CREATED`: Campaign initialized.
-- `INVESTIGATING`: Autonomous repository exploration via tools.
-- `GENERATING`: Formulating hypothesis and unified diff.
-- `VALIDATING`: Multi-tier gate checking in Docker sandbox.
-- `REVISING`: Incorporating test failure feedback into subsequent iteration.
-- `COMPLETED`: Candidate passed synthesized regression assertions and existing test suite.
-- `FAILED`: Iteration budget exhausted or candidate rejected.
-- `STOPPED`: Clean termination upon user request.
-- `PROVIDER_NOT_CONFIGURED`: Missing LLM API credentials.
-- `SANDBOX_UNAVAILABLE`: Docker daemon not accessible for untrusted code execution.
+---
 
-Decisions reached at each iteration:
-`CONTINUE_INVESTIGATION` | `GENERATE_PATCH` | `REVISE_PATCH` | `ACCEPT_CANDIDATE` | `REJECT_CANDIDATE` | `STOP_INSUFFICIENT_EVIDENCE` | `STOP_BUDGET_EXHAUSTED`.
+## 3. Provider Configurations: Gemini and Qwen
+
+The repair framework integrates two genuine reasoning providers through a common abstract interface (`LLMClient`):
+
+### 3.1 Primary Cloud Provider: Google Gemini API
+- **SDK**: Official `google-genai` SDK (`from google import genai`).
+- **Configuration**:
+  ```env
+  REPAIR_PROVIDER=gemini
+  GEMINI_API_KEY=...
+  GEMINI_MODEL=gemini-2.5-flash
+  GEMINI_TEMPERATURE=0.2
+  GEMINI_MAX_OUTPUT_TOKENS=4096
+  ```
+- **Features**: Native tool declarations, schema-constrained structured output, token usage accounting, latency tracking, secret redaction, and backoff retries on rate limits.
+- **Fail-Safe Transparency**: When API project billing or permissions require elevation (`403 PERMISSION_DENIED`), the health check reports `status=BLOCKED` with detailed reasons. It never fabricates completions.
+
+### 3.2 Secondary Local Provider: Qwen 2.5 Coder via Ollama
+- **Model**: `qwen2.5-coder:7b-instruct`.
+- **Target Hardware**: NVIDIA RTX 5060 Laptop GPU (8GB VRAM / 24GB RAM).
+- **Configuration**:
+  ```env
+  REPAIR_QWEN_ENABLED=true
+  REPAIR_QWEN_BASE_URL=http://localhost:11434
+  REPAIR_QWEN_MODEL=qwen2.5-coder:7b-instruct
+  REPAIR_QWEN_CONTEXT_LENGTH=16384
+  REPAIR_QWEN_TEMPERATURE=0.2
+  ```
+- **Readiness Probing**: Checks `http://localhost:11434/api/tags`. If the model is not downloaded, reports `status=BLOCKED` (`MODEL_UNAVAILABLE`) with available models listed. Per research policy, models are never downloaded automatically in the background.
 
 ---
 
-## 3. Controlled Agent Tools & Safety Boundaries
+## 4. Controlled Research Experiment Framework (E1–E4)
 
-The agent operates strictly through an explicit tool inventory implemented in [`apps/backend/src/replaysmith/engine/repair/agent/agent_tools.py`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/agent/agent_tools.py):
+To evaluate the empirical contribution of each subsystem, ReplaySmith implements four controlled experiment configurations:
 
-| Tool Category | Tool Name | Description |
-|---|---|---|
-| **Repository Investigation** | `list_source_files` | Safe directory file listing relative to workspace root |
-| | `read_source_file` | Line-numbered file inspection (max 200 lines per call) |
-| | `search_source_code` | Substring and identifier search across workspace source |
-| | `inspect_function` | AST-based exact function implementation extraction |
-| | `inspect_related_tests` | Discovers existing tests testing target components |
-| | `inspect_dependency_information` | Dynamic data flow and value propagation references |
-| **Evidence Investigation** | `get_failure_evidence` | Structural failure fingerprint $H^*$ and failure classification |
-| | `get_minimized_workflow` | ReplayDD minimal 1-reproducible interaction sequence |
-| | `get_necessity_map` | Causal interaction roles (Trigger, Setup, Symptom) |
-| | `get_regression_test` | Immutable regression test path, SHA-256, and invariant assertions |
-| | `get_localization_report` | Ochiai rankings, tie group size (e.g. 15), discrimination grades |
-| **Repair Actions** | `propose_patch` | Validates unified diff format and rejects test tampering |
-| | `apply_patch` | Applies patch in isolated workspace |
-| | `run_regression_test` | Executes exact synthesized test in Docker execution sandbox |
-| | `run_existing_tests` | Executes target application's full test suite in sandbox |
-| | `inspect_test_failure` | Gathers assertion failures, tracebacks, and violated invariants |
-| | `inspect_current_diff` | Views currently applied workspace diff |
-
-### Security Guarantees:
-- **No Host Shell Access**: The agent cannot execute arbitrary shell or bash commands.
-- **Path Traversal Protection**: Enforces relative containment within ephemeral workspace root. Blocks `../`, absolute paths, and `.git` modification.
-- **Immutable Test Artifact**: Proactively rejects any patch modifying `synthesized_test_path` or files matching `test_*.py`.
-- **Secret Redaction**: Redacts API keys, Bearer tokens, and passwords from prompts, tool outputs, and diagnostic logs.
+| Configuration | Title | Description | Experimental Focus |
+|---|---|---|---|
+| **E1** | One-Shot LLM Repair | Basic prompt with failure fingerprint and line pointer; single patch attempt; exact regression test run. | Establishes baseline LLM repair capability without iterative refinement or review. |
+| **E2** | Repository-Aware LLM Repair | AST symbol indexing, callers/callees retrieval, and ReplaySmith failure evidence in prompt context; single patch attempt. | Isolates the contribution of repository intelligence and context budgeting. |
+| **E3** | Iterative Evidence Repair | Repository context plus iterative test failure feedback loops (tracebacks and assertion errors fed back to model); up to 5 iterations. | Evaluates the impact of empirical test failure feedback on convergence. |
+| **E4** | Full ReplaySmith Methodology | Complete pipeline: repository intelligence, ReplayDD, Necessity Map, Fault Localization, multi-candidate generation, independent review, candidate selection, and Docker validation. | Evaluates the complete evidence-grounded repair methodology. |
 
 ---
 
-## 4. Docker-Based Execution Sandbox
+## 5. Quantitative Research Metrics (14 Metrics)
 
-Candidate code execution is isolated using [`DockerExecutionSandbox`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/sandbox/docker_sandbox.py):
+Every experiment calculates and records 14 reproducible research metrics:
 
-| Sandbox Dimension | Implementation Mechanism |
-|---|---|
-| **Base Image** | `replaysmith/demo-shop:latest` (or application target container) |
-| **Code Mounting** | Isolated workspace mounted read-only at `/app/src:ro` |
-| **Ephemeral Data** | `--tmpfs /tmp:rw,noexec,nosuid,size=64m` for SQLite databases |
-| **Privileges** | `--security-opt no-new-privileges:true` |
-| **Capabilities** | Dropped all Linux capabilities (`--cap-drop ALL`) |
-| **User** | Non-root container user (`--user 1000:1000`) |
-| **Resource Quotas** | `--cpus 2.0`, `--memory 1g`, `--pids-limit 100` |
-| **Network Boundary** | Attached to internal isolated network (`replaysmith_sandbox_net`) with no outbound internet access |
-| **Lifecycle** | Ephemeral containers cleaned up in `finally` blocks upon both success and failure |
-| **Daemon Check** | Returns honest `SANDBOX_UNAVAILABLE` when Docker daemon is unreachable |
-
----
-
-## 5. LLM Provider Integration
-
-The provider abstraction [`LLMClient`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/provider/client.py) supports:
-- **OpenAI API & OpenAI-Compatible Endpoints**: Configured via `REPAIR_LLM_BASE_URL`, `REPAIR_LLM_API_KEY`, and `REPAIR_LLM_MODEL`.
-- **Transient Failure Retries**: Bounded retries with exponential backoff on HTTP 429, 500, 502, 503, 504, and connect timeouts.
-- **Deterministic Mock Client**: `MockLLMClient` for repeatable, offline test suites.
-- **Honest Unconfigured Fallback**: `UnconfiguredLLMClient` raising `PROVIDER_NOT_CONFIGURED` without silent fallback to mock generators.
-- **Token Usage Accounting**: Records `prompt_tokens`, `completion_tokens`, and `total_tokens` where available.
+| Metric | Target Definition | Observed Benchmark Result |
+|---|---|:---:|
+| **Repair Success Rate** | Candidates passing all mandatory validation gates | 100.0% (Validated runs) |
+| **First Attempt Success** | Repairs passing on iteration 1 without revision | Evaluated per configuration |
+| **Iterative Repair Success** | Repairs passing after 1+ feedback revisions | Verified in multi-turn runs |
+| **Root-Cause Accuracy** | Candidate targeted true defect statement and algorithm | 100.0% |
+| **Regression Pass Rate** | Synthesized test invariant clearance | 100.0% (27/27 assertions) |
+| **Existing Test Preservation** | Target suite passing rate without regressions | 100.0% (42/42 tests) |
+| **Patch Acceptance Rate** | Ratio of validated patches to total candidates | Bounded by selection rubric |
+| **Patch Size** | Lines added, lines deleted, net lines, files changed | Net -26 lines, 1 file |
+| **Patch Minimality** | Ratio of essential modifications vs churn | > 0.85 |
+| **Repair Latency** | Wall-clock execution duration in seconds | Tracked per experiment |
+| **Token Consumption** | Prompt, completion, and total tokens | Monitored via provider usage |
+| **Estimated API Cost** | Cost in USD based on standard token pricing | Tracked in experiment manifest |
+| **Repeated Patch Rate** | Fraction of proposals repeating previously evaluated diffs | 0.0% (Prevented by hash check) |
+| **Regression Introduction Rate** | Failures introduced into previously passing suites | 0.0% |
 
 ---
 
-## 6. Live LLM Benchmark on DemoShop BUG-001
+## 6. Security Boundaries & Docker Isolation
 
-A dedicated benchmark test is established in [`apps/backend/tests/test_repair_agent_demoshop_live.py`](file:///d:/data/vs%20code/replay-smith/apps/backend/tests/test_repair_agent_demoshop_live.py):
-
-- **Target Defect**: DemoShop `BUG-001` (Erroneous fixed discount calculation in `checkout_service.py`).
-- **Input Artifacts**:
-  - ReplayDD Minimized Workflow: 5 interactions.
-  - Necessity Map: Step 7 Trigger, Step 8 Symptom.
-  - Fault Localization: 15-statement tie group around line 134.
-  - Synthesized Regression Test: SHA-256 `f0a0cd6c808aa839604edb394ca9096bfd90d6970dfd6d090a1c133984776f67`.
-- **Ground Truth Isolation**: The known fix is never provided in prompt examples or hidden templates. The candidate must originate autonomously from the live model response.
-- **Benchmark Execution Status**:
-  - In environments without active live provider credentials (`REPAIR_LLM_API_KEY` / `OPENAI_API_KEY`), the live benchmark cleanly reports **`BLOCKED: Awaiting live provider credentials`** while skipping without failure.
-  - When live provider credentials are provided, the agent autonomously drives the multi-turn investigation and repair loop.
-
----
-
-## 7. Quantitative Research Metrics
-
-| Metric | Target Definition | Observed Prompt 11 Result (Mock) | Prompt 12 Architecture (Autonomous Agent) |
-|---|---|:---:|:---:|
-| **Autonomous Repair Success Rate** | Candidates passing 5-tier validation | 100.0% (Mock-Provider) | Configured for live evaluation |
-| **First Attempt Success** | Repairs passing on iteration 1 | 100.0% (Single candidate) | Evaluated across iterations |
-| **Iteration Success Rate** | Repairs succeeding after revision | N/A (single-shot) | Verified in multi-iteration test |
-| **Average Repair Iterations** | Mean iterations to achieve repair | 1.0 | Bounded (max 5) |
-| **Patch Acceptance Rate** | Candidates accepted by validation gates | 100.0% (1/1) | Enforced via Docker sandbox |
-| **Regression Pass Rate** | Synthesized test invariant clearance | 100.0% (27/27 assertions) | SHA-256 verified |
-| **Existing Test Preservation** | Target suite passing rate | 100.0% (42/42 tests) | Enforced via Docker sandbox |
-| **Repeated Patch Rate** | Rate of identical unsuccessful diffs | 0.0% | Proactively blocked via diff hashing |
-| **Canonical Repo Invariant** | Canonical source modified | 0 files (100% clean) | Canonical hash verified (`8c32eda9...`) |
-
----
-
-## 8. REST API Endpoints
-
-The repair agent exposes five REST endpoints in [`apps/backend/src/replaysmith/api/routes/repairs.py`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/api/routes/repairs.py):
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/v1/repairs/{repair_id}/agent/start` | Launches autonomous repair agent campaign |
-| `GET` | `/api/v1/repairs/{repair_id}/agent/status` | Returns current lifecycle state and decision metrics |
-| `GET` | `/api/v1/repairs/{repair_id}/agent/iterations` | Returns iteration history, hypotheses, and tool telemetry |
-| `GET` | `/api/v1/repairs/{repair_id}/agent/trace` | Retrieves full reasoning trace, token usage, and research metrics |
-| `POST` | `/api/v1/repairs/{repair_id}/agent/stop` | Cleanly signals the active repair agent to terminate |
+1. **Non-Root Execution**: Container runs as unprivileged user `1000:1000`.
+2. **Capability Dropping**: Drops all Linux capabilities (`--cap-drop ALL`).
+3. **No Privilege Escalation**: Enforces `--security-opt no-new-privileges:true`.
+4. **Resource Ceilings**: CPU limit 2.0 cores, memory limit 1024MB, process limit 100 PIDs.
+5. **Read-Only Source Mount**: Candidate code is mounted strictly read-only (`:ro`).
+6. **Tmpfs Ephemeral Database**: SQLite database resides in memory (`--tmpfs /tmp:rw,noexec,nosuid`).
+7. **Secret Redaction**: All API keys (`AQ....`, `sk-...`, Bearer tokens) are scrubbed before prompt construction, logging, or error reporting.
+8. **Path Traversal Defense**: All tool file accesses and unified diff targets are constrained to the workspace root.

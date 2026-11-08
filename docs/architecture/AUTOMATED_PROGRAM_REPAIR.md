@@ -2,192 +2,281 @@
 
 ## 1. System Overview
 
-The **Automated Program Repair (APR) Engine** in ReplaySmith automates the generation, isolated application, and multi-stage empirical validation of source-code repairs for production defects.
+The **Automated Program Repair (APR) Engine** in ReplaySmith automates the evidence-grounded investigation, structured hypothesis formation, multi-candidate patch generation, independent review, and Docker-validated repair of production defects.
 
-Traditional APR tools often operate on sparse test failures, guessing patches based on failing assertions without knowing which interactions caused the failure, which were setup dependencies, or which code lines are genuinely suspicious. In contrast, ReplaySmith constructs an **Evidence-Backed Repair Context** synthesizing the complete causal history established by preceding subsystems:
+Rather than relying on one-shot diff generation from basic test failures, ReplaySmith implements an **Evidence-Grounded Multi-Model Autonomous Repair Framework** that leverages the complete causal intelligence gathered by preceding subsystems:
 
-1. **ReplayDD**: $1$-minimal workflow isolating the failure to essential interactions.
+1. **ReplayDD**: $1$-minimal interaction workflow isolating the failure.
 2. **Necessity Map**: Categorized interaction roles (`TRIGGER`, `SETUP`, `NOISE`, `SYMPTOM`, `UNCLEAR`).
-3. **Regression Test Synthesis**: Standalone, executable `pytest` test artifact with business invariants and verified cryptographic hash.
+3. **Regression Test Synthesis**: Standalone, executable `pytest` test artifact enforcing financial business invariants with verified SHA-256 integrity.
 4. **Fault Localization**: Spectrum-based Ochiai suspiciousness ranking, tie-group equivalence classes, and dual-dimension audit grades (Spectrum Adequacy & Localization Discrimination).
+5. **Repository Intelligence**: Python AST analysis, symbol indexing, callers/callees graphs, related data models, and budgeted context retrieval.
+6. **Multi-Model Provider Architecture**: Primary Gemini (via official Google Gen AI SDK) and Secondary Qwen (via local Ollama inference) sharing a unified, provider-independent interface.
+7. **Independent Patch Review**: Multi-criterion verification evaluating root-cause resolution, minimality, security, and test integrity.
+8. **Restricted Docker Execution Sandbox**: Non-root, unprivileged execution environment with dropped capabilities, process quotas, and read-only source code mounting.
+9. **Controlled Research Experiment Framework (E1–E4)**: Standardized experimental configurations isolating the contributions of repository awareness, iterative feedback, independent review, and multi-candidate selection.
 
 ```mermaid
 flowchart TD
-    subgraph UpstreamEvidence["Upstream ReplaySmith Evidence"]
-        E1["ReplayDD Minimized Workflow"]
+    subgraph Evidence["Upstream ReplaySmith Evidence"]
+        E1["ReplayDD Minimized Sequence"]
         E2["Necessity Map Interaction Roles"]
         E3["Synthesized Regression Test (SHA-256)"]
         E4["Fault Localization (Ochiai + Tie Groups)"]
     end
 
-    subgraph ContextCompilation["Repair Context Compilation"]
-        C1["Secret Redaction Engine"]
-        C2["Source Code Window Extractor"]
-        C3["Tie-Aware Caution Formulator"]
-        E1 & E2 & E3 & E4 --> C1 & C2 & C3
-        C1 & C2 & C3 --> RC["RepairContext"]
+    subgraph Intelligence["Repository Intelligence & Budgeting"]
+        R1["Python AST Analyzer (Symbols & Relations)"]
+        R2["Repository Indexer (Callers, Callees, Models)"]
+        R3["Context Retriever & Token Budget Manager"]
+        E1 & E2 & E3 & E4 --> R3
+        R1 --> R2 --> R3
     end
 
-    subgraph Generation["Provider-Independent Patch Generation"]
-        RC --> PG["PatchGenerator Interface"]
-        PG -->|Mock / Deterministic| MOCK["MockPatchGenerator"]
-        PG -->|OpenAI / Anthropic / Gemini| LLM["LLMPatchGenerator"]
-        PG -->|Unconfigured| UNC["UnconfiguredPatchGenerator"]
-        MOCK & LLM --> DV["DiffValidator (Anti-Tamper & Security)"]
-        DV --> PC["PatchCandidate (Unified Diff)"]
+    subgraph Reasoning["Evidence-Grounded Reasoning"]
+        R3 --> H1["RepairHypothesis (Observed vs Inferred)"]
+        H1 --> P1["RepairPlan (Scope, Regressions, Gates)"]
     end
 
-    subgraph Validation["5-Stage Isolated Validation Pipeline"]
-        PC --> S1["Stage 1: Patch Integrity & Isolated Workspace Apply"]
-        S1 --> S2["Stage 2: Python Syntax & AST Compilation"]
-        S2 --> S3["Stage 3: Exact Synthesized Regression Test"]
-        S3 --> S4["Stage 4: Target Application Existing Test Suite"]
-        S4 --> S5["Stage 5: Contrast Comparison & Business Invariants"]
+    subgraph Providers["Multi-Model Provider Engine"]
+        PR1["Gemini API (google-genai SDK, Primary)"]
+        PR2["Qwen 2.5 Coder (Ollama Local, Secondary)"]
+        PR3["Mock Provider (Deterministic Tests)"]
+        P1 --> PR1 & PR2 & PR3
     end
 
-    subgraph Reporting["Repair Reporting & Metrics"]
-        S5 --> RR["RepairReport (Outcome, Research Metrics, Limitations)"]
+    subgraph ReviewAndSelection["Independent Review & Selection"]
+        PR1 & PR2 & PR3 --> REV["PatchReviewer (9 Verification Criteria)"]
+        REV --> SEL["CandidateSelector (Evidence Scoring Rubric)"]
+    end
+
+    subgraph Validation["Restricted Docker Execution Sandbox"]
+        SEL --> DS["DockerExecutionSandbox (Non-Root, Cap-Drop ALL)"]
+        DS --> V1["Stage 1: Syntax & AST Verification"]
+        DS --> V2["Stage 2: Exact Synthesized Regression Test"]
+        DS --> V3["Stage 3: Target Application Existing Test Suite"]
+        DS --> V4["Stage 4: Business Invariant Verification"]
+    end
+
+    subgraph Reporting["Reproducible Lineage & Metrics"]
+        V4 --> MAN["ExperimentManifest (JSON Lineage)"]
+        MAN --> MET["14 Quantitative Research Metrics"]
     end
 ```
 
 ---
 
-## 2. Evidence-Backed Context Compilation
+## 2. Multi-Model Provider Architecture: Gemini & Qwen
 
-The `RepairContextBuilder` compiles an empirical evidence bundle that prevents hallucinated or out-of-scope patch proposals:
+The provider subsystem isolates model-specific communication protocols while exposing uniform reasoning capabilities to the repair engine:
 
-### 2.1 Workflow & Interaction Roles
-- **Trigger Interactions**: Primary interaction causing defect activation (e.g., checkout submission with coupon).
-- **Setup Interactions**: State prerequisites (e.g., authentication, cart addition).
-- **Symptom Interactions**: Downstream observations that reflect defect manifestation, explicitly distinguished from root causes.
-- **Unclear Classifications**: Kept uncertain without false promotions to confirmed causal dependencies.
+### 2.1 Common Provider Interface
+All providers implement the `LLMClient` interface:
+- `generate(messages, tools, temperature, max_tokens, response_format) -> LLMResponse`
+- `generate_structured(messages, schema, temperature, max_tokens) -> LLMResponse`
+- `request_tool_calls(messages, tools, temperature) -> LLMResponse`
+- `submit_tool_results(messages, tools, temperature) -> LLMResponse`
+- `get_model_info() -> Dict[str, Any]`
+- `health_check() -> HealthCheckResult`
 
-### 2.2 Invariant-Driven Regression Specification
-- The exact synthesized regression test artifact (`.py`) is verified using SHA-256 before validation.
-- Assertions enforcing business invariants (e.g. `discount <= subtotal`, `tax_amount == 50.0`, `total == 1050.0`) are captured in prompt context.
+Every response carries an explicit provenance label:
+- `LIVE_GEMINI`: Live API response via official Google Gen AI SDK.
+- `LIVE_QWEN`: Live local inference response via Ollama server.
+- `MOCK_PROVIDER`: Deterministic offline fixture response for test suites.
+- `OPENAI_COMPATIBLE`: OpenAI or compatible gateway response.
 
-### 2.3 Tie-Aware Localization Guardrails
-- Where straight-line execution blocks produce equal Ochiai scores across multiple statements (e.g., 15 statements in DemoShop BUG-001), the context engine does NOT present a random or line-number-based tie break.
-- It attaches an explicit caution notice:
-  > *"IMPORTANT: The highest Ochiai score is shared by an equivalence class of 15 statements. The localization spectrum cannot distinguish which statement is the true defect. Inspect the complete block of code, not just line 1 of the tie group."*
+### 2.2 Primary Provider: Google Gemini API
+- **SDK**: Official `google-genai` Python SDK (`from google import genai`).
+- **Configuration**:
+  ```env
+  REPAIR_PROVIDER=gemini
+  GEMINI_API_KEY=...
+  GEMINI_MODEL=gemini-2.5-flash
+  GEMINI_TEMPERATURE=0.2
+  GEMINI_MAX_OUTPUT_TOKENS=4096
+  ```
+- **Features**: Multi-turn conversation history, native function declaration and tool calls, schema-constrained structured output (`response_mime_type="application/json"`), latency tracking, token usage tracking (`usage_metadata`), and automatic exponential backoff on HTTP 429/5xx.
+- **Security & Secret Redaction**: Automatic scrubbing of Bearer tokens, Gemini keys (`AQ....`), OpenAI keys (`sk-...`), and passwords from logs, error messages, and prompt contexts.
+- **Fail-Safe Policy**: If project billing or permissions block access (`403 PERMISSION_DENIED`), health checks report `status=BLOCKED` with full transparent diagnostic reasons. It never fabricates completions.
 
-### 2.4 Credential and Secret Redaction
-- All request bodies, headers, and dynamic rebinding templates are sanitized through recursive key and bearer-token regex masks before transmission to model providers.
-
----
-
-## 3. Provider-Independent Patch Generation
-
-Patch generation is decoupled from specific model providers via the `PatchGenerator` abstract base class:
-
-| Provider Adapter | Use Case | Configuration Mechanism |
-|---|---|---|
-| `MockPatchGenerator` | Unit testing, offline CI/CD, and deterministic benchmark reproduction | In-memory candidate registry or default synthetic generator |
-| `LLMPatchGenerator` | Live LLM-assisted repair | `REPAIR_PROVIDER`, `REPAIR_LLM_API_KEY`, `OPENAI_API_KEY` |
-| `UnconfiguredPatchGenerator` | Missing credentials / offline mode | Emits explicit `REPAIR_PROVIDER_NOT_CONFIGURED` without fabricating responses |
-
-### 3.1 Strict Unified Diff Validation
-Every generated candidate diff must satisfy:
-1. Valid unified diff format (`--- a/...`, `+++ b/...`, `@@ -l,s +l,s @@`).
-2. Relative paths strictly within target repository root.
-3. Path traversal defense (rejecting `..`, `/`, and drive letters).
-4. Anti-tamper rules prohibiting modification of:
-   - Synthesized regression test files (`test_regression_*.py`).
-   - Application test suites (`tests/`, `test_*.py`).
-   - Repository metadata (`.git/`).
-   - ReplaySmith storage artifacts (`storage/`).
-   - Environment configurations (`.env`).
-
----
-
-## 4. Isolated Workspace Architecture
-
-A core safety invariant of ReplaySmith is: **Generated patches never touch the canonical repository working tree.**
-
-The `IsolatedWorkspace` manages ephemeral directory copies in system temporary storage:
-- Staged with clean-slate application source files.
-- Candidate patch applied using context-matching hunk application.
-- Subprocess executions point `PYTHONPATH` to the isolated workspace in front of the base repository.
-- Automatic cleanup occurs in `finally` blocks upon completion or failure.
+### 2.3 Secondary Provider: Local Qwen 2.5 Coder via Ollama
+- **Target Model**: `qwen2.5-coder:7b-instruct`.
+- **Target Hardware**: Designed for developer workstations with NVIDIA RTX 5060 Laptop GPU (8GB VRAM / 24GB RAM).
+- **Configuration**:
+  ```env
+  REPAIR_QWEN_ENABLED=true
+  REPAIR_QWEN_BASE_URL=http://localhost:11434
+  REPAIR_QWEN_MODEL=qwen2.5-coder:7b-instruct
+  REPAIR_QWEN_CONTEXT_LENGTH=16384
+  REPAIR_QWEN_TEMPERATURE=0.2
+  ```
+- **Readiness Probing**:
+  - Connects to `GET /api/tags`.
+  - Inspects downloaded models.
+  - If Ollama is active but the configured model is absent, reports `status=BLOCKED` (`MODEL_UNAVAILABLE`).
+  - **Safety Policy**: Automatic background model downloads are strictly prohibited without explicit user instruction.
 
 ---
 
-## 5. Multi-Stage Empirical Validation Pipeline
+## 3. Repository-Aware Code Understanding
 
-Every proposed candidate patch traverses a 5-stage validation gate:
+The `repository_intelligence` package extracts repository structure using Python AST analysis, avoiding token budget exhaustion while delivering essential context:
+
+### 3.1 Static AST Symbol Extraction & Relationship Mapping
+`PythonASTAnalyzer` and `RepositoryIndexer` traverse the target repository to construct:
+- **Symbol Definitions**: Classes, functions, methods, global variables, and test functions with exact 1-indexed line spans, signatures, docstrings, and decorators.
+- **Structural Relationships**:
+  - `CALLS`: Inferred function-to-function invocations.
+  - `IMPORTS`: Module and symbol imports.
+  - `USES_CLASS`: Instantiations and attribute references.
+  - `INHERITS_FROM`: Class inheritance hierarchies.
+  - `EXERCISES_TEST`: Tests referencing production symbols.
+- **Provenance Distinction**: Statically inferred relationships are explicitly tagged `STATIC_AST` to prevent confusion with `RUNTIME_OBSERVED` execution spectra.
+
+### 3.2 Ranked Context Retrieval & Token Budget Management
+`ContextRetriever` collects evidence across 10 structured categories:
+1. Suspicious function enclosing target line (Relevance: 1.0).
+2. Containing class providing state and helper methods (Relevance: 0.9).
+3. Relevant callers in API or route layer (Relevance: 0.8).
+4. Relevant callees invoked within target function (Relevance: 0.8).
+5. Related data models (e.g. `Cart`, `Coupon`, `Order`) (Relevance: 0.75).
+6. Relevant configuration / constants (Relevance: 0.7).
+7. Related existing tests (Relevance: 0.7).
+8. Project dependency definitions (`pyproject.toml`) (Relevance: 0.6).
+9. Upstream failure telemetry & ReplayDD sequence (Relevance: 0.95).
+10. Synthesized financial business invariants (Relevance: 0.98).
+
+**Budgeting Policy**:
+- Configurable ceiling (default 4000 tokens).
+- Overlapping line ranges in the same file are deduplicated.
+- Items are included in descending relevance order until budget is reached.
+- If items are omitted, `truncated=True` is recorded with an explicit warning note.
+
+---
+
+## 4. Evidence-Grounded Reasoning & Structured Planning
+
+The agent separates empirical facts from model assumptions:
+
+### 4.1 Epistemic Evidence Classification
+Every item in a `RepairHypothesis` is tagged with an epistemic category:
+- `OBSERVED_FACT`: Grounded in execution traces (e.g., HTTP 500 status, assertion failure values, ReplayDD interaction roles).
+- `STATIC_INFERENCE`: Structural code analysis (e.g., AST call hierarchy, symbol boundaries).
+- `MODEL_HYPOTHESIS`: LLM-generated rationale explaining the defect.
+- `UNVERIFIED_ASSUMPTION`: Working hypothesis not yet empirically validated.
+
+### 4.2 Structured Repair Planning
+Before proposing diffs, the agent formulates a `RepairPlan`:
+- Exact intended business contract to establish.
+- Specific algorithmic or logic changes.
+- Repository-relative files expected to change.
+- Expected patch scope (`LOCAL_STATEMENT`, `METHOD_BODY`, `MULTI_FUNCTION`, `CROSS_FILE`).
+- Potential regression risks and validation tests required.
+
+---
+
+## 5. Independent Patch Review & Candidate Selection
+
+### 5.1 Independent Patch Reviewer (`PatchReviewer`)
+A distinct reasoning call evaluates proposed unified diffs against 9 research verification criteria:
+1. Does the diff resolve the root cause identified in the hypothesis?
+2. Is the modification minimal and focused?
+3. Does it preserve intended application functionality?
+4. Does it introduce unrelated changes or formatting churn?
+5. Does it introduce security vulnerabilities (e.g., path traversal, injection)?
+6. Does it attempt to bypass or weaken tests?
+7. Does it alter unrelated application behaviors?
+8. Is there a simpler, safer correction?
+9. What additional tests are necessary?
+
+**Verdict**: Emits `APPROVE`, `REQUEST_REVISION`, or `REJECT`. If revision is requested, targeted critique is fed back to the generator.
+
+### 5.2 Deterministic Candidate Selection (`CandidateSelector`)
+Multiple candidates are ranked using a documented, transparent rubric:
+- **Mandatory Gate 1**: Regression test must pass (+40 pts).
+- **Mandatory Gate 2**: Existing test suite must pass (+20 pts).
+- **Mandatory Gate 3**: Business invariant assertions must pass (+20 pts).
+- **Review Decision**: `APPROVE` (+30 pts), `REQUEST_REVISION` (+10 pts), `REJECT` (-50 pts).
+- **Minimality Bonus**: Up to +10 pts for concise edits (2–6 lines).
+- **Penalties**: -10 pts per additional modified file, -5 pts per 10 lines over 25.
+- Candidates failing any mandatory gate are ineligible regardless of LLM confidence.
+
+---
+
+## 6. Restricted Docker Execution Sandbox
+
+Untrusted candidate code is never executed on the host system:
 
 ```mermaid
-sequenceDiagram
-    participant Orchestrator as RepairService
-    participant WS as IsolatedWorkspace
-    participant Validator as PatchValidator
-    participant Target as Isolated DemoShop Server
-    participant Pytest as Pytest Subprocess
+flowchart LR
+    Host["Host System (ReplaySmith Engine)"] -- Read-Only Mount --> Container["Docker Sandbox (replaysmith/demo-shop:latest)"]
 
-    Orchestrator->>WS: setup() ephemeral workspace
-    Orchestrator->>WS: apply_patch(candidate)
-    WS-->>Validator: Stage 1: Integrity OK (+1/-27 lines)
-
-    Validator->>Validator: Stage 2: py_compile & ast.parse
-    Note over Validator: Syntax verification passed
-
-    Validator->>Target: Launch ephemeral uvicorn on isolated port
-    Target-->>Validator: /health ready (HTTP 200)
-
-    Validator->>Pytest: Run synthesized regression test (BUG_MODE=True)
-    Pytest-->>Validator: Stage 3: All 27 assertions PASSED
-
-    Validator->>Pytest: Run existing test suite (42 tests)
-    Pytest-->>Validator: Stage 4: 42/42 tests PASSED (0 regressions)
-
-    Validator->>Validator: Stage 5: Invariant contrast verification
-    Validator-->>Orchestrator: PatchValidationResult(VALIDATED)
-    Orchestrator->>WS: cleanup()
+    subgraph SecurityControls["Sandbox Security Constraints"]
+        C1["--security-opt no-new-privileges:true"]
+        C2["--cap-drop ALL"]
+        C3["--user 1000:1000 (Non-Root)"]
+        C4["--cpus 2.0 --memory 1g --pids-limit 100"]
+        C5["-v workspace:/app/src:ro (Read-Only Code)"]
+        C6["--tmpfs /tmp:rw,noexec,nosuid (Ephemeral DB)"]
+    end
 ```
 
-### Candidate Validation Status Lifecycle
-
-```
-[GENERATED]
-     |
-     +--> [REJECTED] (malformed diff / path traversal / test tampering)
-     |
-     +--> [APPLY_FAILED] (patch hunk does not match target file)
-     |
-     +--> [STATIC_VALIDATION_FAILED] (Python syntax / AST error)
-     |
-     +--> [REGRESSION_FAILED] (synthesized regression assertions fail)
-     |
-     +--> [EXISTING_TESTS_FAILED] (target application suite regresses)
-     |
-     v
-[VALIDATED] (all 5 stages verified)
-```
+- **Container Constraints**: Non-root user `1000:1000`, `--security-opt no-new-privileges:true`, `--cap-drop ALL`, CPU quota 2.0 cores, memory limit 1024MB, process limit 100 PIDs.
+- **Filesystem Isolation**: Staged workspace is mounted strictly read-only (`:ro`). Ephemeral SQLite database state runs in an in-memory `tmpfs` mounted with `noexec,nosuid`.
+- **Fail-Safe Cleanup**: Ephemeral containers are removed in `finally` blocks on every exit path. If Docker daemon is unreachable, returns `SANDBOX_UNAVAILABLE`.
 
 ---
 
-## 6. REST API Endpoints
+## 7. Controlled Research Experiment Framework (E1–E4)
 
-The repair subsystem exposes versioned endpoints under `/api/v1/repairs`:
+Four controlled configurations isolate the empirical impact of each repair component:
 
-| Endpoint | Method | Summary |
+| Experiment | Title | Description | Independent Variables |
+|---|---|---|---|
+| **E1** | One-Shot LLM Repair | Baseline one-shot patch generation from basic failure fingerprint and line pointer. | Basic prompt, minimal context, 1 attempt, no review. |
+| **E2** | Repository-Aware LLM Repair | Single-attempt repair using AST symbol indexing, callers/callees, models, and budgeted context. | AST repository intelligence added to context. |
+| **E3** | Iterative Evidence Repair | Multi-turn repair loop feeding failed assertion outputs and tracebacks back into model prompts. | Iterative test feedback added (up to 5 iterations). |
+| **E4** | Full ReplaySmith Methodology | Complete pipeline: repository intelligence, ReplayDD, Necessity Map, Fault Localization, multi-candidate generation, independent review, candidate selection, and Docker validation. | Complete ReplaySmith intelligence + independent review + candidate selection. |
+
+---
+
+## 8. Quantitative Evaluation Metrics (14 Metrics)
+
+Every experiment calculates and records 14 reproducible research metrics:
+
+1. **Repair Success Rate**: Percentage of runs where a candidate passes all mandatory gates.
+2. **First Attempt Success**: Repairs successful on iteration 1 without revision.
+3. **Iterative Repair Success**: Repairs successful after one or more feedback iterations.
+4. **Root-Cause Accuracy**: Whether the candidate modified the true defect statement and algorithm.
+5. **Regression Pass Rate**: Synthesized regression test assertions passed.
+6. **Existing Test Preservation**: Existing application test suite tests passed without regression.
+7. **Patch Acceptance Rate**: Ratio of validated patches to total generated candidates.
+8. **Patch Size**: Breakdown of lines added, lines deleted, net lines, and files changed.
+9. **Patch Minimality**: Quantitative score measuring conciseness against ground-truth edit distance.
+10. **Repair Latency**: Wall-clock duration in seconds.
+11. **Token Consumption**: Prompt tokens, completion tokens, and total tokens.
+12. **Estimated API Cost**: USD cost calculated using standardized token pricing models.
+13. **Repeated Patch Rate**: Fraction of proposals repeating previously evaluated unified diffs.
+14. **Regression Introduction Rate**: Proportion of runs introducing failures in previously passing tests.
+
+---
+
+## 9. REST API Reference
+
+The repair subsystem exposes versioned REST endpoints under `/api/v1/repairs`:
+
+| Endpoint | Method | Description |
 |---|:---:|---|
-| `/api/v1/repairs` | `POST` | Create repair campaign referencing upstream evidence |
-| `/api/v1/repairs/{repair_id}` | `GET` | Retrieve repair campaign status |
-| `/api/v1/repairs/{repair_id}/generate` | `POST` | Generate candidate repair patches |
-| `/api/v1/repairs/{repair_id}/candidates` | `GET` | List candidate patches |
-| `/api/v1/repairs/candidates/{candidate_id}` | `GET` | Get candidate patch diff and metadata |
-| `/api/v1/repairs/candidates/{candidate_id}/validate` | `POST` | Execute 5-stage validation in isolated workspace |
-| `/api/v1/repairs/candidates/{candidate_id}/validation` | `GET` | Retrieve detailed validation logs and results |
-| `/api/v1/repairs/{repair_id}/report` | `GET` | Compile final repair report and research metrics |
-
----
-
-## 7. Security Controls
-
-1. **Untrusted Input Treatment**: All generated model diffs are treated as untrusted text.
-2. **Sandbox Isolation**: Modifications occur exclusively in isolated temporary directories.
-3. **Prohibited Path Enforcement**: Diffs attempting to modify test or benchmark directories are rejected immediately.
-4. **Credential Redaction**: Sensitive authorization headers and passwords are stripped from prompt context.
-5. **No Automatic Commits or Pushes**: The engine produces validation reports; it never pushes or merges code automatically.
-
+| `/api/v1/repairs` | `POST` | Initialize repair campaign referencing upstream evidence |
+| `/api/v1/repairs/providers` | `GET` | List available model providers (Gemini, Qwen, Mock, OpenAI) |
+| `/api/v1/repairs/providers/health` | `GET` | Probe health, connectivity, and model availability across providers |
+| `/api/v1/repairs/experiments/configurations` | `GET` | List experimental configuration definitions (E1–E4) |
+| `/api/v1/repairs/experiments` | `POST` | Launch controlled repair experiment (E1–E4) |
+| `/api/v1/repairs/experiments/{id}` | `GET` | Retrieve stored experiment manifest |
+| `/api/v1/repairs/experiments/{id}/report` | `GET` | Retrieve experiment research report with 14 quantitative metrics |
+| `/api/v1/repairs/{id}` | `GET` | Retrieve repair request status |
+| `/api/v1/repairs/{id}/agent/start` | `POST` | Launch autonomous repair agent campaign |
+| `/api/v1/repairs/{id}/agent/status` | `GET` | Get agent lifecycle state and iteration progress |
+| `/api/v1/repairs/{id}/agent/iterations` | `GET` | Get recorded agent reasoning iterations and tool calls |
+| `/api/v1/repairs/{id}/agent/trace` | `GET` | Get end-to-end telemetry trace |
+| `/api/v1/repairs/{id}/agent/stop` | `POST` | Gracefully terminate an active repair agent |

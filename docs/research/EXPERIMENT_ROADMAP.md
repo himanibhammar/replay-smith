@@ -102,6 +102,7 @@ To isolate the contribution of individual ReplayDD architectural components (add
 8. **Patch Validation Gate Rate**: Proportion of synthesized patches that clear all validation tiers (generated tests, original tests, build gates, repeated runs).
    - On DemoShop BUG-001 APR Benchmark (Mock-Provider Validated Repair): 100.0% patch application rate, 100.0% synthesized regression repair rate (with verified SHA-256 test hash stability), 100.0% existing test preservation rate (42/42 tests passing), and zero modifications to canonical working tree.
    - On Prompt 12 Autonomous LLM Repair Agent: Multi-iteration evidence-driven agent with tool sandboxing, Docker container isolation, repeated patch prevention, and failure reflection loop. Live LLM benchmark established (`test_repair_agent_demoshop_live.py`) with honest reporting of BLOCKED when provider credentials are not in environment.
+   - On Prompt 13 Multi-Model Autonomous Repair Framework: Native Google Gemini integration (`google-genai` SDK) and local Qwen 2.5 Coder (`Ollama`) operating over a common provider interface. Standardized 4-tier experimental matrix (E1: one-shot baseline, E2: repository-aware, E3: iterative feedback, E4: full ReplaySmith methodology). 14 quantitative metrics tracked in reproducible JSON manifests. Probed live Gemini API and local Ollama server, reporting genuine status transparently. All 61 offline tests pass 100%.
 
 ---
 

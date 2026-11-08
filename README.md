@@ -115,7 +115,7 @@ The Necessity Map moves beyond black-box reduction by providing a causal taxonom
 
 ## 7. Current Implementation Status
 
-ReplaySmith has completed **Phase 4: Deterministic Baseline Workflow Replay Engine and Failure Reproduction**.
+ReplaySmith has completed **Phase 8: Fault Localization and Evidence-Grounded Multi-Model Automated Program Repair**.
 
 - [x] Initial workspace inspection and Git foundation established.
 - [x] Comprehensive root documentation and technical specifications created.
@@ -123,7 +123,7 @@ ReplaySmith has completed **Phase 4: Deterministic Baseline Workflow Replay Engi
 - [x] Documentation structure (Architecture, Research, Decisions, Security) established.
 - [x] Phased 11-step implementation roadmap formulated.
 - [x] Backend control-plane scaffold (FastAPI, SQLAlchemy 2.x, Pydantic Settings, Pytest suite).
-- [x] Deterministic reference application (`demo-shop`: FastAPI, seeded SQLite/PostgreSQL, BUG-001 ground truth, 38 integration tests).
+- [x] Deterministic reference application (`demo-shop`: FastAPI, seeded SQLite/PostgreSQL, BUG-001 ground truth, 42 tests).
 - [x] Generic workflow representation and canonical schema (`NormalizedWorkflow` v1.0, interactions, requests, responses).
 - [x] Resilient HAR 1.2 traffic parser (preserving sequence, handling redirects, incomplete responses, and multi-content-type payloads).
 - [x] Cryptographic sensitive data redaction with HMAC-SHA256 pseudonymization (preserving dependency graphs without raw secret persistence).
@@ -146,7 +146,16 @@ ReplaySmith has completed **Phase 4: Deterministic Baseline Workflow Replay Engi
 - [x] Multi-run comparative controlled failure reproduction verifier (`ReproductionVerifier`) confirming 100% deterministic reproducibility on DemoShop BUG-001 benchmark.
 - [x] Persistent replay execution reports (`save_replay_report`, `load_replay_report`, `list_replay_reports`).
 - [x] Versioned REST APIs for replay orchestration (`POST /workflows/{id}/replay`, `GET /replays/{id}`, `GET /workflows/{id}/replays`, `POST /workflows/{id}/verify-reproduction`).
-- [x] Comprehensive automated test suite with 119 backend tests and 38 benchmark tests (157 total passing tests).
+- [x] State-Aware ReplayDD minimization engine verifying 1-minimality with forward/backward dependency slicing and invalid-run learning.
+- [x] Necessity Map counterfactual state-injection engine classifying Trigger, Setup, Noise, Symptom, and Unclear interactions.
+- [x] Standalone regression test synthesizer generating verified pytest scripts with dynamic rebinding and financial business-invariant assertions.
+- [x] Spectrum-based fault localization engine calculating Ochiai suspiciousness with tie-aware ranking, reporting Spectrum Adequacy and Localization Discrimination independently.
+- [x] Multi-model Automated Program Repair framework supporting Google Gemini (`google-genai` SDK) and local Qwen 2.5 Coder (`qwen2.5-coder:7b-instruct` via Ollama) through a unified provider interface with honest health probes.
+- [x] Static AST repository intelligence indexing symbols, classes, call graphs, and caller/callee relationships with token-budgeted context retrieval across 10 evidence categories.
+- [x] Evidence-grounded root-cause reasoning separating observed facts from model hypotheses (`RepairHypothesis`) and structured repair planning (`RepairPlan`).
+- [x] Independent 9-criteria patch reviewer (`PatchReviewer`), static anti-tampering guards, and deterministic candidate selector (`CandidateSelector`).
+- [x] Controlled research experiment runner implementing E1 (one-shot), E2 (repository-aware), E3 (iterative feedback), and E4 (full methodology) with 14 quantitative evaluation metrics.
+- [x] Comprehensive automated test suite with 250+ backend tests and 42 DemoShop tests passing.
 - [ ] Frontend dashboard scaffold (Pending Phase 10).
 
 ---
@@ -244,6 +253,26 @@ Endpoints:
 - `GET  /api/v1/localization/{localization_id}/rankings` — Retrieve ranked suspicious statements with source context.
 - `GET  /api/v1/localization/{localization_id}/executions` — Retrieve execution evidence summary and diversity score.
 - `GET  /api/v1/localization` — List stored fault localization reports.
+
+### 9.7 Autonomous Code Repair & Multi-Model Research Framework
+Provides an evidence-grounded autonomous repair framework supporting Google Gemini (`google-genai` SDK) and local Qwen 2.5 Coder (`qwen2.5-coder:7b-instruct` via Ollama) with AST repository intelligence, 9-criterion patch review, deterministic candidate selection, and controlled E1–E4 experiments.
+
+- **Architecture:** [`docs/architecture/AUTOMATED_PROGRAM_REPAIR.md`](docs/architecture/AUTOMATED_PROGRAM_REPAIR.md)
+- **Methodology & Theory:** [`docs/research/AUTOMATED_PROGRAM_REPAIR.md`](docs/research/AUTOMATED_PROGRAM_REPAIR.md)
+- **Research Questions (RQ1–RQ4):** [`docs/research/RESEARCH_QUESTIONS.md`](docs/research/RESEARCH_QUESTIONS.md)
+- **Experimental Roadmap (E1–E4):** [`docs/research/EXPERIMENT_ROADMAP.md`](docs/research/EXPERIMENT_ROADMAP.md)
+
+Endpoints:
+- `GET  /api/v1/repairs/providers` — List configured LLM providers and operational modes.
+- `GET  /api/v1/repairs/providers/health` — Probe real-time provider health (live generation and model tag checks).
+- `GET  /api/v1/repairs/experiments/configurations` — List available controlled experiment configurations (E1–E4).
+- `POST /api/v1/repairs/experiments` — Execute controlled repair experiment (E1: One-shot, E2: Repo-aware, E3: Feedback, E4: Full).
+- `GET  /api/v1/repairs/experiments/{id}` — Retrieve experiment execution manifest with 14 research metrics.
+- `GET  /api/v1/repairs/experiments/{id}/report` — Retrieve human-readable markdown research report for experiment.
+- `POST /api/v1/repairs/{synthesis_id}/repair` — Run autonomous agent repair loop with containerized validation.
+- `GET  /api/v1/repairs/{repair_id}` — Retrieve repair session artifact and status.
+- `GET  /api/v1/repairs/{repair_id}/report` — Retrieve human-readable repair report.
+
 
 
 ---
