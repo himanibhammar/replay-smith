@@ -877,6 +877,60 @@ class WorkflowArtifactStore:
             logger.warning("Failed loading repair agent state %s: %s", repair_id, exc)
             return None
 
+    def save_repair_experiment_manifest(self, manifest: Any) -> Path:
+        """Persist ExperimentManifest artifact atomically to disk."""
+        target_path = self._resolve_safe_repair_path("repair_experiments", manifest.experiment_id)
+        temp_path = target_path.with_suffix(".tmp")
+        data = manifest.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+        temp_path.replace(target_path)
+        logger.info("Persisted repair experiment manifest: %s", target_path)
+        return target_path
+
+    def load_repair_experiment_manifest(self, experiment_id: str) -> Optional[Any]:
+        """Load and deserialize ExperimentManifest artifact."""
+        try:
+            target_path = self._resolve_safe_repair_path("repair_experiments", experiment_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.repair.experiments.models import ExperimentManifest
+            return ExperimentManifest.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading repair experiment manifest %s: %s", experiment_id, exc)
+            return None
+
+    def list_repair_experiment_manifests(self) -> List[Dict[str, Any]]:
+        """List summary descriptors of stored repair experiment manifests."""
+        exp_dir = self.base_dir / "repair_experiments"
+        if not exp_dir.exists():
+            return []
+        summaries: List[Dict[str, Any]] = []
+        for file_path in exp_dir.glob("*.json"):
+            if file_path.name.endswith(".tmp"):
+                continue
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                summaries.append({
+                    "experiment_id": data.get("experiment_id", file_path.stem),
+                    "repair_id": data.get("repair_id"),
+                    "experiment_type": data.get("experiment_type"),
+                    "provider_name": data.get("provider_name"),
+                    "model_identifier": data.get("model_identifier"),
+                    "final_outcome": data.get("final_outcome"),
+                    "duration_seconds": data.get("duration_seconds"),
+                    "timestamp": data.get("timestamp"),
+                })
+            except Exception as exc:
+                logger.warning("Failed reading experiment manifest %s: %s", file_path, exc)
+        return sorted(summaries, key=lambda s: s.get("timestamp") or "", reverse=True)
+
 
 
 

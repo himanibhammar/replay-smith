@@ -361,4 +361,52 @@ class RepairService:
         self.artifact_store.save_repair_agent_state(state)
         return state
 
+    async def get_provider_statuses(self) -> Dict[str, Any]:
+        """Probe and return readiness and health status for all registered LLM providers."""
+        from replaysmith.engine.repair.provider.client import ProviderFactory
+        health_results = await ProviderFactory.check_all_providers()
+        return {k: v.model_dump(mode="json") for k, v in health_results.items()}
+
+    async def run_experiment(
+        self,
+        experiment_type_str: str,
+        repair_id: str,
+        provider_name: str = "gemini",
+        llm_client: Optional[Any] = None,
+        max_iterations: int = 5,
+        token_budget: int = 4000,
+    ) -> Any:
+        """Run a controlled repair experiment (E1, E2, E3, or E4)."""
+        req = self.get_repair_request(repair_id)
+        if not req:
+            raise EntityNotFoundError(f"Repair request '{repair_id}' does not exist.")
+
+        context = self.context_builder.build_context(req)
+
+        from replaysmith.engine.repair.experiments.models import ExperimentType
+        from replaysmith.engine.repair.experiments.runner import ExperimentRunner
+
+        exp_type = ExperimentType(experiment_type_str.upper())
+        runner = ExperimentRunner(
+            artifact_store=self.artifact_store,
+            base_source_dir=Path(req.repository_path or "demo-shop"),
+        )
+        return await runner.run_experiment(
+            experiment_type=exp_type,
+            request=req,
+            context=context,
+            provider_name=provider_name,
+            llm_client=llm_client,
+            max_iterations=max_iterations,
+            token_budget=token_budget,
+        )
+
+    def get_experiment_manifest(self, experiment_id: str) -> Optional[Any]:
+        """Load stored experiment manifest."""
+        return self.artifact_store.load_repair_experiment_manifest(experiment_id)
+
+    def list_experiment_manifests(self) -> List[Dict[str, Any]]:
+        """List summary descriptors for all repair experiments."""
+        return self.artifact_store.list_repair_experiment_manifests()
+
 

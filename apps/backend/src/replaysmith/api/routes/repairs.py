@@ -83,6 +83,232 @@ async def create_repair_request(
     )
 
 
+class CreateExperimentPayload(BaseModel):
+    """Payload to initiate a controlled repair research experiment."""
+    repair_id: str = Field(..., description="Target repair campaign ID.")
+    experiment_type: str = Field(..., description="One of: E1_ONE_SHOT, E2_REPOSITORY_AWARE, E3_ITERATIVE_EVIDENCE, E4_FULL_METHODOLOGY.")
+    provider_name: str = Field(default="gemini", description="Target provider (gemini, qwen, mock, openai).")
+    max_iterations: int = Field(default=5, ge=1, le=10, description="Maximum refinement iterations.")
+    token_budget: int = Field(default=4000, ge=500, le=32000, description="Token budget for context retrieval.")
+
+
+@router.get(
+    "/providers",
+    response_model=APIResponse[List[Dict[str, Any]]],
+    status_code=status.HTTP_200_OK,
+    summary="List Repair Providers",
+    description="Lists all supported LLM and local inference providers for Automated Program Repair.",
+)
+async def list_providers(request: Request) -> APIResponse[List[Dict[str, Any]]]:
+    """List available LLM providers."""
+    cid = get_correlation_id()
+    providers_list = [
+        {
+            "provider_name": "gemini",
+            "display_name": "Google Gemini API (Official SDK)",
+            "provider_type": "LIVE_GEMINI",
+            "role": "Primary Provider",
+            "default_model": "gemini-2.5-flash",
+        },
+        {
+            "provider_name": "qwen",
+            "display_name": "Qwen 2.5 Coder via Ollama",
+            "provider_type": "LIVE_QWEN",
+            "role": "Local Provider",
+            "default_model": "qwen2.5-coder:7b-instruct",
+            "hardware_target": "NVIDIA RTX 5060 Laptop GPU (8GB VRAM)",
+        },
+        {
+            "provider_name": "mock",
+            "display_name": "Deterministic Mock Provider",
+            "provider_type": "MOCK_PROVIDER",
+            "role": "Offline Testing & Benchmarks",
+            "default_model": "mock-repair-model",
+        },
+        {
+            "provider_name": "openai",
+            "display_name": "OpenAI Compatible Endpoint",
+            "provider_type": "OPENAI_COMPATIBLE",
+            "role": "Secondary Cloud Provider",
+            "default_model": "gpt-4o",
+        },
+    ]
+    return APIResponse(
+        status="success",
+        message="Available repair providers retrieved.",
+        data=providers_list,
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/providers/health",
+    response_model=APIResponse[Dict[str, Any]],
+    status_code=status.HTTP_200_OK,
+    summary="Check Provider Readiness",
+    description="Probes connectivity, credentials, and model installation for all providers.",
+)
+async def check_providers_health(request: Request) -> APIResponse[Dict[str, Any]]:
+    """Probe health of all providers."""
+    cid = get_correlation_id()
+    service = _get_service(request)
+    statuses = await service.get_provider_statuses()
+    return APIResponse(
+        status="success",
+        message="Provider readiness probe completed.",
+        data=statuses,
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/experiments/configurations",
+    response_model=APIResponse[List[Dict[str, Any]]],
+    status_code=status.HTTP_200_OK,
+    summary="List Experiment Configurations",
+    description="Returns definitions and objectives of controlled repair experiment configurations E1-E4.",
+)
+async def list_experiment_configurations(request: Request) -> APIResponse[List[Dict[str, Any]]]:
+    """List E1-E4 experiment configuration details."""
+    cid = get_correlation_id()
+    configs = [
+        {
+            "configuration": "E1_ONE_SHOT",
+            "title": "E1: One-shot LLM repair",
+            "purpose": "Establish basic LLM repair baseline without iterative refinement or independent review.",
+            "components": ["Basic failure info", "Minimal source context", "One-shot patch", "Docker test run"],
+        },
+        {
+            "configuration": "E2_REPOSITORY_AWARE",
+            "title": "E2: Repository-aware LLM repair",
+            "purpose": "Evaluate contribution of repository indexing and budgeted context retrieval.",
+            "components": ["AST repository index", "Callers & callees", "ReplaySmith failure evidence", "Docker test run"],
+        },
+        {
+            "configuration": "E3_ITERATIVE_EVIDENCE",
+            "title": "E3: Iterative evidence-grounded repair",
+            "purpose": "Evaluate contribution of iterative test failure feedback and bounded refinement.",
+            "components": ["Repository context", "Test failure output feedback", "Hypothesis reassessment", "Bounded multi-turn loop"],
+        },
+        {
+            "configuration": "E4_FULL_METHODOLOGY",
+            "title": "E4: Full ReplaySmith repair methodology",
+            "purpose": "Evaluate complete methodology combining evidence, multi-candidate generation, independent review, and selection.",
+            "components": [
+                "ReplayDD & Necessity Map",
+                "Ochiai Fault Localization",
+                "Repository context retrieval",
+                "Structured RepairHypothesis & RepairPlan",
+                "Multi-candidate generation",
+                "Independent PatchReviewer",
+                "CandidateSelector scoring rubric",
+                "Restricted Docker validation",
+            ],
+        },
+    ]
+    return APIResponse(
+        status="success",
+        message="Experiment configurations retrieved.",
+        data=configs,
+        correlation_id=cid,
+    )
+
+
+@router.post(
+    "/experiments",
+    response_model=APIResponse[Dict[str, Any]],
+    status_code=status.HTTP_201_CREATED,
+    summary="Launch Repair Research Experiment",
+    description="Executes a controlled repair experiment (E1, E2, E3, or E4) and persists an experiment manifest.",
+)
+async def launch_experiment(
+    request: Request,
+    payload: CreateExperimentPayload,
+) -> APIResponse[Dict[str, Any]]:
+    """Run controlled repair experiment."""
+    cid = get_correlation_id()
+    service = _get_service(request)
+    manifest = await service.run_experiment(
+        experiment_type_str=payload.experiment_type,
+        repair_id=payload.repair_id,
+        provider_name=payload.provider_name,
+        max_iterations=payload.max_iterations,
+        token_budget=payload.token_budget,
+    )
+    return APIResponse(
+        status="success",
+        message=f"Experiment '{manifest.experiment_id}' completed with outcome '{manifest.final_outcome.value}'.",
+        data=manifest.model_dump(mode="json"),
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/experiments/{experiment_id}",
+    response_model=APIResponse[Dict[str, Any]],
+    status_code=status.HTTP_200_OK,
+    summary="Get Experiment Manifest",
+    description="Retrieves a persisted experiment manifest by ID.",
+)
+async def get_experiment(
+    request: Request,
+    experiment_id: str,
+) -> APIResponse[Dict[str, Any]]:
+    """Retrieve experiment manifest."""
+    cid = get_correlation_id()
+    service = _get_service(request)
+    manifest = service.get_experiment_manifest(experiment_id)
+    if not manifest:
+        raise EntityNotFoundError(f"Experiment '{experiment_id}' not found.")
+    return APIResponse(
+        status="success",
+        message="Experiment manifest retrieved.",
+        data=manifest.model_dump(mode="json"),
+        correlation_id=cid,
+    )
+
+
+@router.get(
+    "/experiments/{experiment_id}/report",
+    response_model=APIResponse[Dict[str, Any]],
+    status_code=status.HTTP_200_OK,
+    summary="Get Experiment Research Report",
+    description="Retrieves structured research report with metrics and provenance.",
+)
+async def get_experiment_report(
+    request: Request,
+    experiment_id: str,
+) -> APIResponse[Dict[str, Any]]:
+    """Retrieve experiment report with research metrics."""
+    cid = get_correlation_id()
+    service = _get_service(request)
+    manifest = service.get_experiment_manifest(experiment_id)
+    if not manifest:
+        raise EntityNotFoundError(f"Experiment '{experiment_id}' not found.")
+    report_data = {
+        "experiment_id": manifest.experiment_id,
+        "repair_id": manifest.repair_id,
+        "experiment_type": manifest.experiment_type.value,
+        "provider": manifest.provider_name,
+        "model": manifest.model_identifier,
+        "final_outcome": manifest.final_outcome.value,
+        "duration_seconds": manifest.duration_seconds,
+        "tokens_consumed": manifest.tokens_consumed,
+        "estimated_api_cost_usd": manifest.api_cost_estimated,
+        "research_metrics": manifest.metrics,
+        "regression_artifact_hash": manifest.regression_artifact_hash,
+        "validation_results": manifest.validation_results,
+        "notes": manifest.notes,
+        "timestamp": manifest.timestamp,
+    }
+    return APIResponse(
+        status="success",
+        message="Experiment report retrieved successfully.",
+        data=report_data,
+        correlation_id=cid,
+    )
+
+
 @router.get(
     "/{repair_id}",
     response_model=APIResponse[RepairRequest],
@@ -386,5 +612,7 @@ async def stop_repair_agent(
         data=state.model_dump(mode="json"),
         correlation_id=cid,
     )
+
+
 
 
