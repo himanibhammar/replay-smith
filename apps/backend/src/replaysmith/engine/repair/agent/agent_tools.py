@@ -273,6 +273,16 @@ class AgentToolRegistry:
             "caution": caution,
         }
 
+    def retrieve_repository_context(self, target_location: str, token_budget: int = 4000) -> Dict[str, Any]:
+        """Retrieve indexed symbols, containing classes, callers, callees, models, and invariants."""
+        from replaysmith.engine.repair.repository_intelligence.context_retriever import ContextRetriever
+        from replaysmith.engine.repair.repository_intelligence.repository_indexer import RepositoryIndexer
+
+        indexer = RepositoryIndexer(self.workspace_path)
+        retriever = ContextRetriever(indexer, token_budget=token_budget)
+        retrieved = retriever.retrieve_context(target_location, context=self.context)
+        return retrieved.model_dump(mode="json")
+
     # =========================================================================
     # REPAIR ACTION TOOLS
     # =========================================================================
@@ -577,6 +587,27 @@ class AgentToolRegistry:
                     "name": "get_localization_report",
                     "description": "Inspect Ochiai fault localization rankings and tie group sizes.",
                     "parameters": {"type": "object", "properties": {}},
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "retrieve_repository_context",
+                    "description": "Retrieve indexed symbols, containing classes, callers, callees, models, and invariants for a suspicious code location.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "target_location": {
+                                "type": "string",
+                                "description": "Suspicious file and line (e.g. 'demo_shop/services/checkout_service.py:134').",
+                            },
+                            "token_budget": {
+                                "type": "integer",
+                                "description": "Maximum token budget for context (default 4000).",
+                            },
+                        },
+                        "required": ["target_location"],
+                    },
                 },
             },
             {
