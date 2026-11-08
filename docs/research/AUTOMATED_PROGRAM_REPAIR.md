@@ -7,181 +7,197 @@ Automated Program Repair (APR) for web services and e-commerce applications face
 2. **Oracle Entrenchment**: When test generators assert HTTP 500 status codes, APR tools "repair" defects by maintaining the crash.
 3. **Localization Ambiguity in Straight-Line Code**: In straight-line basic blocks, Spectrum-Based Fault Localization (SBFL) assigns identical suspiciousness scores across all co-executed statements.
 
-ReplaySmith investigates three primary research questions:
+ReplaySmith investigates four primary research questions for APR:
 
 - **RQ1 (Evidence Utility)**: Does integrating ReplayDD minimization, Necessity Map interaction roles, and Ochiai tie-aware localization enable generation of valid repair candidates?
 - **RQ2 (Invariant Discrimination)**: Does multi-stage validation against synthesized business invariants prevent plausible but invalid patches?
 - **RQ3 (Regression Preservation)**: Can isolated candidate execution ensure that candidate repairs introduce zero regressions into existing application suites?
+- **RQ4 (Autonomous Agent Reasoning)**: Can an autonomous LLM agent equipped with controlled investigation and testing tools iteratively hypothesize, test, reflect on failures, and converge on genuine repairs within a bounded iteration budget?
 
 ---
 
-## 2. Benchmark Provenance & Generation Integrity
+## 2. Autonomous LLM-Powered Repair Agent Architecture
 
-### 2.1 Target Defect Profile
-- **Application**: DemoShop Reference E-Commerce Service (`demo-shop/src`).
-- **Defect ID**: `BUG-001` (Fixed-amount coupon calculation defect in `checkout_service.py`).
-- **Buggy Behavior**: Erroneously computes fixed discount $D = (\text{subtotal} \times \text{value}) / 100$, causing a flat ₹200.00 coupon to compute as ₹2400.00 on a ₹1200.00 order. This triggers an internal 500 error (`INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL`).
-- **Target Source Revision**: `main` (`demo-shop-bug001`).
+Prompt 12 elevates ReplaySmith from a static one-shot diff generator into an autonomous, evidence-driven software repair engineer.
 
-### 2.2 Patch Generation Provenance & Classification
-In accordance with strict research integrity standards, the provenance of the repair candidate evaluated in the DemoShop BUG-001 benchmark is documented as follows:
-
-- **Generator Provider Class**: `MockPatchGenerator` (`replaysmith.engine.repair.generator`).
-- **Provider Identifier**: `mock`.
-- **Model Metadata**: `{"mode": "deterministic_mock"}`.
-- **External API Interaction**: **Zero live API requests**. No external LLM endpoint (OpenAI, Anthropic, Gemini, etc.) was queried.
-- **Patch Origin**: The candidate patch was supplied as a registered benchmark fixture candidate within [`apps/backend/tests/test_repair_demoshop_benchmark.py`](file:///d:/data/vs%20code/replay-smith/apps/backend/tests/test_repair_demoshop_benchmark.py).
-- **Classification**: **Mock-provider validated repair**.
-- **Scientific Scope**: This benchmark establishes the end-to-end functionality of the 5-stage validation pipeline, isolated workspace patching, invariant verification, and regression prevention. **It does NOT claim autonomous LLM discovery of the fix**. Live, unconstrained LLM-generated APR remains an unverified capability to be evaluated in future research phases.
-
-### 2.3 Hardcoded Logic Audit
-The generic repair engine codebase was audited to ensure total architectural separation between application-specific benchmark fixtures and generic platform logic:
-
-- **Core Engine Modules**:
-  - [`replaysmith.engine.repair.models`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/models.py)
-  - [`replaysmith.engine.repair.context_builder`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/context_builder.py)
-  - [`replaysmith.engine.repair.diff_validator`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/diff_validator.py)
-  - [`replaysmith.engine.repair.generator`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/generator.py)
-  - [`replaysmith.engine.repair.workspace`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/workspace.py)
-  - [`replaysmith.engine.repair.validator`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/validator.py)
-  - [`replaysmith.engine.repair.service`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/service.py)
-  - [`replaysmith.api.routes.repairs`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/api/routes/repairs.py)
-- **Audit Result**: **Zero occurrences** of DemoShop, `checkout_service.py`, or BUG-001 specific logic, paths, or fixed implementations in the production engine.
-- **Generic Fallback**: When no registered candidates are provided, `MockPatchGenerator` generates generic test placeholders targeting whichever file is present in the repair context.
-- **Dynamic Invariant Extraction**: In `validator.py`, Stage 5 behavioral validation extracts invariant assertions dynamically from `context.test_assertions` rather than checking hardcoded business formulas.
-
----
-
-## 3. Workspace Isolation vs. Execution Sandbox Guarantees
-
-The repair execution architecture strictly delineates its isolation guarantees:
-
-| Dimension | Implementation Mechanism | Guarantee Level |
-|---|---|---|
-| **Filesystem Copying** | `tempfile.TemporaryDirectory` with `shutil.copytree` (ignoring `.git`, caches) | Full filesystem copy; canonical repository isolated from modifications |
-| **Path Traversal Protection** | `diff_validator.py` and `workspace.py` verify all target paths resolve within temp root | Rejects absolute paths, `../`, and traversal outside workspace |
-| **Canonical Repository Immutability** | Canonical SHA-256 verified before and after campaign | Canonical code is never modified (`8c32eda938ae...`) |
-| **Execution Medium** | Host Python subprocesses (`sys.executable -m uvicorn`, `pytest`) | Runs on host OS with dynamic high-port localhost binding |
-| **Network Boundaries** | Localhost binding only on dynamically allocated OS port | No external network routing; restricted to local server communication |
-| **Resource Constraints** | Subprocess timeouts (`timeout=120` regression, `timeout=60` existing suite) | Wall-clock execution bounds; **no OS cgroups, CPU pinning, or memory cages** |
-| **Lifecycle Cleanup** | Automatic directory removal via Python context manager on exit or failure | Workspace is cleaned up regardless of pass/fail outcome |
-
-> [!WARNING]
-> ReplaySmith currently provides **Workspace Isolation** (isolated ephemeral directory trees with immutable canonical references), NOT **Sandbox Isolation** (containerized kernel namespaces, seccomp filters, or cgroup quotas). In unconstrained deployment environments, Docker-backed or WebAssembly sandboxes are recommended for untrusted candidate execution.
-
----
-
-## 4. Synthesized Regression Test Oracle & Integrity
-
-### 4.1 Regression Test Artifact
-- **Test Artifact Path**: [`storage/benchmarks/synthesis/test_regression_4e25e5bb_1d4e_4295_8915_ba4aa8d0edda_synth_a19f00f2eb.py`](file:///d:/data/vs%20code/replay-smith/storage/benchmarks/synthesis/test_regression_4e25e5bb_1d4e_4295_8915_ba4aa8d0edda_synth_a19f00f2eb.py)
-- **SHA-256 Hash**: `f0a0cd6c808aa839604edb394ca9096bfd90d6970dfd6d090a1c133984776f67` (100% verified match).
-- **Artifact Protection**: `DiffValidator` enforces strict protection rules rejecting any candidate diff that touches `synthesized_test_path` or files matching `test_*.py`.
-- **Planned vs Executed Assertions**: All **27 planned assertions** executed to completion without early termination.
-- **Key Assertions Executed**:
-  - `assert float(discount_amount) <= float(subtotal)`
-  - `assert float(discount_amount) >= 0.0`
-  - `assert float(discount_amount) == 200.0`
-  - `assert float(subtotal) == 1200.0`
-  - `assert float(tax_amount) == 50.0`
-  - `assert float(total_amount) == 1050.0`
-  - `assert resp_4.status_code == 201`
-
-### 4.2 Differential Baseline Comparison
-- **Buggy Baseline Execution**: Fails at HTTP status 500 (`INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL`), preventing valid order completion.
-- **Candidate Repaired Execution**: Passes HTTP status 201 and all 27 financial ledger assertions.
-- **Fixed Reference Execution**: Passes identically, confirming behavioral equivalence.
-
----
-
-## 5. Candidate Repair Diff & Validation Outcomes
-
-### 5.1 Accepted Repair Candidate Diff
-```diff
---- a/src/demo_shop/services/checkout_service.py
-+++ b/src/demo_shop/services/checkout_service.py
-@@ -128,27 +128,3 @@
--            if settings.bug_mode and coupon.discount_type == "fixed_amount":
--                # BUGGY VARIANT:
--                # The developer erroneously treated the fixed discount numeric value as a percentage
--                # rate (e.g., 200% instead of a flat ₹200.00 reduction).
--                # This causes the discount to blow up, violating invoice ledger constraints and
--                # triggering an internal 500 error when finalizing the order.
--                discount_amount = (subtotal * coupon.discount_value) / Decimal("100.00")
--                if discount_amount > subtotal:
--                    logger.error(
--                        "BUG-001 TRIGGERED: Computed discount %s exceeds subtotal %s",
--                        discount_amount,
--                        subtotal,
--                    )
--                    raise HTTPException(
--                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
--                        detail={
--                            "error_code": "INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL",
--                            "message": (
--                                f"Internal invoice calculation failure: computed discount {discount_amount} "
--                                f"exceeds cart subtotal {subtotal}. Financial ledger integrity violated."
--                            ),
--                            "discount_amount": str(discount_amount),
--                            "subtotal": str(subtotal),
--                            "violated_invariant": "discount_amount <= subtotal",
--                        },
--                    )
--            else:
--                # FIXED / CLEAN VARIANT:
--                # Mathematically correct discount calculation bounded by subtotal.
--                discount_amount = self.coupon_service.calculate_discount(coupon, subtotal)
-+            discount_amount = self.coupon_service.calculate_discount(coupon, subtotal)
+```text
+               +-------------------------------------------+
+               |        Start Autonomous Campaign          |
+               +-------------------------------------------+
+                                     |
+                                     v
+               +-------------------------------------------+
+               |         Load Multi-Stage Evidence         |
+               |  (ReplayDD, Necessity Map, Ochiai, Synth) |
+               +-------------------------------------------+
+                                     |
+                                     v
+               +-------------------------------------------+
+               |       Agent Investigation (Tools)         |
+               |   read_source_file, inspect_function,     |
+               |   search_source_code, get_regression_test  |
+               +-------------------------------------------+
+                                     |
+                                     v
+               +-------------------------------------------+
+               |      Formulate Root-Cause Hypothesis      |
+               +-------------------------------------------+
+                                     |
+                                     v
+               +-------------------------------------------+
+               |    Propose Patch (Diff Security Check)    |
+               +-------------------------------------------+
+                                     |
+                                     v
+               +-------------------------------------------+
+               |   Stage in Ephemeral Workspace & Verify   |
+               |         Syntax (AST / py_compile)         |
+               +-------------------------------------------+
+                                     |
+                                     v
+               +-------------------------------------------+
+               | Execute Synthesized Regression Test in    |
+               |          Restricted Docker Sandbox        |
+               +-------------------------------------------+
+                                /         \
+                         (Pass)/           \(Fail)
+                              /             \
+                             v               v
+               +-------------------+   +---------------------------+
+               | Execute Existing  |   | Feed Failure Diagnostics  |
+               | Test Suite (0 Reg)|   | Back to LLM Agent         |
+               +-------------------+   +---------------------------+
+                      /      \                       |
+               (Pass)/        \(Fail)                v
+                    /          \       +---------------------------+
+                   v            +----> |  Revise Hypothesis and    |
+    +---------------------------+      |  Refine Patch (Iter <= 5) |
+    | ACCEPT_CANDIDATE: Clean   |      +---------------------------+
+    | Research-Confirmed Repair |                    |
+    +---------------------------+                    +---> (Iter > 5) -> STOP_BUDGET_EXHAUSTED
 ```
 
-### 5.2 5-Stage Empirical Validation Results
+### 2.1 State Management & Decision Taxonomy
+The agent maintains structured state [`AgentState`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/agent/agent_state.py#L48-L82) with formal lifecycle transitions:
+- `CREATED`: Campaign initialized.
+- `INVESTIGATING`: Autonomous repository exploration via tools.
+- `GENERATING`: Formulating hypothesis and unified diff.
+- `VALIDATING`: Multi-tier gate checking in Docker sandbox.
+- `REVISING`: Incorporating test failure feedback into subsequent iteration.
+- `COMPLETED`: Candidate passed synthesized regression assertions and existing test suite.
+- `FAILED`: Iteration budget exhausted or candidate rejected.
+- `STOPPED`: Clean termination upon user request.
+- `PROVIDER_NOT_CONFIGURED`: Missing LLM API credentials.
+- `SANDBOX_UNAVAILABLE`: Docker daemon not accessible for untrusted code execution.
 
-| Validation Stage | Check Description | Result | Details |
-|---|---|:---:|---|
-| **Stage 1: Patch Integrity** | Unified diff formatting, path security, isolated workspace apply | **PASS** | 1 file modified (+1 / -27 lines) |
-| **Stage 2: Syntax Validation** | `py_compile` & AST compilation | **PASS** | 0 syntax or AST parse errors |
-| **Stage 3: Regression Test** | Exact synthesized regression test execution | **PASS** | Test hash verified, all 27 assertions passed |
-| **Stage 4: Existing Test Suite** | Full DemoShop test suite execution | **PASS** | **42 / 42 tests passed (0 regressions)** |
-| **Stage 5: Behavioral Validation** | Contrast comparison with baseline buggy and fixed reference | **PASS** | Invariants validated; financial ledger balanced |
-
----
-
-## 6. Quantitative Research Metrics
-
-| Metric | Target Definition | Observed Benchmark Result |
-|---|---|:---:|
-| **Patch Generation Success Rate** | Syntactically valid candidate patches generated | **100.0%** (1/1) |
-| **Patch Application Rate** | Candidates applying cleanly in isolated workspace | **100.0%** (1/1) |
-| **Regression Repair Rate** | Candidates passing synthesized regression test | **100.0%** (1/1) |
-| **Existing Test Pass Rate** | Candidates preserving existing test suite passing rate | **100.0%** (42/42) |
-| **Validated Repair Rate** | Candidates passing all 5 mandatory validation stages | **100.0%** (1/1) |
-| **Candidate Count** | Total candidates generated per repair campaign | **1** |
-| **Patch Size** | Total lines modified (added + removed) | **28 lines** (+1 / -27) |
-| **Regression Test Hash Stability** | Whether exact test artifact SHA-256 hash was preserved | **VERIFIED STABLE (`f0a0cd6c...`)** |
-| **Canonical Repo Invariant** | Canonical repository files modified during campaign | **0 files (100% clean)** |
+Decisions reached at each iteration:
+`CONTINUE_INVESTIGATION` | `GENERATE_PATCH` | `REVISE_PATCH` | `ACCEPT_CANDIDATE` | `REJECT_CANDIDATE` | `STOP_INSUFFICIENT_EVIDENCE` | `STOP_BUDGET_EXHAUSTED`.
 
 ---
 
-## 7. Research Terminology & Taxonomy
+## 3. Controlled Agent Tools & Safety Boundaries
 
-To ensure scientific precision across all ReplaySmith publications, benchmark reports, and documentation, the following definitions are strictly applied:
+The agent operates strictly through an explicit tool inventory implemented in [`apps/backend/src/replaysmith/engine/repair/agent/agent_tools.py`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/agent/agent_tools.py):
 
-1. **Mock-Provider Validated Repair**:
-   A repair candidate supplied via a deterministic test fixture or mock generator that cleanly passes the multi-stage validation pipeline, establishing the correctness of the validation and invariant-checking machinery without claiming autonomous discovery.
-2. **LLM-Generated Validated Repair**:
-   A repair candidate synthesized autonomously by a live large language model via API without human intervention or pre-specified templates, which subsequently passes all validation stages.
-3. **Regression-Validated Candidate**:
-   A candidate patch that compiles and successfully passes all synthesized regression assertions and business invariants for the target failure scenario.
-4. **Existing-Test-Validated Candidate**:
-   A candidate patch that passes all regression assertions AND causes zero regressions across the pre-existing application test suite (e.g., 42/42 passing in DemoShop).
-5. **Research-Confirmed Repair**:
-   A repair that is verified across multiple independent benchmarks, confirmed to satisfy domain financial ledger invariants, proven to preserve existing suite guarantees, and audited for lack of test tampering or plausible patch shortcuts.
+| Tool Category | Tool Name | Description |
+|---|---|---|
+| **Repository Investigation** | `list_source_files` | Safe directory file listing relative to workspace root |
+| | `read_source_file` | Line-numbered file inspection (max 200 lines per call) |
+| | `search_source_code` | Substring and identifier search across workspace source |
+| | `inspect_function` | AST-based exact function implementation extraction |
+| | `inspect_related_tests` | Discovers existing tests testing target components |
+| | `inspect_dependency_information` | Dynamic data flow and value propagation references |
+| **Evidence Investigation** | `get_failure_evidence` | Structural failure fingerprint $H^*$ and failure classification |
+| | `get_minimized_workflow` | ReplayDD minimal 1-reproducible interaction sequence |
+| | `get_necessity_map` | Causal interaction roles (Trigger, Setup, Symptom) |
+| | `get_regression_test` | Immutable regression test path, SHA-256, and invariant assertions |
+| | `get_localization_report` | Ochiai rankings, tie group size (e.g. 15), discrimination grades |
+| **Repair Actions** | `propose_patch` | Validates unified diff format and rejects test tampering |
+| | `apply_patch` | Applies patch in isolated workspace |
+| | `run_regression_test` | Executes exact synthesized test in Docker execution sandbox |
+| | `run_existing_tests` | Executes target application's full test suite in sandbox |
+| | `inspect_test_failure` | Gathers assertion failures, tracebacks, and violated invariants |
+| | `inspect_current_diff` | Views currently applied workspace diff |
+
+### Security Guarantees:
+- **No Host Shell Access**: The agent cannot execute arbitrary shell or bash commands.
+- **Path Traversal Protection**: Enforces relative containment within ephemeral workspace root. Blocks `../`, absolute paths, and `.git` modification.
+- **Immutable Test Artifact**: Proactively rejects any patch modifying `synthesized_test_path` or files matching `test_*.py`.
+- **Secret Redaction**: Redacts API keys, Bearer tokens, and passwords from prompts, tool outputs, and diagnostic logs.
 
 ---
 
-## 8. Threats to Validity & Known Limitations
+## 4. Docker-Based Execution Sandbox
 
-1. **Single-Benchmark Scope**: While the repair pipeline is completely application-independent and generic, empirical evaluation to date has been conducted against DemoShop BUG-001. Additional multi-service benchmarks will be evaluated in future iterations.
-2. **Equivalence Class Ties**: In straight-line code paths, the Ochiai spectrum cannot distinguish between the 15 co-executed statements in `checkout_service.py`. The repair context builder mitigates this by providing the full tie group and attaching explicit caution notices in the repair report.
-3. **Workspace vs. Sandbox Boundary**: Candidate tests currently run in isolated filesystem workspaces with host Python subprocesses. Subprocess timeouts prevent infinite loops, but strict CPU/memory limits require containerized execution.
-4. **Mock vs. Live Generation**: The current benchmark proves validation gate efficacy using a mock provider; autonomous generation by frontier LLMs requires future empirical validation with live API endpoints.
+Candidate code execution is isolated using [`DockerExecutionSandbox`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/sandbox/docker_sandbox.py):
+
+| Sandbox Dimension | Implementation Mechanism |
+|---|---|
+| **Base Image** | `replaysmith/demo-shop:latest` (or application target container) |
+| **Code Mounting** | Isolated workspace mounted read-only at `/app/src:ro` |
+| **Ephemeral Data** | `--tmpfs /tmp:rw,noexec,nosuid,size=64m` for SQLite databases |
+| **Privileges** | `--security-opt no-new-privileges:true` |
+| **Capabilities** | Dropped all Linux capabilities (`--cap-drop ALL`) |
+| **User** | Non-root container user (`--user 1000:1000`) |
+| **Resource Quotas** | `--cpus 2.0`, `--memory 1g`, `--pids-limit 100` |
+| **Network Boundary** | Attached to internal isolated network (`replaysmith_sandbox_net`) with no outbound internet access |
+| **Lifecycle** | Ephemeral containers cleaned up in `finally` blocks upon both success and failure |
+| **Daemon Check** | Returns honest `SANDBOX_UNAVAILABLE` when Docker daemon is unreachable |
+
+---
+
+## 5. LLM Provider Integration
+
+The provider abstraction [`LLMClient`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/provider/client.py) supports:
+- **OpenAI API & OpenAI-Compatible Endpoints**: Configured via `REPAIR_LLM_BASE_URL`, `REPAIR_LLM_API_KEY`, and `REPAIR_LLM_MODEL`.
+- **Transient Failure Retries**: Bounded retries with exponential backoff on HTTP 429, 500, 502, 503, 504, and connect timeouts.
+- **Deterministic Mock Client**: `MockLLMClient` for repeatable, offline test suites.
+- **Honest Unconfigured Fallback**: `UnconfiguredLLMClient` raising `PROVIDER_NOT_CONFIGURED` without silent fallback to mock generators.
+- **Token Usage Accounting**: Records `prompt_tokens`, `completion_tokens`, and `total_tokens` where available.
+
+---
+
+## 6. Live LLM Benchmark on DemoShop BUG-001
+
+A dedicated benchmark test is established in [`apps/backend/tests/test_repair_agent_demoshop_live.py`](file:///d:/data/vs%20code/replay-smith/apps/backend/tests/test_repair_agent_demoshop_live.py):
+
+- **Target Defect**: DemoShop `BUG-001` (Erroneous fixed discount calculation in `checkout_service.py`).
+- **Input Artifacts**:
+  - ReplayDD Minimized Workflow: 5 interactions.
+  - Necessity Map: Step 7 Trigger, Step 8 Symptom.
+  - Fault Localization: 15-statement tie group around line 134.
+  - Synthesized Regression Test: SHA-256 `f0a0cd6c808aa839604edb394ca9096bfd90d6970dfd6d090a1c133984776f67`.
+- **Ground Truth Isolation**: The known fix is never provided in prompt examples or hidden templates. The candidate must originate autonomously from the live model response.
+- **Benchmark Execution Status**:
+  - In environments without active live provider credentials (`REPAIR_LLM_API_KEY` / `OPENAI_API_KEY`), the live benchmark cleanly reports **`BLOCKED: Awaiting live provider credentials`** while skipping without failure.
+  - When live provider credentials are provided, the agent autonomously drives the multi-turn investigation and repair loop.
+
+---
+
+## 7. Quantitative Research Metrics
+
+| Metric | Target Definition | Observed Prompt 11 Result (Mock) | Prompt 12 Architecture (Autonomous Agent) |
+|---|---|:---:|:---:|
+| **Autonomous Repair Success Rate** | Candidates passing 5-tier validation | 100.0% (Mock-Provider) | Configured for live evaluation |
+| **First Attempt Success** | Repairs passing on iteration 1 | 100.0% (Single candidate) | Evaluated across iterations |
+| **Iteration Success Rate** | Repairs succeeding after revision | N/A (single-shot) | Verified in multi-iteration test |
+| **Average Repair Iterations** | Mean iterations to achieve repair | 1.0 | Bounded (max 5) |
+| **Patch Acceptance Rate** | Candidates accepted by validation gates | 100.0% (1/1) | Enforced via Docker sandbox |
+| **Regression Pass Rate** | Synthesized test invariant clearance | 100.0% (27/27 assertions) | SHA-256 verified |
+| **Existing Test Preservation** | Target suite passing rate | 100.0% (42/42 tests) | Enforced via Docker sandbox |
+| **Repeated Patch Rate** | Rate of identical unsuccessful diffs | 0.0% | Proactively blocked via diff hashing |
+| **Canonical Repo Invariant** | Canonical source modified | 0 files (100% clean) | Canonical hash verified (`8c32eda9...`) |
+
+---
+
+## 8. REST API Endpoints
+
+The repair agent exposes five REST endpoints in [`apps/backend/src/replaysmith/api/routes/repairs.py`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/api/routes/repairs.py):
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/v1/repairs/{repair_id}/agent/start` | Launches autonomous repair agent campaign |
+| `GET` | `/api/v1/repairs/{repair_id}/agent/status` | Returns current lifecycle state and decision metrics |
+| `GET` | `/api/v1/repairs/{repair_id}/agent/iterations` | Returns iteration history, hypotheses, and tool telemetry |
+| `GET` | `/api/v1/repairs/{repair_id}/agent/trace` | Retrieves full reasoning trace, token usage, and research metrics |
+| `POST` | `/api/v1/repairs/{repair_id}/agent/stop` | Cleanly signals the active repair agent to terminate |

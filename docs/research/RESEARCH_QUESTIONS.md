@@ -86,6 +86,11 @@ The evaluation of ReplaySmith is structured around eight foundational research q
   - Multi-gate validation clearance: Passed all 5 stages (Integrity -> Syntax -> Regression Invariants -> Existing Test Suite -> Behavioral Contrast).
   - Existing suite preservation: 42/42 tests passed (0 regressions).
   - Research repair outcome: `SUCCESS` with explicit tie group limitation notation (15 statements).
+- **Empirical Findings (Prompt 12 - Autonomous LLM Repair Agent):**
+  - Multi-turn investigation & failure reflection: Agent drives iterative hypothesis formation, AST inspections, Docker-sandboxed testing, and patch refinement.
+  - Test tampering defense: Proactively blocks modification of synthesized tests or existing test assertions.
+  - Isolation guarantees: Candidate execution performed inside restricted Docker containers with capability dropping (`ALL`), non-root user (`1000:1000`), `no-new-privileges`, and isolated bridge network.
+  - Honest status reporting: Live DemoShop benchmark reports `BLOCKED` awaiting active API credentials, avoiding simulated or falsified model outputs.
 
 ---
 
