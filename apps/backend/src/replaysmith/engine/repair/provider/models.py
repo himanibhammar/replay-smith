@@ -13,6 +13,31 @@ class LLMRole(str, Enum):
     TOOL = "tool"
 
 
+class ProviderType(str, Enum):
+    LIVE_GEMINI = "LIVE_GEMINI"
+    LIVE_QWEN = "LIVE_QWEN"
+    MOCK_PROVIDER = "MOCK_PROVIDER"
+    OPENAI_COMPATIBLE = "OPENAI_COMPATIBLE"
+
+
+class HealthStatus(str, Enum):
+    READY = "READY"
+    BLOCKED = "BLOCKED"
+    UNCONFIGURED = "UNCONFIGURED"
+    MODEL_UNAVAILABLE = "MODEL_UNAVAILABLE"
+    SERVER_UNREACHABLE = "SERVER_UNREACHABLE"
+    ERROR = "ERROR"
+
+
+class HealthCheckResult(BaseModel):
+    """Result of provider availability and readiness probing."""
+    provider_type: str = Field(..., description="Provider classification label.")
+    status: HealthStatus = Field(..., description="Operational status.")
+    model_name: str = Field(default="", description="Configured model name.")
+    message: str = Field(default="", description="Descriptive status or error message.")
+    details: Dict[str, Any] = Field(default_factory=dict, description="Metadata such as available models.")
+
+
 class ToolCall(BaseModel):
     """Structured tool invocation issued by the LLM."""
     call_id: str = Field(..., description="Unique tool call identifier.")
@@ -38,8 +63,10 @@ class TokenUsage(BaseModel):
 
 class LLMResponse(BaseModel):
     """Standardized response from an LLM provider."""
+    provider_label: str = Field(default="MOCK_PROVIDER", description="Explicit provider provenance label.")
     content: Optional[str] = Field(default=None, description="Textual response content.")
     tool_calls: List[ToolCall] = Field(default_factory=list, description="Tool calls requested.")
+    structured_data: Optional[Dict[str, Any]] = Field(default=None, description="Parsed structured JSON output.")
     finish_reason: Optional[str] = Field(default=None, description="Reason for completion.")
     usage: TokenUsage = Field(default_factory=TokenUsage, description="Token consumption.")
     model: str = Field(default="", description="Model used for generation.")
@@ -49,11 +76,12 @@ class LLMResponse(BaseModel):
 
 class ProviderConfig(BaseModel):
     """Configuration options for an LLM provider connection."""
-    provider_name: str = Field(default="openai", description="Provider type: 'openai', 'openai-compatible', 'mock'.")
+    provider_name: str = Field(default="gemini", description="Provider type: 'gemini', 'qwen', 'openai', 'mock'.")
     api_key: Optional[str] = Field(default=None, description="Provider API key.")
     base_url: Optional[str] = Field(default=None, description="Base API URL.")
-    model_name: str = Field(default="gpt-4o", description="Model identifier.")
+    model_name: Optional[str] = Field(default=None, description="Model identifier.")
     timeout_seconds: float = Field(default=60.0, ge=5.0, le=900.0, description="Request timeout.")
     max_retries: int = Field(default=3, ge=0, le=10, description="Maximum retry attempts on transient failure.")
     temperature: float = Field(default=0.2, ge=0.0, le=1.0, description="Sampling temperature.")
-
+    max_output_tokens: Optional[int] = Field(default=None, description="Maximum output tokens allowed.")
+    context_length: Optional[int] = Field(default=16384, description="Context window length for local models.")

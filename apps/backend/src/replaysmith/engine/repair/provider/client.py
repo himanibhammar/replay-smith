@@ -7,14 +7,17 @@ import logging
 import os
 import re
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Type
 import httpx
 
 from replaysmith.engine.repair.provider.models import (
+    HealthCheckResult,
+    HealthStatus,
     LLMMessage,
     LLMResponse,
     LLMRole,
     ProviderConfig,
+    ProviderType,
     TokenUsage,
     ToolCall,
 )
@@ -46,9 +49,8 @@ def _redact_secrets(text: str) -> str:
     """Mask potential API keys or tokens in exception messages and logs."""
     if not text:
         return text
-    # Mask Bearer tokens
     text = re.sub(r"Bearer\s+[A-Za-z0-9_\-\.]+", "Bearer [REDACTED]", text, flags=re.IGNORECASE)
-    # Mask common OpenAI/Anthropic/Gemini key patterns
+    text = re.sub(r"AQ\.[A-Za-z0-9_\-]{20,}", "AQ.[REDACTED]", text)
     text = re.sub(r"sk-[A-Za-z0-9_\-]{20,}", "sk-[REDACTED]", text)
     text = re.sub(r"key=[A-Za-z0-9_\-]{20,}", "key=[REDACTED]", text)
     return text
@@ -57,9 +59,21 @@ def _redact_secrets(text: str) -> str:
 class LLMClient(ABC):
     """Abstract client interface for interacting with large language models."""
 
+    provider_label: str = ProviderType.MOCK_PROVIDER.value
+
     @abstractmethod
     def is_configured(self) -> bool:
         """Return True if the provider is fully configured with required credentials."""
+        pass
+
+    @abstractmethod
+    async def health_check(self) -> HealthCheckResult:
+        """Probe provider connectivity, model availability, and credentials."""
+        pass
+
+    @abstractmethod
+    def get_model_info(self) -> Dict[str, Any]:
+        """Return dictionary of provider and model metadata."""
         pass
 
     @abstractmethod
@@ -74,18 +88,74 @@ class LLMClient(ABC):
         """Send prompt messages to the provider and return the structured response."""
         pass
 
+    async def generate_structured(
+        self,
+        messages: List[LLMMessage],
+        schema: Optional[Type[Any]] = None,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+    ) -> LLMResponse:
+        """Request structured output conforming to a JSON or Pydantic schema."""
+        resp = await self.generate(
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            response_format={"type": "json_object"},
+        )
+        if resp.content and not resp.structured_data:
+            try:
+                resp.structured_data = json.loads(resp.content)
+            except Exception:
+                resp.structured_data = {"raw_json": resp.content}
+        return resp
+
+    async def request_tool_calls(
+        self,
+        messages: List[LLMMessage],
+        tools: List[Dict[str, Any]],
+        temperature: Optional[float] = None,
+    ) -> LLMResponse:
+        """Request tool invocations from the model."""
+        return await self.generate(messages=messages, tools=tools, temperature=temperature)
+
+    async def submit_tool_results(
+        self,
+        messages: List[LLMMessage],
+        tools: Optional[List[Dict[str, Any]]] = None,
+        temperature: Optional[float] = None,
+    ) -> LLMResponse:
+        """Submit tool outputs back to conversation context."""
+        return await self.generate(messages=messages, tools=tools, temperature=temperature)
+
 
 class UnconfiguredLLMClient(LLMClient):
     """Fallback client when no live provider has been configured."""
 
     def __init__(self, message: Optional[str] = None) -> None:
+        self.provider_label = "UNCONFIGURED"
         self.message = message or (
             "PROVIDER_NOT_CONFIGURED: No LLM provider or API key is configured. "
-            "Set REPAIR_PROVIDER ('openai' or 'mock') and REPAIR_LLM_API_KEY in environment."
+            "Set GEMINI_API_KEY, REPAIR_LLM_API_KEY, or start Ollama for local models."
         )
 
     def is_configured(self) -> bool:
         return False
+
+    async def health_check(self) -> HealthCheckResult:
+        return HealthCheckResult(
+            provider_type=self.provider_label,
+            status=HealthStatus.UNCONFIGURED,
+            model_name="",
+            message=self.message,
+            details={"configured": False},
+        )
+
+    def get_model_info(self) -> Dict[str, Any]:
+        return {
+            "provider_label": self.provider_label,
+            "status": "UNCONFIGURED",
+            "message": self.message,
+        }
 
     async def generate(
         self,
@@ -107,12 +177,30 @@ class MockLLMClient(LLMClient):
         canned_responses: Optional[List[LLMResponse]] = None,
         model_name: str = "mock-repair-model",
     ) -> None:
+        self.provider_label = ProviderType.MOCK_PROVIDER.value
         self.canned_responses = list(canned_responses or [])
         self.model_name = model_name
         self.request_history: List[List[LLMMessage]] = []
 
     def is_configured(self) -> bool:
         return True
+
+    async def health_check(self) -> HealthCheckResult:
+        return HealthCheckResult(
+            provider_type=self.provider_label,
+            status=HealthStatus.READY,
+            model_name=self.model_name,
+            message="Mock LLM provider is active for deterministic testing.",
+            details={"canned_responses_remaining": len(self.canned_responses)},
+        )
+
+    def get_model_info(self) -> Dict[str, Any]:
+        return {
+            "provider_label": self.provider_label,
+            "provider_name": "mock",
+            "model_name": self.model_name,
+            "is_configured": True,
+        }
 
     def add_response(self, response: LLMResponse) -> None:
         self.canned_responses.append(response)
@@ -127,10 +215,13 @@ class MockLLMClient(LLMClient):
     ) -> LLMResponse:
         self.request_history.append(messages)
         if self.canned_responses:
-            return self.canned_responses.pop(0)
+            resp = self.canned_responses.pop(0)
+            resp.provider_label = self.provider_label
+            return resp
 
         # Default fallback response
         return LLMResponse(
+            provider_label=self.provider_label,
             content="Mock repair response: no further actions.",
             finish_reason="stop",
             usage=TokenUsage(prompt_tokens=50, completion_tokens=15, total_tokens=65),
@@ -142,17 +233,45 @@ class MockLLMClient(LLMClient):
 class OpenAICompatibleClient(LLMClient):
     """Production provider client for OpenAI API and OpenAI-compatible endpoints."""
 
-    def __init__(self, config: ProviderConfig) -> None:
-        self.config = config
-        self.api_key = config.api_key or os.environ.get("REPAIR_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
-        self.base_url = (config.base_url or os.environ.get("REPAIR_LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
-        self.model_name = config.model_name or os.environ.get("REPAIR_LLM_MODEL") or "gpt-4o"
-        self.timeout_seconds = config.timeout_seconds
-        self.max_retries = config.max_retries
-        self.temperature = config.temperature
+    def __init__(self, config: Optional[ProviderConfig] = None) -> None:
+        self.config = config or ProviderConfig(provider_name="openai")
+        self.api_key = self.config.api_key or os.environ.get("REPAIR_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
+        self.base_url = (self.config.base_url or os.environ.get("REPAIR_LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+        self.model_name = self.config.model_name or os.environ.get("REPAIR_LLM_MODEL") or "gpt-4o"
+        self.timeout_seconds = self.config.timeout_seconds
+        self.max_retries = self.config.max_retries
+        self.temperature = self.config.temperature
+        self.provider_label = ProviderType.OPENAI_COMPATIBLE.value
 
     def is_configured(self) -> bool:
         return bool(self.api_key and self.api_key.strip())
+
+    async def health_check(self) -> HealthCheckResult:
+        if not self.is_configured():
+            return HealthCheckResult(
+                provider_type=self.provider_label,
+                status=HealthStatus.UNCONFIGURED,
+                model_name=self.model_name,
+                message="OpenAI API key is not configured.",
+                details={"configured": False},
+            )
+        return HealthCheckResult(
+            provider_type=self.provider_label,
+            status=HealthStatus.READY,
+            model_name=self.model_name,
+            message=f"OpenAI endpoint configured for model '{self.model_name}'.",
+            details={"base_url": self.base_url},
+        )
+
+    def get_model_info(self) -> Dict[str, Any]:
+        return {
+            "provider_label": self.provider_label,
+            "provider_name": "openai_compatible",
+            "model_name": self.model_name,
+            "base_url": self.base_url,
+            "temperature": self.temperature,
+            "is_configured": self.is_configured(),
+        }
 
     async def generate(
         self,
@@ -173,7 +292,6 @@ class OpenAICompatibleClient(LLMClient):
             "Content-Type": "application/json",
         }
 
-        # Convert internal LLMMessage to OpenAI wire format
         formatted_messages = []
         for msg in messages:
             item: Dict[str, Any] = {"role": msg.role.value}
@@ -253,6 +371,7 @@ class OpenAICompatibleClient(LLMClient):
                     )
 
                     return LLMResponse(
+                        provider_label=self.provider_label,
                         content=content,
                         tool_calls=tool_calls,
                         finish_reason=choice.get("finish_reason"),
@@ -261,7 +380,6 @@ class OpenAICompatibleClient(LLMClient):
                         latency_seconds=latency,
                     )
 
-                # Transient error handling
                 status_code = resp.status_code
                 error_body = _redact_secrets(resp.text)
                 if status_code == 429:
@@ -271,7 +389,6 @@ class OpenAICompatibleClient(LLMClient):
                     logger.warning("Provider transient error HTTP %d (attempt %d/%d): %s", status_code, attempt + 1, self.max_retries + 1, error_body)
                     last_error = ProviderError(f"HTTP {status_code} Provider Error: {error_body}")
                 else:
-                    # Non-transient client error (400, 401, 403, 404)
                     logger.error("Provider non-transient HTTP %d: %s", status_code, error_body)
                     raise ProviderError(f"HTTP {status_code} Error from provider: {error_body}")
 
@@ -288,43 +405,106 @@ class OpenAICompatibleClient(LLMClient):
 
 
 class ProviderFactory:
-    """Instantiates appropriate LLMClient based on environment or explicit config."""
+    """Instantiates and manages LLM provider clients based on configuration."""
 
     @classmethod
-    def create_client(cls, config: Optional[ProviderConfig] = None) -> LLMClient:
-        cfg = config or cls.get_default_config()
+    def create_client(
+        cls,
+        provider_name: Optional[str] = None,
+        config: Optional[ProviderConfig] = None,
+    ) -> LLMClient:
+        """Instantiate client for Gemini, Qwen, Mock, or OpenAI."""
+        target_name = (
+            provider_name
+            or (config.provider_name if config else None)
+            or os.environ.get("REPAIR_PROVIDER", "gemini")
+        ).lower().strip()
 
-        pname = cfg.provider_name.lower().strip()
-        if pname in ("mock", "test"):
+        cfg = config or cls.get_default_config(target_name)
+
+        if target_name in ("mock", "test"):
             return MockLLMClient(model_name=cfg.model_name)
 
-        if pname in ("openai", "openai-compatible", "llm"):
+        if target_name in ("gemini", "google", "genai"):
+            from replaysmith.engine.repair.provider.gemini_client import GeminiClient
+            return GeminiClient(config=cfg)
+
+        if target_name in ("qwen", "ollama", "local"):
+            from replaysmith.engine.repair.provider.ollama_client import OllamaQwenClient
+            return OllamaQwenClient(config=cfg)
+
+        if target_name in ("openai", "openai-compatible"):
             client = OpenAICompatibleClient(config=cfg)
             if client.is_configured():
                 return client
             return UnconfiguredLLMClient(
-                f"PROVIDER_NOT_CONFIGURED: Provider '{pname}' requested but credentials missing. "
+                "PROVIDER_NOT_CONFIGURED: OpenAI requested but API key missing. "
                 "Set REPAIR_LLM_API_KEY or OPENAI_API_KEY in environment."
             )
 
-        # Automatic detection from environment
+        # Fallback automatic discovery
+        if os.environ.get("GEMINI_API_KEY"):
+            from replaysmith.engine.repair.provider.gemini_client import GeminiClient
+            return GeminiClient(config=cfg)
+
         if os.environ.get("REPAIR_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY"):
             return OpenAICompatibleClient(config=cfg)
 
         return UnconfiguredLLMClient()
 
     @classmethod
-    def get_default_config(cls) -> ProviderConfig:
-        provider_name = os.environ.get("REPAIR_PROVIDER", "openai").lower()
-        api_key = os.environ.get("REPAIR_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
-        base_url = os.environ.get("REPAIR_LLM_BASE_URL")
-        model_name = os.environ.get("REPAIR_LLM_MODEL", "gpt-4o")
-        timeout_seconds = float(os.environ.get("REPAIR_AGENT_TIMEOUT_SECONDS", "60.0"))
-        return ProviderConfig(
-            provider_name=provider_name,
-            api_key=api_key,
-            base_url=base_url,
-            model_name=model_name,
-            timeout_seconds=timeout_seconds,
-        )
+    async def check_all_providers(cls) -> Dict[str, HealthCheckResult]:
+        """Probe health and readiness across all known providers."""
+        from replaysmith.engine.repair.provider.gemini_client import GeminiClient
+        from replaysmith.engine.repair.provider.ollama_client import OllamaQwenClient
 
+        providers: Dict[str, LLMClient] = {
+            "gemini": GeminiClient(config=cls.get_default_config("gemini")),
+            "qwen": OllamaQwenClient(config=cls.get_default_config("qwen")),
+            "openai": OpenAICompatibleClient(config=cls.get_default_config("openai")),
+            "mock": MockLLMClient(),
+        }
+
+        results: Dict[str, HealthCheckResult] = {}
+        for name, client in providers.items():
+            try:
+                results[name] = await client.health_check()
+            except Exception as exc:
+                results[name] = HealthCheckResult(
+                    provider_type=name,
+                    status=HealthStatus.ERROR,
+                    model_name="",
+                    message=f"Health probe error: {_redact_secrets(str(exc))}",
+                )
+        return results
+
+    @classmethod
+    def get_default_config(cls, provider_name: str = "gemini") -> ProviderConfig:
+        """Construct default configuration for specified provider."""
+        pname = provider_name.lower().strip()
+        if pname in ("gemini", "google", "genai"):
+            return ProviderConfig(
+                provider_name="gemini",
+                api_key=os.environ.get("GEMINI_API_KEY"),
+                model_name=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+                temperature=float(os.environ.get("GEMINI_TEMPERATURE", "0.2")),
+                timeout_seconds=float(os.environ.get("REPAIR_AGENT_TIMEOUT_SECONDS", "60.0")),
+            )
+        if pname in ("qwen", "ollama", "local"):
+            return ProviderConfig(
+                provider_name="qwen",
+                base_url=os.environ.get("REPAIR_QWEN_BASE_URL", "http://localhost:11434"),
+                model_name=os.environ.get("REPAIR_QWEN_MODEL", "qwen2.5-coder:7b-instruct"),
+                temperature=float(os.environ.get("REPAIR_QWEN_TEMPERATURE", "0.2")),
+                context_length=int(os.environ.get("REPAIR_QWEN_CONTEXT_LENGTH", "16384")),
+                timeout_seconds=float(os.environ.get("REPAIR_AGENT_TIMEOUT_SECONDS", "90.0")),
+            )
+        # OpenAI or general
+        return ProviderConfig(
+            provider_name=pname,
+            api_key=os.environ.get("REPAIR_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY"),
+            base_url=os.environ.get("REPAIR_LLM_BASE_URL"),
+            model_name=os.environ.get("REPAIR_LLM_MODEL", "gpt-4o"),
+            temperature=float(os.environ.get("REPAIR_AGENT_TEMPERATURE", "0.2")),
+            timeout_seconds=float(os.environ.get("REPAIR_AGENT_TIMEOUT_SECONDS", "60.0")),
+        )

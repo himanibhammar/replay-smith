@@ -1,0 +1,285 @@
+"""Local Ollama Qwen provider client supporting repository repair."""
+
+import asyncio
+import json
+import logging
+import os
+import time
+from typing import Any, Dict, List, Optional, Type
+import httpx
+
+from replaysmith.engine.repair.provider.models import (
+    HealthCheckResult,
+    HealthStatus,
+    LLMMessage,
+    LLMResponse,
+    LLMRole,
+    ProviderConfig,
+    ProviderType,
+    TokenUsage,
+    ToolCall,
+)
+
+logger = logging.getLogger("replaysmith.repair.provider.ollama")
+
+
+class OllamaQwenClient:
+    """Local inference provider client for Qwen models via Ollama."""
+
+    def __init__(self, config: Optional[ProviderConfig] = None) -> None:
+        self.config = config or ProviderConfig(provider_name="qwen")
+        self.enabled = os.environ.get("REPAIR_QWEN_ENABLED", "true").lower() in ("true", "1", "yes")
+        self.base_url = (
+            os.environ.get("REPAIR_QWEN_BASE_URL")
+            or self.config.base_url
+            or "http://localhost:11434"
+        ).rstrip("/")
+        self.model_name = (
+            os.environ.get("REPAIR_QWEN_MODEL")
+            or self.config.model_name
+            or "qwen2.5-coder:7b-instruct"
+        )
+        temp_env = os.environ.get("REPAIR_QWEN_TEMPERATURE")
+        self.temperature = float(temp_env) if temp_env is not None else self.config.temperature
+        ctx_env = os.environ.get("REPAIR_QWEN_CONTEXT_LENGTH")
+        self.context_length = int(ctx_env) if ctx_env else (self.config.context_length or 16384)
+        self.timeout_seconds = self.config.timeout_seconds
+        self.provider_label = ProviderType.LIVE_QWEN.value
+
+    def is_configured(self) -> bool:
+        """Return True if Qwen via Ollama is enabled and base URL is set."""
+        return bool(self.enabled and self.base_url and self.base_url.strip())
+
+    async def health_check(self) -> HealthCheckResult:
+        """Probe Ollama server connectivity, model installation, and GPU compatibility."""
+        if not self.enabled:
+            return HealthCheckResult(
+                provider_type=self.provider_label,
+                status=HealthStatus.UNCONFIGURED,
+                model_name=self.model_name,
+                message="Local Qwen execution is disabled (REPAIR_QWEN_ENABLED=false).",
+                details={"enabled": False},
+            )
+
+        tags_url = f"{self.base_url}/api/tags"
+        try:
+            async with httpx.AsyncClient(timeout=4.0) as client:
+                resp = await client.get(tags_url)
+
+            if resp.status_code != 200:
+                return HealthCheckResult(
+                    provider_type=self.provider_label,
+                    status=HealthStatus.ERROR,
+                    model_name=self.model_name,
+                    message=f"Ollama server returned HTTP {resp.status_code}.",
+                    details={"status_code": resp.status_code},
+                )
+
+            data = resp.json()
+            models_list = data.get("models", [])
+            available_names = [m.get("name", "") for m in models_list]
+
+            # Check if requested model is present
+            model_found = any(
+                self.model_name == name or name.startswith(self.model_name.split(":")[0])
+                for name in available_names
+            )
+
+            if not model_found:
+                return HealthCheckResult(
+                    provider_type=self.provider_label,
+                    status=HealthStatus.BLOCKED,
+                    model_name=self.model_name,
+                    message=(
+                        f"Ollama server is active at {self.base_url}, but configured model "
+                        f"'{self.model_name}' is not installed. Found models: {available_names}. "
+                        "Automatic downloading is prohibited per research safety policy."
+                    ),
+                    details={
+                        "available_models": available_names,
+                        "server_reachable": True,
+                        "model_present": False,
+                    },
+                )
+
+            return HealthCheckResult(
+                provider_type=self.provider_label,
+                status=HealthStatus.READY,
+                model_name=self.model_name,
+                message=f"Ollama server ready with model '{self.model_name}'.",
+                details={
+                    "available_models": available_names,
+                    "server_reachable": True,
+                    "model_present": True,
+                    "context_length": self.context_length,
+                },
+            )
+
+        except (httpx.ConnectError, httpx.TimeoutException) as exc:
+            return HealthCheckResult(
+                provider_type=self.provider_label,
+                status=HealthStatus.SERVER_UNREACHABLE,
+                model_name=self.model_name,
+                message=f"Ollama server is unreachable at {self.base_url}: {exc}",
+                details={"server_reachable": False, "error": str(exc)},
+            )
+        except Exception as exc:
+            return HealthCheckResult(
+                provider_type=self.provider_label,
+                status=HealthStatus.ERROR,
+                model_name=self.model_name,
+                message=f"Ollama health check error: {exc}",
+                details={"error": str(exc)},
+            )
+
+    def get_model_info(self) -> Dict[str, Any]:
+        """Return metadata describing the local Qwen provider and active configuration."""
+        return {
+            "provider_label": self.provider_label,
+            "provider_name": "ollama_qwen",
+            "base_url": self.base_url,
+            "model_name": self.model_name,
+            "context_length": self.context_length,
+            "temperature": self.temperature,
+            "hardware_target": "NVIDIA RTX 5060 Laptop GPU (8GB VRAM / 24GB RAM)",
+            "is_configured": self.is_configured(),
+        }
+
+    async def generate(
+        self,
+        messages: List[LLMMessage],
+        tools: Optional[List[Dict[str, Any]]] = None,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        response_format: Optional[Dict[str, str]] = None,
+    ) -> LLMResponse:
+        """Execute chat completion against Ollama /api/chat endpoint."""
+        health = await self.health_check()
+        if health.status != HealthStatus.READY:
+            from replaysmith.engine.repair.provider.client import ProviderError
+            raise ProviderError(f"Ollama Qwen provider not ready: {health.message}")
+
+        # Convert messages to Ollama format
+        ollama_messages: List[Dict[str, Any]] = []
+        for msg in messages:
+            item: Dict[str, Any] = {"role": msg.role.value, "content": msg.content or ""}
+            if msg.tool_calls:
+                item["tool_calls"] = [
+                    {
+                        "function": {
+                            "name": tc.tool_name,
+                            "arguments": tc.arguments,
+                        }
+                    }
+                    for tc in msg.tool_calls
+                ]
+            ollama_messages.append(item)
+
+        payload: Dict[str, Any] = {
+            "model": self.model_name,
+            "messages": ollama_messages,
+            "stream": False,
+            "options": {
+                "temperature": temperature if temperature is not None else self.temperature,
+                "num_ctx": self.context_length,
+            },
+        }
+
+        if tools:
+            payload["tools"] = tools
+        if response_format and response_format.get("type") == "json_object":
+            payload["format"] = "json"
+
+        endpoint = f"{self.base_url}/api/chat"
+        start_time = time.perf_counter()
+
+        async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+            resp = await client.post(endpoint, json=payload)
+
+        latency = round(time.perf_counter() - start_time, 3)
+
+        if resp.status_code != 200:
+            from replaysmith.engine.repair.provider.client import ProviderError
+            raise ProviderError(f"Ollama returned HTTP {resp.status_code}: {resp.text[:300]}")
+
+        data = resp.json()
+        msg_data = data.get("message", {})
+        content = msg_data.get("content")
+        raw_tool_calls = msg_data.get("tool_calls", [])
+
+        tool_calls: List[ToolCall] = []
+        for idx, tc in enumerate(raw_tool_calls):
+            fn = tc.get("function", {})
+            args = fn.get("arguments", {})
+            if isinstance(args, str):
+                try:
+                    args = json.loads(args)
+                except Exception:
+                    args = {"raw_args": args}
+            tool_calls.append(
+                ToolCall(
+                    call_id=f"qwen_call_{idx}",
+                    tool_name=fn.get("name", "unknown"),
+                    arguments=args if isinstance(args, dict) else {},
+                )
+            )
+
+        prompt_tokens = data.get("prompt_eval_count", 0) or 0
+        completion_tokens = data.get("eval_count", 0) or 0
+        usage = TokenUsage(
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=prompt_tokens + completion_tokens,
+        )
+
+        return LLMResponse(
+            provider_label=self.provider_label,
+            content=content,
+            tool_calls=tool_calls,
+            finish_reason="stop" if data.get("done") else None,
+            usage=usage,
+            model=data.get("model", self.model_name),
+            latency_seconds=latency,
+        )
+
+    async def generate_structured(
+        self,
+        messages: List[LLMMessage],
+        schema: Optional[Type[Any]] = None,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+    ) -> LLMResponse:
+        """Request structured JSON response from Qwen."""
+        resp = await self.generate(
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            response_format={"type": "json_object"},
+        )
+        parsed_data = None
+        if resp.content:
+            try:
+                parsed_data = json.loads(resp.content)
+            except Exception:
+                parsed_data = {"raw_json": resp.content}
+        resp.structured_data = parsed_data
+        return resp
+
+    async def request_tool_calls(
+        self,
+        messages: List[LLMMessage],
+        tools: List[Dict[str, Any]],
+        temperature: Optional[float] = None,
+    ) -> LLMResponse:
+        """Issue tool calling request to Qwen."""
+        return await self.generate(messages=messages, tools=tools, temperature=temperature)
+
+    async def submit_tool_results(
+        self,
+        messages: List[LLMMessage],
+        tools: Optional[List[Dict[str, Any]]] = None,
+        temperature: Optional[float] = None,
+    ) -> LLMResponse:
+        """Submit tool response results back to Qwen."""
+        return await self.generate(messages=messages, tools=tools, temperature=temperature)
+

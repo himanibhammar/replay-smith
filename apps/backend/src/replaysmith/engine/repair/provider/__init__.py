@@ -1,4 +1,4 @@
-"""Provider package exports."""
+"""LLM provider interfaces, clients, and models for ReplaySmith Automated Program Repair."""
 
 from replaysmith.engine.repair.provider.client import (
     LLMClient,
@@ -10,31 +10,42 @@ from replaysmith.engine.repair.provider.client import (
     ProviderRateLimitError,
     ProviderTimeoutError,
     UnconfiguredLLMClient,
+    _redact_secrets,
 )
+from replaysmith.engine.repair.provider.gemini_client import GeminiClient
 from replaysmith.engine.repair.provider.models import (
+    HealthCheckResult,
+    HealthStatus,
     LLMMessage,
     LLMResponse,
     LLMRole,
     ProviderConfig,
+    ProviderType,
     TokenUsage,
     ToolCall,
 )
+from replaysmith.engine.repair.provider.ollama_client import OllamaQwenClient
 
 __all__ = [
+    "GeminiClient",
+    "HealthCheckResult",
+    "HealthStatus",
     "LLMClient",
-    "MockLLMClient",
-    "OpenAICompatibleClient",
-    "UnconfiguredLLMClient",
-    "ProviderFactory",
-    "ProviderError",
-    "ProviderNotConfiguredError",
-    "ProviderTimeoutError",
-    "ProviderRateLimitError",
     "LLMMessage",
     "LLMResponse",
     "LLMRole",
-    "ToolCall",
-    "TokenUsage",
+    "MockLLMClient",
+    "OllamaQwenClient",
+    "OpenAICompatibleClient",
     "ProviderConfig",
+    "ProviderError",
+    "ProviderFactory",
+    "ProviderNotConfiguredError",
+    "ProviderRateLimitError",
+    "ProviderTimeoutError",
+    "ProviderType",
+    "TokenUsage",
+    "ToolCall",
+    "UnconfiguredLLMClient",
+    "_redact_secrets",
 ]
-
