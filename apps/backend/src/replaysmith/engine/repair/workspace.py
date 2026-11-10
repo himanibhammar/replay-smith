@@ -164,17 +164,24 @@ class IsolatedWorkspace:
 
         return None
 
-    def _parse_unified_diff(self, diff_text: str) -> Dict[str, List[Dict[str, Any]]]:
-        """Parse unified diff into file chunks."""
+    @staticmethod
+    def parse_unified_diff(diff_text: str) -> Dict[str, List[Dict[str, Any]]]:
+        """Parse unified diff into per-file chunk structures."""
         files: Dict[str, List[Dict[str, Any]]] = {}
-        current_file = None
-        current_chunks = []
-        current_chunk = None
+        current_file: Optional[str] = None
+        current_chunks: List[Dict[str, Any]] = []
+        current_chunk: Optional[Dict[str, Any]] = None
 
         chunk_header_re = re.compile(r"^@@\s+-(\d+)(?:,(\d+))?\s+\+(\d+)(?:,(\d+))?\s+@@")
 
         for line in diff_text.splitlines():
-            if line.startswith("+++ "):
+            if line.startswith("--- "):
+                if current_file and current_chunks:
+                    files[current_file] = current_chunks
+                current_file = None
+                current_chunks = []
+                current_chunk = None
+            elif line.startswith("+++ "):
                 if current_file and current_chunks:
                     files[current_file] = current_chunks
                 path_part = line[4:].strip()
@@ -187,9 +194,9 @@ class IsolatedWorkspace:
                 match = chunk_header_re.match(line)
                 if match:
                     old_start = int(match.group(1))
-                    old_count = int(match.group(2) or 1)
+                    old_count = int(match.group(2)) if match.group(2) is not None else 1
                     new_start = int(match.group(3))
-                    new_count = int(match.group(4) or 1)
+                    new_count = int(match.group(4)) if match.group(4) is not None else 1
                     current_chunk = {
                         "old_start": old_start,
                         "old_count": old_count,
@@ -199,78 +206,133 @@ class IsolatedWorkspace:
                     }
                     current_chunks.append(current_chunk)
             elif current_chunk is not None:
-                current_chunk["lines"].append(line)
+                if line.startswith((" ", "-", "+", "\\")):
+                    current_chunk["lines"].append(line)
+                elif line == "":
+                    # Tolerate blank trailing-space-trimmed context lines inside hunks
+                    current_chunk["lines"].append(" ")
 
         if current_file and current_chunks:
             files[current_file] = current_chunks
 
         return files
 
-    def _apply_chunks_to_file(self, target_file: Path, chunks: List[Dict[str, Any]]) -> None:
-        """Apply diff chunks to target file using context-matching."""
-        with open(target_file, "r", encoding="utf-8") as f:
-            file_lines = f.readlines()
+    def _parse_unified_diff(self, diff_text: str) -> Dict[str, List[Dict[str, Any]]]:
+        """Backwards-compatible instance wrapper for parse_unified_diff."""
+        return self.parse_unified_diff(diff_text)
 
-        # Sort chunks in reverse order of old_start so line offsets do not corrupt subsequent chunk indices
+    @staticmethod
+    def apply_chunks_to_text(
+        original_text: str,
+        chunks: List[Dict[str, Any]],
+        file_label: str = "<file>",
+        newline_style: Optional[str] = None,
+    ) -> str:
+        """Apply parsed unified diff chunks cleanly to text while preserving newline convention."""
+        detected_newline = newline_style or ("\r\n" if "\r\n" in original_text else "\n")
+        norm_text = original_text.replace("\r\n", "\n")
+        file_lines = norm_text.splitlines(keepends=True)
+
         sorted_chunks = sorted(chunks, key=lambda c: c["old_start"], reverse=True)
 
         for chunk in sorted_chunks:
             old_start = chunk["old_start"]
+            old_count = chunk.get("old_count", 1)
             lines = chunk["lines"]
 
-            # Extract context and removed lines
-            context_and_removed = []
-            replacement_lines = []
+            context_and_removed: List[str] = []
+            replacement_lines: List[str] = []
+            no_newline_after_prev = False
 
-            for l in lines:
+            for idx, l in enumerate(lines):
+                if l.startswith("\\"):
+                    # Marks that the previous line has no trailing newline
+                    if no_newline_after_prev and replacement_lines:
+                        replacement_lines[-1] = replacement_lines[-1].rstrip("\n")
+                    continue
                 if l.startswith(" "):
-                    context_and_removed.append(l[1:])
-                    replacement_lines.append(l[1:])
+                    body = l[1:]
+                    line_val = body + "\n"
+                    context_and_removed.append(body)
+                    replacement_lines.append(line_val)
+                    no_newline_after_prev = True
                 elif l.startswith("-"):
                     context_and_removed.append(l[1:])
+                    no_newline_after_prev = False
                 elif l.startswith("+"):
-                    replacement_lines.append(l[1:])
+                    replacement_lines.append(l[1:] + "\n")
+                    no_newline_after_prev = True
 
-            # Locate the chunk in the file around old_start
-            match_idx = None
-            target_start_idx = max(0, old_start - 1)
-
-            # Try exact index first
-            check_slice = [line.rstrip("\r\n") for line in file_lines[target_start_idx : target_start_idx + len(context_and_removed)]]
-            expected_slice = [line.rstrip("\r\n") for line in context_and_removed]
-
-            if check_slice == expected_slice:
-                match_idx = target_start_idx
+            # Determine expected match index
+            if old_count == 0 and not context_and_removed:
+                match_idx = max(0, old_start)
             else:
-                # Search within a +/- 20 line window
-                search_min = max(0, target_start_idx - 25)
-                search_max = min(len(file_lines), target_start_idx + 25)
-                for candidate_idx in range(search_min, search_max):
-                    cur_slice = [
-                        line.rstrip("\r\n")
-                        for line in file_lines[candidate_idx : candidate_idx + len(context_and_removed)]
-                    ]
-                    if cur_slice == expected_slice:
-                        match_idx = candidate_idx
-                        break
+                match_idx = None
+                target_start_idx = max(0, old_start - 1)
+                expected_slice = [line.rstrip("\r\n") for line in context_and_removed]
 
-            if match_idx is None:
-                raise PatchApplicationError(
-                    f"Hunk at line {old_start} failed to match file content in {target_file.name}."
-                )
+                check_slice = [
+                    line.rstrip("\r\n")
+                    for line in file_lines[target_start_idx : target_start_idx + len(context_and_removed)]
+                ]
+                if check_slice == expected_slice:
+                    match_idx = target_start_idx
+                else:
+                    search_min = max(0, target_start_idx - 25)
+                    search_max = min(len(file_lines), target_start_idx + 26)
+                    for candidate_idx in range(search_min, search_max):
+                        cur_slice = [
+                            line.rstrip("\r\n")
+                            for line in file_lines[candidate_idx : candidate_idx + len(context_and_removed)]
+                        ]
+                        if cur_slice == expected_slice:
+                            match_idx = candidate_idx
+                            break
 
-            # Replace lines
-            formatted_replacements = [
-                line if line.endswith("\n") else line + "\n" for line in replacement_lines
-            ]
-            file_lines[match_idx : match_idx + len(context_and_removed)] = formatted_replacements
+                if match_idx is None:
+                    raise PatchApplicationError(
+                        f"Hunk at line {old_start} failed to match file content in {file_label}."
+                    )
 
-        # Write back modified content atomically
+            # Check if last context/removed line matched an EOF line without trailing '\n'
+            matched_slice = file_lines[match_idx : match_idx + len(context_and_removed)]
+            if (
+                matched_slice
+                and not matched_slice[-1].endswith("\n")
+                and replacement_lines
+                and lines
+                and lines[-1].startswith(" ")
+            ):
+                replacement_lines[-1] = replacement_lines[-1].rstrip("\n")
+
+            file_lines[match_idx : match_idx + len(context_and_removed)] = replacement_lines
+
+        merged = "".join(file_lines)
+        if detected_newline == "\r\n":
+            merged = merged.replace("\n", "\r\n")
+        return merged
+
+    def _apply_chunks_to_file(self, target_file: Path, chunks: List[Dict[str, Any]]) -> None:
+        """Apply diff chunks to target file using context-matching while preserving encoding and newlines."""
+        raw_bytes = target_file.read_bytes()
+        orig_mode = target_file.stat().st_mode
+        newline_style = "\r\n" if b"\r\n" in raw_bytes else "\n"
+        original_text = raw_bytes.decode("utf-8")
+
+        merged_text = self.apply_chunks_to_text(
+            original_text=original_text,
+            chunks=chunks,
+            file_label=target_file.name,
+            newline_style=newline_style,
+        )
+
+        # Write back modified content atomically preserving exact newline bytes and file permissions
         temp_file = target_file.with_suffix(".patch_tmp")
-        with open(temp_file, "w", encoding="utf-8") as f:
-            f.writelines(file_lines)
+        with open(temp_file, "w", encoding="utf-8", newline="") as f:
+            f.write(merged_text)
             f.flush()
             os.fsync(f.fileno())
 
+        os.chmod(temp_file, orig_mode)
         temp_file.replace(target_file)
         logger.info("Successfully patched isolated file: %s", target_file)

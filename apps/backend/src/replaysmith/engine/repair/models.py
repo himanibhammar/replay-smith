@@ -168,6 +168,18 @@ class PatchCandidate(BaseModel):
     files_changed: List[str] = Field(default_factory=list, description="List of relative file paths modified.")
     lines_added: int = Field(default=0, description="Count of added lines in diff.")
     lines_removed: int = Field(default=0, description="Count of removed lines in diff.")
+    structured_edits: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="Validated structured source-edit operations from which unified_diff was materialized.",
+    )
+    structured_edits_sha256: Optional[str] = Field(
+        default=None,
+        description="SHA-256 digest of structured edit operations payload.",
+    )
+    edit_audit_records: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="Cryptographic anchor audit records (file/snippet SHA-256, symbol, matched lines).",
+    )
     generation_provider: str = Field(default="mock", description="Provider used for generation.")
     model_metadata: Dict[str, Any] = Field(default_factory=dict, description="Metadata from model generation.")
     source_revision: str = Field(default="main", description="Target base source revision.")

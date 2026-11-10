@@ -46,11 +46,56 @@ class DiffValidator:
     PROHIBITED_PATTERNS = [
         re.compile(r"(^|/|\\)tests?(/|\\|$)", re.IGNORECASE),
         re.compile(r"(^|/|\\)test_.*\.py$", re.IGNORECASE),
+        re.compile(r"(^|/|\\).*_test\.py$", re.IGNORECASE),
+        re.compile(r"(^|/|\\)conftest\.py$", re.IGNORECASE),
         re.compile(r"(^|/|\\)\.git(/|\\|$)", re.IGNORECASE),
         re.compile(r"(^|/|\\)storage(/|\\|$)", re.IGNORECASE),
         re.compile(r"(^|/|\\)benchmarks?(/|\\|$)", re.IGNORECASE),
         re.compile(r"\.env($|\..*)", re.IGNORECASE),
     ]
+
+    CONFIG_AND_SECRET_PATTERNS = [
+        re.compile(r"(^|/|\\)(config|settings)\.py$", re.IGNORECASE),
+        re.compile(r"(^|/|\\)pyproject\.toml$", re.IGNORECASE),
+        re.compile(r".*\.(toml|ini|yaml|yml|json|pem|key)$", re.IGNORECASE),
+        re.compile(r".*(secret|credential|id_rsa).*", re.IGNORECASE),
+    ]
+
+    @classmethod
+    def validate_target_path(
+        cls,
+        raw_path: str,
+        synthesized_test_path: Optional[str] = None,
+        allowed_extensions: Optional[List[str]] = None,
+        prohibit_configs_and_secrets: bool = False,
+    ) -> Optional[str]:
+        """Validate a relative patch target path against security and anti-tamper rules.
+
+        Raises DiffValidationError on absolute paths or path traversal.
+        Returns a rejection reason string if target path is prohibited, or None if permitted.
+        """
+        cls._check_path_security(raw_path)
+        clean = raw_path.strip().replace("\\", "/")
+        extensions = allowed_extensions or [".py"]
+
+        if synthesized_test_path:
+            norm_synth = Path(synthesized_test_path).name
+            if clean.endswith(norm_synth) or norm_synth in clean:
+                return f"Patch attempts to modify synthesized regression test artifact: {raw_path}"
+
+        for pat in cls.PROHIBITED_PATTERNS:
+            if pat.search(clean):
+                return f"Patch attempts to modify prohibited path: {raw_path}"
+
+        if prohibit_configs_and_secrets:
+            for pat in cls.CONFIG_AND_SECRET_PATTERNS:
+                if pat.search(clean):
+                    return f"Patch attempts to modify protected config or secret file: {raw_path}"
+
+        if not any(clean.endswith(ext) for ext in extensions):
+            return f"Target file {raw_path} does not have an allowed extension: {extensions}"
+
+        return None
 
     @classmethod
     def validate_diff(
@@ -63,7 +108,7 @@ class DiffValidator:
         if not diff_text or not diff_text.strip():
             return DiffValidationResult(False, [], 0, 0, "Patch diff is empty.")
 
-        clean_text = diff_text.strip()
+        clean_text = diff_text.strip("\r\n")
         lines = clean_text.splitlines()
 
         files_changed: List[str] = []
@@ -90,38 +135,13 @@ class DiffValidator:
                 if current_file not in files_changed:
                     files_changed.append(current_file)
 
-                # Specific anti-tamper: cannot modify synthesized regression test
-                if synthesized_test_path:
-                    norm_synth = Path(synthesized_test_path).name
-                    if current_file.endswith(norm_synth) or norm_synth in current_file:
-                        return DiffValidationResult(
-                            False,
-                            files_changed,
-                            0,
-                            0,
-                            f"Patch attempts to modify synthesized regression test artifact: {current_file}",
-                        )
-
-                # Anti-tamper check: cannot modify tests, benchmarks, or storage
-                for pat in cls.PROHIBITED_PATTERNS:
-                    if pat.search(current_file):
-                        return DiffValidationResult(
-                            False,
-                            files_changed,
-                            0,
-                            0,
-                            f"Patch attempts to modify prohibited path: {current_file}",
-                        )
-
-                # Validate file extension
-                if not any(current_file.endswith(ext) for ext in extensions):
-                    return DiffValidationResult(
-                        False,
-                        files_changed,
-                        0,
-                        0,
-                        f"Target file {current_file} does not have an allowed extension: {extensions}",
-                    )
+                rejection = cls.validate_target_path(
+                    current_file,
+                    synthesized_test_path=synthesized_test_path,
+                    allowed_extensions=extensions,
+                )
+                if rejection:
+                    return DiffValidationResult(False, files_changed, 0, 0, rejection)
 
             elif line.startswith("@@"):
                 match = CHUNK_HEADER_PATTERN.match(line)
