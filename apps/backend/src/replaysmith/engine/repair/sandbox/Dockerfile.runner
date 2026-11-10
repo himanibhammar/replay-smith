@@ -1,0 +1,7 @@
+# Ephemeral test-runner image extending replaysmith/demo-shop with pytest for isolated sandbox testing.
+FROM replaysmith/demo-shop:latest
+
+USER root
+RUN pip install --no-cache-dir "pytest>=8.0.0" "pytest-asyncio>=0.23.0"
+USER 1000:1000
+

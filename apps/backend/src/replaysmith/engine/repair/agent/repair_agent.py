@@ -236,7 +236,7 @@ class AutonomousRepairAgent:
                             )
                         )
 
-                        if tc.tool_name == "propose_patch" and tool_registry.last_candidate:
+                        if tc.tool_name in ("propose_patch", "propose_structured_edits") and tool_registry.last_candidate:
                             proposed_candidate = tool_registry.last_candidate
 
                     # If patch was proposed, break out of tool turn to validate

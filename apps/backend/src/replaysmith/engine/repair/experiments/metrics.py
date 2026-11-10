@@ -93,11 +93,15 @@ class RepairMetricsCalculator:
             patch_minimality = max(0.1, round(1.0 - (excess * 0.05), 2))
 
         # 6. Candidate accounting
-        total_candidates = max(1, len(all_candidate_hashes))
-        unique_candidates = len(set(all_candidate_hashes))
-        repeated_patches = total_candidates - unique_candidates
-        repeated_patch_rate = round(repeated_patches / total_candidates, 3)
-        patch_acceptance_rate = round(1.0 / total_candidates, 3) if is_success else 0.0
+        raw_count = len(all_candidate_hashes)
+        if raw_count == 0:
+            repeated_patch_rate = 0.0
+            patch_acceptance_rate = 0.0
+        else:
+            unique_candidates = len(set(all_candidate_hashes))
+            repeated_patches = raw_count - unique_candidates
+            repeated_patch_rate = round(repeated_patches / raw_count, 3)
+            patch_acceptance_rate = round(1.0 / raw_count, 3) if is_success else 0.0
 
         # 7. Token and cost estimation
         total_tokens = prompt_tokens + completion_tokens

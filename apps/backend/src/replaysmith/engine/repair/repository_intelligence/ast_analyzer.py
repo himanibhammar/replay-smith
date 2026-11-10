@@ -165,7 +165,35 @@ class PythonASTAnalyzer:
                         )
                     )
 
-        # 2. Symbol Calls and Exercises
+        # 2. Symbol Calls and Exercises with exact call-site line numbers
+        func_line_map: Dict[Tuple[str, str], int] = {}
+        for node in ast.walk(self._tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                # Resolve symbol scope matching _record_func
+                s_start = node.lineno
+                s_end = getattr(node, "end_lineno", s_start)
+                owner = next(
+                    (
+                        s for s in symbols
+                        if s.start_line == s_start and s.end_line == s_end and s.symbol_type != SymbolType.CLASS
+                    ),
+                    None,
+                )
+                if not owner:
+                    continue
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Call):
+                        cname = None
+                        if isinstance(sub.func, ast.Name):
+                            cname = sub.func.id
+                        elif isinstance(sub.func, ast.Attribute):
+                            cname = sub.func.attr
+                        if cname:
+                            key = (owner.name, cname)
+                            call_ln = getattr(sub, "lineno", owner.start_line)
+                            if key not in func_line_map:
+                                func_line_map[key] = call_ln
+
         for sym in symbols:
             for call_name in sym.calls:
                 rel_type = (
@@ -180,7 +208,7 @@ class PythonASTAnalyzer:
                         relationship_type=rel_type,
                         provenance=ProvenanceType.STATIC_AST,
                         file_path=self.file_path,
-                        line_number=sym.start_line,
+                        line_number=func_line_map.get((sym.name, call_name), sym.start_line),
                     )
                 )
 

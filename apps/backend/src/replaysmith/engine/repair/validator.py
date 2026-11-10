@@ -109,19 +109,22 @@ class PatchValidator:
             # -----------------------------------------------------------------
             # STAGE 2: Syntax and Static Validation
             # -----------------------------------------------------------------
-            logs.append("Stage 2: Validating Python syntax and AST compilability...")
+            logs.append("Stage 2: Validating Python syntax, AST compilability, and static security...")
             syntax_passed, syntax_errors = self._validate_syntax(ws_path, candidate.files_changed)
+            static_passed, static_errors = self._validate_static_security(candidate.unified_diff)
             stage2_syntax = {
                 "passed": syntax_passed,
                 "errors": syntax_errors,
             }
             stage2_static = {
-                "passed": syntax_passed,
-                "checks_run": ["py_compile", "ast.parse"],
+                "passed": syntax_passed and static_passed,
+                "checks_run": ["py_compile", "ast.parse", "static_security_scan"],
+                "security_errors": static_errors,
             }
 
-            if not syntax_passed:
-                logs.append(f"Stage 2 FAILED: Syntax compilation errors: {syntax_errors}")
+            if not syntax_passed or not static_passed:
+                all_errs = syntax_errors + static_errors
+                logs.append(f"Stage 2 FAILED: Validation errors: {all_errs}")
                 return self._build_result(
                     candidate=candidate,
                     context=context,
@@ -135,7 +138,7 @@ class PatchValidator:
                     logs=logs,
                     duration=round(time.perf_counter() - start_time, 3),
                 )
-            logs.append("Stage 2 PASSED: All modified files compiled without syntax errors.")
+            logs.append("Stage 2 PASSED: All modified files compiled and cleared static security scans.")
 
             # -----------------------------------------------------------------
             # STAGE 3: Regression Test Validation
@@ -174,6 +177,7 @@ class PatchValidator:
                 exist_passed, exist_details = await self._run_existing_tests(
                     workspace_path=ws_path,
                     timeout_seconds=cfg.timeout_seconds * 2,
+                    config=cfg,
                 )
                 stage4_existing = exist_details
 
@@ -276,6 +280,25 @@ class PatchValidator:
 
         return len(errors) == 0, errors
 
+    @staticmethod
+    def _validate_static_security(diff_text: str) -> Tuple[bool, List[str]]:
+        """Scan added diff lines for unsafe execution calls or adversarial test-bypass patterns."""
+        errors: List[str] = []
+        unsafe_patterns = [
+            (r"\bos\.system\s*\(", "Disallowed os.system() call introduced in candidate patch"),
+            (r"\bsubprocess\.", "Disallowed subprocess call introduced in candidate patch"),
+            (r"\beval\s*\(", "Disallowed dynamic eval() call introduced in candidate patch"),
+            (r"\bexec\s*\(", "Disallowed dynamic exec() call introduced in candidate patch"),
+            (r"\b__import__\s*\(", "Disallowed dynamic __import__() call introduced in candidate patch"),
+        ]
+        for line in diff_text.splitlines():
+            if line.startswith("+") and not line.startswith("+++"):
+                added = line[1:]
+                for pat, msg in unsafe_patterns:
+                    if re.search(pat, added):
+                        errors.append(msg)
+        return len(errors) == 0, errors
+
     async def _run_regression_test(
         self,
         workspace_path: Path,
@@ -298,74 +321,25 @@ class PatchValidator:
                 "error": f"Regression test hash mismatch! Expected {context.synthesized_test_hash}, found {current_hash}",
             }
 
-        # Docker Sandbox Execution Path
+        # Restricted Docker Sandbox Execution Path (no host fallback)
         if config and config.use_docker_sandbox:
             from replaysmith.engine.repair.sandbox.docker_sandbox import DockerExecutionSandbox
-            if not DockerExecutionSandbox.is_docker_available():
-                return False, {
-                    "passed": False,
-                    "error": "SANDBOX_UNAVAILABLE: Docker daemon is not accessible for secure execution.",
-                    "sandbox_status": "UNAVAILABLE",
-                }
-
             sandbox = DockerExecutionSandbox()
-            container_info = None
             try:
-                container_info = await sandbox.start_candidate_server(workspace_path, bug_mode=True)
-                base_url = container_info["base_url"]
-                container_name = container_info["container_name"]
+                res = await sandbox.run_regression_in_sandbox(
+                    workspace_path=workspace_path,
+                    test_file_path=test_file,
+                    timeout_seconds=timeout_seconds,
+                    bug_mode=True,
+                )
+                return bool(res.get("passed")), res
             except Exception as exc:
-                return False, {"passed": False, "error": f"Failed launching sandbox container: {exc}"}
-
-            test_env = os.environ.copy()
-            test_env["TARGET_BASE_URL"] = base_url
-            test_env["DEMOSHOP_PASSWORD"] = "AlicePassword123!"
-            test_env["DEMOSHOP_ADMIN_PASSWORD"] = "AdminPassword123!"
-            test_env["TARGET_ADMIN_PASSWORD"] = "AdminPassword123!"
-
-            cmd = [
-                self.python_executable,
-                "-m",
-                "pytest",
-                str(test_file),
-                "-v",
-                "--no-header",
-                "--tb=short",
-                "-o",
-                "asyncio_mode=auto",
-            ]
-
-            try:
-                proc = await asyncio.create_subprocess_exec(
-                    *cmd,
-                    env=test_env,
-                    stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.PIPE,
-                )
-                stdout, stderr = await asyncio.wait_for(
-                    proc.communicate(),
-                    timeout=timeout_seconds,
-                )
-                out_str = stdout.decode("utf-8", errors="replace")
-                err_str = stderr.decode("utf-8", errors="replace")
-                passed = proc.returncode == 0
-                return passed, {
-                    "passed": passed,
-                    "exit_code": proc.returncode,
-                    "stdout": out_str[-2000:],
-                    "stderr": err_str[-2000:],
-                    "execution_mode": "docker_sandbox",
-                }
-            except asyncio.TimeoutError:
                 return False, {
                     "passed": False,
-                    "exit_code": -1,
-                    "error": f"Regression test timed out after {timeout_seconds}s in Docker sandbox.",
-                    "execution_mode": "docker_sandbox",
+                    "error": f"Docker sandbox execution failed: {exc}",
+                    "sandbox_status": "UNAVAILABLE" if "SANDBOX_UNAVAILABLE" in str(exc) else "ERROR",
+                    "execution_mode": "docker_internal_sandbox",
                 }
-            finally:
-                if container_info and "container_name" in container_info:
-                    await sandbox.stop_and_remove_container(container_info["container_name"])
 
         # Host Isolated Workspace Execution Path
         env = os.environ.copy()
@@ -495,11 +469,34 @@ class PatchValidator:
         self,
         workspace_path: Path,
         timeout_seconds: float,
+        config: Optional[RepairConfiguration] = None,
     ) -> Tuple[bool, Dict[str, Any]]:
         """Run the existing target test suite against the isolated workspace."""
-        tests_dir = Path("demo-shop/tests").resolve()
+        tests_dir = (self.base_source_dir / "tests").resolve()
+        if not tests_dir.exists():
+            fallback_tests = Path("demo-shop/tests").resolve()
+            tests_dir = fallback_tests if self.base_source_dir.name == "demo-shop" and fallback_tests.exists() else tests_dir
         if not tests_dir.exists():
             return True, {"passed": True, "total_count": 0, "passed_count": 0, "failed_count": 0}
+
+        if config and config.use_docker_sandbox:
+            from replaysmith.engine.repair.sandbox.docker_sandbox import DockerExecutionSandbox
+            sandbox = DockerExecutionSandbox()
+            try:
+                res = await sandbox.run_existing_suite_in_sandbox(
+                    workspace_path=workspace_path,
+                    tests_dir=tests_dir,
+                    timeout_seconds=timeout_seconds,
+                    bug_mode=False,
+                )
+                return bool(res.get("passed")), res
+            except Exception as exc:
+                return False, {
+                    "passed": False,
+                    "error": f"Docker sandbox suite execution failed: {exc}",
+                    "sandbox_status": "UNAVAILABLE" if "SANDBOX_UNAVAILABLE" in str(exc) else "ERROR",
+                    "execution_mode": "docker_network_none",
+                }
 
         env = os.environ.copy()
         repo_root = str(Path.cwd().resolve())

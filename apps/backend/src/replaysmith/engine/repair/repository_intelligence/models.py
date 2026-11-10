@@ -57,6 +57,8 @@ class SymbolRelationship(BaseModel):
 
 class ContextItemType(str, Enum):
     SUSPICIOUS_FUNCTION = "SUSPICIOUS_FUNCTION"
+    EXACT_SOURCE_ANCHOR = "EXACT_SOURCE_ANCHOR"
+    IMPORT_CONTEXT = "IMPORT_CONTEXT"
     CONTAINING_CLASS = "CONTAINING_CLASS"
     CALLER = "CALLER"
     CALLEE = "CALLEE"
@@ -92,4 +94,12 @@ class RetrievedContext(BaseModel):
     source_revision: str = Field(default="main", description="Source code git revision.")
     indexed_symbols_count: int = Field(default=0, description="Total symbols in repository index.")
     indexed_relationships_count: int = Field(default=0, description="Total relationships in repository index.")
+    anchored_contexts: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="Anchored exact source snippets with file/snippet SHA-256 hashes and symbol metadata.",
+    )
+    baseline_snapshots: Dict[str, Dict[str, Any]] = Field(
+        default_factory=dict,
+        description="Baseline cryptographic file snapshots keyed by workspace-relative path.",
+    )
 

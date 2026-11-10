@@ -7,11 +7,17 @@ import logging
 import os
 from pathlib import Path
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 import uuid
 
 from replaysmith.engine.ingestion.storage.artifact_store import WorkflowArtifactStore
 from replaysmith.engine.repair.diff_validator import DiffValidator
+from replaysmith.engine.repair.edits import (
+    AnchoredFileSnapshot,
+    PatchMaterializer,
+    StructuredRepairResponse,
+    StructuredResponseParser,
+)
 from replaysmith.engine.repair.experiments.metrics import RepairMetricsCalculator
 from replaysmith.engine.repair.experiments.models import (
     ExperimentManifest,
@@ -60,7 +66,9 @@ class ExperimentRunner:
         llm_client: Optional[LLMClient] = None,
         max_iterations: int = 5,
         token_budget: int = 4000,
-        prompt_version: str = "v1.3.0",
+        prompt_version: str = "v1.5.0-prompt15",
+        max_distinct_candidates: int = 3,
+        max_correction_attempts: int = 2,
     ) -> ExperimentManifest:
         """Execute a controlled repair experiment according to specified configuration."""
         exp_id = f"exp_{experiment_type.value.lower()}_{uuid.uuid4().hex[:8]}"
@@ -96,8 +104,21 @@ class ExperimentRunner:
             self._save_manifest(manifest)
             return manifest
 
-        # 2. Check Docker sandbox readiness
-        if not DockerExecutionSandbox.is_docker_available():
+        # 2. Check Docker sandbox readiness and security audit
+        sandbox = DockerExecutionSandbox()
+        docker_audit: Dict[str, Any] = {}
+        if experiment_type == ExperimentType.E4_FULL_METHODOLOGY:
+            docker_audit = await sandbox.verify_security_audit()
+            sandbox_ok = (
+                docker_audit.get("docker_available")
+                and docker_audit.get("base_image_present")
+                and docker_audit.get("runner_image_present")
+                and bool(docker_audit.get("network_audit", {}).get("internal"))
+            )
+        else:
+            sandbox_ok = DockerExecutionSandbox.is_docker_available()
+
+        if not sandbox_ok:
             duration = round(time.perf_counter() - start_time, 3)
             manifest = ExperimentManifest(
                 experiment_id=exp_id,
@@ -111,12 +132,33 @@ class ExperimentRunner:
                 replaydd_artifact_ref=request.minimized_workflow_id,
                 necessity_artifact_ref=request.necessity_report_id,
                 localization_artifact_ref=request.localization_id,
+                docker_configuration=docker_audit,
                 duration_seconds=duration,
                 final_outcome=ExperimentOutcome.SANDBOX_UNAVAILABLE,
-                notes=["Experiment SANDBOX_UNAVAILABLE: Docker execution sandbox is not available. Non-root container isolation required."],
+                notes=["Experiment SANDBOX_UNAVAILABLE: Docker daemon, sandbox images, or --internal network isolation unavailable."],
             )
             self._save_manifest(manifest)
             return manifest
+
+        # Record pre-run canonical file hashes so immutability can be proved after execution
+        canonical_paths: List[Path] = []
+        synth_p = Path(context.synthesized_test_path) if getattr(context, "synthesized_test_path", "") else None
+        if synth_p and synth_p.exists():
+            canonical_paths.append(synth_p.resolve())
+        target_loc = "demo_shop/services/checkout_service.py:134"
+        if context.suspicious_locations:
+            top_loc = context.suspicious_locations[0]
+            target_loc = f"{top_loc.get('file_path')}:{top_loc.get('line_number', 134)}"
+        target_rel_file = target_loc.split(":")[0].replace("\\", "/").lstrip("/")
+        if self.base_source_dir.exists():
+            for p in self.base_source_dir.rglob("*.py"):
+                if p.as_posix().endswith(target_rel_file):
+                    canonical_paths.append(p.resolve())
+                    break
+        pre_canonical_hashes = {
+            str(p): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in canonical_paths
+        }
 
         # 3. Setup isolated workspace
         workspace = IsolatedWorkspace(
@@ -125,20 +167,26 @@ class ExperimentRunner:
         )
         ws_path = workspace.setup()
 
-        # 3. Initialize components
+        # 4. Initialize components
         indexer = RepositoryIndexer(ws_path)
         retriever = ContextRetriever(indexer, token_budget=token_budget)
         validator = PatchValidator(base_source_dir=self.base_source_dir)
-        sandbox = DockerExecutionSandbox()
 
         all_candidate_hashes: List[str] = []
+        materialized_diff_hashes: List[str] = []
+        structured_edit_responses: List[Dict[str, Any]] = []
+        source_anchors: List[Dict[str, Any]] = []
+        docker_inspection_evidence: List[Dict[str, Any]] = []
+        failure_diagnostics: List[str] = []
+        model_hypothesis_dict: Dict[str, Any] = {}
+        model_repair_plan_dict: Dict[str, Any] = {}
+        context_tokens_used = 0
+        distinct_candidates_count = 0
+        iterations_attempted = 0
+        review_category_str: Optional[str] = None
+        reviewer_identity_str: Optional[str] = None
         prompt_tokens_accum = 0
         completion_tokens_accum = 0
-
-        target_loc = "demo_shop/services/checkout_service.py:134"
-        if context.suspicious_locations:
-            top_loc = context.suspicious_locations[0]
-            target_loc = f"{top_loc.get('file_path')}:{top_loc.get('line_number', 134)}"
 
         accepted_candidate: Optional[PatchCandidate] = None
         final_val_result: Optional[PatchValidationResult] = None
@@ -199,7 +247,7 @@ class ExperimentRunner:
                 context_blocks = "\n\n".join([f"### {item.item_type.value} ({item.file_path}):\n{item.content}" for item in retrieved.items])
                 prompt = (
                     f"Repository Context and Upstream Evidence:\n{context_blocks}\n\n"
-                    f"Invariants: {context.synthesized_invariants}\n"
+                    f"Invariants: {getattr(context, 'test_assertions', []) or getattr(context, 'synthesized_invariants', [])}\n"
                     f"Generate a minimal patch resolving the root cause. Return ONLY a unified diff."
                 )
                 messages = [
@@ -290,242 +338,419 @@ class ExperimentRunner:
                     outcome_notes.append("E3 exhausted iteration budget.")
 
             # -------------------------------------------------------------
-            # E4: Full ReplaySmith repair methodology
+            # E4: Full ReplaySmith repair methodology (Structured Source-Edit Protocol)
             # -------------------------------------------------------------
             elif experiment_type == ExperimentType.E4_FULL_METHODOLOGY:
-                # 1. Retrieve context
-                retrieved = retriever.retrieve_context(target_loc, context=context)
-                context_blocks = "\n\n".join([f"### {item.item_type.value} ({item.inclusion_reason}):\n{item.content}" for item in retrieved.items])
+                # 1. Retrieve budgeted, deduplicated repository context and baseline snapshots
+                retrieved = retriever.retrieve_context(
+                    target_loc,
+                    context=context,
+                    source_revision=request.base_source_revision,
+                )
+                context_tokens_used = retrieved.total_estimated_tokens
+                source_anchors = list(retrieved.anchored_contexts)
+                baseline_snapshots_objs: Dict[str, AnchoredFileSnapshot] = {
+                    k: AnchoredFileSnapshot.model_validate(v)
+                    for k, v in (retrieved.baseline_snapshots or {}).items()
+                }
 
-                # 2. Require model to formulate structured Root-Cause Hypothesis
-                hyp_prompt = (
-                    "You are an expert software repair engineer. Analyze this reproducible software defect.\n\n"
+                context_sections: List[str] = []
+                for item in retrieved.items:
+                    line_info = f":{item.start_line}-{item.end_line}" if item.start_line and item.end_line else ""
+                    context_sections.append(
+                        f"### {item.item_type.value} | file={item.file_path}{line_info} | reason={item.inclusion_reason}\n"
+                        f"{item.content}"
+                    )
+                context_blocks = "\n\n".join(context_sections)
+
+                anchor_blocks: List[str] = []
+                for anc in source_anchors:
+                    anchor_blocks.append(
+                        f"TARGET ANCHOR CONTEXT:\n"
+                        f"- file_path: {anc.get('file_path')}\n"
+                        f"- target_symbol: {anc.get('symbol_name')}\n"
+                        f"- lines: {anc.get('start_line')}-{anc.get('end_line')}\n"
+                        f"- source_revision: {anc.get('source_revision')}\n"
+                        f"- file_sha256: {anc.get('file_sha256')}\n"
+                        f"- snippet_sha256: {anc.get('snippet_sha256')}\n"
+                        f"- numbered_reference:\n{anc.get('numbered_source_lines')}\n"
+                        f"- exact_verbatim_source (copy verbatim from this unnumbered block for expected_source_snippet / anchor_source_snippet):\n"
+                        f"```python\n{anc.get('exact_source_snippet')}\n```"
+                    )
+                anchored_text = "\n\n".join(anchor_blocks)
+
+                system_prompt = (
+                    "You are a principal software repair engineer. Analyze the failure evidence and anchored source context. "
+                    "Do NOT generate unified diff headers (`---`, `+++`, `@@`). "
+                    "Instead output ONLY a single valid JSON object adhering strictly to the schema:\n"
+                    "{\n"
+                    '  "hypothesis": {"summary": "...", "observed_facts": ["..."], "inferences": ["..."], "confidence": 0.9},\n'
+                    '  "repair_plan": {"target_symbols": ["..."], "intended_behavior": "...", "regression_risks": ["..."]},\n'
+                    '  "edits": [\n'
+                    '    {\n'
+                    '      "operation": "replace_exact",\n'
+                    '      "file_path": "<exact relative file_path>",\n'
+                    '      "target_symbol": "<exact enclosing symbol>",\n'
+                    '      "expected_source_snippet": "<verbatim unnumbered code lines to replace>",\n'
+                    '      "replacement_source": "<replacement code preserving exact indentation>",\n'
+                    '      "reason": "...",\n'
+                    '      "evidence_references": ["..."]\n'
+                    '    }\n'
+                    '  ]\n'
+                    "}\n"
+                    "Supported edit operations: `replace_exact`, `insert_after_exact` (uses anchor_source_snippet & inserted_source), `delete_exact` (uses expected_source_snippet).\n"
+                    "Copy `expected_source_snippet` verbatim with identical indentation. Never modify test or config files."
+                )
+
+                base_user_prompt = (
+                    f"REPOSITORY CONTEXT & UPSTREAM EVIDENCE (token_usage={context_tokens_used}/{token_budget}):\n"
                     f"{context_blocks}\n\n"
-                    "Formulate a structured root-cause hypothesis. Return ONLY valid JSON with keys:\n"
-                    '- "observed_facts": list of verified empirical facts from the evidence\n'
-                    '- "inferred_hypotheses": list of model inferences about root cause\n'
-                    '- "suspected_defect_location": file and line (e.g. checkout_service.py:134)\n'
-                    '- "relevant_function": function name\n'
-                    '- "explanation_of_failure_mechanism": detailed explanation of failure\n'
-                    '- "expected_behavioral_correction": description of expected fix\n'
-                    '- "potential_side_effects": list of potential side effects\n'
-                    '- "confidence": float between 0.0 and 1.0\n'
-                    '- "uncertainty": description of uncertainty\n'
-                )
-                hyp_messages = [
-                    LLMMessage(role=LLMRole.SYSTEM, content="You are a principal software defect diagnosis engineer. Output ONLY valid JSON."),
-                    LLMMessage(role=LLMRole.USER, content=hyp_prompt),
-                ]
-                hyp_resp = await client.generate(
-                    messages=hyp_messages,
-                    response_format={"type": "json_object"},
-                    max_tokens=1024,
-                )
-                prompt_tokens_accum += hyp_resp.usage.prompt_tokens
-                completion_tokens_accum += hyp_resp.usage.completion_tokens
-
-                hyp_data = hyp_resp.structured_data or {}
-                if not hyp_data and hyp_resp.content:
-                    try:
-                        hyp_data = json.loads(hyp_resp.content)
-                    except Exception:
-                        hyp_data = {"raw": hyp_resp.content}
-
-                obs_facts = self._to_str_list(hyp_data.get("observed_facts", []))
-                actual_observed = "; ".join(obs_facts[:3]) if obs_facts else "Defect triggered"
-
-                hypothesis = RepairHypothesis(
-                    hypothesis_id=f"hyp_{exp_id}",
-                    root_cause_description=str(hyp_data.get("explanation_of_failure_mechanism") or "Model root cause hypothesis"),
-                    suspected_source_locations=[{"file_path": target_loc, "ochiai": 1.0}],
-                    expected_business_behavior=str(hyp_data.get("expected_behavioral_correction") or "Correct business calculation"),
-                    actual_observed_behavior=actual_observed,
-                    confidence_rationale=f"Model confidence: {hyp_data.get('confidence', 0.8)}. Uncertainty: {hyp_data.get('uncertainty', 'None')}",
-                    proposed_correction=str(hyp_data.get("expected_behavioral_correction") or "Adjust discount calculation"),
-                    evidence_references={
-                        "regression_hash": getattr(context, "synthesized_test_hash", "") or getattr(context, "regression_test_hash", ""),
-                        "localization_id": request.localization_id,
-                    },
+                    f"{anchored_text}\n\n"
+                    "Diagnose the root cause, plan a minimal repair preserving all invariants, and propose exact structured edit operations in valid JSON."
                 )
 
-                # 3. Require model to formulate structured Repair Plan
-                conversation = [
-                    LLMMessage(role=LLMRole.SYSTEM, content="You are a principal software repair engineer. Maintain context across the conversation."),
-                    LLMMessage(role=LLMRole.USER, content=hyp_prompt),
-                    LLMMessage(role=LLMRole.ASSISTANT, content=hyp_resp.content or "{}"),
-                ]
-                plan_prompt = (
-                    "Based on your root-cause hypothesis, formulate a structured repair plan. "
-                    "Return valid JSON with keys:\n"
-                    '- "files_expected_to_change": list of files to modify\n'
-                    '- "functions_expected_to_change": list of functions to modify\n'
-                    '- "intended_behavior": expected behavior\n'
-                    '- "relevant_contracts_and_invariants": list of contracts to preserve\n'
-                    '- "regression_risks": list of risks to existing functionality\n'
-                    '- "validation_strategy": how to validate the repair\n'
-                )
-                conversation.append(LLMMessage(role=LLMRole.USER, content=plan_prompt))
-                plan_resp = await client.generate(
-                    messages=conversation,
-                    response_format={"type": "json_object"},
-                    max_tokens=1024,
-                )
-                prompt_tokens_accum += plan_resp.usage.prompt_tokens
-                completion_tokens_accum += plan_resp.usage.completion_tokens
-
-                plan_data = plan_resp.structured_data or {}
-                if not plan_data and plan_resp.content:
-                    try:
-                        plan_data = json.loads(plan_resp.content)
-                    except Exception:
-                        plan_data = {"raw": plan_resp.content}
-
-                plan_files = self._to_str_list(plan_data.get("files_expected_to_change")) or ["demo-shop/src/demo_shop/services/checkout_service.py"]
-                plan_funcs = self._to_str_list(plan_data.get("functions_expected_to_change")) or ["process_checkout"]
-                plan = RepairPlan(
-                    plan_id=f"plan_{exp_id}",
-                    hypothesis_id=hypothesis.hypothesis_id,
-                    hypothesis=hypothesis,
-                    exact_intended_behavior=str(plan_data.get("intended_behavior") or "Correct discount computation"),
-                    proposed_modification=str(plan_funcs),
-                    files_expected_to_change=plan_files,
-                    tests_required_to_validate=[getattr(context, "synthesized_test_path", "") or "regression_test.py"],
-                )
-                conversation.append(LLMMessage(role=LLMRole.ASSISTANT, content=plan_resp.content or "{}"))
-
-                # 4. Candidate Generation and Iterative Refinement (up to max_iterations)
-                reviewer = PatchReviewer(llm_client=client, provider_name=provider_name, model_name=model_id)
-                candidate_evaluations: List[Tuple[PatchCandidate, Optional[PatchValidationResult], Any]] = []
-
-                iteration = 1
-                curr_patch_prompt = (
-                    "Now, generate a minimal unified diff for `demo-shop/src/demo_shop/services/checkout_service.py` "
-                    "to fix the defect according to your hypothesis and plan. "
-                    "Ensure the coupon calculation correctly satisfies all financial invariants.\n"
-                    "Return ONLY the unified diff block ```diff ... ```."
+                reviewer = PatchReviewer(
+                    llm_client=client,
+                    provider_name=provider_name,
+                    model_name=model_id,
+                    generator_provider=provider_name,
+                    generator_model=model_id,
                 )
 
-                base_history_len = len(conversation)
-                last_diff = ""
-                last_diag = ""
+                seen_edit_hashes: Set[str] = set()
+                seen_diff_hashes: Set[str] = set()
+                corrections_for_current = 0
+                consecutive_invalid = 0
+                max_turns = max(1, min(max_iterations, max_distinct_candidates + max_correction_attempts))
+                feedback_msg: Optional[str] = None
+                last_response_json_str: Optional[str] = None
 
-                while iteration <= max_iterations:
-                    if iteration > 1 and last_diff and last_diag:
-                        conversation = conversation[:base_history_len] + [
-                            LLMMessage(role=LLMRole.ASSISTANT, content=f"```diff\n{last_diff}\n```"),
-                            LLMMessage(role=LLMRole.USER, content=curr_patch_prompt),
-                        ]
-                    else:
-                        conversation = conversation[:base_history_len] + [
-                            LLMMessage(role=LLMRole.USER, content=curr_patch_prompt),
-                        ]
+                for turn in range(1, max_turns + 1):
+                    if distinct_candidates_count >= max_distinct_candidates:
+                        outcome_notes.append(f"Reached distinct candidate cap ({max_distinct_candidates}). Stopping.")
+                        break
+
+                    iterations_attempted = turn
+                    curr_messages: List[LLMMessage] = [
+                        LLMMessage(role=LLMRole.SYSTEM, content=system_prompt),
+                        LLMMessage(role=LLMRole.USER, content=base_user_prompt),
+                    ]
+                    if feedback_msg and last_response_json_str:
+                        curr_messages.append(LLMMessage(role=LLMRole.ASSISTANT, content=last_response_json_str))
+                        curr_messages.append(LLMMessage(role=LLMRole.USER, content=feedback_msg))
+                    elif feedback_msg:
+                        curr_messages.append(LLMMessage(role=LLMRole.USER, content=feedback_msg))
 
                     try:
-                        patch_resp = await client.generate(messages=conversation, max_tokens=1024)
-                    except Exception as gen_err:
-                        logger.warning("Model generation error in iteration %d: %s", iteration, gen_err)
-                        outcome_notes.append(f"Iteration {iteration} generation error: {gen_err}")
-                        iteration += 1
-                        continue
-
-                    prompt_tokens_accum += patch_resp.usage.prompt_tokens
-                    completion_tokens_accum += patch_resp.usage.completion_tokens
-
-                    diff = self._extract_diff(patch_resp.content or "")
-                    if not diff:
-                        curr_patch_prompt = "No unified diff was found in your output. Please provide a valid ```diff block."
-                        iteration += 1
-                        continue
-
-                    cand_hash = hashlib.sha256(diff.encode("utf-8")).hexdigest()
-                    if cand_hash in all_candidate_hashes:
-                        curr_patch_prompt = (
-                            f"REJECTED: Duplicate patch proposed (hash {cand_hash[:8]}). "
-                            "Please diagnose why this previously failed and propose an alternative fix."
+                        resp = await client.generate_structured(
+                            messages=curr_messages,
+                            schema=StructuredRepairResponse,
+                            temperature=0.2,
+                            max_tokens=2048,
                         )
-                        iteration += 1
+                    except Exception as gen_err:
+                        diag = f"Turn {turn}: Provider generation failed: {gen_err}"
+                        logger.warning(diag)
+                        failure_diagnostics.append(diag)
+                        outcome_notes.append(diag[:160])
+                        structured_edit_responses.append({"turn": turn, "status": "GENERATION_ERROR", "error": str(gen_err)})
+                        consecutive_invalid += 1
+                        corrections_for_current += 1
+                        if corrections_for_current >= max_correction_attempts:
+                            outcome_notes.append("Stopping early after repeated provider generation failures.")
+                            break
+                        feedback_msg = f"Previous call errored ({gen_err}). Return concise valid JSON matching the exact schema."
                         continue
 
-                    all_candidate_hashes.append(cand_hash)
-                    candidate = PatchCandidate(
-                        candidate_id=f"cand_e4_{iteration}_{exp_id}",
-                        repair_id=request.repair_id,
-                        unified_diff=diff,
-                        files_changed=["demo-shop/src/demo_shop/services/checkout_service.py"],
-                        hypothesis=hypothesis.root_cause_description,
+                    prompt_tokens_accum += resp.usage.prompt_tokens
+                    completion_tokens_accum += resp.usage.completion_tokens
+                    last_response_json_str = (resp.content or "")[:3000]
+
+                    parse_res = StructuredResponseParser.parse(
+                        raw_content=resp.content,
+                        structured_data=resp.structured_data,
+                    )
+                    if not parse_res.success or not parse_res.parsed:
+                        diag = f"Turn {turn}: {parse_res.error_code} - {parse_res.error_message}"
+                        failure_diagnostics.append(diag)
+                        outcome_notes.append(diag[:160])
+                        structured_edit_responses.append({
+                            "turn": turn,
+                            "status": parse_res.error_code or "PARSE_FAILED",
+                            "error": parse_res.error_message,
+                            "raw_excerpt": (resp.content or "")[:500],
+                        })
+                        consecutive_invalid += 1
+                        corrections_for_current += 1
+                        if corrections_for_current >= max_correction_attempts:
+                            outcome_notes.append(
+                                f"Stopping early: failed structured JSON validation across {corrections_for_current} attempt(s)."
+                            )
+                            break
+                        feedback_msg = (
+                            f"STRUCTURED SCHEMA REJECTED ({parse_res.error_code}): {parse_res.error_message}\n"
+                            "Return ONLY valid JSON with keys `hypothesis`, `repair_plan`, and non-empty `edits` using `replace_exact`, `insert_after_exact`, or `delete_exact`."
+                        )
+                        continue
+
+                    structured_obj = parse_res.parsed
+                    model_hypothesis_dict = structured_obj.hypothesis.model_dump(mode="json")
+                    model_repair_plan_dict = structured_obj.repair_plan.model_dump(mode="json")
+
+                    edit_payload_str = json.dumps([e.model_dump(mode="json") for e in structured_obj.edits], sort_keys=True)
+                    edit_hash = hashlib.sha256(edit_payload_str.encode("utf-8")).hexdigest()
+
+                    if edit_hash in seen_edit_hashes:
+                        diag = f"Turn {turn}: DUPLICATE_EDIT - Model repeated structured edit hash {edit_hash[:12]}."
+                        failure_diagnostics.append(diag)
+                        outcome_notes.append(diag)
+                        structured_edit_responses.append({
+                            "turn": turn,
+                            "status": "DUPLICATE_EDIT",
+                            "structured_edits_sha256": edit_hash,
+                        })
+                        outcome_notes.append("Stopping early because model proposed a repeated structured edit.")
+                        break
+
+                    seen_edit_hashes.add(edit_hash)
+
+                    # Deterministic source-anchor validation + difflib materialization + round-trip check
+                    mat_res = PatchMaterializer.materialize(
+                        edits=structured_obj.edits,
+                        workspace_root=ws_path,
+                        baseline_snapshots=baseline_snapshots_objs,
+                        synthesized_test_path=context.synthesized_test_path,
                     )
 
-                    # Independent review (9 criteria)
+                    if not mat_res.success:
+                        diag = f"Turn {turn}: ANCHOR_OR_MATERIALIZATION_FAILED ({mat_res.error_code}): {mat_res.error_message}"
+                        failure_diagnostics.append(diag)
+                        outcome_notes.append(diag[:160])
+                        structured_edit_responses.append({
+                            "turn": turn,
+                            "status": mat_res.error_code or "MATERIALIZATION_FAILED",
+                            "error": mat_res.error_message,
+                            "structured_edits": [e.model_dump(mode="json") for e in structured_obj.edits],
+                            "structured_edits_sha256": edit_hash,
+                        })
+                        consecutive_invalid += 1
+                        corrections_for_current += 1
+                        if corrections_for_current >= max_correction_attempts:
+                            outcome_notes.append(
+                                f"Stopping early: {corrections_for_current} correction attempt(s) failed anchor validation."
+                            )
+                            break
+                        feedback_msg = (
+                            f"SOURCE ANCHOR / MATERIALIZATION REJECTED ({mat_res.error_code}): {mat_res.error_message}\n"
+                            "Fix your edit by copying `expected_source_snippet` VERBATIM from the exact unnumbered snippet provided earlier (preserving exact spaces and indentation)."
+                        )
+                        continue
+
+                    if mat_res.diff_sha256 in seen_diff_hashes:
+                        diag = f"Turn {turn}: DUPLICATE_PATCH - Materialized diff hash {mat_res.diff_sha256[:12]} already tested."
+                        failure_diagnostics.append(diag)
+                        outcome_notes.append(diag)
+                        structured_edit_responses.append({
+                            "turn": turn,
+                            "status": "DUPLICATE_MATERIALIZED_DIFF",
+                            "diff_sha256": mat_res.diff_sha256,
+                            "structured_edits_sha256": edit_hash,
+                        })
+                        outcome_notes.append("Stopping early because materialized unified diff repeated a tested candidate.")
+                        break
+
+                    # Valid distinct candidate materialized!
+                    consecutive_invalid = 0
+                    corrections_for_current = 0
+                    seen_diff_hashes.add(mat_res.diff_sha256)
+                    distinct_candidates_count += 1
+                    all_candidate_hashes.append(mat_res.diff_sha256)
+                    materialized_diff_hashes.append(mat_res.diff_sha256)
+
+                    candidate = PatchCandidate(
+                        candidate_id=f"cand_e4_{turn}_{exp_id}",
+                        repair_id=request.repair_id,
+                        candidate_description=structured_obj.repair_plan.intended_behavior or "Structured E4 repair candidate",
+                        hypothesis=structured_obj.hypothesis.summary,
+                        unified_diff=mat_res.unified_diff,
+                        files_changed=mat_res.files_changed,
+                        lines_added=mat_res.lines_added,
+                        lines_removed=mat_res.lines_removed,
+                        structured_edits=[e.model_dump(mode="json") for e in structured_obj.edits],
+                        structured_edits_sha256=mat_res.structured_edits_sha256,
+                        edit_audit_records=[r.model_dump(mode="json") for r in mat_res.audit_records],
+                        generation_provider=provider_name,
+                        source_revision=request.base_source_revision,
+                    )
+
+                    hypothesis_obj = RepairHypothesis(
+                        hypothesis_id=f"hyp_{turn}_{exp_id}",
+                        root_cause_description=structured_obj.hypothesis.summary,
+                        suspected_source_locations=[{"file_path": target_loc, "ochiai": 1.0}],
+                        expected_business_behavior=structured_obj.repair_plan.intended_behavior or "Preserve invariants",
+                        actual_observed_behavior="; ".join(structured_obj.hypothesis.observed_facts[:3]) or context.failure_fingerprint,
+                        confidence_level=structured_obj.hypothesis.confidence,
+                        confidence_rationale=f"Confidence {structured_obj.hypothesis.confidence}",
+                        proposed_correction=structured_obj.edits[0].reason,
+                    )
+
+                    # Deterministic validation + explicitly labeled SAME_MODEL_REVIEW (no hallucinated independence)
                     review_res = await reviewer.review_patch(
                         candidate=candidate,
-                        hypothesis=hypothesis,
+                        hypothesis=hypothesis_obj,
                         original_code_context=context_blocks[:2000],
                         expected_invariants=str(getattr(context, "test_assertions", [])),
+                        synthesized_test_path=context.synthesized_test_path,
+                        anchor_validated=True,
                     )
+                    review_category_str = review_res.review_category.value
+                    if review_res.review_category.value == "SAME_MODEL_REVIEW":
+                        reviewer_identity_str = f"SAME_MODEL_REVIEW:{provider_name}:{model_id}"
+                    elif review_res.review_category.value == "INDEPENDENT_MODEL_REVIEW":
+                        reviewer_identity_str = f"INDEPENDENT:{review_res.reviewer_provider}:{review_res.reviewer_model}"
+                    else:
+                        reviewer_identity_str = "DETERMINISTIC_VALIDATION"
 
-                    # Docker Sandbox Validation
+                    if review_res.decision == "REJECT" or review_res.bypasses_tests or review_res.security_issues_detected:
+                        diag = f"Turn {turn}: Rejected by deterministic/security review: {review_res.explanation}"
+                        failure_diagnostics.append(diag)
+                        outcome_notes.append(diag[:160])
+                        structured_edit_responses.append({
+                            "turn": turn,
+                            "status": "SECURITY_OR_REVIEW_REJECTED",
+                            "diff_sha256": mat_res.diff_sha256,
+                            "structured_edits_sha256": edit_hash,
+                            "audit_records": [r.model_dump(mode="json") for r in mat_res.audit_records],
+                            "round_trip_verified": mat_res.round_trip_verified,
+                            "error": review_res.explanation,
+                        })
+                        corrections_for_current += 1
+                        feedback_msg = f"SECURITY/TAMPER REJECTED: {review_res.explanation}\nPropose a clean non-tampering fix."
+                        if corrections_for_current >= max_correction_attempts:
+                            break
+                        continue
+
+                    # Restricted Docker Sandbox Validation (Stages 1-4, ZERO host fallback)
                     val_res = await validator.validate_candidate(
                         candidate=candidate,
                         context=context,
                         config=RepairConfiguration(use_docker_sandbox=True, run_existing_tests=True),
                     )
-                    candidate_evaluations.append((candidate, val_res, review_res))
+                    final_val_result = val_res
 
-                    if val_res.validation_status == CandidateValidationStatus.VALIDATED:
+                    # Record Docker inspection audits
+                    reg_res = getattr(val_res, "regression_test_result", {}) or {}
+                    exist_res = getattr(val_res, "existing_test_suite_result", {}) or {}
+                    if reg_res.get("server_security_audit") or reg_res.get("runner_security_audit") or exist_res.get("security_audit"):
+                        docker_inspection_evidence.append({
+                            "turn": turn,
+                            "candidate_id": candidate.candidate_id,
+                            "regression_server_audit": reg_res.get("server_security_audit"),
+                            "regression_runner_audit": reg_res.get("runner_security_audit"),
+                            "existing_suite_audit": exist_res.get("security_audit"),
+                        })
+
+                    cand_score = CandidateSelector.score_candidate(candidate, val_res, review_res)
+
+                    structured_edit_responses.append({
+                        "turn": turn,
+                        "candidate_id": candidate.candidate_id,
+                        "status": val_res.validation_status.value,
+                        "eligible": cand_score.is_eligible,
+                        "score": cand_score.overall_score,
+                        "review_category": review_category_str,
+                        "review_decision": review_res.decision.value,
+                        "diff_sha256": mat_res.diff_sha256,
+                        "structured_edits_sha256": edit_hash,
+                        "round_trip_verified": mat_res.round_trip_verified,
+                        "syntax_verified": mat_res.syntax_verified,
+                        "structured_edits": [e.model_dump(mode="json") for e in structured_obj.edits],
+                        "audit_records": [r.model_dump(mode="json") for r in mat_res.audit_records],
+                        "regression_passed": bool(reg_res.get("passed")),
+                        "existing_suite_passed": bool(exist_res.get("passed")),
+                        "existing_passed_count": exist_res.get("passed_count"),
+                        "existing_failed_count": exist_res.get("failed_count"),
+                        "existing_failed_tests": exist_res.get("failed_tests", []),
+                    })
+
+                    if val_res.validation_status == CandidateValidationStatus.VALIDATED and cand_score.is_eligible:
                         accepted_candidate = candidate
-                        final_val_result = val_res
                         final_outcome = ExperimentOutcome.LIVE_REPAIR_SUCCESS
-                        outcome_notes.append(f"Iteration {iteration}: Candidate {candidate.candidate_id} passed all Docker sandbox validation gates!")
-                        break
-                    else:
-                        # Extract failure details for next iteration
-                        diag = ""
-                        patch_app = getattr(val_res, "patch_application_result", {}) or {}
-                        syn_res = getattr(val_res, "syntax_validation_result", {}) or {}
-                        reg_res = getattr(val_res, "regression_test_result", {}) or {}
-                        exist_res = getattr(val_res, "existing_test_suite_result", {}) or {}
-
-                        if not patch_app.get("passed"):
-                            diag = f"Stage 1 Patch Apply failed: {patch_app.get('error', 'Diff apply failed')}"
-                        elif not syn_res.get("passed"):
-                            diag = f"Stage 2 Syntax Check failed: {syn_res.get('errors', 'Syntax error')}"
-                        elif not reg_res.get("passed"):
-                            err_out = reg_res.get("error") or reg_res.get("stderr") or reg_res.get("stdout") or ""
-                            diag = f"Stage 3 Regression Test failed in Docker sandbox:\n{err_out[-1200:]}"
-                        elif not exist_res.get("passed"):
-                            diag = f"Stage 4 Existing Suite regressions:\n{exist_res.get('stdout_summary', '')[-800:]}"
-
-                        outcome_notes.append(f"Iteration {iteration}: {diag[:150]}")
-                        last_diff = diff
-                        last_diag = diag
-                        curr_patch_prompt = (
-                            f"VALIDATION FAILED in Docker sandbox for proposed patch:\n{diag}\n\n"
-                            "Please diagnose the failure, inspect the code logic, and provide an updated unified diff "
-                            "that correctly resolves the failure and satisfies all invariants.\n"
-                            "Return ONLY the unified diff block ```diff ... ```."
+                        outcome_notes.append(
+                            f"Turn {turn}: Candidate {candidate.candidate_id} PASSED all Docker validation gates and hard selection criteria!"
                         )
-                        iteration += 1
+                        break
+
+                    # Extract concrete validation failure diagnostics for next correction attempt
+                    patch_app = getattr(val_res, "patch_application_result", {}) or {}
+                    syn_res = getattr(val_res, "syntax_validation_result", {}) or {}
+                    if not patch_app.get("passed"):
+                        diag = f"Stage 1 Patch Apply failed: {patch_app.get('error', 'Diff apply failed')}"
+                    elif not syn_res.get("passed"):
+                        diag = f"Stage 2 Syntax/Static Check failed: {syn_res.get('errors', 'Syntax error')}"
+                    elif not reg_res.get("passed"):
+                        err_out = reg_res.get("error") or reg_res.get("stderr") or reg_res.get("stdout") or ""
+                        diag = f"Stage 3 Regression Test FAILED in Docker sandbox:\n{err_out[-1200:]}"
+                    elif not exist_res.get("passed"):
+                        failed_list = exist_res.get("failed_tests", [])
+                        suite_out = exist_res.get("stdout_summary", "") or exist_res.get("error", "")
+                        diag = (
+                            f"Stage 4 Existing Test Suite FAILED in air-gapped Docker "
+                            f"({exist_res.get('passed_count', 0)}/{exist_res.get('total_count', 0)} passed, failed={failed_list}):\n"
+                            f"{suite_out[-1000:]}"
+                        )
+                    else:
+                        diag = f"Validation ended with status {val_res.validation_status.value}"
+
+                    failure_diagnostics.append(f"Turn {turn}: {diag}")
+                    outcome_notes.append(f"Turn {turn}: {diag[:180]}")
+
+                    if distinct_candidates_count >= max_distinct_candidates:
+                        outcome_notes.append(f"Reached distinct candidate cap ({max_distinct_candidates}).")
+                        break
+
+                    corrections_for_current += 1
+                    if corrections_for_current >= max_correction_attempts:
+                        outcome_notes.append("Stopping after exhausting correction budget on rejected candidate.")
+                        break
+
+                    feedback_msg = (
+                        f"DOCKER VALIDATION FAILED FOR CANDIDATE {candidate.candidate_id}:\n{diag}\n\n"
+                        "Diagnose the test failure and return revised valid JSON (`hypothesis`, `repair_plan`, `edits`) resolving the issue."
+                    )
 
                 if not accepted_candidate:
                     final_outcome = ExperimentOutcome.LIVE_REPAIR_FAILED
-                    outcome_notes.append(f"E4 exhausted {max_iterations} iterations without producing a validated patch.")
+                    outcome_notes.append(
+                        f"E4 concluded without a fully validated patch ({distinct_candidates_count} distinct candidate(s) evaluated across {iterations_attempted} turn(s))."
+                    )
 
         finally:
             workspace.cleanup()
 
+        # Verify post-run canonical artifact integrity
+        canonical_integrity_verified = True
+        for p_str, pre_sha in pre_canonical_hashes.items():
+            p_obj = Path(p_str)
+            if not p_obj.exists() or hashlib.sha256(p_obj.read_bytes()).hexdigest() != pre_sha:
+                canonical_integrity_verified = False
+                outcome_notes.append(f"CRITICAL: Canonical artifact hash changed for {p_str}!")
+
         duration = round(time.perf_counter() - start_time, 3)
 
-        # Calculate metrics
         metrics = RepairMetricsCalculator.calculate_metrics(
             candidate=accepted_candidate,
             validation_result=final_val_result,
             all_candidate_hashes=all_candidate_hashes,
-            iterations_count=max(1, len(all_candidate_hashes)),
+            iterations_count=max(1, iterations_attempted or len(all_candidate_hashes)),
             duration_seconds=duration,
             prompt_tokens=prompt_tokens_accum,
             completion_tokens=completion_tokens_accum,
             model_name=model_id,
         )
+
+        final_reg_res = getattr(final_val_result, "regression_test_result", {}) or {}
+        final_exist_res = getattr(final_val_result, "existing_test_suite_result", {}) or {}
 
         manifest = ExperimentManifest(
             experiment_id=exp_id,
@@ -540,28 +765,37 @@ class ExperimentRunner:
             necessity_artifact_ref=request.necessity_report_id,
             localization_artifact_ref=request.localization_id,
             temperature=0.2,
-            iteration_budget=max_iterations,
+            iteration_budget=max_distinct_candidates,
             token_budget=token_budget,
+            context_tokens_used=context_tokens_used,
+            distinct_candidates_count=distinct_candidates_count,
+            iterations_attempted=iterations_attempted,
             candidate_patch_hashes=all_candidate_hashes,
-            reviewer_identity=f"{provider_name}:{model_id}",
+            materialized_diff_hashes=materialized_diff_hashes,
+            structured_edit_responses=structured_edit_responses,
+            source_anchors=source_anchors,
+            model_hypothesis=model_hypothesis_dict,
+            model_repair_plan=model_repair_plan_dict,
+            reviewer_identity=reviewer_identity_str or f"DETERMINISTIC_VALIDATION:{provider_name}:{model_id}",
+            review_category=review_category_str,
+            docker_configuration=docker_audit,
+            docker_inspection_evidence=docker_inspection_evidence,
+            canonical_integrity_verified=canonical_integrity_verified,
             validation_results={
-                "regression_passed": bool(
-                    final_val_result
-                    and (
-                        final_val_result.validation_status == CandidateValidationStatus.VALIDATED
-                        or final_val_result.regression_test_result.get("passed")
-                    )
-                ),
-                "existing_suite_passed": bool(
-                    final_val_result
-                    and (
-                        final_val_result.validation_status == CandidateValidationStatus.VALIDATED
-                        or final_val_result.existing_test_suite_result.get("passed")
-                    )
-                ),
+                "regression_passed": bool(final_reg_res.get("passed")),
+                "regression_exit_code": final_reg_res.get("exit_code"),
+                "regression_stdout": (final_reg_res.get("stdout") or "")[-1000:],
+                "existing_suite_passed": bool(final_exist_res.get("passed")),
+                "existing_passed_count": final_exist_res.get("passed_count"),
+                "existing_failed_count": final_exist_res.get("failed_count"),
+                "existing_failed_tests": final_exist_res.get("failed_tests", []),
+                "existing_stdout_summary": (final_exist_res.get("stdout_summary") or "")[-1000:],
                 "financial_invariants_passed": bool(
                     final_val_result
-                    and final_val_result.validation_status == CandidateValidationStatus.VALIDATED
+                    and (
+                        final_val_result.validation_status == CandidateValidationStatus.VALIDATED
+                        or final_reg_res.get("passed")
+                    )
                 ),
             },
             docker_image_digest="replaysmith/demo-shop:latest",
@@ -571,6 +805,7 @@ class ExperimentRunner:
             final_outcome=final_outcome,
             metrics=metrics,
             notes=outcome_notes,
+            failure_diagnostics=failure_diagnostics,
         )
 
         self._save_manifest(manifest)

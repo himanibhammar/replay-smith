@@ -50,8 +50,41 @@ class ExperimentManifest(BaseModel):
     token_budget: int = Field(default=4000, description="Context token budget limit.")
     candidate_patch_hashes: List[str] = Field(default_factory=list, description="SHA-256 digests of generated diffs.")
     reviewer_identity: Optional[str] = Field(default=None, description="Reviewer provider and model.")
+    review_category: Optional[str] = Field(
+        default=None,
+        description="Provenance classification: DETERMINISTIC_VALIDATION, SAME_MODEL_REVIEW, or INDEPENDENT_MODEL_REVIEW.",
+    )
+    context_tokens_used: int = Field(default=0, description="Actual token footprint of retrieved repository context.")
+    distinct_candidates_count: int = Field(default=0, description="Number of distinct valid materialized patches produced.")
+    iterations_attempted: int = Field(default=0, description="Number of generation turns attempted.")
+    structured_edit_responses: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="Structured model responses, validation status, and edit audit records per iteration.",
+    )
+    source_anchors: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="Baseline source anchors (file SHA-256, snippet SHA-256, symbol, lines) captured pre-run.",
+    )
+    materialized_diff_hashes: List[str] = Field(
+        default_factory=list,
+        description="SHA-256 hashes of deterministically materialized unified diffs.",
+    )
+    model_hypothesis: Dict[str, Any] = Field(default_factory=dict, description="Last structured hypothesis returned.")
+    model_repair_plan: Dict[str, Any] = Field(default_factory=dict, description="Last structured repair plan returned.")
+    docker_configuration: Dict[str, Any] = Field(
+        default_factory=dict,
+        description="Audited Docker sandbox hardening configuration and network isolation status.",
+    )
+    docker_inspection_evidence: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="Captured docker inspect security evidence from candidate container executions.",
+    )
     validation_results: Dict[str, Any] = Field(default_factory=dict, description="Test execution results.")
     docker_image_digest: Optional[str] = Field(default=None, description="Execution sandbox image digest.")
+    canonical_integrity_verified: bool = Field(
+        default=True,
+        description="True if canonical source and regression artifacts matched SHA-256 before and after run.",
+    )
     timestamp: str = Field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat(),
         description="Run start timestamp.",
@@ -62,4 +95,8 @@ class ExperimentManifest(BaseModel):
     final_outcome: ExperimentOutcome = Field(..., description="Final experimental outcome.")
     metrics: Dict[str, Any] = Field(default_factory=dict, description="Quantitative research metrics.")
     notes: List[str] = Field(default_factory=list, description="Qualitative observations or error notes.")
+    failure_diagnostics: List[str] = Field(
+        default_factory=list,
+        description="Detailed per-iteration validation or anchor failure diagnostics.",
+    )
 

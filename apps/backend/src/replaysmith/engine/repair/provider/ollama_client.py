@@ -178,7 +178,7 @@ class OllamaClient:
         health = await self.health_check()
         if health.status != HealthStatus.READY:
             from replaysmith.engine.repair.provider.client import ProviderError
-            raise ProviderError(f"Ollama Qwen provider not ready: {health.message}")
+            raise ProviderError(f"Ollama provider ({self.model_name}) not ready: {health.message}")
 
         # Convert messages to Ollama format
         ollama_messages: List[Dict[str, Any]] = []
@@ -278,17 +278,27 @@ class OllamaClient:
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
     ) -> LLMResponse:
-        """Request structured JSON response from Qwen."""
+        """Request structured JSON response from local Ollama model."""
         resp = await self.generate(
             messages=messages,
             temperature=temperature,
-            max_tokens=max_tokens,
+            max_tokens=max_tokens or 2048,
             response_format={"type": "json_object"},
         )
         parsed_data = None
         if resp.content:
+            raw = resp.content.strip()
+            if "```json" in raw:
+                raw = raw.split("```json", 1)[1].split("```", 1)[0].strip()
+            elif "```" in raw:
+                for block in raw.split("```"):
+                    cand = block.strip()
+                    if cand.startswith("{") and cand.endswith("}"):
+                        raw = cand
+                        break
             try:
-                parsed_data = json.loads(resp.content)
+                loaded = json.loads(raw)
+                parsed_data = loaded if isinstance(loaded, dict) else {"raw_json": resp.content}
             except Exception:
                 parsed_data = {"raw_json": resp.content}
         resp.structured_data = parsed_data

@@ -320,6 +320,58 @@ class AgentToolRegistry:
             "patch_sha256": hashlib.sha256(unified_diff.encode("utf-8")).hexdigest(),
         }
 
+    def propose_structured_edits(
+        self,
+        description: str,
+        hypothesis: str,
+        edits: List[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        """Validate structured edit operations, materialize a deterministic unified diff, and stage candidate."""
+        from replaysmith.engine.repair.edits import PatchMaterializer, StructuredEdit
+
+        try:
+            validated_edits = [StructuredEdit.model_validate(e) for e in (edits or [])]
+        except Exception as exc:
+            return {"is_valid_diff": False, "error_code": "SCHEMA_VALIDATION_FAILED", "rejection_reason": str(exc)}
+
+        mat = PatchMaterializer.materialize(
+            edits=validated_edits,
+            workspace_root=self.workspace_path,
+            synthesized_test_path=self.context.synthesized_test_path,
+        )
+        if not mat.success:
+            return {
+                "is_valid_diff": False,
+                "error_code": mat.error_code,
+                "rejection_reason": mat.error_message,
+            }
+
+        cand = PatchCandidate(
+            repair_id=self.context.repair_id,
+            candidate_description=description,
+            hypothesis=hypothesis,
+            unified_diff=mat.unified_diff,
+            files_changed=mat.files_changed,
+            lines_added=mat.lines_added,
+            lines_removed=mat.lines_removed,
+            structured_edits=[e.model_dump(mode="json") for e in validated_edits],
+            structured_edits_sha256=mat.structured_edits_sha256,
+            edit_audit_records=[r.model_dump(mode="json") for r in mat.audit_records],
+            generation_provider="llm_agent_structured",
+            source_revision=self.context.source_revision,
+        )
+        self.last_candidate = cand
+        return {
+            "candidate_id": cand.candidate_id,
+            "is_valid_diff": True,
+            "files_changed": mat.files_changed,
+            "lines_added": mat.lines_added,
+            "lines_removed": mat.lines_removed,
+            "patch_sha256": mat.diff_sha256,
+            "structured_edits_sha256": mat.structured_edits_sha256,
+            "round_trip_verified": mat.round_trip_verified,
+        }
+
     def apply_patch(self, candidate_id: Optional[str] = None) -> Dict[str, Any]:
         """Apply the active patch candidate in the isolated workspace."""
         cand = self.last_candidate
@@ -328,128 +380,53 @@ class AgentToolRegistry:
 
         try:
             info = self.workspace.apply_patch(cand)
-            return {"applied": True, "files_modified": info.get("modified_files", [])}
+            return {"applied": True, "files_modified": info.get("applied_files", [])}
         except Exception as exc:
             return {"applied": False, "error": f"Failed to apply patch: {exc}"}
 
     async def run_regression_test(self) -> Dict[str, Any]:
-        """Execute the exact synthesized regression test in the Docker execution sandbox."""
+        """Execute the exact synthesized regression test in the restricted Docker sandbox (no host fallback)."""
         if not self.last_candidate:
             return {"passed": False, "error": "No patch candidate proposed."}
 
-        # Check Docker availability
-        if not DockerExecutionSandbox.is_docker_available():
-            return {
-                "passed": False,
-                "error": "SANDBOX_UNAVAILABLE: Docker daemon is not available for secure candidate execution.",
-                "sandbox_status": "UNAVAILABLE",
-            }
-
-        # Start candidate server in restricted container
+        test_file = Path(self.context.synthesized_test_path)
         try:
-            container_info = await self.sandbox.start_candidate_server(
+            result = await self.sandbox.run_regression_in_sandbox(
                 workspace_path=self.workspace_path,
+                test_file_path=test_file,
+                timeout_seconds=self.config.timeout_seconds,
                 bug_mode=True,
             )
-            base_url = container_info["base_url"]
-            container_name = container_info["container_name"]
         except Exception as exc:
-            return {"passed": False, "error": f"Failed launching sandbox container: {exc}"}
-
-        test_file = Path(self.context.synthesized_test_path)
-        env = os.environ.copy()
-        env["TARGET_BASE_URL"] = base_url
-        env["DEMOSHOP_PASSWORD"] = "AlicePassword123!"
-        env["DEMOSHOP_ADMIN_PASSWORD"] = "AdminPassword123!"
-
-        import subprocess
-        start_t = time.perf_counter()
-        try:
-            proc = subprocess.run(
-                ["pytest", str(test_file), "-q", "--tb=short", "-o", "asyncio_mode=auto"],
-                env=env,
-                capture_output=True,
-                text=True,
-                timeout=60,
-            )
-            passed = proc.returncode == 0
-            stdout = proc.stdout
-            stderr = proc.stderr
-        except subprocess.TimeoutExpired:
-            passed = False
-            stdout = ""
-            stderr = "Regression test timed out after 60s."
-        except Exception as run_err:
-            passed = False
-            stdout = ""
-            stderr = str(run_err)
-        finally:
-            # Clean up sandbox container
-            await self.sandbox.stop_and_remove_container(container_name)
-
-        duration = round(time.perf_counter() - start_t, 3)
-
-        result = {
-            "passed": passed,
-            "exit_code": 0 if passed else 1,
-            "stdout": stdout[-1000:],
-            "stderr": stderr[-1000:],
-            "duration_seconds": duration,
-        }
+            result = {
+                "passed": False,
+                "error": str(exc),
+                "sandbox_status": "UNAVAILABLE" if "SANDBOX_UNAVAILABLE" in str(exc) else "ERROR",
+            }
         self.last_test_output = result
         return result
 
     async def run_existing_tests(self) -> Dict[str, Any]:
-        """Execute pre-existing application tests in the Docker execution sandbox."""
-        if not DockerExecutionSandbox.is_docker_available():
-            return {
-                "passed": False,
-                "error": "SANDBOX_UNAVAILABLE: Docker daemon is not available.",
-                "sandbox_status": "UNAVAILABLE",
-            }
-
-        # Check existing test suite
-        test_dir = self.workspace_path / "tests"
+        """Execute pre-existing application tests inside air-gapped (--network none) Docker sandbox."""
+        test_dir = self.workspace_path / "demo-shop" / "tests"
         if not test_dir.exists():
-            test_dir = self.workspace_path / "demo-shop" / "tests"
-
+            test_dir = self.workspace_path / "tests"
         if not test_dir.exists():
             return {"passed": True, "passed_count": 0, "failed_count": 0, "note": "No existing tests found"}
 
-        # Run pytest inside isolated workspace environment
-        env = os.environ.copy()
-        iso_src = self.workspace_path / "src"
-        if not iso_src.exists():
-            iso_src = self.workspace_path / "demo-shop" / "src"
-
-        env["PYTHONPATH"] = str(iso_src.resolve())
-        env["ENVIRONMENT"] = "testing"
-
-        import subprocess
-        start_t = time.perf_counter()
         try:
-            proc = subprocess.run(
-                ["pytest", str(test_dir), "-q", "--tb=line"],
-                env=env,
-                capture_output=True,
-                text=True,
-                timeout=60,
+            return await self.sandbox.run_existing_suite_in_sandbox(
+                workspace_path=self.workspace_path,
+                tests_dir=test_dir,
+                timeout_seconds=self.config.timeout_seconds * 2,
+                bug_mode=False,
             )
-            passed = proc.returncode == 0
-            summary = proc.stdout[-500:]
-        except subprocess.TimeoutExpired:
-            passed = False
-            summary = "Existing test suite timed out after 60s."
         except Exception as exc:
-            passed = False
-            summary = str(exc)
-
-        duration = round(time.perf_counter() - start_t, 3)
-        return {
-            "passed": passed,
-            "summary": summary,
-            "duration_seconds": duration,
-        }
+            return {
+                "passed": False,
+                "error": str(exc),
+                "sandbox_status": "UNAVAILABLE" if "SANDBOX_UNAVAILABLE" in str(exc) else "ERROR",
+            }
 
     def inspect_test_failure(self) -> Dict[str, Any]:
         """Provide detailed diagnostics and failure reasons from the last test execution."""
@@ -607,6 +584,26 @@ class AgentToolRegistry:
                             },
                         },
                         "required": ["target_location"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "propose_structured_edits",
+                    "description": "Propose exact structured source-edit operations (replace_exact, insert_after_exact, delete_exact); ReplaySmith validates anchors and generates the unified diff.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "description": {"type": "string", "description": "High-level summary of proposed fix."},
+                            "hypothesis": {"type": "string", "description": "Root-cause hypothesis justifying the edits."},
+                            "edits": {
+                                "type": "array",
+                                "items": {"type": "object"},
+                                "description": "List of structured source edit operations.",
+                            },
+                        },
+                        "required": ["description", "hypothesis", "edits"],
                     },
                 },
             },

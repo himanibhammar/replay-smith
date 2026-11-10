@@ -1,5 +1,6 @@
 """Context retrieval subsystem aggregating ranked, budgeted evidence and source code."""
 
+import hashlib
 import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -20,6 +21,25 @@ logger = logging.getLogger("replaysmith.repair.intelligence.retriever")
 def _estimate_tokens(text: str) -> int:
     """Rough estimation of token count (~4 characters per token)."""
     return max(1, len(text) // 4)
+
+
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _build_class_skeleton(cls_sym: SymbolDefinition, class_methods: List[SymbolDefinition]) -> str:
+    """Return a concise outline of class attributes/methods without duplicating method bodies."""
+    cls_lines = cls_sym.source_code.splitlines()
+    header = cls_lines[0] if cls_lines else f"class {cls_sym.name}:"
+    parts = [header]
+    if cls_sym.docstring:
+        parts.append(f'    """{cls_sym.docstring}"""')
+    for m in class_methods:
+        if m.name.endswith(".__init__"):
+            parts.append(m.source_code)
+        elif m.signature:
+            parts.append(f"    {m.signature}  # lines {m.start_line}-{m.end_line}")
+    return "\n".join(parts)
 
 
 class ContextRetriever:
@@ -54,8 +74,86 @@ class ContextRetriever:
             except ValueError:
                 line_num = 1
 
-        # 1. Suspicious function
+        # 1. Suspicious function & primary file path resolution
         suspicious_sym = self.indexer.find_symbol_at_line(file_part, line_num)
+        primary_rel_path = suspicious_sym.file_path if suspicious_sym else file_part
+        anchored_contexts: List[Dict[str, Any]] = []
+        baseline_snapshots: Dict[str, Dict[str, Any]] = {}
+
+        def _capture_snapshot_for_rel(rel_p: str) -> Optional[Tuple[bytes, str]]:
+            full_p = (self.indexer.root_dir / rel_p).resolve()
+            if not full_p.exists() or not full_p.is_file():
+                return None
+            raw_b = full_p.read_bytes()
+            norm_s = raw_b.decode("utf-8", errors="replace").replace("\r\n", "\n")
+            f_sha = hashlib.sha256(raw_b).hexdigest()
+            baseline_snapshots.setdefault(
+                rel_p,
+                {
+                    "file_path": rel_p,
+                    "file_sha256": f_sha,
+                    "source_revision": source_revision,
+                    "snippet_hashes": {},
+                },
+            )
+            return raw_b, norm_s
+
+        # 1a. Exact anchored source snippet around target line
+        snap_res = _capture_snapshot_for_rel(primary_rel_path)
+        if snap_res is not None:
+            _, norm_text = snap_res
+            lines_list = norm_text.splitlines()
+            sym_start = suspicious_sym.start_line if suspicious_sym else max(1, line_num - 15)
+            sym_end = suspicious_sym.end_line if suspicious_sym else min(len(lines_list), line_num + 25)
+            anchor_start = max(sym_start, line_num - 12)
+            anchor_end = min(sym_end, line_num + 30)
+            exact_snippet = "\n".join(lines_list[anchor_start - 1 : anchor_end])
+            numbered_snippet = "\n".join(
+                f"{ln}: {lines_list[ln - 1]}"
+                for ln in range(anchor_start, anchor_end + 1)
+                if 1 <= ln <= len(lines_list)
+            )
+            snip_sha = _sha256_text(exact_snippet)
+            file_sha = baseline_snapshots[primary_rel_path]["file_sha256"]
+            baseline_snapshots[primary_rel_path]["snippet_hashes"][snip_sha] = exact_snippet
+
+            anchor_entry = {
+                "file_path": primary_rel_path,
+                "symbol_name": suspicious_sym.name if suspicious_sym else "",
+                "start_line": anchor_start,
+                "end_line": anchor_end,
+                "source_revision": source_revision,
+                "file_sha256": file_sha,
+                "snippet_sha256": snip_sha,
+                "exact_source_snippet": exact_snippet,
+                "numbered_source_lines": numbered_snippet,
+                "full_function_context": suspicious_sym.source_code if suspicious_sym else "",
+            }
+            anchored_contexts.append(anchor_entry)
+
+            # 1b. Imports header of primary file
+            first_sym_line = min(
+                (s.start_line for s in self.indexer._symbols_by_file.get(primary_rel_path, [])),
+                default=1,
+            )
+            if first_sym_line > 1:
+                import_lines = [l for l in lines_list[: first_sym_line - 1] if l.strip()]
+                if import_lines:
+                    import_text = "\n".join(import_lines[:35])
+                    raw_items.append(
+                        RetrievedContextItem(
+                            item_id=f"imports_{primary_rel_path}",
+                            item_type=ContextItemType.IMPORT_CONTEXT,
+                            file_path=primary_rel_path,
+                            start_line=1,
+                            end_line=first_sym_line - 1,
+                            content=import_text,
+                            relevance_score=0.89,
+                            inclusion_reason=f"Top-level imports and dependencies in '{primary_rel_path}'.",
+                            estimated_tokens=_estimate_tokens(import_text),
+                        )
+                    )
+
         if suspicious_sym:
             raw_items.append(
                 RetrievedContextItem(
@@ -71,12 +169,16 @@ class ContextRetriever:
                 )
             )
 
-        # 2. Complete containing class
+        # 2. Concise containing class outline (avoid duplicating suspicious_sym full body)
         if suspicious_sym and suspicious_sym.parent_symbol:
             parent_classes = self.indexer.find_symbols_by_name(suspicious_sym.parent_symbol)
             for cls_sym in parent_classes:
                 if cls_sym.symbol_type == SymbolType.CLASS and cls_sym.file_path == suspicious_sym.file_path:
-                    # Provide class outline / definition
+                    class_methods = [
+                        s for s in self.indexer._symbols_by_file.get(cls_sym.file_path, [])
+                        if s.parent_symbol == cls_sym.name and s.symbol_type == SymbolType.METHOD
+                    ]
+                    skeleton = _build_class_skeleton(cls_sym, class_methods)
                     raw_items.append(
                         RetrievedContextItem(
                             item_id=f"containing_class_{cls_sym.name}",
@@ -84,14 +186,13 @@ class ContextRetriever:
                             file_path=cls_sym.file_path,
                             start_line=cls_sym.start_line,
                             end_line=cls_sym.end_line,
-                            content=cls_sym.source_code,
-                            relevance_score=0.9,
-                            inclusion_reason=f"Enclosing class '{cls_sym.name}' providing state and method context.",
-                            estimated_tokens=_estimate_tokens(cls_sym.source_code),
+                            content=skeleton,
+                            relevance_score=0.68,
+                            inclusion_reason=f"Outline of enclosing class '{cls_sym.name}' (attributes and signatures).",
+                            estimated_tokens=_estimate_tokens(skeleton),
                         )
                     )
         elif not suspicious_sym:
-            # Fallback: grab classes in the target file
             classes = self.indexer.find_classes_in_file(file_part)
             for cls_sym in classes[:1]:
                 raw_items.append(
@@ -113,6 +214,7 @@ class ContextRetriever:
             callers = self.indexer.find_callers(suspicious_sym.name)
             for c_rel in callers[:2]:
                 for caller_sym in self.indexer.find_symbols_by_name(c_rel.source_symbol):
+                    _capture_snapshot_for_rel(caller_sym.file_path)
                     raw_items.append(
                         RetrievedContextItem(
                             item_id=f"caller_{caller_sym.name}",
@@ -121,17 +223,27 @@ class ContextRetriever:
                             start_line=caller_sym.start_line,
                             end_line=caller_sym.end_line,
                             content=caller_sym.source_code,
-                            relevance_score=0.8,
+                            relevance_score=0.82,
                             inclusion_reason=f"Caller invoking '{suspicious_sym.name}' at line {c_rel.line_number}.",
                             estimated_tokens=_estimate_tokens(caller_sym.source_code),
                         )
                     )
 
-        # 4. Callees
+        # 4. Callees sorted by call-site proximity to target suspicious line
         if suspicious_sym:
             callees = self.indexer.find_callees(suspicious_sym.name)
-            for c_rel in callees[:3]:
+            sorted_callees = sorted(
+                callees,
+                key=lambda rel: abs((rel.line_number or line_num) - line_num),
+            )
+            added_callee_names: Set[str] = set()
+            for c_rel in sorted_callees:
                 for callee_sym in self.indexer.find_symbols_by_name(c_rel.target_symbol):
+                    if callee_sym.name == suspicious_sym.name or callee_sym.name in added_callee_names:
+                        continue
+                    added_callee_names.add(callee_sym.name)
+                    _capture_snapshot_for_rel(callee_sym.file_path)
+                    dist = abs((c_rel.line_number or line_num) - line_num)
                     raw_items.append(
                         RetrievedContextItem(
                             item_id=f"callee_{callee_sym.name}",
@@ -140,11 +252,16 @@ class ContextRetriever:
                             start_line=callee_sym.start_line,
                             end_line=callee_sym.end_line,
                             content=callee_sym.source_code,
-                            relevance_score=0.8,
-                            inclusion_reason=f"Callee '{callee_sym.name}' invoked within '{suspicious_sym.name}'.",
+                            relevance_score=0.92 if dist <= 30 else 0.84,
+                            inclusion_reason=(
+                                f"Callee '{callee_sym.name}' invoked at line {c_rel.line_number} "
+                                f"(distance {dist} lines from target line {line_num})."
+                            ),
                             estimated_tokens=_estimate_tokens(callee_sym.source_code),
                         )
                     )
+                if len(added_callee_names) >= 4:
+                    break
 
         # 5. Related data models (Cart, Coupon, Order, etc.)
         model_keywords = ["coupon", "order", "cart", "discount", "item"]
@@ -254,11 +371,9 @@ class ContextRetriever:
                 )
 
         # 10. Deduplication & Token Budget Management
-        # Remove exact or overlapping line ranges
         deduped_items: List[RetrievedContextItem] = []
-        seen_ranges: Set[Tuple[str, Optional[int], Optional[int]]] = set()
+        seen_ranges: Set[Tuple[str, Optional[int], Optional[int], ContextItemType]] = set()
 
-        # Sort candidate items by relevance score descending
         sorted_candidates = sorted(raw_items, key=lambda x: x.relevance_score, reverse=True)
 
         current_tokens = 0
@@ -266,13 +381,10 @@ class ContextRetriever:
         omitted_reasons: List[str] = []
 
         for item in sorted_candidates:
-            rng_key = (item.file_path, item.start_line, item.end_line)
+            rng_key = (item.file_path, item.start_line, item.end_line, item.item_type)
             if rng_key in seen_ranges:
                 continue
 
-            # Check if this item is completely contained within an already added larger symbol in the same file
-            # e.g., if containing class is already included, we don't necessarily drop suspicious function,
-            # but we avoid identical duplicates.
             seen_ranges.add(rng_key)
 
             if current_tokens + item.estimated_tokens <= self.token_budget:
@@ -299,5 +411,7 @@ class ContextRetriever:
             source_revision=source_revision,
             indexed_symbols_count=len(self.indexer.symbols),
             indexed_relationships_count=len(self.indexer.relationships),
+            anchored_contexts=anchored_contexts,
+            baseline_snapshots=baseline_snapshots,
         )
 

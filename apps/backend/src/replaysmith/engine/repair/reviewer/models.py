@@ -6,6 +6,12 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 
+class ReviewCategory(str, Enum):
+    DETERMINISTIC_VALIDATION = "DETERMINISTIC_VALIDATION"
+    SAME_MODEL_REVIEW = "SAME_MODEL_REVIEW"
+    INDEPENDENT_MODEL_REVIEW = "INDEPENDENT_MODEL_REVIEW"
+
+
 class ReviewDecision(str, Enum):
     APPROVE = "APPROVE"
     REQUEST_REVISION = "REQUEST_REVISION"
@@ -14,10 +20,22 @@ class ReviewDecision(str, Enum):
 
 
 class PatchReviewResult(BaseModel):
-    """Independent multi-criterion evaluation of a candidate repair diff."""
+    """Multi-criterion evaluation of a candidate repair diff separating deterministic checks and model review."""
     review_id: str = Field(..., description="Unique review identifier.")
     candidate_id: str = Field(..., description="ID of patch candidate evaluated.")
     decision: ReviewDecision = Field(..., description="Review outcome recommendation.")
+    review_category: ReviewCategory = Field(
+        default=ReviewCategory.DETERMINISTIC_VALIDATION,
+        description="Provenance classification distinguishing same-model vs independent vs deterministic validation.",
+    )
+    is_independent_review: bool = Field(
+        default=False,
+        description="True ONLY when a distinct independent model performed the LLM review.",
+    )
+    deterministic_checks: Dict[str, Any] = Field(
+        default_factory=dict,
+        description="Mandatory deterministic verification results (syntax, security, file boundaries, tampering).",
+    )
     addresses_root_cause: bool = Field(default=False, description="Whether diff resolves root cause.")
     is_minimal: bool = Field(default=True, description="Whether diff makes only necessary changes.")
     preserves_functionality: bool = Field(default=True, description="Whether intended behavior is preserved.")
