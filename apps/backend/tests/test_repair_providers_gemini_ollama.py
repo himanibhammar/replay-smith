@@ -141,3 +141,34 @@ def test_provider_factory_routing():
     qwen_c = ProviderFactory.create_client(provider_name="qwen")
     assert qwen_c.provider_label == ProviderType.LIVE_QWEN.value
 
+
+@pytest.mark.asyncio
+async def test_ollama_client_rejects_mismatched_model_tag_and_identity():
+    from replaysmith.engine.repair.provider.client import ProviderError
+
+    client = OllamaQwenClient()  # expects qwen2.5-coder:7b-instruct
+    mock_tags = MagicMock()
+    mock_tags.status_code = 200
+    # Different tag of same family must NOT falsely match exact requested tag
+    mock_tags.json.return_value = {"models": [{"name": "qwen2.5-coder:1.5b"}]}
+
+    with patch("httpx.AsyncClient.get", new_callable=AsyncMock, return_value=mock_tags):
+        health = await client.health_check()
+    assert health.status == HealthStatus.BLOCKED
+
+    # Mismatched returned model in /api/chat response must fail closed cleanly
+    mock_tags_ok = MagicMock()
+    mock_tags_ok.status_code = 200
+    mock_tags_ok.json.return_value = {"models": [{"name": "qwen2.5-coder:7b-instruct"}]}
+    mock_chat_bad = MagicMock()
+    mock_chat_bad.status_code = 200
+    mock_chat_bad.json.return_value = {
+        "model": "deepseek-coder:6.7b-instruct",
+        "message": {"role": "assistant", "content": "hi"},
+        "done": True,
+    }
+    with patch("httpx.AsyncClient.get", new_callable=AsyncMock, return_value=mock_tags_ok):
+        with patch("httpx.AsyncClient.post", new_callable=AsyncMock, return_value=mock_chat_bad):
+            with pytest.raises(ProviderError, match="model mismatch"):
+                await client.generate(messages=[LLMMessage(role=LLMRole.USER, content="hi")])
+

@@ -557,6 +557,9 @@ async def test_e4_context_locked_no_change_and_duplicate_detection_and_multi_can
     assert m_ok.iterations_attempted == 3
     assert len(m_ok.candidate_records) == 2
     assert m_ok.candidate_records[0]["target_descriptor_id"] == m_ok.target_descriptor["target_id"]
+    assert m_ok.candidate_records[0]["model_identity"].startswith("mock:")
+    assert len(m_ok.candidate_records[0]["context_hash"]) == 64
+    assert m_ok.candidate_records[0]["repair_explanation"] == "unbounded"
     assert m_ok.stage_breakdown["behavioral_repair_success"] is True
     assert m_ok.canonical_integrity_verified is True
 
