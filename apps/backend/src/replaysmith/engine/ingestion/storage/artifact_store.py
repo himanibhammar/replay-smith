@@ -931,6 +931,90 @@ class WorkflowArtifactStore:
                 logger.warning("Failed reading experiment manifest %s: %s", file_path, exc)
         return sorted(summaries, key=lambda s: s.get("timestamp") or "", reverse=True)
 
+    def save_diagnostic_experiment_manifest(self, manifest: Any) -> Path:
+        """Persist DiagnosticExperimentManifest artifact atomically to disk."""
+        target_path = self._resolve_safe_repair_path("diagnostic_experiments", manifest.experiment_id)
+        temp_path = target_path.with_suffix(".tmp")
+        data = manifest.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+        temp_path.replace(target_path)
+        logger.info("Persisted diagnostic experiment manifest: %s", target_path)
+        return target_path
+
+    def load_diagnostic_experiment_manifest(self, experiment_id: str) -> Optional[Any]:
+        """Load and deserialize DiagnosticExperimentManifest artifact."""
+        try:
+            target_path = self._resolve_safe_repair_path("diagnostic_experiments", experiment_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.repair.diagnostic.models import DiagnosticExperimentManifest
+            return DiagnosticExperimentManifest.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading diagnostic experiment manifest %s: %s", experiment_id, exc)
+            return None
+
+    def list_diagnostic_experiment_manifests(self) -> List[Dict[str, Any]]:
+        """List summary descriptors of stored diagnostic experiment manifests."""
+        diag_dir = self.base_dir / "repair" / "diagnostic_experiments"
+        if not diag_dir.exists():
+            return []
+        summaries: List[Dict[str, Any]] = []
+        for file_path in diag_dir.glob("*.json"):
+            if file_path.name.endswith(".tmp"):
+                continue
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if data.get("experiment_type") != "CODE_UNDERSTANDING_DIAGNOSTIC":
+                    continue
+                summaries.append({
+                    "experiment_id": data.get("experiment_id", file_path.stem),
+                    "condition": data.get("condition"),
+                    "attempt_number": data.get("attempt_number"),
+                    "model_identifier": data.get("model_identifier"),
+                    "outcome": data.get("outcome"),
+                    "decision": (data.get("parsed_diagnosis") or {}).get("decision"),
+                    "latency_seconds": data.get("latency_seconds"),
+                    "timestamp": data.get("timestamp"),
+                })
+            except Exception as exc:
+                logger.warning("Failed reading diagnostic manifest %s: %s", file_path, exc)
+        return sorted(summaries, key=lambda s: s.get("timestamp") or "", reverse=True)
+
+    def save_diagnostic_suite_summary(self, summary: Any) -> Path:
+        """Persist DiagnosticSuiteSummary artifact atomically to disk."""
+        target_path = self._resolve_safe_repair_path("diagnostic_suites", summary.suite_id)
+        temp_path = target_path.with_suffix(".tmp")
+        data = summary.model_dump(mode="json")
+        encoded = json.dumps(data, indent=2, ensure_ascii=False)
+        with open(temp_path, "w", encoding="utf-8") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+        temp_path.replace(target_path)
+        logger.info("Persisted diagnostic suite summary: %s", target_path)
+        return target_path
+
+    def load_diagnostic_suite_summary(self, suite_id: str) -> Optional[Any]:
+        """Load and deserialize DiagnosticSuiteSummary artifact."""
+        try:
+            target_path = self._resolve_safe_repair_path("diagnostic_suites", suite_id)
+            if not target_path.exists() or not target_path.is_file():
+                return None
+            with open(target_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            from replaysmith.engine.repair.diagnostic.models import DiagnosticSuiteSummary
+            return DiagnosticSuiteSummary.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed loading diagnostic suite summary %s: %s", suite_id, exc)
+            return None
+
 
 
 

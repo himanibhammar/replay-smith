@@ -1,0 +1,66 @@
+"""Controlled code-understanding and root-cause diagnostic evaluation subsystem."""
+
+from replaysmith.engine.repair.diagnostic.context_builder import (
+    DiagnosticContextBuilder,
+    verify_no_ground_truth_leak,
+)
+from replaysmith.engine.repair.diagnostic.evaluator import (
+    DiagnosticGroundTruthEvaluator,
+    RUBRIC_VERSION,
+)
+from replaysmith.engine.repair.diagnostic.models import (
+    BusinessContractAnalysis,
+    CandidateRootCauseItem,
+    DataFlowStep,
+    DiagnosticDecision,
+    DiagnosticExperimentManifest,
+    DiagnosticResponse,
+    DiagnosticRunOutcome,
+    DiagnosticSuiteSummary,
+    DimensionEvaluation,
+    EvidenceCondition,
+    EvidencePackage,
+    EvidenceReferenceAudit,
+    GroundTruthEvaluation,
+    ObservedFactItem,
+    PrimaryDiagnosisItem,
+)
+from replaysmith.engine.repair.diagnostic.parser import (
+    DiagnosticParseResult,
+    DiagnosticResponseParser,
+    EvidenceReferenceValidator,
+)
+from replaysmith.engine.repair.diagnostic.runner import (
+    DiagnosticRunner,
+    compute_canonical_hashes,
+    compute_group_metrics,
+)
+
+__all__ = [
+    "BusinessContractAnalysis",
+    "CandidateRootCauseItem",
+    "DataFlowStep",
+    "DiagnosticContextBuilder",
+    "DiagnosticDecision",
+    "DiagnosticExperimentManifest",
+    "DiagnosticGroundTruthEvaluator",
+    "DiagnosticParseResult",
+    "DiagnosticResponse",
+    "DiagnosticResponseParser",
+    "DiagnosticRunOutcome",
+    "DiagnosticRunner",
+    "DiagnosticSuiteSummary",
+    "DimensionEvaluation",
+    "EvidenceCondition",
+    "EvidencePackage",
+    "EvidenceReferenceAudit",
+    "EvidenceReferenceValidator",
+    "GroundTruthEvaluation",
+    "ObservedFactItem",
+    "PrimaryDiagnosisItem",
+    "RUBRIC_VERSION",
+    "compute_canonical_hashes",
+    "compute_group_metrics",
+    "verify_no_ground_truth_leak",
+]
+
