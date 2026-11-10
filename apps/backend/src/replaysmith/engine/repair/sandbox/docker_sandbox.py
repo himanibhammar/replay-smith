@@ -247,6 +247,7 @@ class DockerExecutionSandbox:
             "readonly_rootfs": bool(host_cfg.get("ReadonlyRootfs", False)),
             "cap_drop": list(host_cfg.get("CapDrop") or []),
             "security_opt": list(host_cfg.get("SecurityOpt") or []),
+            "tmpfs_mounts": dict(host_cfg.get("Tmpfs") or {}),
             "nano_cpus": host_cfg.get("NanoCpus"),
             "memory_bytes": host_cfg.get("Memory"),
             "pids_limit": host_cfg.get("PidsLimit"),
@@ -265,6 +266,14 @@ class DockerExecutionSandbox:
             raise SandboxSecurityError(f"Host credentials leaked into container env: {sensitive_env_leaked}")
         if audit["network_mode"] == "host":
             raise SandboxSecurityError("Host networking is prohibited for sandbox containers.")
+        if not audit["user"] or audit["user"] in ("0", "0:0", "root"):
+            raise SandboxSecurityError(f"Non-root container UID required, got '{audit['user']}'.")
+        if self.config.read_only_rootfs and not audit["readonly_rootfs"]:
+            raise SandboxSecurityError("Container root filesystem must be read-only (--read-only).")
+        if "ALL" not in audit["cap_drop"]:
+            raise SandboxSecurityError(f"Expected ALL capabilities dropped, got {audit['cap_drop']}.")
+        if not any("no-new-privileges" in str(opt) for opt in audit["security_opt"]):
+            raise SandboxSecurityError("Expected no-new-privileges security option on sandbox container.")
         return audit
 
     async def start_candidate_server(
@@ -539,11 +548,16 @@ class DockerExecutionSandbox:
                 "no_new_privileges": self.config.no_new_privileges,
                 "readonly_rootfs": self.config.read_only_rootfs,
                 "readonly_source_mount": self.config.read_only_source,
+                "tmpfs_mount": "/tmp:rw,noexec,nosuid,size=64m",
                 "cpu_limit": self.config.cpu_limit,
                 "memory_limit": self.config.memory_limit,
                 "pids_limit": self.config.pids_limit,
+                "timeout_seconds": self.config.timeout_seconds,
                 "internal_network": self.config.internal_network,
                 "existing_suite_network_mode": "none",
+                "host_networking_disabled": True,
+                "outbound_network_disabled": True,
+                "container_cleanup_enforced": True,
                 "privileged": False,
                 "docker_socket_mounted": False,
                 "host_credentials_isolated": True,

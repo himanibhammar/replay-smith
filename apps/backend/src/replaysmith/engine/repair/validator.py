@@ -311,14 +311,14 @@ class PatchValidator:
         if not test_file.exists():
             return False, {"passed": False, "error": f"Synthesized test file missing: {test_file}"}
 
-        # Verify test hash matches recorded hash
-        with open(test_file, "r", encoding="utf-8") as f:
-            current_code = f.read()
-        current_hash = hashlib.sha256(current_code.encode("utf-8")).hexdigest()
-        if context.synthesized_test_hash and current_hash != context.synthesized_test_hash:
+        # Verify test hash matches recorded hash (accept exact raw bytes SHA-256, or LF-normalized if captured via text-mode read)
+        raw_bytes = test_file.read_bytes()
+        current_bytes_hash = hashlib.sha256(raw_bytes).hexdigest()
+        current_lf_hash = hashlib.sha256(raw_bytes.replace(b"\r\n", b"\n")).hexdigest()
+        if context.synthesized_test_hash and context.synthesized_test_hash not in (current_bytes_hash, current_lf_hash):
             return False, {
                 "passed": False,
-                "error": f"Regression test hash mismatch! Expected {context.synthesized_test_hash}, found {current_hash}",
+                "error": f"Regression test hash mismatch! Expected {context.synthesized_test_hash}, found {current_bytes_hash}",
             }
 
         # Restricted Docker Sandbox Execution Path (no host fallback)
