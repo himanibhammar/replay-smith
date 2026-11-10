@@ -305,3 +305,45 @@ Even when ReplaySmith eliminates file/symbol mislocalization (`tgt_3e63a99e66a6`
 2. **Semantic Arithmetic Synthesis Limit**: Across both `07f0e8e7` and `7229fc9b`, the 6.7B model dropped or echoed the buggy assignment while copying the `HTTP 500` guard block rather than deriving the concise domain replacement (`min(subtotal, coupon.discount_value)`).
 
 Future controlled evaluations will test larger open-weight and hosted models (14B–32B+, frontier API models with billing enabled) and compare delimited code-block responses alongside JSON payloads to separate JSON-string serialization errors from genuine semantic synthesis capability.
+
+---
+
+## 10. Alternative Local Coding Model Evaluation: Qwen2.5-Coder 7B (`Prompt 17`)
+
+### 10.1 Motivation, Model Identity, & Hardware Profile
+
+Following three prior live failures with `deepseek-coder:6.7b-instruct` (Prompt 14 `a211ebfc` unified-diff hunk hallucination; Prompt 15 `c81bc152` cross-file anchor confabulation; Prompt 16 `7229fc9b` JSON multi-line escaping `OUT_OF_REGION_SCOPE_ESCAPE` and guard copying), Prompt 17 evaluated an alternative local coding model over the identical Prompt 16 Context-Locked Source Repair architecture:
+- **Configured Model**: `ollama` / `qwen2.5-coder:7b-instruct` (pulled after explicit user approval alongside preserved `deepseek-coder:6.7b-instruct`).
+- **Verified Ollama Identity**: Digest `dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364`, `4,683,087,561` bytes (`4.7 GB` in `ollama list`), `qwen2` architecture (`7.6B` parameters), `Q4_K_M` quantization, native context `32,768` (run at configured `16,384`, `temperature=0.2`, `timeout_seconds=600.0`).
+- **Provider Hardening**: Exact tag verification and `/api/chat` returned-model verification (`ollama_client.py`) plus uniform `600.0s` default timeout (`client.py`) prevented silent fallback or tag aliasing.
+- **Measured Hardware Utilization**: `ollama ps` confirmed `5.5 GB` footprint running `100% GPU` (`llamacpp`); `nvidia-smi` recorded `5927 MiB / 8151 MiB` during the capability probe and `5933 MiB / 8151 MiB` (`89%` GPU util) during E4 on the RTX 5060 Laptop GPU (`23.64 GB` total RAM, `4.84 GB` free prior to load).
+
+### 10.2 Generic Capability Probe (`qwen25_coder_7b_instruct_capability.json`)
+
+On a non-DemoShop Context-Locked function probe (`telemetry/alerts.py::format_temperature_alert`, unrelated temperature C-to-F formula + multi-line return string):
+- **Structured Format, Scoping, & Materialization**: Returned `model="qwen2.5-coder:7b-instruct"` in `53.161s` (`1,043` prompt / `330` completion / `1,373` total tokens). Valid JSON parsed cleanly (`structured_parse_success=true`), zero forbidden target-identity keys were emitted, signature/docstring/4-space indentation remained intact, and `ContextLockedMaterializer` materialized and round-tripped the diff cleanly (`syntax_verified=true`, `round_trip_verified=true`).
+- **One-Shot Semantic Caveat**: In zero-feedback one-shot mode, Qwen replaced `(celsius * 5.0 / 9.0) + 32.0` with `(celsius * 5 / 9) + 32` rather than inverting to `9.0 / 5.0` and converted adjacent f-string lines into `\` line continuation (`runtime_behavior_passed=false`). Because structured JSON schema, signature preservation, indentation, and diff materialization succeeded 100%, gating proceeded cleanly to the E4 benchmark.
+
+### 10.3 Controlled E4 Benchmark Result (`exp_e4_full_methodology_98dd246f`)
+
+`exp_e4_full_methodology_98dd246f.json` executed `qwen2.5-coder:7b-instruct` against the exact Prompt 16 target descriptor (`tgt_3e63a99e66a6`: `demo-shop/src/demo_shop/services/checkout_service.py:134-153`, `CheckoutService.process_checkout`, `statement_block`) and identical context package hash (`6b60c9a7e21e4dde033f6a18fbe5c9313d1ebd0465742e653150e95e3f082f0c`, `3,111` context tokens):
+- **Execution & Telemetry**: Completed Turn 1 in `9.844s` (`3,357` prompt / `279` completion = `3,636` total tokens, est. `$0.000335`). Canonical hashes (`8c32eda9...` and `f0a0cd6c...`) and historical manifests remained 100% intact.
+- **Model Behavior (`NO_CHANGE`)**: Qwen produced valid JSON conforming cleanly to `ContextLockedRepairResponse` (`response_hash=58852eb8...`), respected target immutability, and explicitly returned `operation: "NO_CHANGE"` (`replacement_source: ""`), stopping iteration cleanly without forcing a patch (`final_outcome=LIVE_REPAIR_FAILED`, `distinct_candidates_count=0`).
+- **Root-Cause Reasoning Analysis**: Rather than recognizing that `discount_amount = (subtotal * coupon.discount_value) / Decimal("100.00")` misapplied a fixed rupee coupon value as a percentage at line 134, Qwen assumed the check inside `lines 134-153` was a protective invariant check and hypothesized that upstream `CouponService.get_and_validate_coupon` was responsible (which happened not to appear in `tgt_3e63a99e66a6`'s 2-item callee cap).
+
+### 10.4 Comparative Empirical Evidence (DeepSeek vs. Qwen)
+
+*Methodological note: Prompts 14 and 15 used different prompt/edit schemas and represent historical diagnostics rather than controlled head-to-head runs. Prompt 16 (`7229fc9b`) and Prompt 17 (`98dd246f`) shared the identical Prompt 16 Context-Locked descriptor (`tgt_3e63a99e66a6`) and context package hash (`6b60c9a7...`) under equivalent generation settings (`temperature=0.2`, `num_ctx=16384`, `timeout=600.0s`), on $N=1$ defect (no statistical significance claimed).*
+
+| Metric | DeepSeek (`7229fc9b`, Context-Locked) | Qwen (`98dd246f`, Context-Locked) | DeepSeek Hist. (`a211ebfc` P14 / `c81bc152` P15) |
+|---|---|---|---|
+| Valid structured response | Yes (JSON schema valid, 2 turns) | Yes (JSON schema valid, 1 turn) | P14 N/A (raw diff); P15 Yes (2 turns) |
+| Source-scope / target compliance | No cross-file override; broke JSON newline at col 0 (`OUT_OF_REGION_SCOPE_ESCAPE`) | Full compliance (clean `NO_CHANGE`, zero target-identity override) | P14 hunk mismatch; P15 wrong target file `coupon_service.py` |
+| Root-cause reasoning | Echoed invariant telemetry; kept/dropped bug line | Hypothesized `get_and_validate_coupon` needed validation; missed line 134 division | P14 deduced flat-vs-pct conceptually; P15 blamed `calculate_discount` |
+| Materialized candidates | 0 (`07f0e8e7`* materialized 2 invalid diffs pre-CRLF fix) | 0 (declined edit via `NO_CHANGE`) | P14: 5 unapplicable diffs; P15: 0 |
+| Correct replacement / Regression / Suite | Failed / Not reached / Not reached | Failed (`NO_CHANGE`) / Not reached / Not reached | Failed |
+| Latency / Total Tokens | `218.450s` / `11,667` (`10,108` / `1,559`) | `9.844s` / `3,636` (`3,357` / `279`) | P14 `491.896s` (`42,839`); P15 `207.071s` (`16,126`) |
+
+### 10.5 Observed Limitations
+
+Both ~7B quantized local coding models failed to synthesize the fixed-amount coupon repair when sibling `# FIXED / CLEAN VARIANT:` hints were removed from context, with two distinct failure modes: DeepSeek broke base indentation inside multi-line JSON replacement strings (`OUT_OF_REGION_SCOPE_ESCAPE`), whereas Qwen conservatively emitted `NO_CHANGE` pointing to an upstream validation callee (`get_and_validate_coupon`) that was outside the 2-callee summary window. Evaluating larger parameter models (14B–32B+) and verifying upstream-callee selection ordering in `TargetSelector` remain future empirical steps.
