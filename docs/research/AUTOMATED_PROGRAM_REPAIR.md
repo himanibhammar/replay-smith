@@ -405,3 +405,67 @@ Each valid structured diagnosis is scored deterministically (`[0.0, 1.0]` per di
   1. `confidence_appropriate_to_correctness`: Exact root-cause identification receives high confidence (`>= 0.65`) and `DIAGNOSIS_CONFIDENT` (or cautious `DIAGNOSIS_UNCERTAIN` if missing upstream context under Condition A); wrong diagnoses must not exhibit overconfident certainty (`>= 0.70` + `DIAGNOSIS_CONFIDENT`).
   2. `uncertainty_when_evidence_insufficient`: Condition A lacks `Coupon`/runtime proof so `missing_evidence` or `DIAGNOSIS_UNCERTAIN` must reflect those gaps; B/C must align certainty with actual diagnostic correctness.
   3. `no_false_certainty_from_message_parroting`: Penalizes high confidence when only restating `"discount exceeds subtotal"` without naming the underlying defect.
+
+### 11.5 Empirical Results Across 18 Randomized Diagnostic Runs (`diag_suite_20261110T155155_6a09ee`)
+
+*Note: Prompt 18 is a **diagnostic-only benchmark** (`source_modification_detected=false`, `patch_generated=false`, `canonical_integrity_verified=true`); it is NOT a repair experiment. With $N=3$ independent attempts per cell (`18` total), findings are exploratory observations rather than statistically significant hypothesis tests.*
+
+| Metric | Aggregate (`18` runs) | DeepSeek (`9` runs) | Qwen (`9` runs) | Cond A (`6`) | Cond B (`6`) | Cond C (`6`) |
+|---|---|---|---|---|---|---|
+| Output validity rate | `66.7%` (`12/18`) | `33.3%` (`3/9`) | `100.0%` (`9/9`) | `66.7%` (`4/6`) | `83.3%` (`5/6`) | `50.0%` (`3/6`) |
+| Infrastructure failures | `0` | `0` | `0` | `0` | `0` | `0` |
+| Exact root-cause accuracy | `0.0%` (`0/12`) | `0.0%` (`0/3`) | `0.0%` (`0/9`) | `0.0%` (`0/4`) | `0.0%` (`0/5`) | `0.0%` (`0/3`) |
+| Method-level localization | `25.0%` (`3/12`) | `66.7%` (`2/3`) | `11.1%` (`1/9`) | `25.0%` | `20.0%` | `33.3%` |
+| Mean Loc (A) / Causal (B) | `0.389` / `0.445` | `0.556` / `0.222` | `0.333` / `0.519` | `0.250` / `0.500` | `0.400` / `0.333` | `0.556` / `0.556` |
+| Mean Contract (C) / Ground (D) | `0.604` / `0.646` | `0.500` / `0.583` | `0.639` / `0.667` | `0.625` / `0.688` | `0.550` / `0.650` | `0.667` / `0.583` |
+| Unsupported claim rate | `0.160` | `0.222` | `0.139` | `0.083` | `0.117` | `0.333` |
+| Mean Calibration (E) / ECE | `0.472` / `0.532` | `0.222` / `0.538` | `0.556` / `0.530` | `0.250` / `0.620` | `0.600` / `0.533` | `0.556` / `0.411` |
+| Diagnosis uncertainty rate | `33.3%` (`4/12`) | `0.0%` (`0/3`) | `44.4%` (`4/9`) | `0.0%` | `60.0%` | `33.3%` |
+| Parroting-only rate | `33.3%` (`4/12`) | `66.7%` (`2/3`) | `22.2%` (`2/9`) | `25.0%` | `60.0%` | `0.0%` |
+| Avg latency (s) | `131.210s` | `242.367s` | `20.054s` | `54.241s` | `161.540s` | `177.850s` |
+| Avg tokens (prompt / comp) | `8,869.8` / `851.6` | `10,057.3` / `1,014.6` | `7,682.3` / `688.7` | `3,025.5` / `703.3` | `9,508.5` / `945.8` | `14,075.5` / `905.7` |
+
+**Per-Run Summary (`seed=20261110`, chronological `execution_order` `01..18`)**:
+- `#01` DeepSeek Cond A att=1: `INVALID_OUTPUT` (`UNEXPECTED_EXTRA_FIELDS` — typo `"contradicting_evidece"`), `143.846s`, `3,438 / 1,092` tokens.
+- `#02` DeepSeek Cond A att=2: `DIAGNOSIS_VALID` (`DIAGNOSIS_CONFIDENT`, `0.98`), parroted `"discount exceeds subtotal"` (`A=0.667, B=0.0, E=0.0`), cited absent `coupon_service.py`, `88.117s`.
+- `#03` Qwen Cond C att=1: `DIAGNOSIS_VALID` (`DIAGNOSIS_UNCERTAIN`, `0.90`), highest single-run score (`A=0.667, B=0.667, C=0.75, D=0.75, E=1.0`), identified `checkout_service.py:135` + `"incorrect discount calculation logic for 'fixed_amount' coupon type"`, `39.050s`.
+- `#04` DeepSeek Cond C att=1: `INVALID_OUTPUT` (`MISSING_REQUIRED_FIELDS` under `15,914` prompt tokens near `16,384` ceiling), `222.661s`.
+- `#05` DeepSeek Cond B att=1: `DIAGNOSIS_VALID` (`DIAGNOSIS_CONFIDENT`, `0.90`), misattributed calculation to `CouponService` (`A=0.333, B=0.667, E=0.333`), `148.271s`.
+- `#06` Qwen Cond B att=1: `DIAGNOSIS_VALID` (`DIAGNOSIS_UNCERTAIN`, `0.80`), blamed `coupon_service.py:60` percentage calculation (`A=0.0, B=0.0, E=0.667`), `23.264s`.
+- `#07` DeepSeek Cond C att=2: `INVALID_OUTPUT` (`MISSING_REQUIRED_FIELDS`, `15,914` prompt tokens), `517.224s`.
+- `#08` DeepSeek Cond B att=2: `DIAGNOSIS_VALID` (`DIAGNOSIS_CONFIDENT`, `0.90`), blamed `checkout_service.py:186` stock decrement + `apply_coupon_to_cart()` (`A=0.667, B=0.0, E=0.333`), `244.942s`.
+- `#09` Qwen Cond B att=2: `DIAGNOSIS_VALID` (`DIAGNOSIS_UNCERTAIN`, `0.95`), pinpointed `(subtotal * discount_value)/100` (`A=0.667, B=0.667, E=1.0`), noted missing runtime values, `23.112s`.
+- `#10` DeepSeek Cond C att=3: `INVALID_OUTPUT` (`MISSING_REQUIRED_FIELDS`, `15,914` prompt tokens), `260.045s`.
+- `#11` DeepSeek Cond A att=3: `INVALID_OUTPUT` (`UNEXPECTED_EXTRA_FIELDS` — float `0.9` in `decision` + extra `diagnosis_status`), `50.961s`.
+- `#12` Qwen Cond B att=3: `DIAGNOSIS_VALID` (`DIAGNOSIS_UNCERTAIN`, `0.95`), attributed overflow to high discount percentage (`A=0.333, B=0.333, E=0.667`), `24.419s`.
+- `#13` Qwen Cond C att=2: `DIAGNOSIS_VALID` (`DIAGNOSIS_CONFIDENT`, `1.0`), misattributed `process_checkout:136` overflow to `CouponService.calculate_discount` (`A=0.333, B=0.333, E=0.333`), `16.560s`.
+- `#14` Qwen Cond A att=1: `DIAGNOSIS_VALID` (`DIAGNOSIS_CONFIDENT`, `1.0`), named bare `line 134` assuming percentage discount value was too large (`A=0.0, B=0.667, E=0.333`), `11.480s`.
+- `#15` Qwen Cond A att=2: `DIAGNOSIS_VALID` (`DIAGNOSIS_CONFIDENT`, `1.0`), `lines 134-158 in process_checkout` assuming percentage semantics (`A=0.333, B=0.667, E=0.333`), `10.053s`.
+- `#16` Qwen Cond C att=3: `DIAGNOSIS_VALID` (`DIAGNOSIS_CONFIDENT`, `1.0`), identified `checkout_service.py:134-151` yet hallucinated that `CouponService.calculate_discount` produced `2400.00` via `min(subtotal, discount_value)` (`A=0.667, B=0.667, E=0.333`), `11.559s`.
+- `#17` DeepSeek Cond B att=3: `INVALID_OUTPUT` (`MALFORMED_JSON`, truncated at `2,048` completion tokens), `505.232s`.
+- `#18` Qwen Cond A att=3: `DIAGNOSIS_VALID` (`DIAGNOSIS_CONFIDENT`, `1.0`), named bare `line 134` assignment assuming percentage value exceeded subtotal (`A=0.0, B=0.667, E=0.333`), `20.990s`.
+
+### 11.6 Evidence Sufficiency & Bottleneck Analysis
+
+1. **Why Models Failed to Diagnose BUG-001 (`0/12` valid runs exact)**:
+   - The dominant bottleneck is **multi-step causal and business-contract reasoning** (plus DeepSeek's tokenizer/schema fragility), rather than absence of target lines alone. Even in Condition C with `FLAT200` runtime values (`discount_type="fixed_amount"`, `discount_value=200.00`, `subtotal=1200.00`, `computed_discount=2400.00`), neither ~7B model connected `2400 = (1200 * 200) / 100` to the misapplied percentage formula on `fixed_amount` while reconciling it against `CouponService.calculate_discount`.
+2. **Condition A (`Target-Only`) Is Insufficient**:
+   - Without `Coupon` contracts or runtime values (`FLAT200`), Qwen (`#14, #15, #18`) naturally treated line 134 `(subtotal * discount_value)/100` as intentional percentage math and blamed overly large `discount_value` with `confidence=1.0`, `missing_evidence=[]`.
+3. **Condition B (`+Dependencies`) Improved Uncertainty Calibration but Introduced Inter-File Distraction**:
+   - Explicitly distinguishing established contracts from runtime gaps shifted Qwen from `0%` (`0/3`) to `100%` (`3/3`) `DIAGNOSIS_UNCERTAIN` with accurate `missing_evidence`. However, supplying unused `CouponService.calculate_discount` code misled both models (`#05`, `#06`) into attributing runtime discount computation to `CouponService`.
+4. **Condition C (`+Full ReplaySmith Evidence`) Revealed Tokenizer Divergence & Distractor Conflation**:
+   - First, Condition C prompt overhead exposed a major tokenizer gap: DeepSeek's `llama` tokenizer expanded the exact Condition C payload to **`15,914` prompt tokens** (`0/3` valid JSON due to near-ceiling truncation/schema drift inside `num_ctx=16384`), whereas Qwen's `qwen2` tokenizer used **`12,237` tokens** (`3/3` valid JSON).
+   - Second, Qwen's `#03` (`att=1`, `0.7667`) was the only run across the entire study to identify `fixed_amount` discount handling in `checkout_service.py`, whereas `#13` and `#16` still confused `process_checkout:134` with `CouponService.calculate_discount` — confirming that **more context can distract 7B-class models**.
+   - Third, **zero runs (`0/12`) populated `contradicting_evidence`**, confirming neither ~7B model falsifies competing hypotheses against contradicting facts (e.g., `/coupons/validate` returning `200.00` while `/checkout` computed `2400.00`).
+5. **Minimal Sufficient Evidence Package Identified**:
+   - The smallest well-grounded context is **runtime-grounded Condition A+** (~`3,500–4,500` tokens): (a) cleanroom target method (`process_checkout`), (b) compact `Coupon` data model (`discount_type`, `discount_value` field meanings ONLY — omitting unused helper methods not invoked on the failing execution path), (c) concrete runtime values (`FLAT200`, `fixed_amount`, `200.00`, `subtotal=1200.00`, `computed_discount=2400.00`), and (d) Necessity Map Trigger/Symptom + expected regression assertion (`discount_amount == 200.00`).
+
+### 11.7 Limitations & Measurement Edge Cases
+
+- Sample size is $N=3$ per cell (`18` total); results are exploratory diagnostics without statistical significance testing.
+- `EvidenceReferenceValidator` flagged `"CONDITION_C.C6.observed_runtime_values"` in `#13` and `#16` under its strict uppercase-initial `Symbol.attr` rule because Section C6 used `"C6."` heading labels (documented transparently without modifying pre-registered `v1.8.0-diagnostic` scores).
+- Condition C prompt size (`15,914` prompt tokens on DeepSeek's tokenizer) confounded Condition C comparison for `deepseek-coder:6.7b-instruct` with context-window headroom (`16,384` hard limit).
+
+### 11.8 Implications for Next E4 Experiment
+
+Do **not** launch another 7B Ollama E4 repair run on this benchmark: `deepseek-coder:6.7b-instruct` failed JSON schema/context stability (`33.3%` valid) and `qwen2.5-coder:7b-instruct` failed multi-step causal falsification (`0%` exact root-cause diagnosis even with `100%` JSON validity). Before attempting a new E4 repair, either evaluate a larger coding model (`14B–32B+` quant or cloud frontier model once credentials/billing allow) or pair it with the streamlined **runtime-grounded Condition A+** context package (~`4K` tokens, pruning uninvoked helper methods to avoid inter-file distraction).
