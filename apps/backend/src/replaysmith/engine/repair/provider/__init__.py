@@ -24,7 +24,7 @@ from replaysmith.engine.repair.provider.models import (
     TokenUsage,
     ToolCall,
 )
-from replaysmith.engine.repair.provider.ollama_client import OllamaQwenClient
+from replaysmith.engine.repair.provider.ollama_client import OllamaClient, OllamaQwenClient
 
 __all__ = [
     "GeminiClient",
@@ -35,6 +35,7 @@ __all__ = [
     "LLMResponse",
     "LLMRole",
     "MockLLMClient",
+    "OllamaClient",
     "OllamaQwenClient",
     "OpenAICompatibleClient",
     "ProviderConfig",

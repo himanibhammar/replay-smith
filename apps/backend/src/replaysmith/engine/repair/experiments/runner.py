@@ -76,6 +76,7 @@ class ExperimentRunner:
         health = await client.health_check()
         if health.status != HealthStatus.READY:
             duration = round(time.perf_counter() - start_time, 3)
+            outcome = ExperimentOutcome.BLOCKED if health.status == HealthStatus.BLOCKED else ExperimentOutcome.PROVIDER_UNAVAILABLE
             manifest = ExperimentManifest(
                 experiment_id=exp_id,
                 repair_id=request.repair_id,
@@ -89,13 +90,35 @@ class ExperimentRunner:
                 necessity_artifact_ref=request.necessity_report_id,
                 localization_artifact_ref=request.localization_id,
                 duration_seconds=duration,
-                final_outcome=ExperimentOutcome.BLOCKED,
-                notes=[f"Experiment BLOCKED: Provider {provider_name} returned status {health.status.value}: {health.message}"],
+                final_outcome=outcome,
+                notes=[f"Experiment {outcome.value}: Provider {provider_name} returned status {health.status.value}: {health.message}"],
             )
             self._save_manifest(manifest)
             return manifest
 
-        # 2. Setup isolated workspace
+        # 2. Check Docker sandbox readiness
+        if not DockerExecutionSandbox.is_docker_available():
+            duration = round(time.perf_counter() - start_time, 3)
+            manifest = ExperimentManifest(
+                experiment_id=exp_id,
+                repair_id=request.repair_id,
+                experiment_type=experiment_type,
+                provider_name=provider_name,
+                model_identifier=model_id,
+                prompt_version=prompt_version,
+                base_source_revision=request.base_source_revision,
+                regression_artifact_hash=getattr(context, "synthesized_test_hash", "") or getattr(context, "regression_test_hash", ""),
+                replaydd_artifact_ref=request.minimized_workflow_id,
+                necessity_artifact_ref=request.necessity_report_id,
+                localization_artifact_ref=request.localization_id,
+                duration_seconds=duration,
+                final_outcome=ExperimentOutcome.SANDBOX_UNAVAILABLE,
+                notes=["Experiment SANDBOX_UNAVAILABLE: Docker execution sandbox is not available. Non-root container isolation required."],
+            )
+            self._save_manifest(manifest)
+            return manifest
+
+        # 3. Setup isolated workspace
         workspace = IsolatedWorkspace(
             base_source_dir=self.base_source_dir,
             base_revision=request.base_source_revision,
@@ -274,67 +297,165 @@ class ExperimentRunner:
                 retrieved = retriever.retrieve_context(target_loc, context=context)
                 context_blocks = "\n\n".join([f"### {item.item_type.value} ({item.inclusion_reason}):\n{item.content}" for item in retrieved.items])
 
-                # 2. Construct Root-Cause Hypothesis
+                # 2. Require model to formulate structured Root-Cause Hypothesis
+                hyp_prompt = (
+                    "You are an expert software repair engineer. Analyze this reproducible software defect.\n\n"
+                    f"{context_blocks}\n\n"
+                    "Formulate a structured root-cause hypothesis. Return ONLY valid JSON with keys:\n"
+                    '- "observed_facts": list of verified empirical facts from the evidence\n'
+                    '- "inferred_hypotheses": list of model inferences about root cause\n'
+                    '- "suspected_defect_location": file and line (e.g. checkout_service.py:134)\n'
+                    '- "relevant_function": function name\n'
+                    '- "explanation_of_failure_mechanism": detailed explanation of failure\n'
+                    '- "expected_behavioral_correction": description of expected fix\n'
+                    '- "potential_side_effects": list of potential side effects\n'
+                    '- "confidence": float between 0.0 and 1.0\n'
+                    '- "uncertainty": description of uncertainty\n'
+                )
+                hyp_messages = [
+                    LLMMessage(role=LLMRole.SYSTEM, content="You are a principal software defect diagnosis engineer. Output ONLY valid JSON."),
+                    LLMMessage(role=LLMRole.USER, content=hyp_prompt),
+                ]
+                hyp_resp = await client.generate(
+                    messages=hyp_messages,
+                    response_format={"type": "json_object"},
+                    max_tokens=1024,
+                )
+                prompt_tokens_accum += hyp_resp.usage.prompt_tokens
+                completion_tokens_accum += hyp_resp.usage.completion_tokens
+
+                hyp_data = hyp_resp.structured_data or {}
+                if not hyp_data and hyp_resp.content:
+                    try:
+                        hyp_data = json.loads(hyp_resp.content)
+                    except Exception:
+                        hyp_data = {"raw": hyp_resp.content}
+
+                obs_facts = self._to_str_list(hyp_data.get("observed_facts", []))
+                actual_observed = "; ".join(obs_facts[:3]) if obs_facts else "Defect triggered"
+
                 hypothesis = RepairHypothesis(
                     hypothesis_id=f"hyp_{exp_id}",
-                    root_cause_description="Coupon discount calculation incorrectly multiplies fixed discount by quantity or applies percentage logic wrongly.",
+                    root_cause_description=str(hyp_data.get("explanation_of_failure_mechanism") or "Model root cause hypothesis"),
                     suspected_source_locations=[{"file_path": target_loc, "ochiai": 1.0}],
-                    expected_business_behavior="Fixed amount discount should deduct exact amount once per order.",
-                    actual_observed_behavior="Discount amount exceeds coupon value.",
-                    confidence_rationale="Observed in synthesized test invariant and localization Ochiai top-1 ranking.",
-                    proposed_correction="Correct discount computation branch in CheckoutService.",
+                    expected_business_behavior=str(hyp_data.get("expected_behavioral_correction") or "Correct business calculation"),
+                    actual_observed_behavior=actual_observed,
+                    confidence_rationale=f"Model confidence: {hyp_data.get('confidence', 0.8)}. Uncertainty: {hyp_data.get('uncertainty', 'None')}",
+                    proposed_correction=str(hyp_data.get("expected_behavioral_correction") or "Adjust discount calculation"),
                     evidence_references={
-                        "regression_hash": context.regression_test_hash,
+                        "regression_hash": getattr(context, "synthesized_test_hash", "") or getattr(context, "regression_test_hash", ""),
                         "localization_id": request.localization_id,
                     },
                 )
 
-                # 3. Create Plan
+                # 3. Require model to formulate structured Repair Plan
+                conversation = [
+                    LLMMessage(role=LLMRole.SYSTEM, content="You are a principal software repair engineer. Maintain context across the conversation."),
+                    LLMMessage(role=LLMRole.USER, content=hyp_prompt),
+                    LLMMessage(role=LLMRole.ASSISTANT, content=hyp_resp.content or "{}"),
+                ]
+                plan_prompt = (
+                    "Based on your root-cause hypothesis, formulate a structured repair plan. "
+                    "Return valid JSON with keys:\n"
+                    '- "files_expected_to_change": list of files to modify\n'
+                    '- "functions_expected_to_change": list of functions to modify\n'
+                    '- "intended_behavior": expected behavior\n'
+                    '- "relevant_contracts_and_invariants": list of contracts to preserve\n'
+                    '- "regression_risks": list of risks to existing functionality\n'
+                    '- "validation_strategy": how to validate the repair\n'
+                )
+                conversation.append(LLMMessage(role=LLMRole.USER, content=plan_prompt))
+                plan_resp = await client.generate(
+                    messages=conversation,
+                    response_format={"type": "json_object"},
+                    max_tokens=1024,
+                )
+                prompt_tokens_accum += plan_resp.usage.prompt_tokens
+                completion_tokens_accum += plan_resp.usage.completion_tokens
+
+                plan_data = plan_resp.structured_data or {}
+                if not plan_data and plan_resp.content:
+                    try:
+                        plan_data = json.loads(plan_resp.content)
+                    except Exception:
+                        plan_data = {"raw": plan_resp.content}
+
+                plan_files = self._to_str_list(plan_data.get("files_expected_to_change")) or ["demo-shop/src/demo_shop/services/checkout_service.py"]
+                plan_funcs = self._to_str_list(plan_data.get("functions_expected_to_change")) or ["process_checkout"]
                 plan = RepairPlan(
                     plan_id=f"plan_{exp_id}",
                     hypothesis_id=hypothesis.hypothesis_id,
                     hypothesis=hypothesis,
-                    exact_intended_behavior="Deduct coupon value without item quantity multiplication.",
-                    proposed_modification="Adjust discount line in CheckoutService.process_checkout.",
-                    files_expected_to_change=["demo-shop/src/demo_shop/services/checkout_service.py"],
-                    tests_required_to_validate=[context.regression_test_file or "regression_test.py"],
+                    exact_intended_behavior=str(plan_data.get("intended_behavior") or "Correct discount computation"),
+                    proposed_modification=str(plan_funcs),
+                    files_expected_to_change=plan_files,
+                    tests_required_to_validate=[getattr(context, "synthesized_test_path", "") or "regression_test.py"],
                 )
+                conversation.append(LLMMessage(role=LLMRole.ASSISTANT, content=plan_resp.content or "{}"))
 
-                # 4. Multi-candidate generation (up to 3 candidates)
+                # 4. Candidate Generation and Iterative Refinement (up to max_iterations)
                 reviewer = PatchReviewer(llm_client=client, provider_name=provider_name, model_name=model_id)
-
                 candidate_evaluations: List[Tuple[PatchCandidate, Optional[PatchValidationResult], Any]] = []
 
-                prompt = (
-                    f"FULL REPLAYSMITH REPAIR:\n"
-                    f"HYPOTHESIS: {hypothesis.root_cause_description}\n"
-                    f"PLAN: {plan.proposed_modification}\n"
-                    f"CONTEXT:\n{context_blocks}\n\n"
-                    f"Generate a minimal unified diff resolving the defect."
+                iteration = 1
+                curr_patch_prompt = (
+                    "Now, generate a minimal unified diff for `demo-shop/src/demo_shop/services/checkout_service.py` "
+                    "to fix the defect according to your hypothesis and plan. "
+                    "Ensure the coupon calculation correctly satisfies all financial invariants.\n"
+                    "Return ONLY the unified diff block ```diff ... ```."
                 )
-                messages = [
-                    LLMMessage(role=LLMRole.SYSTEM, content="You are a principal verification engineer repairing a critical defect."),
-                    LLMMessage(role=LLMRole.USER, content=prompt),
-                ]
 
-                # We can query model for patch
-                resp = await client.generate(messages=messages, temperature=0.1)
-                prompt_tokens_accum += resp.usage.prompt_tokens
-                completion_tokens_accum += resp.usage.completion_tokens
+                base_history_len = len(conversation)
+                last_diff = ""
+                last_diag = ""
 
-                diff = self._extract_diff(resp.content or "")
-                if diff:
+                while iteration <= max_iterations:
+                    if iteration > 1 and last_diff and last_diag:
+                        conversation = conversation[:base_history_len] + [
+                            LLMMessage(role=LLMRole.ASSISTANT, content=f"```diff\n{last_diff}\n```"),
+                            LLMMessage(role=LLMRole.USER, content=curr_patch_prompt),
+                        ]
+                    else:
+                        conversation = conversation[:base_history_len] + [
+                            LLMMessage(role=LLMRole.USER, content=curr_patch_prompt),
+                        ]
+
+                    try:
+                        patch_resp = await client.generate(messages=conversation, max_tokens=1024)
+                    except Exception as gen_err:
+                        logger.warning("Model generation error in iteration %d: %s", iteration, gen_err)
+                        outcome_notes.append(f"Iteration {iteration} generation error: {gen_err}")
+                        iteration += 1
+                        continue
+
+                    prompt_tokens_accum += patch_resp.usage.prompt_tokens
+                    completion_tokens_accum += patch_resp.usage.completion_tokens
+
+                    diff = self._extract_diff(patch_resp.content or "")
+                    if not diff:
+                        curr_patch_prompt = "No unified diff was found in your output. Please provide a valid ```diff block."
+                        iteration += 1
+                        continue
+
                     cand_hash = hashlib.sha256(diff.encode("utf-8")).hexdigest()
+                    if cand_hash in all_candidate_hashes:
+                        curr_patch_prompt = (
+                            f"REJECTED: Duplicate patch proposed (hash {cand_hash[:8]}). "
+                            "Please diagnose why this previously failed and propose an alternative fix."
+                        )
+                        iteration += 1
+                        continue
+
                     all_candidate_hashes.append(cand_hash)
                     candidate = PatchCandidate(
-                        candidate_id=f"cand_e4_1_{exp_id}",
+                        candidate_id=f"cand_e4_{iteration}_{exp_id}",
                         repair_id=request.repair_id,
                         unified_diff=diff,
                         files_changed=["demo-shop/src/demo_shop/services/checkout_service.py"],
                         hypothesis=hypothesis.root_cause_description,
                     )
 
-                    # Independent review
+                    # Independent review (9 criteria)
                     review_res = await reviewer.review_patch(
                         candidate=candidate,
                         hypothesis=hypothesis,
@@ -342,20 +463,52 @@ class ExperimentRunner:
                         expected_invariants=str(getattr(context, "test_assertions", [])),
                     )
 
-                    # Validation
-                    val_res = await validator.validate_candidate(candidate=candidate, context=context)
+                    # Docker Sandbox Validation
+                    val_res = await validator.validate_candidate(
+                        candidate=candidate,
+                        context=context,
+                        config=RepairConfiguration(use_docker_sandbox=True, run_existing_tests=True),
+                    )
                     candidate_evaluations.append((candidate, val_res, review_res))
 
-                # Candidate selection
-                best_cand, best_score = CandidateSelector.select_best_candidate(candidate_evaluations)
-                if best_cand and best_score and best_score.is_eligible:
-                    accepted_candidate = best_cand
-                    final_val_result = candidate_evaluations[0][1]
-                    final_outcome = ExperimentOutcome.SUCCESS
-                    outcome_notes.append(f"Selected candidate {best_cand.candidate_id} (Score: {best_score.overall_score}).")
-                else:
-                    final_outcome = ExperimentOutcome.REGRESSION_FAILED
-                    outcome_notes.append("No candidate passed mandatory review and validation checks.")
+                    if val_res.validation_status == CandidateValidationStatus.VALIDATED:
+                        accepted_candidate = candidate
+                        final_val_result = val_res
+                        final_outcome = ExperimentOutcome.LIVE_REPAIR_SUCCESS
+                        outcome_notes.append(f"Iteration {iteration}: Candidate {candidate.candidate_id} passed all Docker sandbox validation gates!")
+                        break
+                    else:
+                        # Extract failure details for next iteration
+                        diag = ""
+                        patch_app = getattr(val_res, "patch_application_result", {}) or {}
+                        syn_res = getattr(val_res, "syntax_validation_result", {}) or {}
+                        reg_res = getattr(val_res, "regression_test_result", {}) or {}
+                        exist_res = getattr(val_res, "existing_test_suite_result", {}) or {}
+
+                        if not patch_app.get("passed"):
+                            diag = f"Stage 1 Patch Apply failed: {patch_app.get('error', 'Diff apply failed')}"
+                        elif not syn_res.get("passed"):
+                            diag = f"Stage 2 Syntax Check failed: {syn_res.get('errors', 'Syntax error')}"
+                        elif not reg_res.get("passed"):
+                            err_out = reg_res.get("error") or reg_res.get("stderr") or reg_res.get("stdout") or ""
+                            diag = f"Stage 3 Regression Test failed in Docker sandbox:\n{err_out[-1200:]}"
+                        elif not exist_res.get("passed"):
+                            diag = f"Stage 4 Existing Suite regressions:\n{exist_res.get('stdout_summary', '')[-800:]}"
+
+                        outcome_notes.append(f"Iteration {iteration}: {diag[:150]}")
+                        last_diff = diff
+                        last_diag = diag
+                        curr_patch_prompt = (
+                            f"VALIDATION FAILED in Docker sandbox for proposed patch:\n{diag}\n\n"
+                            "Please diagnose the failure, inspect the code logic, and provide an updated unified diff "
+                            "that correctly resolves the failure and satisfies all invariants.\n"
+                            "Return ONLY the unified diff block ```diff ... ```."
+                        )
+                        iteration += 1
+
+                if not accepted_candidate:
+                    final_outcome = ExperimentOutcome.LIVE_REPAIR_FAILED
+                    outcome_notes.append(f"E4 exhausted {max_iterations} iterations without producing a validated patch.")
 
         finally:
             workspace.cleanup()
@@ -424,14 +577,43 @@ class ExperimentRunner:
         logger.info("Experiment %s concluded with outcome %s in %.2fs.", exp_id, final_outcome.value, duration)
         return manifest
 
+    @staticmethod
+    def _to_str_list(val: Any) -> List[str]:
+        """Convert arbitrary JSON value or list of objects to list of strings."""
+        if not val:
+            return []
+        if isinstance(val, list):
+            res = []
+            for x in val:
+                if isinstance(x, str):
+                    res.append(x)
+                elif isinstance(x, dict):
+                    res.append(json.dumps(x))
+                else:
+                    res.append(str(x))
+            return res
+        return [str(val)]
+
     def _extract_diff(self, text: str) -> str:
         """Extract unified diff from model markdown text."""
+        if not text:
+            return ""
         if "```diff" in text:
             parts = text.split("```diff")
             if len(parts) > 1:
                 return parts[1].split("```")[0].strip()
-        if "--- a/" in text and "+++ b/" in text:
-            return text.strip()
+        if "```patch" in text:
+            parts = text.split("```patch")
+            if len(parts) > 1:
+                return parts[1].split("```")[0].strip()
+        if "```" in text:
+            for block in text.split("```"):
+                if "--- " in block and "+++ " in block and "@@" in block:
+                    lines = [l for l in block.splitlines() if not l.strip().startswith("```")]
+                    return "\n".join(lines).strip()
+        if "--- " in text and "+++ " in text:
+            start = text.find("--- ")
+            return text[start:].strip()
         return ""
 
     def _save_manifest(self, manifest: ExperimentManifest) -> Path:

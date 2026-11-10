@@ -429,9 +429,9 @@ class ProviderFactory:
             from replaysmith.engine.repair.provider.gemini_client import GeminiClient
             return GeminiClient(config=cfg)
 
-        if target_name in ("qwen", "ollama", "local"):
-            from replaysmith.engine.repair.provider.ollama_client import OllamaQwenClient
-            return OllamaQwenClient(config=cfg)
+        if target_name in ("qwen", "ollama", "local", "deepseek"):
+            from replaysmith.engine.repair.provider.ollama_client import OllamaClient
+            return OllamaClient(config=cfg)
 
         if target_name in ("openai", "openai-compatible"):
             client = OpenAICompatibleClient(config=cfg)
@@ -456,11 +456,12 @@ class ProviderFactory:
     async def check_all_providers(cls) -> Dict[str, HealthCheckResult]:
         """Probe health and readiness across all known providers."""
         from replaysmith.engine.repair.provider.gemini_client import GeminiClient
-        from replaysmith.engine.repair.provider.ollama_client import OllamaQwenClient
+        from replaysmith.engine.repair.provider.ollama_client import OllamaClient
 
         providers: Dict[str, LLMClient] = {
             "gemini": GeminiClient(config=cls.get_default_config("gemini")),
-            "qwen": OllamaQwenClient(config=cls.get_default_config("qwen")),
+            "ollama": OllamaClient(config=cls.get_default_config("ollama")),
+            "qwen": OllamaClient(config=cls.get_default_config("qwen")),
             "openai": OpenAICompatibleClient(config=cls.get_default_config("openai")),
             "mock": MockLLMClient(),
         }
@@ -490,7 +491,16 @@ class ProviderFactory:
                 temperature=float(os.environ.get("GEMINI_TEMPERATURE", "0.2")),
                 timeout_seconds=float(os.environ.get("REPAIR_AGENT_TIMEOUT_SECONDS", "60.0")),
             )
-        if pname in ("qwen", "ollama", "local"):
+        if pname in ("deepseek", "ollama", "local"):
+            return ProviderConfig(
+                provider_name="ollama",
+                base_url=os.environ.get("REPAIR_OLLAMA_BASE_URL", "http://localhost:11434"),
+                model_name=os.environ.get("REPAIR_OLLAMA_MODEL") or os.environ.get("REPAIR_DEEPSEEK_MODEL") or "deepseek-coder:6.7b-instruct",
+                temperature=float(os.environ.get("REPAIR_OLLAMA_TEMPERATURE", "0.2")),
+                context_length=int(os.environ.get("REPAIR_OLLAMA_CONTEXT_LENGTH", "16384")),
+                timeout_seconds=float(os.environ.get("REPAIR_AGENT_TIMEOUT_SECONDS", "600.0")),
+            )
+        if pname in ("qwen",):
             return ProviderConfig(
                 provider_name="qwen",
                 base_url=os.environ.get("REPAIR_QWEN_BASE_URL", "http://localhost:11434"),

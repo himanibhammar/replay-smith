@@ -23,31 +23,50 @@ from replaysmith.engine.repair.provider.models import (
 logger = logging.getLogger("replaysmith.repair.provider.ollama")
 
 
-class OllamaQwenClient:
-    """Local inference provider client for Qwen models via Ollama."""
+class OllamaClient:
+    """Local inference provider client for models served via Ollama (e.g. DeepSeek Coder, Qwen)."""
 
     def __init__(self, config: Optional[ProviderConfig] = None) -> None:
-        self.config = config or ProviderConfig(provider_name="qwen")
-        self.enabled = os.environ.get("REPAIR_QWEN_ENABLED", "true").lower() in ("true", "1", "yes")
+        self.config = config or ProviderConfig(provider_name="ollama")
+        self.enabled = (
+            os.environ.get("REPAIR_OLLAMA_ENABLED")
+            or os.environ.get("REPAIR_DEEPSEEK_ENABLED")
+            or os.environ.get("REPAIR_QWEN_ENABLED", "true")
+        ).lower() in ("true", "1", "yes")
         self.base_url = (
-            os.environ.get("REPAIR_QWEN_BASE_URL")
+            os.environ.get("REPAIR_OLLAMA_BASE_URL")
+            or os.environ.get("REPAIR_DEEPSEEK_BASE_URL")
+            or os.environ.get("REPAIR_QWEN_BASE_URL")
             or self.config.base_url
             or "http://localhost:11434"
         ).rstrip("/")
+
+        default_model = "deepseek-coder:6.7b-instruct"
+        if getattr(self.config, "provider_name", None) == "qwen":
+            default_model = os.environ.get("REPAIR_QWEN_MODEL", "qwen2.5-coder:7b-instruct")
+
         self.model_name = (
-            os.environ.get("REPAIR_QWEN_MODEL")
-            or self.config.model_name
-            or "qwen2.5-coder:7b-instruct"
+            self.config.model_name
+            or os.environ.get("REPAIR_OLLAMA_MODEL")
+            or os.environ.get("REPAIR_DEEPSEEK_MODEL")
+            or (os.environ.get("REPAIR_QWEN_MODEL") if getattr(self.config, "provider_name", None) == "qwen" else None)
+            or default_model
         )
-        temp_env = os.environ.get("REPAIR_QWEN_TEMPERATURE")
+        temp_env = os.environ.get("REPAIR_OLLAMA_TEMPERATURE") or os.environ.get("REPAIR_QWEN_TEMPERATURE")
         self.temperature = float(temp_env) if temp_env is not None else self.config.temperature
-        ctx_env = os.environ.get("REPAIR_QWEN_CONTEXT_LENGTH")
+        ctx_env = os.environ.get("REPAIR_OLLAMA_CONTEXT_LENGTH") or os.environ.get("REPAIR_QWEN_CONTEXT_LENGTH")
         self.context_length = int(ctx_env) if ctx_env else (self.config.context_length or 16384)
         self.timeout_seconds = self.config.timeout_seconds
-        self.provider_label = ProviderType.LIVE_QWEN.value
+
+        if "deepseek" in self.model_name.lower():
+            self.provider_label = ProviderType.LIVE_DEEPSEEK.value
+        elif "qwen" in self.model_name.lower():
+            self.provider_label = ProviderType.LIVE_QWEN.value
+        else:
+            self.provider_label = ProviderType.LIVE_OLLAMA.value
 
     def is_configured(self) -> bool:
-        """Return True if Qwen via Ollama is enabled and base URL is set."""
+        """Return True if local execution via Ollama is enabled and base URL is set."""
         return bool(self.enabled and self.base_url and self.base_url.strip())
 
     async def health_check(self) -> HealthCheckResult:
@@ -57,7 +76,7 @@ class OllamaQwenClient:
                 provider_type=self.provider_label,
                 status=HealthStatus.UNCONFIGURED,
                 model_name=self.model_name,
-                message="Local Qwen execution is disabled (REPAIR_QWEN_ENABLED=false).",
+                message=f"Local execution for {self.model_name} is disabled.",
                 details={"enabled": False},
             )
 
@@ -133,10 +152,11 @@ class OllamaQwenClient:
             )
 
     def get_model_info(self) -> Dict[str, Any]:
-        """Return metadata describing the local Qwen provider and active configuration."""
+        """Return metadata describing the local Ollama provider and active configuration."""
+        p_name = "ollama_deepseek" if "deepseek" in self.model_name.lower() else ("ollama_qwen" if "qwen" in self.model_name.lower() else "ollama")
         return {
             "provider_label": self.provider_label,
-            "provider_name": "ollama_qwen",
+            "provider_name": p_name,
             "base_url": self.base_url,
             "model_name": self.model_name,
             "context_length": self.context_length,
@@ -144,6 +164,7 @@ class OllamaQwenClient:
             "hardware_target": "NVIDIA RTX 5060 Laptop GPU (8GB VRAM / 24GB RAM)",
             "is_configured": self.is_configured(),
         }
+
 
     async def generate(
         self,
@@ -175,14 +196,18 @@ class OllamaQwenClient:
                 ]
             ollama_messages.append(item)
 
+        options: Dict[str, Any] = {
+            "temperature": temperature if temperature is not None else self.temperature,
+            "num_ctx": self.context_length,
+            "num_predict": max_tokens or self.config.max_output_tokens or 1024,
+            "repeat_penalty": 1.15,
+        }
+
         payload: Dict[str, Any] = {
             "model": self.model_name,
             "messages": ollama_messages,
             "stream": False,
-            "options": {
-                "temperature": temperature if temperature is not None else self.temperature,
-                "num_ctx": self.context_length,
-            },
+            "options": options,
         }
 
         if tools:
@@ -193,8 +218,12 @@ class OllamaQwenClient:
         endpoint = f"{self.base_url}/api/chat"
         start_time = time.perf_counter()
 
-        async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
-            resp = await client.post(endpoint, json=payload)
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+                resp = await client.post(endpoint, json=payload)
+        except httpx.TimeoutException as texc:
+            from replaysmith.engine.repair.provider.client import ProviderTimeoutError
+            raise ProviderTimeoutError(f"Ollama inference timed out after {self.timeout_seconds}s: {texc}") from texc
 
         latency = round(time.perf_counter() - start_time, 3)
 
@@ -282,4 +311,19 @@ class OllamaQwenClient:
     ) -> LLMResponse:
         """Submit tool response results back to Qwen."""
         return await self.generate(messages=messages, tools=tools, temperature=temperature)
+
+
+class OllamaQwenClient(OllamaClient):
+    """Backwards-compatibility client targeting Qwen models specifically (Prompt 13)."""
+
+    def __init__(self, config: Optional[ProviderConfig] = None) -> None:
+        cfg = config or ProviderConfig(
+            provider_name="qwen",
+            model_name=os.environ.get("REPAIR_QWEN_MODEL", "qwen2.5-coder:7b-instruct"),
+            base_url=os.environ.get("REPAIR_QWEN_BASE_URL", "http://localhost:11434"),
+        )
+        if not cfg.model_name:
+            cfg.model_name = os.environ.get("REPAIR_QWEN_MODEL", "qwen2.5-coder:7b-instruct")
+        super().__init__(cfg)
+
 
