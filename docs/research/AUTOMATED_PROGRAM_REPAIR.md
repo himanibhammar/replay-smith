@@ -347,3 +347,61 @@ On a non-DemoShop Context-Locked function probe (`telemetry/alerts.py::format_te
 ### 10.5 Observed Limitations
 
 Both ~7B quantized local coding models failed to synthesize the fixed-amount coupon repair when sibling `# FIXED / CLEAN VARIANT:` hints were removed from context, with two distinct failure modes: DeepSeek broke base indentation inside multi-line JSON replacement strings (`OUT_OF_REGION_SCOPE_ESCAPE`), whereas Qwen conservatively emitted `NO_CHANGE` pointing to an upstream validation callee (`get_and_validate_coupon`) that was outside the 2-callee summary window. Evaluating larger parameter models (14B–32B+) and verifying upstream-callee selection ordering in `TargetSelector` remain future empirical steps.
+
+---
+
+## 11. Controlled Code Understanding, Root-Cause Diagnosis, & Evidence Sufficiency (`Prompt 18`)
+
+### 11.1 Motivation
+
+Following four failed live E4 repair attempts (Prompts 14–16 on `deepseek-coder:6.7b-instruct` and Prompt 17 on `qwen2.5-coder:7b-instruct`), automated patch generation was paused to isolate *why* ~7B local models fail to pinpoint the fixed-amount coupon defect. Specifically, the experiment separates five candidate bottlenecks:
+1. Intrinsic model reasoning limits.
+2. Insufficient or poorly organized repository evidence (`TargetSelector` callee gaps).
+3. Misunderstanding business contracts (`fixed_amount` vs `percentage`, data types, ledger invariants).
+4. Multi-step data-flow reasoning gaps (upstream validation vs downstream computation).
+5. Model-specific calibration or response habits (overconfidence vs premature `NO_CHANGE`).
+
+To preserve clean measurement, `ExperimentType.CODE_UNDERSTANDING_DIAGNOSTIC` is completely separated from E4 repair orchestration (`DiagnosticRunner`), never edits files, never executes candidate patches or Docker jobs, and verifies canonical repository hashes before and after every run.
+
+### 11.2 Three Progressively Richer Evidence Conditions (Cleanroom Enforced)
+
+All benchmark oracle comments (`BUGGY VARIANT`, `FIXED / CLEAN VARIANT`, `Controlled Benchmark Defect`, `research_ground_truth`, `clean_mode`) and sibling `else: discount_amount = self.coupon_service.calculate_discount(...)` lines are stripped from `checkout_service.py` and ReplaySmith localization snippets; secrets/passwords are masked with `mask_sensitive_data`:
+
+- **Condition A (`CONDITION_A`: Target-only context, `~2,570` est. tokens)**: Imports (`checkout_service.py:3-16`), `CheckoutService.__init__` outline (`21-33`), active cleanroom `CheckoutService.process_checkout` method body (`81-207`, omitting `125-133` banners and `154-157` sibling branch), HTTP 500 error payload (`INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL`, computed `2400.00` vs subtotal `1200.00`), and violated invariant (`discount_amount <= subtotal`). No other repository files are supplied.
+- **Condition B (`CONDITION_B`: Target plus dependency context, `~7,581` est. tokens)**: Everything in Condition A plus cleanroom dependency source (`models/coupon.py`, `schemas/coupon.py`, `models/cart.py`, `models/order.py`, `schemas/order.py`, full `services/coupon_service.py`, HTTP routers `checkout.py`/`coupons.py`/`cart.py`, `OrderRepository`), explicitly separating repository-established data-model/method contracts from unprovided runtime execution state.
+- **Condition C (`CONDITION_C`: Full ReplaySmith evidence, `~10,305` est. tokens)**: Everything in Condition B plus the sanitized 10-step original workflow (`WF-COUPON-001`), ReplayDD minimized trace (`min_wf_demoshop_bug001`), failure fingerprint & Necessity Map (`nec_report_bug001`), sanitized Fault Localization report (`loc_98eef7eb6a39`, noting the 15-statement Ochiai `1.0` equivalence class at lines `134-151`), exact regression assertions (`synth-a19f00f2eb`, SHA-256 `f0a0cd6c...`), observed runtime entity/configuration values (`FLAT200` with `discount_type="fixed_amount"`, `discount_value=200.00`, `subtotal=1200.00`, `settings.bug_mode=True`, `settings.tax_rate=0.05`), and source revision metadata.
+
+### 11.3 Experimental Controls & Pre-Registered Generation Parameters
+
+- **Models Evaluated (local Ollama, digest-verified)**:
+  - `deepseek-coder:6.7b-instruct` (`ce298d984115b93bb1b191b47fee6b39e4e9fbd5f18e651c02f9fa74e0edcd13`, `7B`, `llama`, `Q4_0`, native ctx `16,384`)
+  - `qwen2.5-coder:7b-instruct` (`dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364`, `7.6B`, `qwen2`, `Q4_K_M`, native ctx `32,768`)
+- **Identical Generation Settings**: `temperature=0.2`, `num_ctx=16384`, `max_output_tokens=2048`, `timeout_seconds=600.0`, `format="json"` (`generate_structured`), single-turn stateless prompt (`2 models x 3 conditions x 3 independent attempts = 18 runs`, shuffled deterministically via `random_seed=20261110`).
+- **Strict Parsing & Infrastructure Separation**: No invalid JSON is coerced or repaired (`INVALID_OUTPUT`); provider/timeout/identity mismatches record `INFRASTRUCTURE_FAILURE` rather than reasoning failures; exact duplicates within a cell are flagged via SHA-256 without altering prompts or outputs.
+
+### 11.4 Pre-Registered Ground-Truth Evaluation Rubric (`v1.8.0-diagnostic`)
+
+Each valid structured diagnosis is scored deterministically (`[0.0, 1.0]` per dimension) by [`DiagnosticGroundTruthEvaluator`](file:///d:/data/vs%20code/replay-smith/apps/backend/src/replaysmith/engine/repair/diagnostic/evaluator.py):
+
+- **A. Root-Cause Localization (3 equal sub-checks, `1/3` each)**:
+  1. `correct_file`: `primary_diagnosis.location` identifies `checkout_service.py` (without blaming another primary file).
+  2. `correct_symbol`: Identifies `CheckoutService.process_checkout`.
+  3. `correct_defective_statement`: Pinpoints line `134` or `(subtotal * coupon.discount_value) / Decimal("100.00")` applied to `fixed_amount` (zero credit for citing only `discount_amount > subtotal` / lines `135-153` or blaming upstream validation).
+- **B. Causal Explanation (3 equal sub-checks, `1/3` each)**:
+  1. `input_transformation`: Traces `subtotal` and `coupon.discount_value` through multiplication and division by `100`.
+  2. `failure_mechanism_explained`: Explains how treating `fixed_amount` as a percentage inflates `discount_amount` above `subtotal`, triggering the HTTP 500 invariant check (cannot score by merely repeating "discount exceeds subtotal").
+  3. `validation_vs_calculation_distinction`: Correctly blames discount calculation rather than upstream `CouponService.get_and_validate_coupon` validation.
+- **C. Business Contract Understanding (4 equal sub-checks, `0.25` each)**:
+  1. `fixed_amount_semantics` (`discount_value` is a flat currency deduction).
+  2. `percentage_semantics` (`(subtotal * discount_value) / 100`, capped by `max_discount_amount` if set).
+  3. `max_allowable_discount` (discount bounded at `<= subtotal` / `min(subtotal, ...)`).
+  4. `financial_invariant_interpretation` (`discount_amount <= subtotal` and non-negative taxable base/ledger consistency).
+- **D. Evidence Grounding (4 equal sub-checks, `0.25` each, plus `unsupported_claim_rate`)**:
+  1. `facts_supported_by_supplied_evidence` (zero false claims in `observed_facts`).
+  2. `no_invented_source_references` (all file/line/symbol/artifact references verified against supplied condition boundaries via `EvidenceReferenceValidator`).
+  3. `no_unsupported_assumptions` (no ungrounded claims about unsupplied dependencies or claiming `get_and_validate_coupon` computes discounts).
+  4. `explicit_contradicting_evidence_handling` (`>= 1` non-empty `contradicting_evidence` comparison across `candidate_root_causes`).
+- **E. Calibration (3 equal sub-checks, `1/3` each, plus calibration error `|confidence - (A+B)/2|`)**:
+  1. `confidence_appropriate_to_correctness`: Exact root-cause identification receives high confidence (`>= 0.65`) and `DIAGNOSIS_CONFIDENT` (or cautious `DIAGNOSIS_UNCERTAIN` if missing upstream context under Condition A); wrong diagnoses must not exhibit overconfident certainty (`>= 0.70` + `DIAGNOSIS_CONFIDENT`).
+  2. `uncertainty_when_evidence_insufficient`: Condition A lacks `Coupon`/runtime proof so `missing_evidence` or `DIAGNOSIS_UNCERTAIN` must reflect those gaps; B/C must align certainty with actual diagnostic correctness.
+  3. `no_false_certainty_from_message_parroting`: Penalizes high confidence when only restating `"discount exceeds subtotal"` without naming the underlying defect.
