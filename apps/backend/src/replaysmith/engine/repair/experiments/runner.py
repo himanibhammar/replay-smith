@@ -92,6 +92,7 @@ class ExperimentRunner:
 
         # 1. Probe provider readiness
         health = await client.health_check()
+        model_version_digest = (health.details or {}).get("digest")
         if health.status != HealthStatus.READY:
             duration = round(time.perf_counter() - start_time, 3)
             outcome = ExperimentOutcome.BLOCKED if health.status == HealthStatus.BLOCKED else ExperimentOutcome.PROVIDER_UNAVAILABLE
@@ -816,6 +817,7 @@ class ExperimentRunner:
             experiment_type=experiment_type,
             provider_name=provider_name,
             model_identifier=model_id,
+            model_version=model_version_digest,
             prompt_version=prompt_version,
             base_source_revision=request.base_source_revision,
             regression_artifact_hash=getattr(context, "synthesized_test_hash", "") or getattr(context, "regression_test_hash", ""),
@@ -1023,8 +1025,10 @@ class ExperimentRunner:
             token_budget=token_budget,
         )
         target_desc_dump = descriptor.model_dump(mode="json")
+        context_hash = hashlib.sha256(ctx_pkg.context_text.encode("utf-8")).hexdigest()
         region_hashes_dict = {
             "target_id": descriptor.target_id,
+            "context_hash": context_hash,
             "original_file_sha256": descriptor.original_file_sha256,
             "source_region_sha256": descriptor.source_region_sha256,
         }
@@ -1245,9 +1249,13 @@ class ExperimentRunner:
                 edit_responses.append({
                     "turn": turn,
                     "status": err_code,
+                    "model_identity": f"{provider_name}:{resp.model or model_id}",
+                    "returned_model": resp.model or model_id,
+                    "context_hash": context_hash,
                     "response_hash": response_hash,
                     "replacement_hash": rep_hash,
                     "target_descriptor_id": descriptor.target_id,
+                    "repair_explanation": parsed_obj.edit.explanation,
                     "replacement_source": parsed_obj.edit.replacement_source,
                     "reasoning": reasoning_dump,
                     "additional_dependency_requests": parsed_obj.additional_dependency_requests,
@@ -1347,12 +1355,16 @@ class ExperimentRunner:
                 notes.append(diag[:180])
                 rec = {
                     "candidate_id": cand_id,
+                    "model_identity": f"{provider_name}:{resp.model or model_id}",
+                    "returned_model": resp.model or model_id,
+                    "context_hash": context_hash,
                     "response_hash": response_hash,
                     "replacement_hash": rep_hash,
                     "target_descriptor_id": descriptor.target_id,
                     "original_source_hash": descriptor.original_file_sha256,
                     "materialized_patch_hash": mat_res.diff_sha256,
                     "reasoning": reasoning_dump,
+                    "repair_explanation": parsed_obj.edit.explanation,
                     "replacement_source": parsed_obj.edit.replacement_source,
                     "validation_status": "SECURITY_OR_REVIEW_REJECTED",
                     "additional_dependency_requests": parsed_obj.additional_dependency_requests,
@@ -1386,12 +1398,16 @@ class ExperimentRunner:
             cand_score = CandidateSelector.score_candidate(candidate, val_res, review_res)
             cand_record = {
                 "candidate_id": cand_id,
+                "model_identity": f"{provider_name}:{resp.model or model_id}",
+                "returned_model": resp.model or model_id,
+                "context_hash": context_hash,
                 "response_hash": response_hash,
                 "replacement_hash": rep_hash,
                 "target_descriptor_id": descriptor.target_id,
                 "original_source_hash": descriptor.original_file_sha256,
                 "materialized_patch_hash": mat_res.diff_sha256,
                 "reasoning": reasoning_dump,
+                "repair_explanation": parsed_obj.edit.explanation,
                 "replacement_source": parsed_obj.edit.replacement_source,
                 "validation_status": val_res.validation_status.value,
                 "eligible": cand_score.is_eligible,

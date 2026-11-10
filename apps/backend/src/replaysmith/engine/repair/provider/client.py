@@ -507,7 +507,7 @@ class ProviderFactory:
                 model_name=os.environ.get("REPAIR_QWEN_MODEL", "qwen2.5-coder:7b-instruct"),
                 temperature=float(os.environ.get("REPAIR_QWEN_TEMPERATURE", "0.2")),
                 context_length=int(os.environ.get("REPAIR_QWEN_CONTEXT_LENGTH", "16384")),
-                timeout_seconds=float(os.environ.get("REPAIR_AGENT_TIMEOUT_SECONDS", "90.0")),
+                timeout_seconds=float(os.environ.get("REPAIR_AGENT_TIMEOUT_SECONDS", "600.0")),
             )
         # OpenAI or general
         return ProviderConfig(

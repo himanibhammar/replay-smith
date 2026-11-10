@@ -98,11 +98,16 @@ class OllamaClient:
             models_list = data.get("models", [])
             available_names = [m.get("name", "") for m in models_list]
 
-            # Check if requested model is present
-            model_found = any(
-                self.model_name == name or name.startswith(self.model_name.split(":")[0])
-                for name in available_names
+            # Exact tag match (or ':latest' only if caller passed an untagged model name)
+            expected_tags = {self.model_name}
+            if ":" not in self.model_name:
+                expected_tags.add(f"{self.model_name}:latest")
+
+            matched_entry = next(
+                (m for m in models_list if m.get("name", "") in expected_tags),
+                None,
             )
+            model_found = matched_entry is not None
 
             if not model_found:
                 return HealthCheckResult(
@@ -121,16 +126,23 @@ class OllamaClient:
                     },
                 )
 
+            details_obj = matched_entry.get("details", {}) or {}
             return HealthCheckResult(
                 provider_type=self.provider_label,
                 status=HealthStatus.READY,
-                model_name=self.model_name,
-                message=f"Ollama server ready with model '{self.model_name}'.",
+                model_name=matched_entry.get("name", self.model_name),
+                message=f"Ollama server ready with model '{matched_entry.get('name', self.model_name)}'.",
                 details={
                     "available_models": available_names,
                     "server_reachable": True,
                     "model_present": True,
                     "context_length": self.context_length,
+                    "digest": matched_entry.get("digest"),
+                    "size_bytes": matched_entry.get("size"),
+                    "parameter_size": details_obj.get("parameter_size"),
+                    "quantization_level": details_obj.get("quantization_level"),
+                    "model_context_length": details_obj.get("context_length"),
+                    "family": details_obj.get("family"),
                 },
             )
 
@@ -232,6 +244,16 @@ class OllamaClient:
             raise ProviderError(f"Ollama returned HTTP {resp.status_code}: {resp.text[:300]}")
 
         data = resp.json()
+        returned_model = data.get("model")
+        expected_resp_models = {self.model_name}
+        if ":" not in self.model_name:
+            expected_resp_models.add(f"{self.model_name}:latest")
+        if returned_model and returned_model not in expected_resp_models:
+            from replaysmith.engine.repair.provider.client import ProviderError
+            raise ProviderError(
+                f"Ollama model mismatch: requested '{self.model_name}' but server responded with '{returned_model}'."
+            )
+
         msg_data = data.get("message", {})
         content = msg_data.get("content")
         raw_tool_calls = msg_data.get("tool_calls", [])
