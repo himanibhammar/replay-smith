@@ -45,8 +45,8 @@ class DiffValidator:
 
     PROHIBITED_PATTERNS = [
         re.compile(r"(^|/|\\)tests?(/|\\|$)", re.IGNORECASE),
-        re.compile(r"(^|/|\\)test_.*\.py$", re.IGNORECASE),
-        re.compile(r"(^|/|\\).*_test\.py$", re.IGNORECASE),
+        re.compile(r"(^|/|\\)test_[^/\\]*\.py$", re.IGNORECASE),
+        re.compile(r"(^|/|\\)[^/\\]*_test\.py$", re.IGNORECASE),
         re.compile(r"(^|/|\\)conftest\.py$", re.IGNORECASE),
         re.compile(r"(^|/|\\)\.git(/|\\|$)", re.IGNORECASE),
         re.compile(r"(^|/|\\)storage(/|\\|$)", re.IGNORECASE),

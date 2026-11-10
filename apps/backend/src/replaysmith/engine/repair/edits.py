@@ -323,17 +323,19 @@ class SourceAnchorValidator:
         ws_resolved = Path(workspace_root).resolve()
         clean_rel = raw_file_path.strip().replace("\\", "/").lstrip("/")
 
-        candidates = [ws_resolved / clean_rel]
+        candidates = [ws_resolved / clean_rel, ws_resolved / "src" / clean_rel]
         parts = Path(clean_rel).parts
         # Allow stripping one leading project folder prefix (e.g. 'demo-shop/') if ws_resolved IS demo-shop
         if len(parts) > 1 and (ws_resolved.name == parts[0] or parts[0] in ("src",)):
             candidates.append(ws_resolved / Path(*parts[1:]))
-        # Also allow nested project folder if ws_resolved contains demo-shop/
+        # Also allow nested project folder if ws_resolved contains demo-shop/ (including src/ layout)
         for sub in ws_resolved.iterdir() if ws_resolved.is_dir() else []:
             if sub.is_dir() and sub.name not in (".git", "__pycache__", ".pytest_cache"):
                 candidates.append(sub / clean_rel)
+                candidates.append(sub / "src" / clean_rel)
                 if len(parts) > 1:
                     candidates.append(sub / Path(*parts[1:]))
+                    candidates.append(sub / "src" / Path(*parts[1:]))
 
         for cand in candidates:
             resolved = cand.resolve()
@@ -346,6 +348,25 @@ class SourceAnchorValidator:
                 raise DiffValidationError(f"Symlink target escapes workspace: '{raw_file_path}'")
             if resolved.exists() and resolved.is_file():
                 return resolved
+
+        # Fallback: unique suffix match strictly inside workspace_root (excluding caches/.git)
+        if ws_resolved.is_dir():
+            suffix_matches: List[Path] = []
+            suffix_tail = f"/{clean_rel}"
+            for found in ws_resolved.rglob(Path(clean_rel).name):
+                if not found.is_file():
+                    continue
+                if any(part in (".git", "__pycache__", ".pytest_cache", ".venv", "venv") for part in found.parts):
+                    continue
+                resolved_f = found.resolve()
+                try:
+                    rel_str = resolved_f.relative_to(ws_resolved).as_posix()
+                except ValueError:
+                    continue
+                if rel_str == clean_rel or rel_str.endswith(suffix_tail):
+                    suffix_matches.append(resolved_f)
+            if len(suffix_matches) == 1:
+                return suffix_matches[0]
 
         raise FileNotFoundError(
             f"Target source file '{raw_file_path}' does not exist within workspace '{ws_resolved}'."
