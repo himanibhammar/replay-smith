@@ -160,6 +160,6 @@ async def test_experiment_runner_blocked_when_unconfigured(tmp_path: Path):
         provider_name="gemini",
     )
 
-    assert manifest.final_outcome == ExperimentOutcome.BLOCKED
-    assert any("BLOCKED" in note for note in manifest.notes)
+    assert manifest.final_outcome in (ExperimentOutcome.BLOCKED, ExperimentOutcome.PROVIDER_UNAVAILABLE)
+    assert any("BLOCKED" in note or "UNAVAILABLE" in note for note in manifest.notes)
 

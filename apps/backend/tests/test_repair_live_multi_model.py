@@ -42,3 +42,20 @@ async def test_live_ollama_qwen_readiness():
     elif health.status == HealthStatus.READY:
         assert health.details.get("model_present") is True
 
+
+@pytest.mark.asyncio
+async def test_live_ollama_deepseek_readiness():
+    """Probe live local Ollama server and verify DeepSeek Coder 6.7B presence detection."""
+    from replaysmith.engine.repair.provider.ollama_client import OllamaClient
+
+    client = OllamaClient()
+    health = await client.health_check()
+
+    assert health.provider_type == "LIVE_DEEPSEEK"
+    if health.status == HealthStatus.SERVER_UNREACHABLE:
+        pytest.skip(f"Ollama server not reachable: {health.message}")
+    elif health.status == HealthStatus.READY:
+        assert health.details.get("model_present") is True
+        assert "deepseek-coder:6.7b-instruct" in health.details.get("available_models", [])
+
+
