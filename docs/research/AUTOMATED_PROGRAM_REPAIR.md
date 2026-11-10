@@ -268,3 +268,40 @@ After offline verification, a single controlled E4 retry was executed against li
 4. **Hardened Docker Sandbox Audit & Benchmark Evaluation Nuances**:
    - Container telemetry recorded in `exp_e4_full_methodology_c81bc152.json` verified `--internal` isolation (`internal=true`, `driver="bridge"`, `id="34402c1f0616"`, recorded under `replaysmith_sandbox_net` during that run; following subsequent full-suite validation showing that `DockerEnvironmentAdapter` uses `replaysmith_sandbox_net` for host-bridged benchmark ports `-p`, repair sandboxing was moved to a dedicated `--internal` network `replaysmith_repair_internal_net`), Stage 4 `existing_suite_network_mode="none"`, `user="1000:1000"`, `cap_drop=["ALL"]`, `no_new_privileges=true`, `readonly_rootfs=true`, `readonly_source_mount=true`, `cpu_limit="2.0"`, `memory_limit="1g"`, `pids_limit=100`, `privileged=false`, `docker_socket_mounted=false`, `host_credentials_isolated=true`, and `host_fallback_disabled=true`.
    - **Evaluation Integrity Audit Findings**: Running Stage 4 on the host previously risked Python import shadowing via `demo-shop/pyproject.toml` (`pythonpath = ["src"]`); mounting isolated `:ro` source at `/app/src:ro` inside `replaysmith/repair-sandbox:latest` resolves this path isolation gap. Separately, `demo-shop/tests/test_bug_benchmark.py::test_motivating_workflow_bug_mode_fails` explicitly instantiates `DemoShopSettings(bug_mode=True)` and asserts HTTP `500`, meaning any authentic fix to BUG-001 under `bug_mode=True` will pass `41/42` suite tests while flipping that inverse bug-switch expectation unless benchmarked against invariant-preserving suite subsets.
+
+---
+
+## 9. Context-Locked Source Repair & Prompt 16 Live DeepSeek Experiment
+
+### 9.1 Engineering Progression (Prompts 14 -> 15 -> 16)
+
+Empirical failures across Prompts 14 and 15 motivated strict separation of server-controlled localization from model-generated repair logic:
+- **Prompt 14 (`exp_e4_full_methodology_a211ebfc`)**: Freeform unified diffs failed all 5 iterations at Stage 1 because `deepseek-coder:6.7b-instruct` hallucinated surrounding diff hunk lines (`491.896s`, `42,839` tokens).
+- **Prompt 15 (`exp_e4_full_methodology_c81bc152`)**: Structured source edits eliminated diff syntax failures (`2/2` schema-valid JSON turns), yet the model shifted targets to `coupon_service.py` with quote-wrapped `"'CouponService.calculate_discount'"` and merged cross-file snippets, causing `TARGET_SYMBOL_NOT_FOUND` on both turns (`207.071s`, `16,126` tokens).
+- **Prompt 16 (`Context-Locked Source Repair`, `v1.6.0-prompt16`)**: ReplaySmith deterministically locks the edit file, AST symbol, and smallest meaningful AST region (`ImmutableTargetDescriptor`), filters sibling alternative branches and benchmark comment banners out of read-only surrounding context, separates non-editable reference dependencies, and restricts model output to `{reasoning, edit: {operation: "replace_region" | "NO_CHANGE", replacement_source, explanation}, additional_dependency_requests}`.
+
+**Research framing**: Context-Locked Source Repair is documented as an engineering control mechanism under empirical evaluation rather than a proven research efficacy contribution.
+
+### 9.2 Target Selection, Replacement Validation, & Out-of-Region Rejection
+
+1. **Dynamic Target Derivation (`TargetSelector`)**: Ranks upstream `suspicious_locations` / `localization_rankings`, excludes test/config/secret paths via `DiffValidator.validate_target_path`, extracts the innermost meaningful Python AST block (`PythonRegionAdapter`: `statement_block` when function/method executable body > 20 lines, else `method_body` / `function_body`), and freezes file/region SHA-256 digests inside `ImmutableTargetDescriptor`.
+2. **Exact Replacement & Structural Guards (`ContextLockedMaterializer`)**: Rejects identity overrides (`TARGET_IDENTITY_OVERRIDE_FORBIDDEN`), stale file/region hashes (`STALE_FILE_HASH`, `STALE_REGION_HASH`), unindented or scope-escaping edits (`INVALID_INDENTATION`, `OUT_OF_REGION_SCOPE_ESCAPE`), rogue imports (`OUT_OF_REGION_IMPORT_CHANGE`), class/duplicate-symbol mutations (`CLASS_LEVEL_MUTATION`, `DUPLICATE_SYMBOL_DEFINITION`), modified signatures/decorators/docstrings, sibling-symbol mutations, and diffs touching lines outside `[start_line, end_line]`. Supports clean stopping on `NO_CHANGE`.
+
+### 9.3 Prompt 16 Controlled Live Experiment Outcomes
+
+| Run / Manifest | Context Tokens | Iterations | Materialized Candidates | Tokens (Prompt / Comp.) | Latency | Final Outcome | Primary Bottleneck Observed |
+|---|---:|---:|---:|---:|---:|---|---|
+| Prompt 14 (`a211ebfc`) | Full class | 5 | 5 (0 applied) | `42,839` (`40,445`/`2,394`) | `491.896s` | `LIVE_REPAIR_FAILED` | Diff hunk context hallucination |
+| Prompt 15 (`c81bc152`) | `3,692` | 2 | 0 | `16,126` (`15,208`/`918`) | `207.071s` | `LIVE_REPAIR_FAILED` | Cross-file symbol/snippet confabulation |
+| Prompt 16 Diagnostics (`07f0e8e7`*) | `3,111` | 4 | 2 (`24784099...`, `2ce65489...`) | `21,936` (`20,233`/`1,703`) | `329.643s` | `LIVE_REPAIR_FAILED` | Uncovered `validator.py:315` CRLF text-hash check blocking Docker Stage 3; candidates also semantically flawed (`HTTPUBSYSTEM_ERROR`, kept buggy pct formula) |
+| **Prompt 16 Post-Fix (`7229fc9b`)** | **`3,111`** | **2** | **0** | **`11,667` (`10,108`/`1,559`)** | **`218.450s`** | **`LIVE_REPAIR_FAILED`** | **Escaped multi-line JSON string break (`OUT_OF_REGION_SCOPE_ESCAPE` at col 0) & echoed invariant without synthesizing flat subtraction arithmetic** |
+
+*\*Note: Initial Prompt 16 run `exp_e4_full_methodology_07f0e8e7` revealed a pre-existing CRLF vs LF text-mode SHA-256 mismatch in `PatchValidator._run_regression_test` (`f739ec8f...` vs canonical raw bytes `f0a0cd6c...`) before container launch. After fixing `validator.py` to accept raw-byte canonical hashes and adding regression test coverage, `exp_e4_full_methodology_7229fc9b` executed cleanly (`STAGE BREAKDOWN`: `model_reasoning_success=true`, `target_selection_success=true`, `replacement_generation_success=false`, `patch_materialization_success=false`, `behavioral_repair_success=false`). Prompt 14 (`a211ebfc`), Prompt 15 (`c81bc152`), and canonical artifacts (`8c32eda9...`, `f0a0cd6c...`) remained 100% unchanged.*
+
+### 9.4 Limitations & Future Work
+
+Even when ReplaySmith eliminates file/symbol mislocalization (`tgt_3e63a99e66a6`: `checkout_service.py:134-153`), solution leakage, and diff formatting overhead, `deepseek-coder:6.7b-instruct` exhibited two remaining failure modes under strict Context-Locked repair:
+1. **Multi-line JSON Escaping Sensitivity**: When attempting to reproduce multi-line parenthesized exception messages inside JSON `replacement_source`, unescaped literal line breaks dropped base indentation to column `0`, tripping `OUT_OF_REGION_SCOPE_ESCAPE` across both turns of `7229fc9b`.
+2. **Semantic Arithmetic Synthesis Limit**: Across both `07f0e8e7` and `7229fc9b`, the 6.7B model dropped or echoed the buggy assignment while copying the `HTTP 500` guard block rather than deriving the concise domain replacement (`min(subtotal, coupon.discount_value)`).
+
+Future controlled evaluations will test larger open-weight and hosted models (14B–32B+, frontier API models with billing enabled) and compare delimited code-block responses alongside JSON payloads to separate JSON-string serialization errors from genuine semantic synthesis capability.
