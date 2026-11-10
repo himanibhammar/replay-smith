@@ -613,6 +613,7 @@ async def test_experiment_runner_e4_duplicate_candidate_stops_early(tmp_path: Pa
         context=ctx,
         provider_name="mock",
         llm_client=mock_client,
+        prompt_version="v1.5.0-prompt15",
     )
     assert manifest.final_outcome == ExperimentOutcome.LIVE_REPAIR_FAILED
     assert manifest.distinct_candidates_count == 1
