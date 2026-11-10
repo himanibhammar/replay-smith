@@ -81,7 +81,9 @@ All providers implement the `LLMClient` interface:
 
 Every response carries an explicit provenance label:
 - `LIVE_GEMINI`: Live API response via official Google Gen AI SDK.
-- `LIVE_QWEN`: Live local inference response via Ollama server.
+- `LIVE_DEEPSEEK`: Live local inference response via Ollama server running DeepSeek Coder (`deepseek-coder:6.7b-instruct`).
+- `LIVE_QWEN`: Live local inference response via Ollama server running Qwen Coder (`qwen2.5-coder:7b-instruct`).
+- `LIVE_OLLAMA`: Live local inference response via Ollama server running other local models.
 - `MOCK_PROVIDER`: Deterministic offline fixture response for test suites.
 - `OPENAI_COMPATIBLE`: OpenAI or compatible gateway response.
 
@@ -99,20 +101,28 @@ Every response carries an explicit provenance label:
 - **Security & Secret Redaction**: Automatic scrubbing of Bearer tokens, Gemini keys (`AQ....`), OpenAI keys (`sk-...`), and passwords from logs, error messages, and prompt contexts.
 - **Fail-Safe Policy**: If project billing or permissions block access (`403 PERMISSION_DENIED`), health checks report `status=BLOCKED` with full transparent diagnostic reasons. It never fabricates completions.
 
-### 2.3 Secondary Provider: Local Qwen 2.5 Coder via Ollama
-- **Target Model**: `qwen2.5-coder:7b-instruct`.
-- **Target Hardware**: Designed for developer workstations with NVIDIA RTX 5060 Laptop GPU (8GB VRAM / 24GB RAM).
+### 2.3 Local Inference Providers via Ollama (DeepSeek Coder & Qwen)
+- **Primary Local Model**: `deepseek-coder:6.7b-instruct` (Prompt 14 verified local engine).
+- **Secondary Local Model**: `qwen2.5-coder:7b-instruct` (Prompt 13 design target).
+- **Target Hardware**: Dedicated local inference on NVIDIA GeForce RTX 5060 Laptop GPU (8GB VRAM / 24GB system RAM).
 - **Configuration**:
   ```env
-  REPAIR_QWEN_ENABLED=true
-  REPAIR_QWEN_BASE_URL=http://localhost:11434
-  REPAIR_QWEN_MODEL=qwen2.5-coder:7b-instruct
-  REPAIR_QWEN_CONTEXT_LENGTH=16384
-  REPAIR_QWEN_TEMPERATURE=0.2
+  REPAIR_OLLAMA_ENABLED=true
+  REPAIR_OLLAMA_BASE_URL=http://localhost:11434
+  REPAIR_DEEPSEEK_MODEL=deepseek-coder:6.7b-instruct
+  REPAIR_OLLAMA_CONTEXT_LENGTH=16384
+  REPAIR_OLLAMA_TEMPERATURE=0.2
   ```
+- **Inference Stability & Repetition Penalty**:
+  - `repeat_penalty: 1.15`: Mitigates low-temperature token looping in multi-turn repair conversations.
+  - `num_predict: 1024`: Bounds maximum generated tokens per patch proposal.
+  - `timeout_seconds: 600.0`: Accommodates generation latency for 7B models on consumer GPUs.
+- **Iterative Feedback Window Management**:
+  - Multi-turn repair loops prune past intermediate diff proposals, preserving only the initial system context, the base evidence, and the most recent diagnostic traceback.
+  - This bounds active conversation history to ~4k tokens, preventing context saturation and Ollama HTTP 500 token repeat limit aborts.
 - **Readiness Probing**:
   - Connects to `GET /api/tags`.
-  - Inspects downloaded models.
+  - Inspects downloaded models on the Ollama instance.
   - If Ollama is active but the configured model is absent, reports `status=BLOCKED` (`MODEL_UNAVAILABLE`).
   - **Safety Policy**: Automatic background model downloads are strictly prohibited without explicit user instruction.
 

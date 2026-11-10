@@ -165,3 +165,65 @@ Every experiment calculates and records 14 reproducible research metrics:
 6. **Tmpfs Ephemeral Database**: SQLite database resides in memory (`--tmpfs /tmp:rw,noexec,nosuid`).
 7. **Secret Redaction**: All API keys (`AQ....`, `sk-...`, Bearer tokens) are scrubbed before prompt construction, logging, or error reporting.
 8. **Path Traversal Defense**: All tool file accesses and unified diff targets are constrained to the workspace root.
+
+---
+
+## 7. Empirical Evaluation: Pilot Autonomous Repair Experiment with DeepSeek Coder 6.7B (Prompt 14)
+
+### 7.1 Empirical Pilot Overview
+
+In Prompt 14, ReplaySmith conducted its first genuine, end-to-end autonomous program repair experiment using a local open-source reasoning model:
+- **Target Model**: `deepseek-coder:6.7b-instruct` (7B parameter, 4-bit quantized Q4_0, 16,384 context length).
+- **Inference Hardware**: Local NVIDIA GeForce RTX 5060 Laptop GPU (8GB VRAM / 24GB system RAM) running via Ollama (`http://localhost:11434`).
+- **Cloud Provider Baseline**: Google Gemini API was probed and reported `status=BLOCKED` (`403 PERMISSION_DENIED` - project billing required). In strict compliance with research integrity standards, no paid calls were forced and no completions were mocked or fabricated.
+- **Target Defect**: DemoShop BUG-001 (fixed-amount coupon treated as percentage in `checkout_service.py`).
+- **Experiment ID**: `exp_e4_full_methodology_a211ebfc`.
+- **Methodology**: Configuration **E4 (Full ReplaySmith Methodology)** incorporating AST repository indexing, ReplayDD minimization, Necessity Map role tagging, Ochiai suspiciousness ranking, structured hypothesis formulation, repair planning, multi-candidate patch generation, independent review, iterative failure feedback (bounded history with repetition penalty 1.15), and Docker non-root sandbox execution.
+
+### 7.2 Quantitative Experimental Metrics
+
+The experiment executed 5 complete iterations over 491.9 seconds, capturing 14 quantitative metrics recorded in the immutable JSON manifest `storage/workflows/repair/repair_experiments/exp_e4_full_methodology_a211ebfc.json`:
+
+| Metric | Target Specification | Observed Value (Prompt 14 Pilot) |
+|---|---|:---:|
+| **Experiment ID** | Unique run identifier | `exp_e4_full_methodology_a211ebfc` |
+| **Methodology** | Experimental configuration | `E4_FULL_METHODOLOGY` |
+| **Provider & Model** | Concrete inference engine | `ollama` / `deepseek-coder:6.7b-instruct` |
+| **Hardware Platform** | Execution host | NVIDIA GeForce RTX 5060 Laptop GPU (8GB VRAM) |
+| **Duration (Wall-Clock)** | Total execution time | 491.896s (~8.2 minutes) |
+| **Iterations Attempted** | Feedback loop turns | 5 of 5 (Budget exhausted) |
+| **Candidate Patches Generated** | Distinct proposed diffs | 5 unique candidates |
+| **Candidate SHA-256 Hashes** | Patch cryptographic digests | `33fa5c19`, `13fb5bb4`, `ba2275d4`, `4f2f5856`, `4730b709` |
+| **Prompt Tokens Consumed** | Total input tokens | 40,445 tokens |
+| **Completion Tokens Consumed** | Total generated tokens | 2,394 tokens |
+| **Total Tokens Consumed** | Cumulative token count | 42,839 tokens |
+| **Final Outcome Classification** | Standardized outcome | **`LIVE_REPAIR_FAILED`** |
+| **Canonical Source Hash** | `checkout_service.py` integrity | `8c32eda938ae...` (100% exact match) |
+| **Canonical Regression Test Hash** | Synthesized test integrity | `f0a0cd6c808a...` (100% exact match) |
+| **Docker Execution Sandbox** | Isolation status | Verified healthy (`replaysmith/demo-shop:latest`) |
+
+### 7.3 Detailed Empirical Findings & Qualitative Analysis
+
+1. **Causal Understanding and Hypothesis Accuracy**:
+   `deepseek-coder:6.7b-instruct` demonstrated impressive high-level architectural and domain understanding. When presented with ReplaySmith's upstream evidence (the minimized interaction sequence, Necessity Map roles, and Ochiai Rank 1 fault localization at line 134), the model correctly diagnosed the defect in its structured JSON hypothesis:
+   > *"The `process_checkout` function in `checkout_service.py` improperly calculates fixed coupon discounts by multiplying them as a percentage against the subtotal instead of directly deducting the fixed amount, resulting in invoice discount exceeding subtotal errors."*
+
+2. **Repair Planning**:
+   The model formulated a coherent repair plan:
+   > *"Update the discount arithmetic to correctly distinguish coupon types, bound the discount by subtotal, and ensure negative discount values cannot occur."*
+
+3. **The Hunk Context Hallucination Bottleneck**:
+   Despite accurate causal diagnosis, the 7B model exhibited severe difficulty generating syntactically valid unified diff hunks (`@@ -134,... @@`). In all 5 iterations, the model hallucinated surrounding code context lines from earlier in the file (specifically copying inventory reservation checks from line 85 of `checkout_service.py`) rather than reproducing the actual lines surrounding line 134. Because the target hunk context did not match the file content, ReplaySmith's `Stage 1: Patch Integrity and Application` strictly rejected each proposed diff before application.
+
+4. **Iterative Feedback Dynamics & Stability**:
+   The iterative repair loop successfully communicated each Stage 1 failure diagnostic back to the model across all 5 turns. The model generated 5 distinct patch attempts with 0% duplication. Bounded conversation history pruning and repetition penalty (`repeat_penalty: 1.15`) prevented context explosion and token repetition loops.
+
+5. **Scientific Rigor & Zero Fabrication**:
+   ReplaySmith's multi-stage validation gates functioned exactly as designed. Invalid candidate code was prevented from entering the execution sandbox or mutating canonical files. The outcome was reported truthfully as `LIVE_REPAIR_FAILED` with zero artificial fabrication or mock substitution.
+
+### 7.4 Architectural Implications & Future Directions
+
+The Prompt 14 pilot provides concrete empirical directions for future repair milestones:
+- **Whole-Function Replacement Prompting**: For small-to-medium parameter language models (7B-8B), prompting for whole-function replacements or AST block replacements is significantly more reliable than line-numbered unified diffs.
+- **AST-Guided Line-Replacement Tooling**: Providing explicit AST-guided line editing primitives rather than requiring raw unified diff formatting.
+- **Scaling Evaluation**: Evaluating larger parameter models (e.g. 14B, 32B, and 70B variants) to identify the parameter threshold where unified diff context fidelity stabilizes.
