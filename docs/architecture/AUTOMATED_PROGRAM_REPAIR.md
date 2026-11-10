@@ -158,9 +158,19 @@ The `repository_intelligence` package extracts repository structure using Python
 
 **Budgeting Policy**:
 - Configurable ceiling (default 4000 tokens).
-- Overlapping line ranges in the same file are deduplicated.
+- Overlapping line ranges in the same file are deduplicated, and full-body containing-class dumps are replaced by compact class skeletons (`_build_class_skeleton`).
+- Direct callee relationships (`SymbolRelationship`) are sorted by line proximity to the suspicious fault location before inclusion.
+- Explicit structured source anchors (`EXACT_SOURCE_ANCHOR`, `AnchoredSourceContext`) and `IMPORT_CONTEXT` are attached alongside SHA-256 baseline file snapshots (`baseline_snapshots`) for stale-edit protection.
 - Items are included in descending relevance order until budget is reached.
 - If items are omitted, `truncated=True` is recorded with an explicit warning note.
+
+### 3.3 Structured Source-Edit Protocol & Deterministic Materialization (`edits.py`)
+Instead of requiring LLMs to emit fragile unified-diff hunk headers (`@@ -a,b +c,d @@`) directly, Prompt 15 introduced an alternative structured source-edit path in `apps/backend/src/replaysmith/engine/repair/edits.py`:
+- **Response Schema (`StructuredRepairResponse`)**: Captures `hypothesis`, `repair_plan`, and bounded `StructuredEdit` operations (`EditOperationType`: `replace_exact`, `insert_after_exact`, `delete_exact`).
+- **Response Parsing (`StructuredResponseParser`)**: Parses and validates structured JSON edit responses into typed `StructuredEdit` records, preserving `structured_edits`, `structured_edits_sha256`, and `edit_audit_records` on `PatchCandidate`.
+- **Target & Anchor Validation (`SourceAnchorValidator` + `diff_validator.py`)**: Enforces path allowlists (`validate_target_path` blocking `CONFIG_AND_SECRET_PATTERNS`, `*_test.py`, and `conftest.py`), checks SHA-256 file snapshots against current workspace state, verifies symbol scope containment when `target_symbol` is specified, and requires exact snippet matching.
+- **Deterministic Materialization (`PatchMaterializer` + `workspace.py`)**: Applies validated edits in memory, emits standard unified diffs via Python `difflib`, and executes a byte-exact round-trip check via `parse_unified_diff` and `apply_chunks_to_text` (handling `\\ No newline at end of file`, zero-count additions, and LF/CRLF line-ending preservation).
+- **Agent Tool Support (`agent_tools.py`)**: Exposes `propose_structured_edits` so autonomous agent runs can use the same structured materialization and validation path.
 
 ---
 
@@ -201,14 +211,21 @@ A distinct reasoning call evaluates proposed unified diffs against 9 research ve
 
 **Verdict**: Emits `APPROVE`, `REQUEST_REVISION`, or `REJECT`. If revision is requested, targeted critique is fed back to the generator.
 
+**Review Provenance Separation (`ReviewCategory`)**:
+Deterministic static/syntax/security/validation checks (`run_deterministic_checks`, plus Stage 2 `_validate_static_security`) are separated from LLM-based review labels:
+- `DETERMINISTIC_VALIDATION`: Deterministic programmatic validation checks.
+- `SAME_MODEL_REVIEW`: Explicit label applied whenever generator and reviewer resolve to the same provider/model, avoiding false claims of independent review.
+- `INDEPENDENT_MODEL_REVIEW`: Applied only when a distinct model/provider performs review.
+
 ### 5.2 Deterministic Candidate Selection (`CandidateSelector`)
-Multiple candidates are ranked using a documented, transparent rubric:
+Multiple candidates are ranked using hard validation/security gates and structural minimality (`compute_structural_minimality`) rather than fixed line-count cutoffs (such as an arbitrary `<= 15` lines heuristic):
 - **Mandatory Gate 1**: Regression test must pass (+40 pts).
 - **Mandatory Gate 2**: Existing test suite must pass (+20 pts).
 - **Mandatory Gate 3**: Business invariant assertions must pass (+20 pts).
+- **Hard Security & Validation Gates**: Candidates failing deterministic validation or static security checks cannot be selected.
 - **Review Decision**: `APPROVE` (+30 pts), `REQUEST_REVISION` (+10 pts), `REJECT` (-50 pts).
-- **Minimality Bonus**: Up to +10 pts for concise edits (2–6 lines).
-- **Penalties**: -10 pts per additional modified file, -5 pts per 10 lines over 25.
+- **Minimality Bonus**: Structural edit minimality scoring (`compute_structural_minimality`) replacing naive line-count thresholds.
+- **Penalties**: -10 pts per additional modified file and size penalties for sprawling edits.
 - Candidates failing any mandatory gate are ineligible regardless of LLM confidence.
 
 ---
@@ -231,9 +248,11 @@ flowchart LR
     end
 ```
 
-- **Container Constraints**: Non-root user `1000:1000`, `--security-opt no-new-privileges:true`, `--cap-drop ALL`, CPU quota 2.0 cores, memory limit 1024MB, process limit 100 PIDs.
-- **Filesystem Isolation**: Staged workspace is mounted strictly read-only (`:ro`). Ephemeral SQLite database state runs in an in-memory `tmpfs` mounted with `noexec,nosuid`.
-- **Fail-Safe Cleanup**: Ephemeral containers are removed in `finally` blocks on every exit path. If Docker daemon is unreachable, returns `SANDBOX_UNAVAILABLE`.
+- **Container Constraints**: Non-root user `1000:1000`, `--security-opt no-new-privileges:true`, `--cap-drop ALL`, `--read-only` root filesystem, CPU quota 2.0 cores, memory limit 1024MB, process limit 100 PIDs, zero privileged containers, and zero Docker socket mounts.
+- **Network Isolation**: Stage 3 regression execution (`run_regression_in_sandbox`) runs ephemeral server and runner containers on a dedicated internal bridge network (`replaysmith_repair_internal_net`, created/enforced with `--internal` via `ensure_network_exists()`, kept separate from `DockerEnvironmentAdapter`'s host-bridged `replaysmith_sandbox_net`) with zero published host ports. Stage 4 application test suite execution (`run_existing_suite_in_sandbox`) runs with `--network none`.
+- **Sandbox Runner Image**: Uses `Dockerfile.runner` built as `replaysmith/repair-sandbox:latest` extending `replaysmith/demo-shop:latest` with `pytest` and `pytest-asyncio`.
+- **Filesystem & Environment Isolation**: Staged workspace source (`:ro`) is mounted strictly read-only, ephemeral writable scratch runs on `--tmpfs /tmp:rw,noexec,nosuid,size=64m`, environment passing uses a strict allowlist isolating host credentials, and `use_docker_sandbox=True` executes exclusively through Docker with zero host fallback.
+- **Audit Telemetry & Fail-Safe Cleanup**: `inspect_container_security` and `verify_security_audit` record container/network security telemetry in experiment manifests. Ephemeral containers are removed in `finally` blocks on every exit path. If Docker daemon is unreachable, returns `SANDBOX_UNAVAILABLE`.
 
 ---
 

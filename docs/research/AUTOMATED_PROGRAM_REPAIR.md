@@ -227,3 +227,44 @@ The Prompt 14 pilot provides concrete empirical directions for future repair mil
 - **Whole-Function Replacement Prompting**: For small-to-medium parameter language models (7B-8B), prompting for whole-function replacements or AST block replacements is significantly more reliable than line-numbered unified diffs.
 - **AST-Guided Line-Replacement Tooling**: Providing explicit AST-guided line editing primitives rather than requiring raw unified diff formatting.
 - **Scaling Evaluation**: Evaluating larger parameter models (e.g. 14B, 32B, and 70B variants) to identify the parameter threshold where unified diff context fidelity stabilizes.
+
+---
+
+## 8. Structured Source-Edit Protocol & Prompt 15 Live DeepSeek Retry
+
+### 8.1 Engineering Motivation & Design Framing
+
+Prompt 14 (`exp_e4_full_methodology_a211ebfc`) established that `deepseek-coder:6.7b-instruct` could infer the high-level fault mechanism in DemoShop BUG-001 yet failed all 5 iterations at Stage 1 because its raw unified-diff hunk context mixed unrelated lines from earlier in `checkout_service.py`.
+
+In Prompt 15, ReplaySmith introduced a **structured source-edit protocol** (`edits.py`: `replace_exact`, `insert_after_exact`, `delete_exact`) paired with SHA-256 baseline snapshots, AST symbol anchoring, deterministic `difflib` unified-diff materialization, and byte-exact round-trip parsing checks (`workspace.py`). **Research framing**: This structured edit layer is introduced and evaluated as an engineering infrastructure improvement to decouple semantic fault repair from fragile diff syntax formatting; it is not claimed as a proven research efficacy gain absent statistically powered multi-seed evaluation.
+
+Additionally, Prompt 15 separated deterministic validation/security checks (`DETERMINISTIC_VALIDATION`, `_validate_static_security`) from model review (explicitly labeling self-review as `SAME_MODEL_REVIEW`), removed host fallback when `use_docker_sandbox=True`, and hardened Docker execution (`replaysmith/repair-sandbox:latest`, `--internal` bridge for Stage 3, `--network none` for Stage 4, `--read-only` rootfs).
+
+### 8.2 Prompt 15 Controlled Live Retry (`exp_e4_full_methodology_c81bc152`)
+
+After offline verification, a single controlled E4 retry was executed against live `ollama` / `deepseek-coder:6.7b-instruct` (`prompt_version=v1.5.0-prompt15`), with Prompt 14 (`exp_e4_full_methodology_a211ebfc`) and canonical artifacts preserved byte-for-byte.
+
+| Metric | Prompt 14 (`a211ebfc`) | Prompt 15 (`c81bc152`) |
+|---|---|---|
+| **Repair ID / Experiment ID** | `exp_e4_full_methodology_a211ebfc` | `exp_e4_full_methodology_c81bc152` (`repair-c135d3e656`) |
+| **Provider & Model** | `ollama` / `deepseek-coder:6.7b-instruct` | `ollama` / `deepseek-coder:6.7b-instruct` |
+| **Prompt / Protocol** | Raw unified diff (`E4`) | Structured source edits (`v1.5.0-prompt15`) |
+| **Context Tokens Used** | Included full class body | `3692` / `4000` (class skeleton + anchors) |
+| **Iterations Attempted** | `5` (budget exhausted) | `2` (early stop on anchor mismatch) |
+| **Materialized Candidates** | `5` (all failed Stage 1 diff apply) | `0` (both rejected at anchor validation) |
+| **Total Tokens Consumed** | `42,839` (`40,445` prompt / `2,394` completion) | `16,126` (`15,208` prompt / `918` completion) |
+| **Duration (Wall-Clock)** | `491.896s` | `207.071s` |
+| **Final Outcome** | `LIVE_REPAIR_FAILED` | `LIVE_REPAIR_FAILED` |
+| **Canonical Hashes Match** | Yes (`checkout_service.py`: `8c32eda9...`) | Yes (`8c32eda9...`, `canonical_integrity_verified=true`) |
+| **Synthesized Test Integrity** | `f0a0cd6c...` | `f0a0cd6c808aa839604edb394ca9096bfd90d6970dfd6d090a1c133984776f67` |
+
+*(Note: At manifest write time for `exp_e4_full_methodology_c81bc152.json`, an edge case recorded `repeated_patch_rate: 1.0` for `0` materialized candidates; `metrics.py` was subsequently fixed to emit `0.0` for empty candidate sets while keeping the immutable experiment manifest untouched.)*
+
+### 8.3 Empirical Findings & Bottleneck Re-Characterization
+
+1. **Diff Syntax Bottleneck Eliminated**: On both turns (`structured_edits_sha256`: `56dd54ad...`, `b84dee97...`), `deepseek-coder:6.7b-instruct` emitted valid JSON conforming to `StructuredRepairResponse`, eliminating unified-diff hunk header and formatting failures completely.
+2. **Next Bottleneck — Cross-File Symbol & Snippet Confabulation**: Despite receiving exact anchored source for `CheckoutService.process_checkout` (`demo-shop/src/demo_shop/services/checkout_service.py:122-164`, `snippet_sha256=4b320a11...`) and callee context for `CouponService.calculate_discount` (`demo-shop/src/demo_shop/services/coupon_service.py:54-71`), the 7B model hypothesized that the defect was inside `CouponService.calculate_discount` (confidence `0.95`). It targeted `coupon_service.py` with quote-wrapped symbol name `"'CouponService.calculate_discount'"`, merged `# FIXED / CLEAN VARIANT:` comment lines from `checkout_service.py` with `coupon_service.py` code, and attempted to replace valid `min(subtotal, ...)` clamping with an inverted percentage calculation.
+3. **Deterministic Fail-Closed Anchoring**: `SourceAnchorValidator` caught `TARGET_SYMBOL_NOT_FOUND` on Turn 1 and Turn 2, and the runner halted early at iteration 2 (`207.071s` vs `491.896s`), preventing hallucinated cross-file edits from entering validation or Stage 3/4 Docker containers.
+4. **Hardened Docker Sandbox Audit & Benchmark Evaluation Nuances**:
+   - Container telemetry recorded in `exp_e4_full_methodology_c81bc152.json` verified `--internal` isolation (`internal=true`, `driver="bridge"`, `id="34402c1f0616"`, recorded under `replaysmith_sandbox_net` during that run; following subsequent full-suite validation showing that `DockerEnvironmentAdapter` uses `replaysmith_sandbox_net` for host-bridged benchmark ports `-p`, repair sandboxing was moved to a dedicated `--internal` network `replaysmith_repair_internal_net`), Stage 4 `existing_suite_network_mode="none"`, `user="1000:1000"`, `cap_drop=["ALL"]`, `no_new_privileges=true`, `readonly_rootfs=true`, `readonly_source_mount=true`, `cpu_limit="2.0"`, `memory_limit="1g"`, `pids_limit=100`, `privileged=false`, `docker_socket_mounted=false`, `host_credentials_isolated=true`, and `host_fallback_disabled=true`.
+   - **Evaluation Integrity Audit Findings**: Running Stage 4 on the host previously risked Python import shadowing via `demo-shop/pyproject.toml` (`pythonpath = ["src"]`); mounting isolated `:ro` source at `/app/src:ro` inside `replaysmith/repair-sandbox:latest` resolves this path isolation gap. Separately, `demo-shop/tests/test_bug_benchmark.py::test_motivating_workflow_bug_mode_fails` explicitly instantiates `DemoShopSettings(bug_mode=True)` and asserts HTTP `500`, meaning any authentic fix to BUG-001 under `bug_mode=True` will pass `41/42` suite tests while flipping that inverse bug-switch expectation unless benchmarked against invariant-preserving suite subsets.
