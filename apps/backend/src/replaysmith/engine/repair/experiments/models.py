@@ -71,6 +71,26 @@ class ExperimentManifest(BaseModel):
     )
     model_hypothesis: Dict[str, Any] = Field(default_factory=dict, description="Last structured hypothesis returned.")
     model_repair_plan: Dict[str, Any] = Field(default_factory=dict, description="Last structured repair plan returned.")
+    target_descriptor: Dict[str, Any] = Field(
+        default_factory=dict,
+        description="Immutable server-selected target descriptor for Context-Locked Source Repair.",
+    )
+    source_region_hashes: Dict[str, Any] = Field(
+        default_factory=dict,
+        description="Cryptographic baseline hashes for target file and locked source region.",
+    )
+    context_package_text: str = Field(
+        default="",
+        description="Exact focused context package supplied to the model.",
+    )
+    candidate_records: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="Per-candidate hashes, reasoning, validation status, and dependency requests.",
+    )
+    stage_breakdown: Dict[str, Any] = Field(
+        default_factory=dict,
+        description="Distinct stage outcome breakdown (reasoning, target selection, replacement, materialization, repair).",
+    )
     docker_configuration: Dict[str, Any] = Field(
         default_factory=dict,
         description="Audited Docker sandbox hardening configuration and network isolation status.",
