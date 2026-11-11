@@ -25,15 +25,30 @@ from replaysmith.engine.repair.diagnostic.evaluator import (
 )
 from replaysmith.engine.repair.diagnostic.evaluator_v2 import (
     ArithmeticEvaluationV2,
+    BENCHMARK_ID_BUG001,
     CalibrationEvaluationV2,
     CausalComponentEvaluation,
     DiagnosticEvaluationV2Result,
     DiagnosticEvaluatorV2,
+    EVALUATION_SCOPE_BENCHMARK_ONLY,
     EVALUATOR_VERSION_V2,
     FalsificationEvaluationV2,
     LocalizationEvaluationV2,
     SemanticCausalChainEvaluationV2,
     evaluate_structured_coordinates,
+)
+from replaysmith.engine.repair.diagnostic.generic_evaluator import (
+    EVALUATION_LAYER_A,
+    EvidenceProvenanceItem,
+    GENERIC_VALIDATOR_VERSION,
+    GenericArithmeticConsistency,
+    GenericCalibrationEvaluation,
+    GenericContractEvaluationResult,
+    GenericContractEvaluator,
+    GenericCoordinateConsistency,
+    GenericFalsificationEvaluation,
+    GenericProvenanceAudit,
+    verify_evidence_item_provenance,
 )
 from replaysmith.engine.repair.diagnostic.frozen_context import (
     FrozenHistoricalContextArtifact,
@@ -103,6 +118,7 @@ from replaysmith.engine.repair.diagnostic.runner import (
 
 __all__ = [
     "ArithmeticEvaluationV2",
+    "BENCHMARK_ID_BUG001",
     "BusinessContractAnalysis",
     "CONTRACT_VERSION_V22",
     "CalibrationEvaluationV2",
@@ -128,14 +144,25 @@ __all__ = [
     "DiagnosticRunner",
     "DiagnosticSuiteSummary",
     "DimensionEvaluation",
+    "EVALUATION_LAYER_A",
+    "EVALUATION_SCOPE_BENCHMARK_ONLY",
     "EVALUATOR_VERSION_V2",
     "EvidenceCondition",
     "EvidencePackage",
+    "EvidenceProvenanceItem",
     "EvidenceReferenceAudit",
     "EvidenceReferenceValidator",
     "FalsificationEvaluationV2",
     "FinalDiagnosisV22",
     "FrozenHistoricalContextArtifact",
+    "GENERIC_VALIDATOR_VERSION",
+    "GenericArithmeticConsistency",
+    "GenericCalibrationEvaluation",
+    "GenericContractEvaluationResult",
+    "GenericContractEvaluator",
+    "GenericCoordinateConsistency",
+    "GenericFalsificationEvaluation",
+    "GenericProvenanceAudit",
     "GroundTruthEvaluation",
     "LocalizationEvaluationV2",
     "ObservedFactItem",
@@ -179,6 +206,7 @@ __all__ = [
     "load_frozen_prompt20_context",
     "run_posthoc_reevaluation",
     "verify_a_plus_exclusions",
+    "verify_evidence_item_provenance",
     "verify_no_ground_truth_leak",
 ]
 

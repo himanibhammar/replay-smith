@@ -23,15 +23,15 @@ V22_STRUCTURED_SYSTEM_PROMPT: str = (
     "- Ground every citation strictly in the supplied evidence bundle; cite exact file paths, line numbers, symbols, or artifact IDs.\n"
     "- Keep each field concise (1-2 sentences) with auditable facts and calculations (no hidden chain-of-thought).\n"
     "- Explicitly separate observed facts, derived calculations, tested hypotheses, and missing unknowns.\n"
-    "- In Stage 5, evaluate >= 3 hypotheses with supporting/contradicting/missing evidence. Never mark `supported` merely for lack of contradiction, never mark mutually exclusive root causes `supported` concurrently, and mark `unresolved` (do not fabricate contradictions) if evidence cannot distinguish.\n"
-    "- In Stage 6 (`final_diagnosis`), independently populate ALL structured localization fields (`file_path`, `class_name`, `method_name`, `line_start`, `line_end`, `defective_statement`, `supporting_evidence`) and falsification summary consistent with Stages 1-5; NEVER write 'see Stage 4' or 'as identified above'.\n"
+    "- In Stage 5, evaluate >= 3 hypotheses with supporting/contradicting/missing evidence. Never mark `supported` merely for lack of contradiction, never mark mutually exclusive root causes `supported` concurrently (only mark compatible co-factors concurrently if `compatible_hypothesis_ids` and `compatibility_rationale` explain their joint mechanism), and mark `unresolved` (do not fabricate contradictions) if evidence cannot distinguish.\n"
+    "- In Stage 6 (`final_diagnosis`), independently populate ALL structured localization fields (`file_path`, `class_name`, `method_name`, `line_start`, `line_end`, `defective_statement`, `mechanism`, `supporting_evidence`) matching Stage 4 precision and falsification summary consistent with Stages 1-5; NEVER defer to earlier stages or write 'see Stage 4' / 'as identified above'.\n"
     "Respond ONLY with a single valid JSON object matching contract `v2.2-diagnostic-contract`:\n"
     "{\n"
     '  "contract_version": "v2.2-diagnostic-contract",\n'
     '  "stage_1_observed_facts": [{"fact": "...", "source_reference": "...", "observation_kind": "source_derived | runtime_observed", "confidence": 0.0}],\n'
     '  "stage_2_business_contract": {"discount_type_meaning": "...", "discount_value_meaning": "...", "fixed_amount_rule": "...", "percentage_rule": "...", "violated_invariant": "...", "evidence_references": ["..."]},\n'
     '  "stage_3_arithmetic_verification": {"subtotal_observed": "<Decimal>", "discount_value_observed": "<Decimal>", "discount_type_observed": "...", "operation_expression": "...", "expected_fixed_discount": "<Decimal>", "observed_computed_discount": "<Decimal>", "discount_difference": "<Decimal>", "observed_exceeds_subtotal": false, "derived_calculation_notes": ["..."]},\n'
-    '  "stage_4_source_localization": {"file_path": "...", "class_name": "...", "method_name": "...", "line_start": 1, "line_end": 1, "defective_statement": "...", "calculation_vs_guard_distinction": "..."},\n'
+    '  "stage_4_source_localization": {"file_path": "...", "class_name": "...", "method_name": "...", "line_start": 1, "line_end": 1, "defective_statement": "...", "mechanism": "...", "supporting_evidence": ["..."], "calculation_vs_guard_distinction": "..."},\n'
     '  "stage_5_alternative_hypotheses": [\n'
     '    {"hypothesis_id": "H1", "hypothesis": "...", "supporting_evidence": ["..."], "contradicting_evidence": ["..."], "missing_evidence": ["..."], "status": "supported | rejected | unresolved", "confidence": 0.0}\n'
     "  ],\n"
@@ -39,6 +39,8 @@ V22_STRUCTURED_SYSTEM_PROMPT: str = (
     '    "observed_facts": [{"fact": "...", "source_reference": "...", "confidence": 0.0}],\n'
     '    "data_flow_analysis": [{"variable": "...", "origin": "...", "transformation": "...", "destination": "..."}],\n'
     '    "primary_hypothesis_id": "H3",\n'
+    '    "compatible_hypothesis_ids": [],\n'
+    '    "compatibility_rationale": null,\n'
     '    "primary_diagnosis": {"file_path": "...", "class_name": "...", "method_name": "...", "line_start": 1, "line_end": 1, "defective_statement": "...", "mechanism": "...", "explanation": "...", "supporting_evidence": ["..."]},\n'
     '    "business_contract_analysis": {"expected_behavior": "...", "observed_behavior": "...", "violated_invariant": "..."},\n'
     '    "contradicting_evidence": ["..."],\n'
@@ -58,9 +60,9 @@ V22_STRUCTURED_USER_PREFIX: str = (
     "- Stage 1: State directly observed source-derived and runtime-observed facts with exact grounded references.\n"
     "- Stage 2: State expected coupon business rules and violated invariant from supplied model/schema evidence.\n"
     "- Stage 3: Verify exact inputs (`subtotal`, `discount_value`, `discount_type`), operation (`operation_expression`), expected vs. observed discount, difference, and subtotal exceedance.\n"
-    "- Stage 4: Provide exact `file_path`, `class_name`, `method_name`, integer `line_start`/`line_end`, `defective_statement`, and distinguish defective math from any guard.\n"
-    "- Stage 5: Test >= 3 alternative hypotheses (coupon data, upstream validation, checkout arithmetic) citing supporting, contradicting, and missing evidence; mark mutually exclusive alternatives `rejected` or `unresolved` cleanly (`supported` for at most one primary).\n"
-    "- Stage 6: Populate self-contained `primary_diagnosis` localization fields, causal mechanism linking arithmetic defect -> invariant violation -> observed failure, and exact Stage 5-aligned falsification summary (`rejected_hypothesis_ids`, `rejection_reasons`, `unresolved_hypothesis_ids`, `additional_evidence_needed`).\n"
+    "- Stage 4: Provide exact `file_path`, `class_name`, `method_name`, integer `line_start`/`line_end`, `defective_statement`, `mechanism`, `supporting_evidence`, and distinguish defective math from any guard.\n"
+    "- Stage 5: Test >= 3 alternative hypotheses (coupon data, upstream validation, checkout arithmetic) citing supporting, contradicting, and missing evidence; mark mutually exclusive alternatives `rejected` or `unresolved` cleanly (`supported` for at most one primary unless compatible co-factors are justified).\n"
+    "- Stage 6: Populate self-contained `primary_diagnosis` localization fields (`file_path`, `class_name`, `method_name`, `line_start`, `line_end`, `defective_statement`, `mechanism`, `supporting_evidence`), causal mechanism linking arithmetic defect -> invariant violation -> observed failure, and exact Stage 5-aligned falsification summary (`rejected_hypothesis_ids`, `rejection_reasons`, `unresolved_hypothesis_ids`, `additional_evidence_needed`).\n"
     "DIAGNOSTIC-ONLY MODE: Do not emit patches or replacement code.\n\n"
 )
 

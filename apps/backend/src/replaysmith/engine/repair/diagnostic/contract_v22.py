@@ -34,7 +34,12 @@ _STAGE_DEFERENCE_RE = re.compile(
     r"as\s+(?:identified|noted|stated|shown|found|listed)\s+(?:above|earlier|previously|in\s+stage\s*\d)|"
     r"as\s+above|same\s+as\s+above|refer\s+above|"
     r"see\s+stage\s*\d|same\s+as\s+stage\s*\d|refer\s+to\s+stage\s*\d|"
-    r"identified\s+above|above\s+stage"
+    r"identified\s+above|above\s+stage|"
+    r"refer(?:ring)?\s+to\s+(?:the\s+)?(?:previous|prior|earlier|preceding|above)\s+(?:stage|section|step|analysis|finding|localization)|"
+    r"see\s+(?:the\s+)?(?:previous|prior|earlier|preceding|above)\s+(?:stage|section|step|analysis|finding|localization)|"
+    r"(?:same|identical)\s+(?:as|to)\s+(?:what\s+(?:was|is)\s+)?(?:(?:identified|shown|noted|stated|computed|present)\s+)?(?:in\s+)?(?:the\s+)?(?:stage|step)\s*[1-5]|"
+    r"(?:already|previously|earlier)\s+(?:identified|localized|established|computed|stated|documented)\s+(?:in\s+)?(?:stage\s*[1-5]|(?:the\s+)?(?:earlier|prior)\s+stage|above)|"
+    r"(?:per|from)\s+stage\s*[1-5](?:\s+(?:above|earlier))?"
     r")\b",
     re.IGNORECASE,
 )
@@ -116,6 +121,8 @@ class Stage4SourceLocalizationV22(BaseModel):
     line_start: int
     line_end: int
     defective_statement: str = Field(..., min_length=1)
+    mechanism: str = Field(..., min_length=1)
+    supporting_evidence: List[str] = Field(..., min_length=1)
     calculation_vs_guard_distinction: str = Field(..., min_length=1)
 
     @field_validator(
@@ -123,12 +130,21 @@ class Stage4SourceLocalizationV22(BaseModel):
         "class_name",
         "method_name",
         "defective_statement",
+        "mechanism",
         "calculation_vs_guard_distinction",
         mode="before",
     )
     @classmethod
     def _val_text(cls, v: Any, info: Any) -> str:
         return _ensure_non_empty_text(v, info.field_name)
+
+    @field_validator("supporting_evidence", mode="before")
+    @classmethod
+    def _val_evidence(cls, v: Any) -> List[str]:
+        cleaned = _ensure_string_list(v, "stage_4_source_localization.supporting_evidence")
+        if not cleaned:
+            raise ValueError("Field 'stage_4_source_localization.supporting_evidence' must contain at least one grounded item.")
+        return cleaned
 
     @field_validator("line_start", "line_end", mode="before")
     @classmethod
@@ -232,6 +248,8 @@ class FinalDiagnosisV22(BaseModel):
     observed_facts: List[ObservedFactItem] = Field(..., min_length=1)
     data_flow_analysis: List[DataFlowStep] = Field(..., min_length=1)
     primary_hypothesis_id: str = Field(..., min_length=1)
+    compatible_hypothesis_ids: List[str] = Field(default_factory=list)
+    compatibility_rationale: Optional[str] = None
     primary_diagnosis: PrimaryDiagnosisV22
     business_contract_analysis: BusinessContractAnalysis
     contradicting_evidence: List[str] = Field(default_factory=list)
@@ -247,10 +265,28 @@ class FinalDiagnosisV22(BaseModel):
     def _val_prim_id(cls, v: Any) -> str:
         return _ensure_non_empty_text(v, "primary_hypothesis_id")
 
-    @field_validator("contradicting_evidence", "rejected_hypothesis_ids", "unresolved_hypothesis_ids", mode="before")
+    @field_validator("compatibility_rationale", mode="before")
+    @classmethod
+    def _val_compat_rat(cls, v: Any) -> Optional[str]:
+        if v is None:
+            return None
+        cleaned = _ensure_non_empty_text(v, "final_diagnosis.compatibility_rationale")
+        return _ensure_no_stage_deference(cleaned, "final_diagnosis.compatibility_rationale")
+
+    @field_validator(
+        "compatible_hypothesis_ids",
+        "contradicting_evidence",
+        "rejected_hypothesis_ids",
+        "unresolved_hypothesis_ids",
+        mode="before",
+    )
     @classmethod
     def _val_str_lists(cls, v: Any, info: Any) -> List[str]:
-        return _ensure_string_list(v, info.field_name)
+        cleaned = _ensure_string_list(v, info.field_name)
+        if info.field_name == "contradicting_evidence":
+            for item in cleaned:
+                _ensure_no_stage_deference(item, "final_diagnosis.contradicting_evidence")
+        return cleaned
 
     @field_validator("rejection_reasons", mode="before")
     @classmethod
@@ -262,7 +298,10 @@ class FinalDiagnosisV22(BaseModel):
         out: Dict[str, str] = {}
         for k, val in v.items():
             key_clean = _ensure_non_empty_text(k, "rejection_reasons.key")
-            val_clean = _ensure_no_stage_deference(_ensure_non_empty_text(val, f"rejection_reasons[{key_clean}]"), f"rejection_reasons[{key_clean}]")
+            val_clean = _ensure_no_stage_deference(
+                _ensure_non_empty_text(val, f"rejection_reasons[{key_clean}]"),
+                f"rejection_reasons[{key_clean}]",
+            )
             out[key_clean] = val_clean
         return out
 
@@ -276,8 +315,26 @@ class FinalDiagnosisV22(BaseModel):
         out: Dict[str, List[str]] = {}
         for k, val in v.items():
             key_clean = _ensure_non_empty_text(k, "additional_evidence_needed.key")
-            out[key_clean] = _ensure_string_list(val, f"additional_evidence_needed[{key_clean}]")
+            cleaned_list = _ensure_string_list(val, f"additional_evidence_needed[{key_clean}]")
+            for item in cleaned_list:
+                _ensure_no_stage_deference(item, f"final_diagnosis.additional_evidence_needed[{key_clean}]")
+            out[key_clean] = cleaned_list
         return out
+
+    @model_validator(mode="after")
+    def _check_final_diagnosis_no_deference(self) -> "FinalDiagnosisV22":
+        for idx, fact in enumerate(self.observed_facts):
+            _ensure_no_stage_deference(fact.fact, f"final_diagnosis.observed_facts[{idx}].fact")
+            _ensure_no_stage_deference(fact.source_reference, f"final_diagnosis.observed_facts[{idx}].source_reference")
+        for idx, step in enumerate(self.data_flow_analysis):
+            _ensure_no_stage_deference(step.origin, f"final_diagnosis.data_flow_analysis[{idx}].origin")
+            _ensure_no_stage_deference(step.transformation, f"final_diagnosis.data_flow_analysis[{idx}].transformation")
+            _ensure_no_stage_deference(step.destination, f"final_diagnosis.data_flow_analysis[{idx}].destination")
+        bc = self.business_contract_analysis
+        _ensure_no_stage_deference(bc.expected_behavior, "final_diagnosis.business_contract_analysis.expected_behavior")
+        _ensure_no_stage_deference(bc.observed_behavior, "final_diagnosis.business_contract_analysis.observed_behavior")
+        _ensure_no_stage_deference(bc.violated_invariant, "final_diagnosis.business_contract_analysis.violated_invariant")
+        return self
 
     @field_validator("confidence", mode="before")
     @classmethod

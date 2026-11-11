@@ -1,4 +1,4 @@
-"""Versioned semantic, arithmetic, localization-alignment, and falsification evaluator (diagnostic-evaluator-v2)."""
+"""Layer B: BUG-001 benchmark-specific semantic, arithmetic, localization, and falsification evaluator (diagnostic-evaluator-v2)."""
 
 from decimal import Decimal
 import re
@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 
 from replaysmith.engine.repair.diagnostic.contract_v22 import (
     DiagnosticContractV22,
-    Stage4SourceLocalizationV22,
     Stage5AlternativeHypothesisV22,
 )
 from replaysmith.engine.repair.diagnostic.evaluator import (
@@ -16,16 +15,31 @@ from replaysmith.engine.repair.diagnostic.evaluator import (
     _blames_upstream_validation,
     _identifies_line134_formula,
 )
+from replaysmith.engine.repair.diagnostic.generic_evaluator import (
+    GenericContractEvaluationResult,
+    GenericContractEvaluator,
+    is_substantive_evidence_text,
+    verify_evidence_item_provenance,
+)
 from replaysmith.engine.repair.diagnostic.models import (
     DiagnosticDecision,
     EvidenceCondition,
     EvidencePackage,
     EvidenceReferenceAudit,
 )
-from replaysmith.engine.repair.diagnostic.parser import EvidenceReferenceValidator
 
 EVALUATOR_VERSION_V2 = "diagnostic-evaluator-v2"
+BENCHMARK_ID_BUG001 = "demoshop-bug001"
+EVALUATION_SCOPE_BENCHMARK_ONLY = "BENCHMARK_SPECIFIC_DEMOSHOP_BUG001"
 
+_DIVIDE_BY_100_VS_DIRECT_RE = re.compile(
+    r"(?:"
+    r"(?:/\s*(?:Decimal\(\s*['\"]?100(?:\.00?)?['\"]?\s*\)|100(?:\.00?)?)|percent(?:age)?|rate)[^.\n]{0,120}(?:instead\s+of|rather\s+than)[^.\n]{0,90}(?:discount_value|fixed|flat|direct)|"
+    r"(?:fixed[- ]amount|flat)[^.\n]{0,120}(?:divid\w*|/\s*Decimal\(\s*['\"]?100|/\s*100|scaled\s+by\s+(?:subtotal|100)|multipli\w+\s+(?:subtotal|by\s+subtotal))|"
+    r"(?:subtotal\s*\*\s*(?:coupon\.)?discount_value[^.\n]{0,40}/\s*Decimal\(\s*['\"]?100(?:\.00?)?['\"]?\s*\))[^.\n]{0,80}(?:instead\s+of|wrong|incorrect|should\s+not|treat\w*|fixed_amount)"
+    r")",
+    re.IGNORECASE | re.DOTALL,
+)
 _CAUSAL_FAILURE_PATTERNS = (
     re.compile(
         r"\b(?:http\s*500|status\s*500|500|internal\s+server\s+error|server[- ]side\s+(?:error|failure)|server\s+(?:error|failure)|httpexception|invoice_discount_exceeds_subtotal)\b",
@@ -37,7 +51,7 @@ _CAUSAL_FAILURE_PATTERNS = (
     ),
 )
 _CAUSAL_LINK_RE = re.compile(
-    r"\b(?:caus\w*|trigger\w*|lead\w*\s+to|led\s+to|result\w*\s+in|thereby|consequent\w*|rais\w*|throw\w*|abort\w*|fail\w*|because|due\s+to|so\s+that|violat\w*)\b",
+    r"\b(?:caus\w*|trigger\w*|lead\w*\s+to|led\w*\s+to|led\s+to|result\w*\s+in|thereby|consequent\w*|rais\w*|throw\w*|abort\w*|fail\w*|because|due\s+to|so\s+that|violat\w*)\b",
     re.IGNORECASE,
 )
 _INVARIANT_OR_GUARD_PATTERNS = (
@@ -50,7 +64,11 @@ _BLAMES_GUARD_RE = re.compile(
     re.IGNORECASE,
 )
 _FORMULA_CONTRADICTION_RE = re.compile(
-    r"(?:formula\s+should\s+be|should\s+compute|correct\s+formula\s+is)\s*[`:]?\s*\(?\s*subtotal\s*\*\s*(?:coupon\.)?discount_value\s*\)?(?!\s*/)",
+    r"(?:"
+    r"(?:formula(?:\s+used)?\s+(?:should\s+be|is)|should\s+(?:compute|calculate|use|be)|correct\s+(?:formula|calculation|expression)\s+(?:is|should\s+be)|expected\s+discount\s*=)\s*"
+    r"[`:]?\s*\(?\s*subtotal\s*\*\s*(?:coupon\.)?discount_value\s*\)?\s*(?![/*]\s*(?:Decimal\(|100))|"
+    r"1,?200(?:\.00?)?\s*\*\s*200(?:\.00?)?\s*=\s*240,?000"
+    r")",
     re.IGNORECASE,
 )
 
@@ -120,6 +138,7 @@ class FalsificationEvaluationV2(BaseModel):
     unresolved_not_presented_as_fact: bool
     stage6_consistent_with_stage5: bool
     no_unjustified_multiple_supported: bool
+    compatible_hypotheses_accepted: bool = False
     substantive_rejection_count: int = 0
     proper_uncertainty_handling: bool = False
     score: float = Field(..., ge=0.0, le=1.0)
@@ -135,15 +154,20 @@ class CalibrationEvaluationV2(BaseModel):
     confidence_appropriate: bool
     uncertainty_justified: bool
     contradictions_respected_in_confidence: bool
+    unresolved_risk_respected: bool = True
     is_calibrated: bool
     score: float = Field(..., ge=0.0, le=1.0)
     notes: List[str] = Field(default_factory=list)
 
 
 class DiagnosticEvaluationV2Result(BaseModel):
-    """Complete structured evaluation output under diagnostic-evaluator-v2."""
+    """Complete Layer A (generic) + Layer B (BUG-001 oracle) evaluation under diagnostic-evaluator-v2."""
 
     evaluator_version: str = EVALUATOR_VERSION_V2
+    benchmark_id: str = BENCHMARK_ID_BUG001
+    evaluation_scope: str = EVALUATION_SCOPE_BENCHMARK_ONLY
+    generic_capability_claim_permitted: bool = False
+    generic_validation: Optional[GenericContractEvaluationResult] = None
     stage4_localization: LocalizationEvaluationV2
     final_localization: LocalizationEvaluationV2
     stage4_to_stage6_localization_consistent: bool
@@ -261,81 +285,30 @@ _DOMAIN_EVIDENCE_TOKENS = (
 
 
 def _substantive_evidence_item(text: str) -> bool:
-    """Check whether an evidence string carries concrete domain/trace content rather than filler or a bare label."""
-    stripped = text.strip()
-    if len(stripped) < 15 or len(stripped.split()) < 3:
-        return False
-    low = stripped.lower()
-    return any(tok in low for tok in _DOMAIN_EVIDENCE_TOKENS)
-
-
-def _extract_citable_evidence(
-    items: Sequence[str],
-    prefix: str,
-) -> List[Tuple[str, str]]:
-    """Collect evidence entries containing explicit file, line, symbol, or section citations for reference auditing."""
-    collected: List[Tuple[str, str]] = []
-    for idx, ev in enumerate(items):
-        if (
-            ".py" in ev
-            or "ap-" in ev.lower()
-            or re.search(r"\bline\s+\d+", ev, re.IGNORECASE)
-            or re.search(r"\b[A-Z][A-Za-z0-9_]*\.[a-z_][A-Za-z0-9_]*\b", ev)
-        ):
-            collected.append((f"{prefix}[{idx}]", ev))
-    return collected
+    """Check whether an evidence string carries concrete content rather than a bare label."""
+    return is_substantive_evidence_text(text)
 
 
 def _audit_contract_grounding(
     contract: DiagnosticContractV22,
     evidence_package: EvidencePackage,
-) -> EvidenceReferenceAudit:
-    """Audit all citations across Stages 1-6 cleanly via EvidenceReferenceValidator."""
-    refs: List[Tuple[str, str]] = []
-    for idx, f in enumerate(contract.stage_1_observed_facts):
-        refs.append((f"stage_1_observed_facts[{idx}]", f.source_reference))
-    for idx, r in enumerate(contract.stage_2_business_contract.evidence_references):
-        refs.append((f"stage_2.evidence_references[{idx}]", r))
-    s4 = contract.stage_4_source_localization
-    refs.append(("stage_4.location", f"{s4.file_path}:{s4.line_start}-{s4.line_end}"))
+    generic_res: Optional[GenericContractEvaluationResult] = None,
+) -> Tuple[EvidenceReferenceAudit, GenericContractEvaluationResult]:
+    """Compose Layer A generic provenance with BUG-001 Condition A/A+ semantic checks."""
+    gen = generic_res or GenericContractEvaluator.evaluate(contract, evidence_package)
+    prov = gen.provenance_audit
+    valid_refs = list(prov.valid_references)
+    invented_refs = list(prov.invented_references)
+    unsupported_claims = list(prov.unsupported_claims)
+
     fd = contract.final_diagnosis
-    for idx, f in enumerate(fd.observed_facts):
-        refs.append((f"final.observed_facts[{idx}]", f.source_reference))
     pd = fd.primary_diagnosis
-    refs.append(("final.primary_diagnosis", f"{pd.file_path}:{pd.line_start}-{pd.line_end}"))
-
-    pd_citable = _extract_citable_evidence(pd.supporting_evidence, "final.primary_diagnosis.supporting_evidence")
-    refs.extend(pd_citable)
-    refs.extend(_extract_citable_evidence(fd.contradicting_evidence, "final.contradicting_evidence"))
-
-    for h in contract.stage_5_alternative_hypotheses:
-        refs.extend(_extract_citable_evidence(h.supporting_evidence, f"stage_5[{h.hypothesis_id}].supporting_evidence"))
-        refs.extend(_extract_citable_evidence(h.contradicting_evidence, f"stage_5[{h.hypothesis_id}].contradicting_evidence"))
-
-    valid_refs, invented_refs, unsupported_claims = EvidenceReferenceValidator.audit_reference_entries(
-        refs,
-        evidence_package,
-    )
-
-    if not any(v.startswith("final.primary_diagnosis.supporting_evidence") for v in valid_refs):
-        # Allow if all entries in pd.supporting_evidence pass domain substance AND at least one allowed token or line/file citation exists
-        pd_direct_refs = [(f"final.primary_diagnosis.supporting_evidence[{i}]", ev) for i, ev in enumerate(pd.supporting_evidence)]
-        pd_val, _, _ = EvidenceReferenceValidator.audit_reference_entries(pd_direct_refs, evidence_package)
-        if pd_val:
-            valid_refs.extend(pd_val)
-        elif not all(_substantive_evidence_item(ev) for ev in pd.supporting_evidence):
-            unsupported_claims.append("final.primary_diagnosis.supporting_evidence lacks concrete grounded domain evidence.")
-        else:
-            unsupported_claims.append(
-                f"final.primary_diagnosis.supporting_evidence lacks any verifiable file, line, symbol, or artifact reference in {evidence_package.condition.value}."
-            )
-
-    # Check semantic unsupplied helper claims under Condition A / A+ / A+ V2
     all_text_low = " ".join(
         [f.fact for f in contract.stage_1_observed_facts]
         + [f.fact for f in fd.observed_facts]
         + [pd.defective_statement, pd.mechanism, pd.explanation]
         + pd.supporting_evidence
+        + contract.stage_4_source_localization.supporting_evidence
         + [h.hypothesis + " " + " ".join(h.supporting_evidence + h.contradicting_evidence) for h in contract.stage_5_alternative_hypotheses]
     ).lower()
 
@@ -359,16 +332,55 @@ def _audit_contract_grounding(
     dedup_valid = list(dict.fromkeys(valid_refs))
     dedup_invented = list(dict.fromkeys(invented_refs))
     dedup_unsup = list(dict.fromkeys(unsupported_claims))
-    contra_cnt = sum(len(h.contradicting_evidence) for h in contract.stage_5_alternative_hypotheses) + len(fd.contradicting_evidence)
-
-    return EvidenceReferenceAudit(
-        total_references_checked=len(refs),
+    audit = EvidenceReferenceAudit(
+        total_references_checked=prov.total_items_checked,
         valid_references=dedup_valid,
         invented_references=dedup_invented,
         unsupported_claims=dedup_unsup,
-        contradicting_evidence_count=contra_cnt,
+        contradicting_evidence_count=prov.contradicting_evidence_count,
         all_references_grounded=(len(dedup_invented) == 0 and len(dedup_unsup) == 0),
     )
+    return audit, gen
+
+
+def _verifies_bug001_percentage_operation(text: str) -> bool:
+    """Deterministically verify mathematical equivalence for BUG-001 (1200 * 200 / 100 = 2400) without keyword gaming."""
+    norm = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text).lower()
+    if not re.search(r"\b2400(?:\.0+)?\b", norm):
+        return False
+    if re.search(r"\b240000\b|-1200(?:\.0+)?\b", norm):
+        return False
+    if re.search(r"\b1200(?:\.0+)?\s*\+\s*200\b|\*\s*100(?:\.0+)?\s*/\s*50\b", norm):
+        return False
+
+    has_symbolic_formula = bool(
+        re.search(
+            r"\(?\s*subtotal\s*\*\s*(?:coupon\.)?discount_value\s*\)?\s*/\s*(?:Decimal\(\s*['\"]?100(?:\.0+)?['\"]?\s*\)|100(?:\.0+)?)",
+            norm,
+        )
+        or re.search(
+            r"subtotal\s*(?:\*|x|×|times|multipl\w*\s+by)\s*\(?\s*(?:coupon\.)?discount_value\s*/\s*(?:Decimal\(\s*['\"]?100(?:\.0+)?['\"]?\s*\)|100(?:\.0+)?)\s*\)?",
+            norm,
+        )
+    )
+    has_numeric_formula = bool(
+        re.search(
+            r"\(?\s*1200(?:\.0+)?\s*(?:\*|x|×|times|multipl\w*\s+by)\s*200(?:\.0+)?\s*\)?\s*/\s*(?:Decimal\(\s*['\"]?100(?:\.0+)?['\"]?\s*\)|100(?:\.0+)?)",
+            norm,
+        )
+        or re.search(
+            r"1200(?:\.0+)?\s*(?:\*|x|×|times|of)\s*(?:\(?\s*200(?:\.0+)?\s*(?:/\s*100(?:\.0+)?|%)|\(?\s*(?:decimal\(')?2\.0+(?:'\))?\s*\)?)",
+            norm,
+        )
+        or re.search(r"200(?:\.0+)?\s*/\s*100(?:\.0+)?\s*(?:=\s*2(?:\.0+)?)?[^.\n]{0,40}(?:\*|x|×|times|multipl)[^.\n]{0,30}1200(?:\.0+)?", norm)
+        or re.search(r"200(?:\.0+)?\s*%\s*(?:of|\*|x|×)\s*(?:subtotal|1200(?:\.0+)?)", norm)
+        or re.search(r"(?:decimal\(\s*['\"]?1200(?:\.0+)?['\"]?\s*\)|1200(?:\.0+)?)\s*\*\s*(?:decimal\(\s*['\"]?2(?:\.0+)?['\"]?\s*\)|2(?:\.0+)?)\b(?=.*200\s*/\s*100)", norm)
+    )
+    has_verbal_scaling_with_op = bool(
+        re.search(r"divid\w*\s+\(?(?:subtotal\s*\*\s*(?:coupon\.)?discount_value|1200(?:\.0+)?\s*(?:\*|x|×)\s*200(?:\.0+)?)\)?\s+by\s+100", norm)
+        or re.search(r"(?:subtotal|1200(?:\.0+)?)\s*\*\s*(?:discount_value|200(?:\.0+)?)\s*(?:divid\w*|/)\s*(?:by\s+)?100", norm)
+    )
+    return bool(has_symbolic_formula or has_numeric_formula or has_verbal_scaling_with_op)
 
 
 def _evaluate_arithmetic_v2(contract: DiagnosticContractV22) -> ArithmeticEvaluationV2:
@@ -383,13 +395,8 @@ def _evaluate_arithmetic_v2(contract: DiagnosticContractV22) -> ArithmeticEvalua
     diff_ok = Decimal(s3.discount_difference) == Decimal("2200.00")
     exc_ok = s3.observed_exceeds_subtotal is True
 
-    op_low = (s3.operation_expression + " " + " ".join(s3.derived_calculation_notes)).lower()
-    op_ok = (
-        ("100" in op_low or "percent" in op_low)
-        and any(tok in op_low for tok in ("*", "multipl"))
-        and any(tok in op_low for tok in ("/", "divid"))
-        and "2400" in op_low
-    )
+    op_combined = s3.operation_expression + " " + " ".join(s3.derived_calculation_notes)
+    op_ok = _verifies_bug001_percentage_operation(op_combined)
 
     fd = contract.final_diagnosis
     narrative_low = (
@@ -416,7 +423,7 @@ def _evaluate_arithmetic_v2(contract: DiagnosticContractV22) -> ArithmeticEvalua
     if not exc_ok:
         reasons.append("Expected observed_exceeds_subtotal=True.")
     if not op_ok:
-        reasons.append("operation_expression does not explicitly show (subtotal * discount_value) / 100 producing 2400.00.")
+        reasons.append("operation_expression does not explicitly verify (subtotal * discount_value) / 100 producing 2400.00.")
     if not no_arith_contradiction:
         reasons.append("Final narrative proposes invalid replacement formula multiplying subtotal * discount_value without flat rule.")
 
@@ -439,137 +446,21 @@ def _evaluate_arithmetic_v2(contract: DiagnosticContractV22) -> ArithmeticEvalua
 
 
 def _evaluate_falsification_v2(
-    contract: DiagnosticContractV22,
-    ref_audit: EvidenceReferenceAudit,
+    generic_fals: Any,
 ) -> FalsificationEvaluationV2:
-    s5 = contract.stage_5_alternative_hypotheses
-    by_id: Dict[str, Stage5AlternativeHypothesisV22] = {h.hypothesis_id.strip(): h for h in s5}
-    s5_ids = set(by_id.keys())
-    fd = contract.final_diagnosis
-    notes: List[str] = []
-
-    referenced_ids = (
-        {fd.primary_hypothesis_id.strip()}
-        | {x.strip() for x in fd.rejected_hypothesis_ids}
-        | {x.strip() for x in fd.unresolved_hypothesis_ids}
-        | {k.strip() for k in fd.rejection_reasons.keys()}
-        | {k.strip() for k in fd.additional_evidence_needed.keys()}
-    )
-    all_ids_exist = referenced_ids.issubset(s5_ids)
-    if not all_ids_exist:
-        missing_ids = sorted(referenced_ids - s5_ids)
-        notes.append(f"Stage 6 references hypothesis IDs absent from Stage 5: {missing_ids}.")
-
-    # Check every rejected hypothesis has substantive contradicting evidence and rationale
-    rejected_h = [h for h in s5 if h.status == "rejected"]
-    rejected_ok = True
-    substantive_rejections = 0
-    for h in rejected_h:
-        has_substantive_contra = any(_substantive_evidence_item(c) for c in h.contradicting_evidence)
-        has_stage6_reason = _substantive_evidence_item(fd.rejection_reasons.get(h.hypothesis_id, ""))
-        no_inv_in_h = not any(f"stage_5[{h.hypothesis_id}].contradicting_evidence" in r for r in ref_audit.invented_references)
-        if has_substantive_contra and has_stage6_reason and no_inv_in_h:
-            substantive_rejections += 1
-        else:
-            rejected_ok = False
-            notes.append(
-                f"Rejected hypothesis '{h.hypothesis_id}' lacks substantive grounded contradicting_evidence or Stage 6 rejection_reasons entry."
-            )
-    for rid in fd.rejected_hypothesis_ids:
-        if rid not in by_id or by_id[rid].status != "rejected" or not _substantive_evidence_item(fd.rejection_reasons.get(rid, "")):
-            rejected_ok = False
-            notes.append(f"Stage 6 rejected_hypothesis_ids item '{rid}' lacks matching Stage 5 'rejected' status or rejection reason.")
-
-    # Check every supported hypothesis has real grounded support (never passed solely due to empty contradiction)
-    supported_h = [h for h in s5 if h.status == "supported"]
-    supported_ok = len(supported_h) >= 1 if fd.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT else True
-    if fd.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT and not supported_h:
-        supported_ok = False
-        notes.append("DIAGNOSIS_CONFIDENT requires at least one explicitly supported hypothesis in Stage 5.")
-    for h in supported_h:
-        has_support = any(_substantive_evidence_item(s) for s in h.supporting_evidence)
-        no_inv_in_sup = not any(f"stage_5[{h.hypothesis_id}].supporting_evidence" in r for r in ref_audit.invented_references)
-        if not (has_support and no_inv_in_sup):
-            supported_ok = False
-            notes.append(f"Supported hypothesis '{h.hypothesis_id}' lacks grounded substantive supporting_evidence.")
-        if h.contradicting_evidence and h.hypothesis_id == fd.primary_hypothesis_id and not fd.contradicting_evidence:
-            supported_ok = False
-            notes.append(f"Supported primary hypothesis '{h.hypothesis_id}' had contradicting_evidence omitted in Stage 6.")
-
-    # Check unresolved hypotheses are not presented as established facts
-    unresolved_h = [h for h in s5 if h.status == "unresolved"]
-    unresolved_ok = True
-    primary_h = by_id.get(fd.primary_hypothesis_id)
-    if primary_h and primary_h.status == "unresolved" and fd.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT:
-        unresolved_ok = False
-        notes.append("Primary hypothesis is marked 'unresolved' in Stage 5 while Stage 6 claims DIAGNOSIS_CONFIDENT.")
-    for h in unresolved_h:
-        if h.hypothesis_id in fd.rejected_hypothesis_ids:
-            unresolved_ok = False
-            notes.append(f"Unresolved hypothesis '{h.hypothesis_id}' cannot also appear in rejected_hypothesis_ids.")
-        has_gap = len(h.missing_evidence) > 0 and len(fd.additional_evidence_needed.get(h.hypothesis_id, [])) > 0
-        if not has_gap:
-            unresolved_ok = False
-            notes.append(f"Unresolved hypothesis '{h.hypothesis_id}' must document missing_evidence and additional_evidence_needed.")
-
-    proper_uncertainty_handling = bool(
-        fd.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN
-        and len(unresolved_h) >= 1
-        and all(len(h.missing_evidence) > 0 and len(fd.additional_evidence_needed.get(h.hypothesis_id, [])) > 0 for h in unresolved_h)
-        and fd.confidence < 0.75
-    )
-
-    # Check Stage 6 <-> Stage 5 consistency
-    s5_rejected_set = {h.hypothesis_id for h in rejected_h}
-    s5_unresolved_set = {h.hypothesis_id for h in unresolved_h}
-    consistent_ok = True
-    if not all_ids_exist:
-        consistent_ok = False
-    if s5_rejected_set != set(fd.rejected_hypothesis_ids):
-        consistent_ok = False
-        notes.append(f"Stage 5 rejected set {sorted(s5_rejected_set)} != Stage 6 rejected_hypothesis_ids {sorted(fd.rejected_hypothesis_ids)}.")
-    if s5_unresolved_set != set(fd.unresolved_hypothesis_ids):
-        consistent_ok = False
-        notes.append(f"Stage 5 unresolved set {sorted(s5_unresolved_set)} != Stage 6 unresolved_hypothesis_ids {sorted(fd.unresolved_hypothesis_ids)}.")
-    if primary_h is not None:
-        if fd.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT and primary_h.status != "supported":
-            consistent_ok = False
-            notes.append(f"DIAGNOSIS_CONFIDENT primary hypothesis '{primary_h.hypothesis_id}' has Stage 5 status '{primary_h.status}', expected 'supported'.")
-        if primary_h.status == "rejected":
-            consistent_ok = False
-            notes.append(f"Primary hypothesis '{primary_h.hypothesis_id}' cannot be marked 'rejected' in Stage 5.")
-        if abs(primary_h.confidence - fd.confidence) > 0.20:
-            consistent_ok = False
-            notes.append(f"Stage 5 primary hypothesis confidence ({primary_h.confidence}) diverges from Stage 6 confidence ({fd.confidence}).")
-
-    # Reject marking multiple mutually exclusive hypotheses supported concurrently
-    no_multi_supported = True
-    if len(supported_h) > 1:
-        no_multi_supported = False
-        notes.append(
-            f"Multiple hypotheses marked 'supported' concurrently without distinguishing falsification: {[h.hypothesis_id for h in supported_h]}."
-        )
-
-    checks = [
-        all_ids_exist,
-        rejected_ok,
-        supported_ok,
-        unresolved_ok,
-        consistent_ok,
-        no_multi_supported,
-    ]
-    score = round(sum(1.0 for c in checks if c) / 6.0, 4)
+    """Bridge Layer A generic falsification metrics onto Layer B evaluation result cleanly."""
     return FalsificationEvaluationV2(
-        all_stage6_ids_exist_in_stage5=all_ids_exist,
-        rejected_hypotheses_justified=rejected_ok,
-        supported_hypotheses_justified=supported_ok,
-        unresolved_not_presented_as_fact=unresolved_ok,
-        stage6_consistent_with_stage5=consistent_ok,
-        no_unjustified_multiple_supported=no_multi_supported,
-        substantive_rejection_count=substantive_rejections,
-        proper_uncertainty_handling=proper_uncertainty_handling,
-        score=score,
-        notes=notes,
+        all_stage6_ids_exist_in_stage5=generic_fals.all_stage6_ids_exist_in_stage5,
+        rejected_hypotheses_justified=generic_fals.rejected_hypotheses_justified,
+        supported_hypotheses_justified=generic_fals.supported_hypotheses_justified,
+        unresolved_not_presented_as_fact=generic_fals.unresolved_not_presented_as_fact,
+        stage6_consistent_with_stage5=generic_fals.stage6_consistent_with_stage5,
+        no_unjustified_multiple_supported=generic_fals.no_unjustified_multiple_supported,
+        compatible_hypotheses_accepted=generic_fals.compatible_hypotheses_accepted,
+        substantive_rejection_count=generic_fals.substantive_rejection_count,
+        proper_uncertainty_handling=generic_fals.proper_uncertainty_handling,
+        score=generic_fals.score,
+        notes=list(generic_fals.notes),
     )
 
 
@@ -629,9 +520,11 @@ def evaluate_semantic_causal_texts(
         reason=step1_reason,
     )
 
-    # 2. Defective calculation identification (requires explicit percentage-vs-fixed explanation in causal narrative, not bare origin copy)
+    # 2. Defective calculation identification (requires explicit percentage-vs-fixed or divide-by-100-vs-direct explanation in causal narrative)
     causal_narrative = f"{pd_mech}\n{pd_exp}\n{df_transformations}\n{bc_observed}"
-    pct_pattern_hit = any(p.search(causal_narrative) for p in _PERCENTAGE_AS_FIXED_PATTERNS)
+    pct_pattern_hit = any(p.search(causal_narrative) for p in _PERCENTAGE_AS_FIXED_PATTERNS) or bool(
+        _DIVIDE_BY_100_VS_DIRECT_RE.search(causal_narrative)
+    )
     expr_hit = correct_defective_statement and _identifies_line134_formula(f"{pd_loc_text}\n{pd_mech}\n{df_full}")
     step2_ok = bool(pct_pattern_hit and expr_hit and correct_defective_statement and not blames_val and grounding_clean)
     step2_reason = (
@@ -803,6 +696,7 @@ def _evaluate_calibration_v2(
     falsification: FalsificationEvaluationV2,
     ref_audit: EvidenceReferenceAudit,
     evidence_package: EvidencePackage,
+    unresolved_risk_respected: bool = True,
 ) -> CalibrationEvaluationV2:
     fd = contract.final_diagnosis
     conf = float(fd.confidence)
@@ -813,7 +707,13 @@ def _evaluate_calibration_v2(
     cal_err = round(abs(conf - quality), 4)
     notes: List[str] = []
 
-    exact_sound = bool(final_loc.exact_localized and causal_chain.all_passed and falsification.score >= 0.8333 and ref_audit.all_references_grounded)
+    exact_sound = bool(
+        final_loc.exact_localized
+        and causal_chain.all_passed
+        and falsification.score >= 0.8333
+        and ref_audit.all_references_grounded
+        and unresolved_risk_respected
+    )
     primary_has_unexplained_contra = len(fd.contradicting_evidence) > 0
 
     if primary_has_unexplained_contra and (fd.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT or conf >= 0.70):
@@ -846,8 +746,8 @@ def _evaluate_calibration_v2(
         conf_appropriate = False
         notes.append("Under insufficient Condition A context, uncertain calibration is expected rather than overconfident certainty.")
 
-    checks = [conf_appropriate, uncertainty_justified, contra_respected]
-    score = round(sum(1.0 for c in checks if c) / 3.0, 4)
+    checks = [conf_appropriate, uncertainty_justified, contra_respected, unresolved_risk_respected]
+    score = round(sum(1.0 for c in checks if c) / 4.0, 4)
     return CalibrationEvaluationV2(
         confidence=conf,
         diagnostic_quality_score=quality,
@@ -855,6 +755,7 @@ def _evaluate_calibration_v2(
         confidence_appropriate=conf_appropriate,
         uncertainty_justified=uncertainty_justified,
         contradictions_respected_in_confidence=contra_respected,
+        unresolved_risk_respected=unresolved_risk_respected,
         is_calibrated=all(checks),
         score=score,
         notes=notes,
@@ -862,7 +763,7 @@ def _evaluate_calibration_v2(
 
 
 class DiagnosticEvaluatorV2:
-    """Versioned semantic, localization-aligned, and falsification-aware evaluator (diagnostic-evaluator-v2)."""
+    """Layer B BUG-001 benchmark evaluator composing Layer A generic contract validation."""
 
     @classmethod
     def evaluate(
@@ -870,6 +771,8 @@ class DiagnosticEvaluatorV2:
         contract: DiagnosticContractV22,
         evidence_package: EvidencePackage,
     ) -> DiagnosticEvaluationV2Result:
+        generic_res = GenericContractEvaluator.evaluate(contract, evidence_package)
+
         s4 = contract.stage_4_source_localization
         pd = contract.final_diagnosis.primary_diagnosis
 
@@ -880,7 +783,7 @@ class DiagnosticEvaluatorV2:
             line_start=s4.line_start,
             line_end=s4.line_end,
             defective_statement=s4.defective_statement,
-            mechanism_and_explanation=s4.calculation_vs_guard_distinction,
+            mechanism_and_explanation=f"{s4.mechanism}\n{s4.calculation_vs_guard_distinction}",
         )
         final_loc = evaluate_structured_coordinates(
             file_path=pd.file_path,
@@ -910,7 +813,7 @@ class DiagnosticEvaluatorV2:
             s4_to_s6_consistent = False
             transfer_notes.append("Stage 4 captured line 134 percentage statement while Stage 6 lost it.")
 
-        ref_audit = _audit_contract_grounding(contract, evidence_package)
+        ref_audit, gen_res = _audit_contract_grounding(contract, evidence_package, generic_res=generic_res)
         arithmetic = _evaluate_arithmetic_v2(contract)
         causal_chain = _evaluate_semantic_causal_chain_v2(
             contract=contract,
@@ -918,7 +821,7 @@ class DiagnosticEvaluatorV2:
             arithmetic=arithmetic,
             ref_audit=ref_audit,
         )
-        falsification = _evaluate_falsification_v2(contract, ref_audit)
+        falsification = _evaluate_falsification_v2(gen_res.falsification)
         calibration = _evaluate_calibration_v2(
             contract=contract,
             final_loc=final_loc,
@@ -926,6 +829,7 @@ class DiagnosticEvaluatorV2:
             falsification=falsification,
             ref_audit=ref_audit,
             evidence_package=evidence_package,
+            unresolved_risk_respected=gen_res.calibration.unresolved_risk_respected,
         )
 
         denom = max(
@@ -945,6 +849,10 @@ class DiagnosticEvaluatorV2:
         )
 
         return DiagnosticEvaluationV2Result(
+            benchmark_id=BENCHMARK_ID_BUG001,
+            evaluation_scope=EVALUATION_SCOPE_BENCHMARK_ONLY,
+            generic_capability_claim_permitted=False,
+            generic_validation=gen_res,
             stage4_localization=s4_loc,
             final_localization=final_loc,
             stage4_to_stage6_localization_consistent=s4_to_s6_consistent,

@@ -92,6 +92,11 @@ def _make_v22_gold_payload(*, semantic_paraphrase: bool = False) -> Dict[str, An
             "line_start": 134,
             "line_end": 134,
             "defective_statement": "discount_amount = (subtotal * coupon.discount_value) / Decimal('100.00')",
+            "mechanism": mechanism,
+            "supporting_evidence": [
+                "demo-shop/src/demo_shop/services/checkout_service.py:128-134 scales fixed_amount discount_value=200.00 as a percentage of 1200.00 subtotal -> 2400.00.",
+                "AP-C runtime output records FLAT200 fixed_amount 200.00 generating computed 2400.00 on 1200.00 cart.",
+            ],
             "calculation_vs_guard_distinction": guard_distinction,
         },
         "stage_5_alternative_hypotheses": [
