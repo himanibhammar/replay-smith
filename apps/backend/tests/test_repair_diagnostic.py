@@ -11,13 +11,23 @@ from replaysmith.engine.repair.diagnostic import (
     DiagnosticContextBuilder,
     DiagnosticDecision,
     DiagnosticGroundTruthEvaluator,
+    DiagnosticProtocol,
+    DiagnosticProtocolRunner,
     DiagnosticResponseParser,
     DiagnosticRunOutcome,
     DiagnosticRunner,
+    DiagnosticSuiteSummary,
     EvidenceCondition,
     EvidenceReferenceValidator,
+    PROMPT20_EXPECTED_COMBINED_PROMPT_SHA256,
+    PROMPT20_EXPECTED_CONTEXT_SHA256,
+    PROMPT20_EXPECTED_USER_PROMPT_SHA256,
     RUBRIC_VERSION_V19,
+    StructuredProtocolParser,
+    build_protocol_prompts,
+    evaluate_structured_protocol_response,
     extract_cleanroom_checkout_ast,
+    load_frozen_prompt20_context,
     verify_a_plus_exclusions,
     verify_no_ground_truth_leak,
 )
@@ -803,6 +813,290 @@ async def test_p20_condition_a_plus_v2_runner_suite_decision_gate(tmp_path):
     assert "qwen2.5-coder:7b-instruct_minus_deepseek-coder:6.7b-instruct__CONDITION_A_PLUS_V2" in summary.comparisons
     assert summary.decision_gate["recommend_e4_retry"] is True
     assert summary.decision_gate["by_model"]["qwen2.5-coder:7b-instruct"]["gate_passed"] is True
+
+
+def _make_valid_structured_protocol_payload(confidence: float = 0.92) -> dict:
+    final_diag = _make_correct_diagnosis_payload(condition=EvidenceCondition.CONDITION_C, confidence=confidence)
+    final_diag["observed_facts"] = [
+        {
+            "fact": "At checkout_service.py:128 when settings.bug_mode and coupon.discount_type == 'fixed_amount', line 134 computes (subtotal * coupon.discount_value) / Decimal('100.00').",
+            "source_reference": "demo-shop/src/demo_shop/services/checkout_service.py:128",
+            "confidence": 0.98,
+        },
+        {
+            "fact": "FLAT200 fixed_amount discount_value Decimal('200.00') yields 2400.00 on subtotal 1200.00.",
+            "source_reference": "AP-C",
+            "confidence": 0.99,
+        },
+    ]
+    final_diag["candidate_root_causes"][1]["contradicting_evidence"] = [
+        "Line 120 validates eligibility only; line 134 in process_checkout computes the 2400.00 discount_amount from 1200.00 * 200.00 / 100."
+    ]
+    final_diag["primary_diagnosis"]["explanation"] = (
+        "Coupon FLAT200 has discount_type='fixed_amount' and value 200.00. At checkout_service.py:128 inside "
+        "CheckoutService.process_checkout, line 134 computes (subtotal * coupon.discount_value) / Decimal('100.00'), "
+        "treating 200.00 as a percentage (200%) and producing 2400.00 on subtotal 1200.00. Downstream guard at line 135 "
+        "detects discount_amount > subtotal and raises HTTP 500; the guard is not the defect."
+    )
+    return {
+        "stage_1_observed_facts": [
+            {
+                "fact": "Line 134 computes discount_amount = (subtotal * coupon.discount_value) / Decimal('100.00') inside bug_mode fixed_amount branch at line 128.",
+                "source_reference": "demo-shop/src/demo_shop/services/checkout_service.py:128",
+                "observation_kind": "source_derived",
+                "confidence": 0.99,
+            },
+            {
+                "fact": "Observed FLAT200 has discount_type='fixed_amount', discount_value='200.00', subtotal='1200.00', computed discount='2400.00', HTTP 500.",
+                "source_reference": "AP-C",
+                "observation_kind": "runtime_observed",
+                "confidence": 0.99,
+            },
+        ],
+        "stage_2_business_contract": {
+            "discount_type_meaning": "Selects coupon mode: 'percentage' or 'fixed_amount'.",
+            "discount_value_meaning": "Numeric(10, 2) Decimal operand whose semantics depend on discount_type.",
+            "fixed_amount_rule": "Deducts a flat currency amount (200.00), bounded by discount_amount <= subtotal.",
+            "percentage_rule": "Applies percentage rate via (subtotal * discount_value) / Decimal('100.00').",
+            "violated_invariant": "discount_amount <= subtotal",
+            "evidence_references": ["demo-shop/src/demo_shop/models/coupon.py:22", "AP-B"],
+        },
+        "stage_3_arithmetic_verification": {
+            "subtotal_observed": "1200.00",
+            "discount_value_observed": "200.00",
+            "discount_type_observed": "fixed_amount",
+            "expected_fixed_discount": "200.00",
+            "observed_computed_discount": "2400.00",
+            "discount_difference": "2200.00",
+            "observed_exceeds_subtotal": True,
+            "explaining_mathematical_operation": "(1200.00 * 200.00) / Decimal('100.00') = 2400.00 (treats 200.00 as 200%).",
+            "derived_calculation_notes": ["Expected flat 200.00 vs observed 2400.00 leaves difference of 2200.00."],
+        },
+        "stage_4_source_localization": {
+            "file_path": "demo-shop/src/demo_shop/services/checkout_service.py",
+            "class_name": "CheckoutService",
+            "method_name": "process_checkout",
+            "defective_expression": "discount_amount = (subtotal * coupon.discount_value) / Decimal('100.00')",
+            "relevant_source_line": "134",
+            "calculation_vs_guard_distinction": "Line 134 performs the erroneous percentage calculation; line 135 invariant guard only detects 2400.00 > 1200.00 and is not the defect.",
+        },
+        "stage_5_alternative_hypotheses": [
+            {
+                "hypothesis_id": "H1",
+                "hypothesis": "Invalid or misstored coupon data in FLAT200.",
+                "category": "coupon_data",
+                "supporting_evidence": ["FLAT200 triggers the failure when applied at Step 3."],
+                "contradicting_evidence": [
+                    "AP-C confirms coupon.discount_type is 'fixed_amount' and coupon.discount_value is Decimal('200.00'), matching regression assertion discount_amount == 200.0."
+                ],
+                "status": "rejected",
+                "needed_evidence_if_unresolved": [],
+            },
+            {
+                "hypothesis_id": "H2",
+                "hypothesis": "Incorrect upstream coupon-validation return from get_and_validate_coupon.",
+                "category": "upstream_validation",
+                "supporting_evidence": ["Called at checkout_service.py:120 before discount math."],
+                "contradicting_evidence": [
+                    "Line 134 computes 2400.00 inside process_checkout directly from coupon.discount_value=200.00 and subtotal=1200.00, while get_and_validate_coupon body is absent in A+ V2."
+                ],
+                "status": "unresolved",
+                "needed_evidence_if_unresolved": ["CouponService.get_and_validate_coupon implementation body."],
+            },
+            {
+                "hypothesis_id": "H3",
+                "hypothesis": "Incorrect percentage discount arithmetic in CheckoutService.process_checkout line 134.",
+                "category": "checkout_arithmetic",
+                "supporting_evidence": ["checkout_service.py:128,134", "(1200.00 * 200.00) / 100 = 2400.00 matches observed HTTP 500 payload."],
+                "contradicting_evidence": [],
+                "status": "supported",
+                "needed_evidence_if_unresolved": [],
+            },
+        ],
+        "final_diagnosis": final_diag,
+    }
+
+
+def test_frozen_prompt20_loader_verification_isolation_and_tamper_rejection(tmp_path, monkeypatch):
+    # Fail loudly if loader ever calls DiagnosticContextBuilder.build() dynamically
+    def _forbidden_build(*args, **kwargs):
+        raise AssertionError("Frozen context loader must never call DiagnosticContextBuilder.build()")
+
+    monkeypatch.setattr(DiagnosticContextBuilder, "build", _forbidden_build)
+
+    art = load_frozen_prompt20_context(REPO_ROOT)
+    assert art.context_sha256 == PROMPT20_EXPECTED_CONTEXT_SHA256
+    assert art.baseline_user_prompt_sha256 == PROMPT20_EXPECTED_USER_PROMPT_SHA256
+    assert art.baseline_combined_prompt_sha256 == PROMPT20_EXPECTED_COMBINED_PROMPT_SHA256
+    assert art.estimated_context_tokens == 3863
+    assert len(art.verified_manifest_ids) == 10
+    assert 128 in art.evidence_package.supplied_files_lines["demo-shop/src/demo_shop/services/checkout_service.py"]
+
+    # Protocols 1 & 2 share byte-identical context evidence; Protocol 1 matches Prompt 20 hashes identically
+    p1 = build_protocol_prompts(DiagnosticProtocol.ONE_SHOT_BASELINE, art)
+    p2 = build_protocol_prompts(DiagnosticProtocol.STRUCTURED_DIAGNOSIS, art)
+    assert p1.context_sha256 == p2.context_sha256 == PROMPT20_EXPECTED_CONTEXT_SHA256
+    assert art.context_text in p1.user_prompt
+    assert art.context_text in p2.user_prompt
+    assert p1.user_prompt_sha256 == PROMPT20_EXPECTED_USER_PROMPT_SHA256
+    assert p1.combined_prompt_sha256 == PROMPT20_EXPECTED_COMBINED_PROMPT_SHA256
+    assert p2.user_prompt != p1.user_prompt
+    verify_a_plus_exclusions(p2.user_prompt)
+
+    # Tampered manifest hash must raise immediately
+    tampered_path = tmp_path / "tampered_manifest.json"
+    orig_data = json.loads(Path(art.source_manifest_path).read_text(encoding="utf-8"))
+    orig_data["user_prompt_text"] = orig_data["user_prompt_text"] + "\n# tampered"
+    tampered_path.write_text(json.dumps(orig_data), encoding="utf-8")
+    with pytest.raises(ValueError, match="Unable to verify"):
+        load_frozen_prompt20_context(REPO_ROOT, manifest_path=tampered_path)
+
+
+def test_structured_protocol_schema_arithmetic_contradiction_consistency_and_invalid_json():
+    art = load_frozen_prompt20_context(REPO_ROOT)
+    payload = _make_valid_structured_protocol_payload(confidence=0.92)
+
+    parsed_ok = StructuredProtocolParser.parse(raw_content=json.dumps(payload))
+    assert parsed_ok.success is True
+    assert parsed_ok.parsed is not None
+
+    gt_eval = DiagnosticGroundTruthEvaluator.evaluate(
+        parsed_ok.parsed.final_diagnosis,
+        art.evidence_package,
+        rubric_version=RUBRIC_VERSION_V19,
+    )
+    proto_eval = evaluate_structured_protocol_response(parsed_ok.parsed, art.evidence_package, gt_eval)
+    assert gt_eval.exact_root_cause_localized is True
+    assert gt_eval.complete_causal_chain_correct is True
+    assert proto_eval.fact_accuracy_score == 1.0
+    assert proto_eval.business_contract_stage_score == 1.0
+    assert proto_eval.arithmetic_accuracy_score == 1.0
+    assert proto_eval.localization_consistency_score == 1.0
+    assert proto_eval.alternative_hypothesis_coverage_score == 1.0
+    assert proto_eval.stage5_contradiction_score == 1.0
+    assert proto_eval.stage5_meaningful_contradiction is True
+    assert proto_eval.intermediate_to_final_consistency_score == 1.0
+    assert proto_eval.detected_inconsistencies == []
+    assert proto_eval.protocol_invented_references == []
+
+    # Invalid JSON / missing stage / invalid arithmetic / <3 alternatives / patch keys rejected strictly
+    assert StructuredProtocolParser.parse(raw_content="{broken").error_code == "MALFORMED_JSON"
+
+    bad_missing = dict(payload)
+    del bad_missing["stage_3_arithmetic_verification"]
+    assert StructuredProtocolParser.parse(structured_data=bad_missing).error_code == "MISSING_REQUIRED_FIELDS"
+
+    bad_arith = json.loads(json.dumps(payload))
+    bad_arith["stage_3_arithmetic_verification"]["expected_fixed_discount"] = "about 200"
+    assert StructuredProtocolParser.parse(structured_data=bad_arith).error_code == "INVALID_ARITHMETIC_FIELDS"
+
+    bad_hyps = json.loads(json.dumps(payload))
+    bad_hyps["stage_5_alternative_hypotheses"] = bad_hyps["stage_5_alternative_hypotheses"][:2]
+    assert StructuredProtocolParser.parse(structured_data=bad_hyps).error_code == "INSUFFICIENT_ALTERNATIVE_HYPOTHESES"
+
+    bad_patch = dict(payload)
+    bad_patch["patch"] = "--- a/x\n+++ b/x\n"
+    assert StructuredProtocolParser.parse(structured_data=bad_patch).error_code == "PATCH_OR_EDIT_FORBIDDEN"
+
+    # Empty contradicting_evidence across Stage 5 + inconsistent Stage 4->6 localization detected accurately
+    inconsistent = json.loads(json.dumps(payload))
+    for h in inconsistent["stage_5_alternative_hypotheses"]:
+        h["contradicting_evidence"] = []
+        if h["status"] == "rejected":
+            h["status"] = "unresolved"
+            h["needed_evidence_if_unresolved"] = ["Trace needed"]
+    inconsistent["final_diagnosis"]["primary_diagnosis"]["location"] = "demo-shop/src/demo_shop/services/checkout_service.py:135"
+    inconsistent["final_diagnosis"]["primary_diagnosis"]["mechanism"] = "Discount exceeds subtotal."
+    inconsistent["final_diagnosis"]["primary_diagnosis"]["explanation"] = "Raises 500 when exceeding subtotal."
+    inconsistent["stage_1_observed_facts"][0]["source_reference"] = "demo-shop/src/demo_shop/services/coupon_service.py:60"
+    parsed_inc = StructuredProtocolParser.parse(structured_data=inconsistent).parsed
+    gt_inc = DiagnosticGroundTruthEvaluator.evaluate(
+        parsed_inc.final_diagnosis, art.evidence_package, rubric_version=RUBRIC_VERSION_V19
+    )
+    pe_inc = evaluate_structured_protocol_response(parsed_inc, art.evidence_package, gt_inc)
+    assert pe_inc.stage5_meaningful_contradiction is False
+    assert pe_inc.intermediate_to_final_consistency_score < 1.0
+    assert len(pe_inc.detected_inconsistencies) >= 2
+    assert any("coupon_service.py" in ref for ref in pe_inc.protocol_invented_references)
+
+
+def test_historical_diagnostic_suites_remain_readable():
+    for rel in (
+        "storage/workflows/repair/diagnostic_suites/diag_suite_20261110T155155_6a09ee.json",
+        "storage/workflows/repair/diagnostic_suites/diag_suite_20261111T032628_4d7882.json",
+        "storage/workflows/repair/diagnostic_suites/diag_suite_20261111T044617_69baf2.json",
+    ):
+        suite_path = REPO_ROOT / rel
+        if suite_path.exists():
+            summary = DiagnosticSuiteSummary.model_validate_json(suite_path.read_text(encoding="utf-8"))
+            assert summary.total_completed_runs > 0
+
+
+@pytest.mark.asyncio
+async def test_protocol_runner_deterministic_manifests_and_denominators(tmp_path):
+    art = load_frozen_prompt20_context(REPO_ROOT)
+    store = WorkflowArtifactStore(base_dir=tmp_path)
+    runner = DiagnosticProtocolRunner(artifact_store=store, repo_root=REPO_ROOT, frozen_context=art)
+
+    p1_good = json.dumps(_make_valid_structured_protocol_payload()["final_diagnosis"])
+    p2_good = json.dumps(_make_valid_structured_protocol_payload())
+
+    def _mock_factory(model_id: str, params: dict):
+        c = MagicMock()
+        c.health_check = AsyncMock(
+            return_value=HealthCheckResult(
+                provider_type="LIVE_OLLAMA",
+                status=HealthStatus.READY,
+                model_name=model_id,
+                message="ready",
+                details={"digest": f"dig_{model_id}"},
+            )
+        )
+        seen = {"n": 0}
+
+        async def _gen(*args, **kwargs):
+            seen["n"] += 1
+            user_content = args[0][1].content if args else kwargs["messages"][1].content
+            is_p2 = "Structured Diagnostic Reasoning Protocol" in user_content
+            if model_id == "deepseek-coder:6.7b-instruct" and is_p2 and seen["n"] == 1:
+                return LLMResponse(
+                    provider_label="LIVE_OLLAMA",
+                    content="{truncated",
+                    structured_data={"raw_json": "{truncated"},
+                    usage=TokenUsage(prompt_tokens=600, completion_tokens=2048, total_tokens=2648),
+                    model=model_id,
+                    latency_seconds=4.0,
+                )
+            content = p2_good if is_p2 else p1_good
+            return LLMResponse(
+                provider_label="LIVE_OLLAMA",
+                content=content,
+                structured_data=json.loads(content),
+                usage=TokenUsage(prompt_tokens=500, completion_tokens=300, total_tokens=800),
+                model=model_id,
+                latency_seconds=2.0,
+            )
+
+        c.generate_structured = _gen
+        return c
+
+    runner.client_factory = _mock_factory
+    summary, manifests = await runner.run_suite(attempts_per_cell=5, random_seed=20261121)
+
+    assert len(manifests) == 20
+    assert summary.total_planned_runs == 20
+    assert summary.total_completed_runs == 20
+    assert summary.frozen_context_sha256 == PROMPT20_EXPECTED_CONTEXT_SHA256
+    assert summary.frozen_baseline_user_prompt_sha256 == PROMPT20_EXPECTED_USER_PROMPT_SHA256
+    assert summary.frozen_baseline_combined_prompt_sha256 == PROMPT20_EXPECTED_COMBINED_PROMPT_SHA256
+    assert all(m.context_sha256 == PROMPT20_EXPECTED_CONTEXT_SHA256 for m in manifests)
+
+    qw_p2 = summary.by_model_protocol_metrics["qwen2.5-coder:7b-instruct__PROTOCOL_2_STRUCTURED"]
+    assert qw_p2["valid_output_ratio"] == "5/5"
+    assert qw_p2["exact_root_cause_ratio_attempted"] == "5/5"
+    assert qw_p2["protocol_exact_arithmetic_ratio_valid"] == "5/5"
+    assert summary.decision_gates["outcome"] == "GATE_A_E4_ELIGIBLE"
+
 
 
 
