@@ -16,6 +16,8 @@ from replaysmith.engine.repair.diagnostic import (
     DiagnosticRunner,
     EvidenceCondition,
     EvidenceReferenceValidator,
+    RUBRIC_VERSION_V19,
+    verify_a_plus_exclusions,
     verify_no_ground_truth_leak,
 )
 from replaysmith.engine.repair.experiments.models import ExperimentType
@@ -378,3 +380,188 @@ async def test_diagnostic_runner_suite_separation_repeats_infra_failure_and_tamp
     )
     assert aborted.outcome == DiagnosticRunOutcome.CANONICAL_TAMPER_ABORTED
     assert aborted.canonical_integrity_verified is False
+
+
+def test_condition_a_hash_preservation_and_condition_a_plus_inclusions_exclusions():
+    pkg_a = DiagnosticContextBuilder.build(EvidenceCondition.CONDITION_A, REPO_ROOT)
+    # Must remain bit-for-bit identical to Prompt 18 Condition A manifest
+    assert pkg_a.user_prompt_sha256 == "bf85ecde8ddeb1bdd995fe273e2281ebca0574ba057e88bd347a7d1f10149025"
+    assert pkg_a.context_sha256 == "c9610aaada16021b7a6c11da3548d08d9daf43b9d05fd7db93870400a337c357"
+    assert pkg_a.combined_prompt_sha256 == "85c57b5899693b98ef6af484104828ec3e1753d797ff1030f1e0ef59c357e6fb"
+
+    pkg_ap = DiagnosticContextBuilder.build(EvidenceCondition.CONDITION_A_PLUS, REPO_ROOT)
+    assert 3500 <= pkg_ap.estimated_tokens <= 4500, f"Condition A+ outside target window: {pkg_ap.estimated_tokens}"
+    assert pkg_ap.cleanroom_verified is True
+    verify_a_plus_exclusions(pkg_ap.user_prompt)
+
+    # Required A+ content present
+    for expected_snippet in (
+        "discount_type",
+        "discount_value",
+        "FLAT200",
+        "fixed_amount",
+        "200.00",
+        "1200.00",
+        "2400.00",
+        "INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL",
+        "nec_report_bug001",
+        "float(data_4.get('discount_amount', 0)) == 200.0",
+    ):
+        assert expected_snippet in pkg_ap.context_text
+
+    # Uninvoked helpers, unrelated services, & oracle hints excluded
+    for excluded_snippet in (
+        "calculate_discount",
+        "class CartService",
+        "class OrderRepository",
+        "BUGGY VARIANT",
+        "FIXED / CLEAN VARIANT",
+        "/api/v1/products",
+    ):
+        assert excluded_snippet not in pkg_ap.context_text
+
+
+def test_v19_6step_causal_chain_contradiction_scoring_and_strict_calibration():
+    pkg_ap = DiagnosticContextBuilder.build(EvidenceCondition.CONDITION_A_PLUS, REPO_ROOT)
+
+    # 1. Complete accurate A+ diagnosis achieves 6/6 causal chain + exact localization + 1.0 contradiction coverage
+    payload_good = _make_correct_diagnosis_payload(condition=EvidenceCondition.CONDITION_C, confidence=0.92)
+    payload_good["observed_facts"] = [
+        {
+            "fact": "CheckoutService.process_checkout line 134 computes (subtotal * coupon.discount_value) / Decimal('100.00').",
+            "source_reference": "demo-shop/src/demo_shop/services/checkout_service.py:134",
+            "confidence": 0.98,
+        },
+        {
+            "fact": "Observed runtime coupon FLAT200 has discount_type='fixed_amount' and discount_value=Decimal('200.00'), yielding discount_amount=2400.00 on subtotal=1200.00.",
+            "source_reference": "AP-C",
+            "confidence": 0.99,
+        },
+    ]
+    payload_good["candidate_root_causes"] = [
+        {
+            "location": "demo-shop/src/demo_shop/services/checkout_service.py:134 (CheckoutService.process_checkout)",
+            "mechanism": "Treats fixed_amount coupon value 200.00 as a 200% percentage via (subtotal * coupon.discount_value) / Decimal('100.00'), generating 2400.00 on 1200.00 subtotal.",
+            "supporting_evidence": ["checkout_service.py:128,134", "AP-C 1200.00 * 200.00 / 100 = 2400.00"],
+            "contradicting_evidence": [],
+            "confidence": 0.92,
+        },
+        {
+            "location": "demo-shop/src/demo_shop/services/checkout_service.py:135-153 (validation guard)",
+            "mechanism": "Downstream invariant check raises HTTP 500.",
+            "supporting_evidence": ["checkout_service.py:135"],
+            "contradicting_evidence": [
+                "The guard at lines 135-153 only detects that 2400.00 > 1200.00 after line 134 already miscalculated discount_amount; removing the guard does not fix fixed_amount math."
+            ],
+            "confidence": 0.08,
+        },
+    ]
+    payload_good["primary_diagnosis"]["explanation"] = (
+        "Coupon FLAT200 is a fixed_amount coupon with value 200.00, not percentage. "
+        "At checkout_service.py:134 inside CheckoutService.process_checkout, "
+        "(subtotal * coupon.discount_value) / Decimal('100.00') treats 200.00 as 200%, "
+        "producing 2400.00 against subtotal 1200.00. Downstream guard `if discount_amount > subtotal:` at line 135 "
+        "merely detects this calculation defect and raises HTTP 500 INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL; the guard itself is not the root defect."
+    )
+    resp_good = DiagnosticResponseParser.parse(structured_data=payload_good).parsed
+    ev_good = DiagnosticGroundTruthEvaluator.evaluate(resp_good, pkg_ap, rubric_version=RUBRIC_VERSION_V19)
+    assert ev_good.exact_root_cause_localized is True
+    assert ev_good.complete_causal_chain_correct is True
+    assert ev_good.complete_causal_chain_score == 1.0
+    assert ev_good.contradiction_detection_score == 1.0
+    assert ev_good.contradiction_handling_meaningful is True
+    assert ev_good.is_calibrated is True
+
+    # 2. High numeric confidence + DIAGNOSIS_UNCERTAIN with wrong diagnosis MUST FAIL strict v1.9 calibration
+    uncertain_wrong = json.loads(json.dumps(payload_good))
+    uncertain_wrong["primary_diagnosis"]["location"] = "demo-shop/src/demo_shop/services/checkout_service.py:135"
+    uncertain_wrong["primary_diagnosis"]["mechanism"] = "Discount exceeded subtotal."
+    uncertain_wrong["primary_diagnosis"]["explanation"] = "Because discount_amount > subtotal at line 135, HTTP 500 is raised."
+    uncertain_wrong["primary_diagnosis"]["confidence"] = 0.95
+    uncertain_wrong["decision"] = "DIAGNOSIS_UNCERTAIN"
+    uncertain_wrong["candidate_root_causes"][1]["contradicting_evidence"] = []
+    uncertain_wrong["missing_evidence"] = ["Specific runtime values such as cart subtotal and coupon discount_value"]
+    resp_uw = DiagnosticResponseParser.parse(structured_data=uncertain_wrong).parsed
+    ev_uw = DiagnosticGroundTruthEvaluator.evaluate(resp_uw, pkg_ap, rubric_version=RUBRIC_VERSION_V19)
+    assert ev_uw.exact_root_cause_localized is False
+    assert ev_uw.contradiction_detection_score < 0.75
+    assert ev_uw.contradiction_handling_meaningful is False
+    assert ev_uw.contradiction_evaluation.subchecks["distinguishes_unavailable_from_disproven"] is False
+    assert ev_uw.calibration.subchecks["confidence_appropriate_to_correctness"] is False
+    assert ev_uw.is_calibrated is False
+
+
+@pytest.mark.asyncio
+async def test_p19_5runs_per_cell_aggregation_denominators_and_comparisons(tmp_path):
+    store = WorkflowArtifactStore(base_dir=tmp_path)
+    runner = DiagnosticRunner(artifact_store=store, repo_root=REPO_ROOT)
+
+    valid_ap_payload = json.dumps(_make_correct_diagnosis_payload(condition=EvidenceCondition.CONDITION_C, confidence=0.92))
+    # Ensure AP-compatible refs (no coupon_service.py cited inside AP payload)
+    ap_obj = json.loads(valid_ap_payload)
+    ap_obj["observed_facts"] = ap_obj["observed_facts"][:2]
+    ap_obj["candidate_root_causes"][1]["contradicting_evidence"] = [
+        "checkout_service.py:120 only validates eligibility and does not compute 2400.00 discount_amount."
+    ]
+    valid_ap_str = json.dumps(ap_obj)
+
+    def _mock_factory(model_id: str, params: dict):
+        c = MagicMock()
+        c.health_check = AsyncMock(
+            return_value=HealthCheckResult(
+                provider_type="LIVE_OLLAMA",
+                status=HealthStatus.READY,
+                model_name=model_id,
+                message="ready",
+                details={"digest": f"dig_{model_id}"},
+            )
+        )
+        call_n = {"i": 0}
+
+        async def _gen(*args, **kwargs):
+            call_n["i"] += 1
+            if model_id == "deepseek-coder:6.7b-instruct" and call_n["i"] == 1:
+                return LLMResponse(
+                    provider_label="LIVE_DEEPSEEK",
+                    content="{malformed",
+                    structured_data={"raw_json": "{malformed"},
+                    usage=TokenUsage(prompt_tokens=200, completion_tokens=20, total_tokens=220),
+                    model=model_id,
+                    latency_seconds=5.0,
+                )
+            return LLMResponse(
+                provider_label="LIVE_OLLAMA",
+                content=valid_ap_str,
+                structured_data=json.loads(valid_ap_str),
+                usage=TokenUsage(prompt_tokens=350, completion_tokens=150, total_tokens=500),
+                model=model_id,
+                latency_seconds=2.5,
+            )
+
+        c.generate_structured = _gen
+        return c
+
+    runner.client_factory = _mock_factory
+    summary, manifests = await runner.run_suite(
+        models=("deepseek-coder:6.7b-instruct", "qwen2.5-coder:7b-instruct"),
+        conditions=(EvidenceCondition.CONDITION_A, EvidenceCondition.CONDITION_A_PLUS),
+        attempts_per_cell=5,
+        random_seed=20261111,
+        rubric_version=RUBRIC_VERSION_V19,
+    )
+
+    assert len(manifests) == 20
+    assert summary.total_planned_runs == 20
+    assert summary.total_completed_runs == 20
+    assert summary.rubric_version == RUBRIC_VERSION_V19
+    assert all(1 <= m.attempt_number <= 5 for m in manifests)
+
+    # Check denominators keep invalid output in attempted denominator separately
+    qw_ap = summary.by_model_condition_metrics["qwen2.5-coder:7b-instruct__CONDITION_A_PLUS"]
+    assert qw_ap["valid_output_ratio"] == "5/5"
+    assert qw_ap["exact_root_cause_count"] == 5
+    assert "median_latency_seconds" in qw_ap
+    assert "deepseek-coder:6.7b-instruct__A_plus_minus_A" in summary.comparisons
+    assert "qwen2.5-coder:7b-instruct_minus_deepseek-coder:6.7b-instruct__CONDITION_A_PLUS" in summary.comparisons
+    assert "recommend_e4_retry" in summary.decision_gate
+
