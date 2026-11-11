@@ -33,6 +33,25 @@ _METHOD_ANCHOR_COMMENT_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Extra exclusions specifically enforced for compact Condition A+ (must omit uninvoked helpers & unrelated modules)
+FORBIDDEN_A_PLUS_EXCLUSIONS: Tuple[str, ...] = (
+    "calculate_discount",
+    "def get_and_validate_coupon",
+    "def apply_coupon_to_cart",
+    "def list_active_coupons",
+    "class CartService",
+    "class OrderRepository",
+    "async def create_order",
+    "async def add_order_item",
+    "/api/v1/products",
+    "/api/v1/auth/login",
+    "Prompt 14",
+    "Prompt 15",
+    "Prompt 16",
+    "Prompt 17",
+    "Prompt 18",
+)
+
 
 def _sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -44,6 +63,15 @@ def verify_no_ground_truth_leak(text: str) -> None:
     for marker in FORBIDDEN_LEAK_MARKERS:
         if marker.lower() in lower:
             raise ValueError(f"Cleanroom leakage check triggered on marker: {marker!r}")
+
+
+def verify_a_plus_exclusions(text: str) -> None:
+    """Fail fast if excluded uninvoked helpers or unrelated repository implementations appear in Condition A+."""
+    verify_no_ground_truth_leak(text)
+    lower = text.lower()
+    for marker in FORBIDDEN_A_PLUS_EXCLUSIONS:
+        if marker.lower() in lower:
+            raise ValueError(f"Condition A+ exclusion check triggered on forbidden symbol/section: {marker!r}")
 
 
 def _number_lines(raw_text: str, start_line: int = 1, end_line: int | None = None) -> str:
@@ -308,6 +336,120 @@ class DiagnosticContextBuilder:
 
         sections = list(cond_a_sections)
 
+        # --- Condition A+: Compact Runtime-Grounded Evidence (~3,500-4,500 est. tokens) ---
+        if condition == EvidenceCondition.CONDITION_A_PLUS:
+            # Update only the scope header while preserving every target source/failure line identically
+            sections[1] = (
+                "- Target File: demo-shop/src/demo_shop/services/checkout_service.py\n"
+                "- Target Method: CheckoutService.process_checkout (lines 81-207)\n"
+                "- Function Signature: async def process_checkout(self, user_id: int) -> OrderResponse\n"
+                f"- Source Revision: {source_revision}\n"
+                f"- File SHA-256: {checkout_sha}\n"
+                "- Scope Note: Condition A+ augments the target method with only the documented coupon contract (`discount_type`, `discount_value`), observed runtime execution values (`FLAT200`), and relevant ReplaySmith Necessity/regression artifacts. Uninvoked sibling helpers and unrelated modules are excluded."
+            )
+
+            coupon_model_lines = (demo_src / "models" / "coupon.py").read_text(encoding="utf-8").replace("\r\n", "\n").splitlines()
+            coupon_schema_lines = (demo_src / "schemas" / "coupon.py").read_text(encoding="utf-8").replace("\r\n", "\n").splitlines()
+            coupon_contract_excerpt = "\n".join([
+                f"{ln:3d}: {coupon_model_lines[ln - 1]}"
+                for ln in (11, 12, 21, 22, 23)
+            ])
+            coupon_schema_excerpt = "\n".join([
+                f"{ln:3d}: {coupon_schema_lines[ln - 1]}"
+                for ln in (22, 26, 27, 28)
+            ])
+
+            reg_path = (
+                root
+                / "storage"
+                / "benchmarks"
+                / "synthesis"
+                / "test_regression_4e25e5bb_1d4e_4295_8915_ba4aa8d0edda_synth_a19f00f2eb.py"
+            )
+            reg_raw_bytes = reg_path.read_bytes()
+            reg_sha_aplus = hashlib.sha256(reg_raw_bytes).hexdigest()
+            reg_lines = reg_raw_bytes.decode("utf-8").replace("\r\n", "\n").splitlines()
+            selected_reg_lines = [262, 286, 290, 298, 302]
+            reg_assert_snippet = "\n".join(
+                f"{ln:3d}: {mask_sensitive_data(reg_lines[ln - 1].strip().rstrip(','))}"
+                for ln in selected_reg_lines
+            )
+
+            sections.extend([
+                "=== CONDITION A+: COMPACT BUSINESS CONTRACT, RUNTIME EVIDENCE, & REPLAYSMITH TRACE ===",
+                "--- AP-B. Coupon Entity / Schema Contract (SOURCE DEFINITIONS) ---\n"
+                "# demo-shop/src/demo_shop/models/coupon.py (selected fields)\n```python\n"
+                + coupon_contract_excerpt
+                + "\n```\n\n# demo-shop/src/demo_shop/schemas/coupon.py (selected schema fields)\n```python\n"
+                + coupon_schema_excerpt
+                + "\n```\n"
+                "[Documented Coupon Semantics]\n"
+                "- `discount_type` (`models/coupon.py:22`, `schemas/coupon.py:27`) takes one of two documented modes (`models/coupon.py:12`): `\"percentage\"` or `\"fixed_amount\"`.\n"
+                "- Under `\"fixed_amount\"`, `discount_value` (`Numeric(10, 2)` -> `Decimal`) specifies a flat currency reduction deducted from `subtotal` (bounded by `discount_amount <= subtotal`).\n"
+                "- Under `\"percentage\"`, `discount_value` specifies a percentage rate applied as `(subtotal * discount_value) / Decimal(\"100.00\")`.",
+                "--- AP-C. Observed Runtime Evidence (Failing Execution Values Only) ---\n"
+                "[OBSERVED VALUES — workflow 4e25e5bb-1d4e-4295-8915-ba4aa8d0edda & seed entity FLAT200]\n"
+                "- `coupon.code`: \"FLAT200\"\n"
+                "- `coupon.discount_type`: \"fixed_amount\"\n"
+                "- `coupon.discount_value`: Decimal(\"200.00\")\n"
+                "- `subtotal`: Decimal(\"1200.00\")\n"
+                "- `settings.bug_mode`: True (runtime config flag tested at checkout_service.py:128)\n"
+                "- Computed `discount_amount` before exception: Decimal(\"2400.00\")\n"
+                "- Resulting failure (`POST /api/v1/checkout`): HTTP 500 `INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL`\n"
+                "[SEPARATION NOTE]: The entries above are directly observed runtime values; causal explanations must distinguish these observations from inferred hypotheses and verify any alternative hypothesis against the runtime trace.",
+                "--- AP-D. Relevant ReplaySmith Evidence (Triggered Interactions & Regression Oracle) ---\n"
+                f"- Failure Fingerprint: d5e46f99564ba92a5c9325a26c898e04fb060a68c4ec6fac9db21c1f661f9ab3 (BUSINESS_LOGIC_INVARIANT)\n"
+                f"- Source Revision: {source_revision} | checkout_service.py SHA-256: {checkout_sha}\n"
+                f"- Synthesized Regression Test SHA-256: {reg_sha_aplus}\n"
+                "- Necessity Map (`nec_report_bug001`, relevant interactions only):\n"
+                "  * Trigger (index 3): POST /api/v1/cart/apply-coupon {\"code\": \"FLAT200\"} -> HTTP 200 (binds applied_coupon_code=\"FLAT200\").\n"
+                "  * Symptom (index 4): POST /api/v1/checkout -> HTTP 500 (`INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL`).\n"
+                "  * Counterfactual passing trace: Omitting coupon application allows checkout to succeed without error.\n"
+                "- Fault Localization (`loc_98eef7eb6a39`): `demo_shop/services/checkout_service.py` lines 134-151 form a 15-statement basic-block tie group (`Ochiai=1.0000`, `ef=2, ep=0`); spectrum contrast alone cannot separate calculation lines from guard lines.\n"
+                f"- Relevant Synthesized Regression Assertions (`{reg_path.name}`):\n```python\n{reg_assert_snippet}\n```",
+            ])
+
+            supplied_files_lines.update({
+                "demo-shop/src/demo_shop/models/coupon.py": [11, 12, 21, 22, 23],
+                "demo-shop/src/demo_shop/schemas/coupon.py": [22, 26, 27, 28],
+                "storage/benchmarks/synthesis/test_regression_4e25e5bb_1d4e_4295_8915_ba4aa8d0edda_synth_a19f00f2eb.py": selected_reg_lines,
+            })
+            supplied_symbols.update({
+                "Coupon.code",
+                "Coupon.discount_type",
+                "Coupon.discount_value",
+                "CouponResponse.discount_type",
+                "CouponResponse.discount_value",
+            })
+            allowed_refs.extend([
+                "models/coupon.py",
+                "schemas/coupon.py",
+                "nec_report_bug001",
+                "loc_98eef7eb6a39",
+                "synth-a19f00f2eb",
+                "test_regression_4e25e5bb",
+                "flat200",
+                "4e25e5bb-1d4e-4295-8915-ba4aa8d0edda",
+                "d5e46f99564ba92a5c9325a26c898e04fb060a68c4ec6fac9db21c1f661f9ab3",
+                "observed runtime",
+                "necessity map",
+                "localization",
+                "regression assertion",
+                "ap-b",
+                "ap-c",
+                "ap-d",
+                "apply-coupon",
+                "trigger (index 3)",
+                "symptom (index 4)",
+            ])
+            artifacts_summary["a_plus_artifacts"] = [
+                "models/coupon.py",
+                "schemas/coupon.py",
+                "nec_report_bug001",
+                "loc_98eef7eb6a39",
+                "synth-a19f00f2eb",
+            ]
+
         # --- Condition B: Target + Dependency Context ---
         if condition in (EvidenceCondition.CONDITION_B, EvidenceCondition.CONDITION_C):
             coupon_model_text = (demo_src / "models" / "coupon.py").read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -521,6 +663,8 @@ class DiagnosticContextBuilder:
 
         context_text = "\n\n".join(sections)
         verify_no_ground_truth_leak(context_text)
+        if condition == EvidenceCondition.CONDITION_A_PLUS:
+            verify_a_plus_exclusions(context_text)
 
         user_prompt = (
             f"Analyze the failing software behavior under Evidence Condition {condition.value} and return ONLY the structured JSON diagnosis schema.\n"
@@ -528,6 +672,8 @@ class DiagnosticContextBuilder:
             + context_text
         )
         verify_no_ground_truth_leak(user_prompt)
+        if condition == EvidenceCondition.CONDITION_A_PLUS:
+            verify_a_plus_exclusions(user_prompt)
 
         sys_sha = _sha256_text(cls.SYSTEM_PROMPT)
         user_sha = _sha256_text(user_prompt)
@@ -536,6 +682,7 @@ class DiagnosticContextBuilder:
 
         cond_labels = {
             EvidenceCondition.CONDITION_A: "Target-only context",
+            EvidenceCondition.CONDITION_A_PLUS: "Compact runtime-grounded evidence",
             EvidenceCondition.CONDITION_B: "Target plus dependency context",
             EvidenceCondition.CONDITION_C: "Full ReplaySmith evidence",
         }

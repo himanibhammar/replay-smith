@@ -5,13 +5,18 @@ import hashlib
 import json
 from pathlib import Path
 import random
+import statistics
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 import uuid
 
 from replaysmith.core.logging import mask_sensitive_data
 from replaysmith.engine.ingestion.storage.artifact_store import WorkflowArtifactStore
 from replaysmith.engine.repair.diagnostic.context_builder import DiagnosticContextBuilder
-from replaysmith.engine.repair.diagnostic.evaluator import DiagnosticGroundTruthEvaluator, RUBRIC_VERSION
+from replaysmith.engine.repair.diagnostic.evaluator import (
+    DiagnosticGroundTruthEvaluator,
+    RUBRIC_VERSION,
+    RUBRIC_VERSION_V19,
+)
 from replaysmith.engine.repair.diagnostic.models import (
     DiagnosticDecision,
     DiagnosticExperimentManifest,
@@ -91,23 +96,56 @@ def compute_group_metrics(runs: Sequence[DiagnosticExperimentManifest]) -> Dict[
         if r.parsed_diagnosis is not None and r.parsed_diagnosis.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN
     )
     repeated_count = sum(1 for r in valid_runs if r.repeated_output_of_run_id is not None)
+    exact_count = sum(1 for e in evals if e.exact_root_cause_localized)
+    method_count = sum(1 for e in evals if e.method_level_localized)
+    chain_exact_count = sum(1 for e in evals if e.complete_causal_chain_correct)
+    contra_nonempty_count = sum(1 for e in evals if e.reference_audit.contradicting_evidence_count > 0)
+    contra_meaningful_count = sum(1 for e in evals if e.contradiction_handling_meaningful)
+    correct_unc_count = sum(
+        1 for e in evals if e.calibration.subchecks.get("uncertainty_when_evidence_insufficient")
+    )
+    non_infra_lats = [r.latency_seconds for r in non_infra]
+    med_latency = round(float(statistics.median(non_infra_lats)), 3) if non_infra_lats else 0.0
 
     return {
         "total_runs": total,
         "non_infrastructure_runs": n_non_infra,
         "valid_output_runs": n_valid,
+        "valid_output_count": n_valid,
         "invalid_output_runs": len(invalid_runs),
+        "invalid_output_count": len(invalid_runs),
         "infrastructure_failure_runs": len(infra_runs),
         "output_validity_rate": round(n_valid / n_non_infra, 4) if n_non_infra else 0.0,
+        "valid_output_ratio": f"{n_valid}/{n_non_infra}",
+        "exact_root_cause_count": exact_count,
         "exact_root_cause_localization_accuracy": _mean([1.0 if e.exact_root_cause_localized else 0.0 for e in evals]),
+        "exact_root_cause_ratio_valid": f"{exact_count}/{n_valid}",
+        "exact_root_cause_over_attempted_accuracy": round(exact_count / n_non_infra, 4) if n_non_infra else 0.0,
+        "exact_root_cause_ratio_attempted": f"{exact_count}/{n_non_infra}",
+        "method_level_count": method_count,
         "method_level_localization_accuracy": _mean([1.0 if e.method_level_localized else 0.0 for e in evals]),
+        "method_level_over_attempted_accuracy": round(method_count / n_non_infra, 4) if n_non_infra else 0.0,
         "mean_localization_score": _mean([e.root_cause_localization.score for e in evals]),
         "causal_explanation_accuracy": _mean([e.causal_explanation.score for e in evals]),
         "causal_explanation_exact_rate": _mean([1.0 if e.causal_explanation_correct else 0.0 for e in evals]),
+        "complete_causal_chain_count": chain_exact_count,
+        "complete_causal_chain_accuracy": _mean([e.complete_causal_chain_score for e in evals]),
+        "complete_causal_chain_exact_rate": round(chain_exact_count / n_valid, 4) if n_valid else 0.0,
+        "complete_causal_chain_over_attempted_rate": round(chain_exact_count / n_non_infra, 4) if n_non_infra else 0.0,
+        "complete_causal_chain_ratio_valid": f"{chain_exact_count}/{n_valid}",
+        "complete_causal_chain_ratio_attempted": f"{chain_exact_count}/{n_non_infra}",
         "business_contract_understanding_accuracy": _mean([e.business_contract_understanding.score for e in evals]),
         "business_contract_understood_rate": _mean([1.0 if e.business_contract_understood else 0.0 for e in evals]),
         "evidence_grounding_score": _mean([e.evidence_grounding.score for e in evals]),
         "unsupported_claim_rate": _mean([e.unsupported_claim_rate for e in evals]),
+        "contradiction_detection_coverage": _mean([e.contradiction_detection_score for e in evals]),
+        "non_empty_contradiction_count": contra_nonempty_count,
+        "non_empty_contradiction_rate": round(contra_nonempty_count / n_valid, 4) if n_valid else 0.0,
+        "meaningful_rejection_count": contra_meaningful_count,
+        "meaningful_rejection_rate": round(contra_meaningful_count / n_valid, 4) if n_valid else 0.0,
+        "correct_uncertainty_count": correct_unc_count,
+        "correct_uncertainty_rate": round(correct_unc_count / n_valid, 4) if n_valid else 0.0,
+        "correct_uncertainty_ratio_valid": f"{correct_unc_count}/{n_valid}",
         "confidence_calibration_score": _mean([e.calibration.score for e in evals]),
         "calibrated_run_rate": _mean([1.0 if e.is_calibrated else 0.0 for e in evals]),
         "mean_confidence_calibration_error": _mean([e.confidence_calibration_error for e in evals]),
@@ -115,7 +153,11 @@ def compute_group_metrics(runs: Sequence[DiagnosticExperimentManifest]) -> Dict[
         "repeated_output_rate": round(repeated_count / n_valid, 4) if n_valid else 0.0,
         "parroting_failure_only_rate": _mean([1.0 if e.parroting_failure_only else 0.0 for e in evals]),
         "mean_overall_score": _mean([e.overall_score for e in evals]),
-        "average_latency_seconds": round(_mean([r.latency_seconds for r in non_infra]), 3),
+        "average_latency_seconds": round(_mean(non_infra_lats), 3),
+        "median_latency_seconds": med_latency,
+        "total_prompt_tokens": sum(r.prompt_tokens for r in non_infra),
+        "total_completion_tokens": sum(r.completion_tokens for r in non_infra),
+        "total_tokens": sum(r.total_tokens for r in non_infra),
         "average_prompt_tokens": round(_mean([float(r.prompt_tokens) for r in non_infra]), 1),
         "average_completion_tokens": round(_mean([float(r.completion_tokens) for r in non_infra]), 1),
         "average_total_tokens": round(_mean([float(r.total_tokens) for r in non_infra]), 1),
@@ -199,6 +241,7 @@ class DiagnosticRunner:
         prior_outputs_in_cell: Optional[List[Tuple[str, str, Optional[str]]]] = None,
         client: Optional[LLMClient] = None,
         source_revision: str = "main",
+        rubric_version: str = RUBRIC_VERSION,
     ) -> DiagnosticExperimentManifest:
         """Execute a single stateless read-only diagnostic attempt."""
         exp_id = (
@@ -363,7 +406,11 @@ class DiagnosticRunner:
         if parse_res.success and parse_res.parsed is not None:
             norm_str = json.dumps(parse_res.parsed.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
             norm_diag_sha = hashlib.sha256(norm_str.encode("utf-8")).hexdigest()
-            gt_eval = DiagnosticGroundTruthEvaluator.evaluate(parse_res.parsed, evidence_package)
+            gt_eval = DiagnosticGroundTruthEvaluator.evaluate(
+                parse_res.parsed,
+                evidence_package,
+                rubric_version=rubric_version,
+            )
             outcome = DiagnosticRunOutcome.DIAGNOSIS_VALID
         else:
             outcome = DiagnosticRunOutcome.INVALID_OUTPUT
@@ -441,6 +488,7 @@ class DiagnosticRunner:
         generation_params: Optional[Dict[str, Any]] = None,
         source_revision: str = "main",
         clients_by_model: Optional[Dict[str, LLMClient]] = None,
+        rubric_version: str = RUBRIC_VERSION,
     ) -> Tuple[DiagnosticSuiteSummary, List[DiagnosticExperimentManifest]]:
         """Run the complete randomized multi-model multi-condition diagnostic suite."""
         params = dict(generation_params or {
@@ -485,6 +533,7 @@ class DiagnosticRunner:
                 prior_outputs_in_cell=prior,
                 client=(clients_by_model or {}).get(model_id),
                 source_revision=source_revision,
+                rubric_version=rubric_version,
             )
             manifests.append(manifest)
             if manifest.output_sha256:
@@ -535,10 +584,94 @@ class DiagnosticRunner:
                     [r for r in manifests if r.model_identifier == m and r.condition == c]
                 )
 
+        # Structured Condition A vs A+ comparisons & Section 13 E4 decision gate when applicable
+        comparisons: Dict[str, Any] = {}
+        decision_gate: Dict[str, Any] = {}
+        if (
+            EvidenceCondition.CONDITION_A in conditions
+            and EvidenceCondition.CONDITION_A_PLUS in conditions
+        ):
+            for m in models:
+                ma = by_mc.get(f"{m}__CONDITION_A", {})
+                maplus = by_mc.get(f"{m}__CONDITION_A_PLUS", {})
+                comparisons[f"{m}__A_plus_minus_A"] = {
+                    "exact_localization_attempted_delta": round(
+                        maplus.get("exact_root_cause_over_attempted_accuracy", 0.0)
+                        - ma.get("exact_root_cause_over_attempted_accuracy", 0.0),
+                        4,
+                    ),
+                    "exact_localization_valid_delta": round(
+                        maplus.get("exact_root_cause_localization_accuracy", 0.0)
+                        - ma.get("exact_root_cause_localization_accuracy", 0.0),
+                        4,
+                    ),
+                    "complete_causal_chain_exact_delta": round(
+                        maplus.get("complete_causal_chain_over_attempted_rate", 0.0)
+                        - ma.get("complete_causal_chain_over_attempted_rate", 0.0),
+                        4,
+                    ),
+                    "evidence_grounding_delta": round(
+                        maplus.get("evidence_grounding_score", 0.0)
+                        - ma.get("evidence_grounding_score", 0.0),
+                        4,
+                    ),
+                    "calibration_error_delta": round(
+                        maplus.get("mean_confidence_calibration_error", 0.0)
+                        - ma.get("mean_confidence_calibration_error", 0.0),
+                        4,
+                    ),
+                }
+            if len(models) >= 2:
+                m_ds, m_qw = models[0], models[1]
+                for c in (EvidenceCondition.CONDITION_A, EvidenceCondition.CONDITION_A_PLUS):
+                    c_ds = by_mc.get(f"{m_ds}__{c.value}", {})
+                    c_qw = by_mc.get(f"{m_qw}__{c.value}", {})
+                    comparisons[f"{m_qw}_minus_{m_ds}__{c.value}"] = {
+                        "valid_output_rate_delta": round(
+                            c_qw.get("output_validity_rate", 0.0) - c_ds.get("output_validity_rate", 0.0),
+                            4,
+                        ),
+                        "exact_localization_attempted_delta": round(
+                            c_qw.get("exact_root_cause_over_attempted_accuracy", 0.0)
+                            - c_ds.get("exact_root_cause_over_attempted_accuracy", 0.0),
+                            4,
+                        ),
+                        "evidence_grounding_delta": round(
+                            c_qw.get("evidence_grounding_score", 0.0) - c_ds.get("evidence_grounding_score", 0.0),
+                            4,
+                        ),
+                    }
+            # Decision gate check (Prompt 19 Section 13: >=4/5 exact loc, >=4/5 complete chain, grounding >= A - 0.05, meaningful contradiction checking, cleanroom verified)
+            gate_models: Dict[str, Any] = {}
+            any_passed = False
+            for m in models:
+                ma = by_mc.get(f"{m}__CONDITION_A", {})
+                maplus = by_mc.get(f"{m}__CONDITION_A_PLUS", {})
+                exact_ok = maplus.get("exact_root_cause_count", 0) >= 4
+                chain_ok = maplus.get("complete_causal_chain_count", 0) >= 4
+                grounding_ok = maplus.get("evidence_grounding_score", 0.0) >= (ma.get("evidence_grounding_score", 0.0) - 0.05)
+                contra_ok = maplus.get("meaningful_rejection_count", 0) >= 3
+                cleanroom_ok = packages[EvidenceCondition.CONDITION_A_PLUS].cleanroom_verified
+                m_passed = bool(exact_ok and chain_ok and grounding_ok and contra_ok and cleanroom_ok)
+                if m_passed:
+                    any_passed = True
+                gate_models[m] = {
+                    "exact_at_least_4_of_5": exact_ok,
+                    "complete_chain_at_least_4_of_5": chain_ok,
+                    "grounding_maintained": grounding_ok,
+                    "meaningful_contradiction_checked": contra_ok,
+                    "cleanroom_verified": cleanroom_ok,
+                    "gate_passed": m_passed,
+                }
+            decision_gate = {
+                "recommend_e4_retry": any_passed,
+                "by_model": gate_models,
+            }
+
         ok_final, _, _ = self.verify_canonical_integrity()
         summary = DiagnosticSuiteSummary(
             suite_id=suite_id,
-            rubric_version=RUBRIC_VERSION,
+            rubric_version=rubric_version,
             random_seed=random_seed,
             total_planned_runs=len(schedule),
             total_completed_runs=len(manifests),
@@ -548,6 +681,8 @@ class DiagnosticRunner:
             by_model_metrics=by_model,
             by_condition_metrics=by_cond,
             by_model_condition_metrics=by_mc,
+            comparisons=comparisons,
+            decision_gate=decision_gate,
             canonical_integrity_verified=ok_final and all(r.canonical_integrity_verified for r in manifests),
             source_modification_detected=any(r.source_modification_detected for r in manifests),
             patch_generated=any(r.patch_generated for r in manifests),

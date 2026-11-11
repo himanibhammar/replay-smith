@@ -45,6 +45,7 @@ class EvidenceCondition(str, Enum):
     """Progressively richer evidence conditions for controlled code-understanding experiments."""
 
     CONDITION_A = "CONDITION_A"
+    CONDITION_A_PLUS = "CONDITION_A_PLUS"
     CONDITION_B = "CONDITION_B"
     CONDITION_C = "CONDITION_C"
 
@@ -234,11 +235,17 @@ class GroundTruthEvaluation(BaseModel):
     business_contract_understanding: DimensionEvaluation
     evidence_grounding: DimensionEvaluation
     calibration: DimensionEvaluation
+    contradiction_evaluation: Optional[DimensionEvaluation] = None
+    causal_chain_6step: Optional[DimensionEvaluation] = None
     reference_audit: EvidenceReferenceAudit
     exact_root_cause_localized: bool = False
     method_level_localized: bool = False
     causal_explanation_correct: bool = False
+    complete_causal_chain_correct: bool = False
+    complete_causal_chain_score: float = 0.0
     business_contract_understood: bool = False
+    contradiction_detection_score: float = 0.0
+    contradiction_handling_meaningful: bool = False
     unsupported_claim_rate: float = 0.0
     confidence_calibration_error: float = 0.0
     is_calibrated: bool = False
@@ -253,7 +260,7 @@ class DiagnosticExperimentManifest(BaseModel):
     suite_id: str
     experiment_type: ExperimentType = ExperimentType.CODE_UNDERSTANDING_DIAGNOSTIC
     condition: EvidenceCondition
-    attempt_number: int = Field(..., ge=1, le=3)
+    attempt_number: int = Field(..., ge=1)
     execution_order: int = Field(..., ge=1)
     random_seed: int
     provider_name: str
@@ -308,6 +315,8 @@ class DiagnosticSuiteSummary(BaseModel):
     by_model_metrics: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
     by_condition_metrics: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
     by_model_condition_metrics: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
+    comparisons: Dict[str, Any] = Field(default_factory=dict)
+    decision_gate: Dict[str, Any] = Field(default_factory=dict)
     canonical_integrity_verified: bool = True
     source_modification_detected: bool = False
     patch_generated: bool = False

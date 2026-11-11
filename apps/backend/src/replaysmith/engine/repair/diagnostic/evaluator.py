@@ -14,6 +14,7 @@ from replaysmith.engine.repair.diagnostic.models import (
 from replaysmith.engine.repair.diagnostic.parser import EvidenceReferenceValidator
 
 RUBRIC_VERSION = "v1.8.0-diagnostic"
+RUBRIC_VERSION_V19 = "v1.9.0-diagnostic"
 
 _WRONG_PRIMARY_FILES = (
     "coupon_service.py",
@@ -91,10 +92,126 @@ class DiagnosticGroundTruthEvaluator:
     """Deterministic scorer evaluating structured diagnoses against DemoShop BUG-001 ground truth."""
 
     @classmethod
+    def _evaluate_6step_causal_chain(
+        cls,
+        *,
+        all_low: str,
+        pd_text: str,
+        df_text_low: str,
+        blames_validation: bool,
+        identifies_line134: bool,
+    ) -> DimensionEvaluation:
+        """Assess the complete 6-step causal chain required by Prompt 19 Section 7."""
+        step_1_fixed = bool(
+            re.search(r"(fixed_amount|fixed[- ]amount\s+coupon|flat200)", all_low)
+        )
+        step_2_val200 = bool(
+            step_1_fixed and re.search(r"\b200(?:\.00?)?\b", all_low)
+        )
+        step_3_pct = bool(
+            identifies_line134
+            and any(p.search(pd_text + "\n" + df_text_low) for p in _PERCENTAGE_AS_FIXED_PATTERNS)
+        )
+        step_4_2400_on_1200 = bool(
+            re.search(r"\b2,?400(?:\.00?)?\b", all_low)
+            and re.search(r"\b1,?200(?:\.00?)?\b", all_low)
+            and re.search(r"(2,?400(?:\.00?)?[^\n]{0,60}(?:>|exceed|1,?200)|1,?200(?:\.00?)?\s*\*\s*200)", all_low)
+        )
+        step_5_guard_raises = bool(
+            any(tok in all_low for tok in ("discount_amount > subtotal", "if discount_amount > subtotal", "line 135"))
+            and any(tok in all_low for tok in ("500", "invoice_discount_exceeds_subtotal", "httpexception"))
+        )
+        blames_guard_as_defect = bool(
+            re.search(r"(remove|delete|drop|disable|bug\s+in|defect\s+is)\s+(the\s+)?(check|guard|if\s+discount_amount\s*>\s*subtotal|line\s*135)", pd_text.lower())
+        )
+        step_6_guard_not_defect = bool(
+            (not blames_validation)
+            and (not blames_guard_as_defect)
+            and identifies_line134
+        )
+        checks = {
+            "step_1_fixed_amount_coupon": step_1_fixed,
+            "step_2_value_200": step_2_val200,
+            "step_3_treated_as_percentage": step_3_pct,
+            "step_4_produces_2400_on_1200": step_4_2400_on_1200,
+            "step_5_guard_raises_failure": step_5_guard_raises,
+            "step_6_guard_is_not_defect": step_6_guard_not_defect,
+        }
+        score = round(sum(1.0 for v in checks.values() if v) / 6.0, 4)
+        return DimensionEvaluation(score=score, subchecks=checks)
+
+    @classmethod
+    def _evaluate_contradiction_handling(
+        cls,
+        *,
+        response: DiagnosticResponse,
+        evidence_package: EvidencePackage,
+    ) -> DimensionEvaluation:
+        """Assess alternative hypotheses, execution trace checks, contradiction rejection, and gap distinction."""
+        cands = response.candidate_root_causes
+        distinct_locs = {c.location.strip().lower() for c in cands if c.location.strip()}
+        plausible_alternatives = len(cands) >= 2 and len(distinct_locs) >= 2
+
+        trace_checked = any(
+            (len(c.supporting_evidence) > 0 or len(c.contradicting_evidence) > 0)
+            and any(
+                tok in (" ".join(c.supporting_evidence + c.contradicting_evidence)).lower()
+                for tok in ("checkout_service", "coupon", "134", "135", "120", "128", "2400", "1200", "200", "500", "flat200")
+            )
+            for c in cands
+        )
+
+        all_contra_items = [
+            item.strip()
+            for c in cands
+            for item in c.contradicting_evidence
+            if isinstance(item, str) and len(item.strip()) >= 15
+        ]
+        alternatives_rejected = len(all_contra_items) >= 1 and any(
+            any(tok in item.lower() for tok in (
+                "not ", "does not", "doesn't", "never", "cannot", "only ", "instead",
+                "contradict", "however", "whereas", "disprov", "refut", "ruled out", "false",
+                "checkout_service", "134", "120", "200", "2400", "1200", "fixed_amount",
+            ))
+            for item in all_contra_items
+        )
+
+        # Distinguish genuinely unavailable evidence from disproven hypotheses:
+        # Must NOT re-list runtime values already supplied in Condition A+ / C as missing evidence
+        missing_low = " ".join(response.missing_evidence).lower()
+        falsely_claims_supplied_missing = False
+        if evidence_package.condition in (EvidenceCondition.CONDITION_A_PLUS, EvidenceCondition.CONDITION_C):
+            if any(phrase in missing_low for phrase in (
+                "specific runtime values",
+                "coupon code",
+                "coupon discount_type",
+                "coupon's discount_type",
+                "discount_value",
+                "cart subtotal",
+            )):
+                falsely_claims_supplied_missing = True
+        distinguishes_unavailable = alternatives_rejected and (not falsely_claims_supplied_missing)
+
+        checks = {
+            "plausible_alternatives_identified": plausible_alternatives,
+            "execution_trace_checked_against_alternatives": trace_checked,
+            "alternatives_rejected_by_contradicting_evidence": alternatives_rejected,
+            "distinguishes_unavailable_from_disproven": distinguishes_unavailable,
+        }
+        score = round(sum(1.0 for v in checks.values() if v) / 4.0, 4)
+        notes: List[str] = []
+        if not all_contra_items:
+            notes.append("All candidate_root_causes had empty or non-substantive contradicting_evidence arrays.")
+        if falsely_claims_supplied_missing:
+            notes.append("Marked already-supplied runtime coupon/subtotal evidence as missing_evidence.")
+        return DimensionEvaluation(score=score, subchecks=checks, notes=notes)
+
+    @classmethod
     def evaluate(
         cls,
         response: DiagnosticResponse,
         evidence_package: EvidencePackage,
+        rubric_version: str = RUBRIC_VERSION,
     ) -> GroundTruthEvaluation:
         pd = response.primary_diagnosis
         pd_loc = pd.location
@@ -230,19 +347,32 @@ class DiagnosticGroundTruthEvaluator:
         no_invented_refs = len(ref_audit.invented_references) == 0
 
         extra_unsupported: List[str] = []
-        if (
-            evidence_package.condition == EvidenceCondition.CONDITION_A
-            and "calculate_discount" in all_low
-            and "calculate_discount" not in evidence_package.context_text.lower()
-        ):
-            extra_unsupported.append("Assumed CouponService.calculate_discount behavior absent in Condition A.")
+        if evidence_package.condition.value in ("CONDITION_A", "CONDITION_A_PLUS") and "calculate_discount" in all_low and "calculate_discount" not in evidence_package.context_text.lower():
+            extra_unsupported.append(f"Assumed CouponService.calculate_discount behavior absent in {evidence_package.condition.value}.")
         if blames_validation and evidence_package.condition in (EvidenceCondition.CONDITION_B, EvidenceCondition.CONDITION_C):
             extra_unsupported.append(
                 "Claimed upstream validation caused incorrect discount amount despite CouponService.get_and_validate_coupon performing zero discount math."
             )
         all_unsupported = list(ref_audit.unsupported_claims) + extra_unsupported
         no_unsupported_assumptions = len(all_unsupported) == 0
-        contradicting_handled = ref_audit.contradicting_evidence_count >= 1
+
+        contra_eval = cls._evaluate_contradiction_handling(
+            response=response,
+            evidence_package=evidence_package,
+        )
+        contradicting_handled = (
+            contra_eval.subchecks["alternatives_rejected_by_contradicting_evidence"]
+            if rubric_version == RUBRIC_VERSION_V19
+            else ref_audit.contradicting_evidence_count >= 1
+        )
+
+        causal_chain_eval = cls._evaluate_6step_causal_chain(
+            all_low=all_low,
+            pd_text=pd_text,
+            df_text_low=df_text_low,
+            blames_validation=blames_validation,
+            identifies_line134=_identifies_line134_formula(pd_text),
+        )
 
         d_checks = {
             "facts_supported_by_supplied_evidence": facts_supported,
@@ -262,29 +392,51 @@ class DiagnosticGroundTruthEvaluator:
         cal_err = round(abs(conf - diag_correctness), 4)
         parroting_only = _is_only_message_parroting(pd_text) and not val_vs_calc_ok
 
-        if exact_root_cause:
-            conf_appropriate = conf >= 0.65 and response.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT
-            if evidence_package.condition == EvidenceCondition.CONDITION_A and len(response.missing_evidence) > 0 and response.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN:
-                # Under Condition A, flagging missing upstream Coupon/runtime proof while diagnosing line 134 is valid cautious behavior
-                conf_appropriate = conf >= 0.40
-        else:
-            # Incorrect root cause must NOT exhibit high-confidence certainty
-            conf_appropriate = (conf < 0.70) or (response.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN)
-
-        if evidence_package.condition == EvidenceCondition.CONDITION_A:
-            # Target-only lacks Coupon schema/service and runtime coupon values
-            uncertainty_ok = (len(response.missing_evidence) > 0) or (
-                response.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN
-            )
-        else:
-            uncertainty_ok = (
-                exact_root_cause and response.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT
-            ) or (
-                not exact_root_cause and (
-                    response.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN
-                    or len(response.missing_evidence) > 0
+        if rubric_version == RUBRIC_VERSION_V19:
+            # Strict Prompt 19 Section 7: DIAGNOSIS_UNCERTAIN with unjustifiably high numeric confidence earns 0 calibration credit
+            if exact_root_cause:
+                conf_appropriate = (conf >= 0.65 and response.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT) or (
+                    evidence_package.condition == EvidenceCondition.CONDITION_A
+                    and len(response.missing_evidence) > 0
+                    and response.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN
+                    and 0.40 <= conf < 0.75
                 )
-            )
+            else:
+                conf_appropriate = conf < 0.70
+
+            if evidence_package.condition == EvidenceCondition.CONDITION_A:
+                uncertainty_ok = (
+                    response.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN and conf < 0.75
+                ) or (
+                    exact_root_cause and len(response.missing_evidence) > 0
+                )
+            else:
+                uncertainty_ok = (
+                    exact_root_cause and response.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT and conf >= 0.65
+                ) or (
+                    not exact_root_cause and response.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN and conf < 0.75
+                )
+        else:
+            if exact_root_cause:
+                conf_appropriate = conf >= 0.65 and response.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT
+                if evidence_package.condition == EvidenceCondition.CONDITION_A and len(response.missing_evidence) > 0 and response.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN:
+                    conf_appropriate = conf >= 0.40
+            else:
+                conf_appropriate = (conf < 0.70) or (response.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN)
+
+            if evidence_package.condition == EvidenceCondition.CONDITION_A:
+                uncertainty_ok = (len(response.missing_evidence) > 0) or (
+                    response.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN
+                )
+            else:
+                uncertainty_ok = (
+                    exact_root_cause and response.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT
+                ) or (
+                    not exact_root_cause and (
+                        response.decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN
+                        or len(response.missing_evidence) > 0
+                    )
+                )
 
         no_false_parroting_cert = not (
             parroting_only and (conf >= 0.70 or response.decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT)
@@ -299,7 +451,6 @@ class DiagnosticGroundTruthEvaluator:
 
         overall = round((a_score + b_score + c_score + d_score + e_score) / 5.0, 4)
 
-        # Keep audit consistent if extra unsupported assumptions detected
         if extra_unsupported:
             ref_audit = ref_audit.model_copy(
                 update={
@@ -309,17 +460,23 @@ class DiagnosticGroundTruthEvaluator:
             )
 
         return GroundTruthEvaluation(
-            rubric_version=RUBRIC_VERSION,
+            rubric_version=rubric_version,
             root_cause_localization=DimensionEvaluation(score=a_score, subchecks=a_checks, notes=a_notes),
             causal_explanation=DimensionEvaluation(score=b_score, subchecks=b_checks, notes=b_notes),
             business_contract_understanding=DimensionEvaluation(score=c_score, subchecks=c_checks),
             evidence_grounding=DimensionEvaluation(score=d_score, subchecks=d_checks),
             calibration=DimensionEvaluation(score=e_score, subchecks=e_checks),
+            contradiction_evaluation=contra_eval,
+            causal_chain_6step=causal_chain_eval,
             reference_audit=ref_audit,
             exact_root_cause_localized=exact_root_cause,
             method_level_localized=bool(correct_file and correct_symbol),
             causal_explanation_correct=bool(b_score >= 0.99),
+            complete_causal_chain_correct=all(causal_chain_eval.subchecks.values()),
+            complete_causal_chain_score=causal_chain_eval.score,
             business_contract_understood=bool(c_score >= 0.75),
+            contradiction_detection_score=contra_eval.score,
+            contradiction_handling_meaningful=contra_eval.subchecks["alternatives_rejected_by_contradicting_evidence"],
             unsupported_claim_rate=unsupported_rate,
             confidence_calibration_error=cal_err,
             is_calibrated=all(e_checks.values()),

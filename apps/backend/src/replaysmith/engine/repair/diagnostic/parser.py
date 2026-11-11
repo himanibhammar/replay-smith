@@ -283,7 +283,9 @@ class EvidenceReferenceValidator:
                 if sym.startswith(("settings.", "coupon.", "cart.", "item.", "order.", "product.", "req.", "data_")):
                     continue
                 cls_part = sym.split(".", 1)[0]
-                if cls_part in {"Decimal", "HTTP", "APIResponse"}:
+                if cls_part in {"Decimal", "HTTP", "APIResponse", "CONDITION_A", "CONDITION_A_PLUS", "CONDITION_B", "CONDITION_C"}:
+                    continue
+                if re.match(r"^[A-Z]\d+$", cls_part):
                     continue
                 if sym not in supplied_symbols:
                     invented_refs.append(
@@ -315,13 +317,13 @@ class EvidenceReferenceValidator:
                     unsupported_claims.append(f"{label} lacks verifiable source_reference in {evidence_package.condition.value}: '{ref_clean}'")
 
         # 5. Semantic unsupported claim checks on observed_facts and candidate_root_causes
-        if evidence_package.condition == evidence_package.condition.CONDITION_A:
-            # In Condition A, coupon_service.py and Coupon model source were NOT supplied; claiming knowledge of internal logic inside calculate_discount or Coupon schema fields absent from checkout_service.py is unsupported
+        if evidence_package.condition.value in ("CONDITION_A", "CONDITION_A_PLUS"):
+            # In Condition A and A+, CouponService method bodies / calculate_discount were NOT supplied
             for idx, fact in enumerate(response.observed_facts):
                 fl = fact.fact.lower()
                 if "calculate_discount" in fl and "calculate_discount" not in evidence_package.context_text.lower():
                     unsupported_claims.append(
-                        f"observed_facts[{idx}] references 'calculate_discount' which was not supplied in Condition A."
+                        f"observed_facts[{idx}] references 'calculate_discount' which was not supplied in {evidence_package.condition.value}."
                     )
 
         for idx, fact in enumerate(response.observed_facts):

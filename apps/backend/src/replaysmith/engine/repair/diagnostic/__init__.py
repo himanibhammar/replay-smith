@@ -2,11 +2,13 @@
 
 from replaysmith.engine.repair.diagnostic.context_builder import (
     DiagnosticContextBuilder,
+    verify_a_plus_exclusions,
     verify_no_ground_truth_leak,
 )
 from replaysmith.engine.repair.diagnostic.evaluator import (
     DiagnosticGroundTruthEvaluator,
     RUBRIC_VERSION,
+    RUBRIC_VERSION_V19,
 )
 from replaysmith.engine.repair.diagnostic.models import (
     BusinessContractAnalysis,
@@ -59,8 +61,10 @@ __all__ = [
     "ObservedFactItem",
     "PrimaryDiagnosisItem",
     "RUBRIC_VERSION",
+    "RUBRIC_VERSION_V19",
     "compute_canonical_hashes",
     "compute_group_metrics",
+    "verify_a_plus_exclusions",
     "verify_no_ground_truth_leak",
 ]
 
