@@ -1,5 +1,16 @@
 """Controlled code-understanding and root-cause diagnostic evaluation subsystem."""
 
+from replaysmith.engine.repair.diagnostic.contract_v22 import (
+    CONTRACT_VERSION_V22,
+    DiagnosticContractV22,
+    DiagnosticContractV22ParseResult,
+    DiagnosticContractV22Parser,
+    FinalDiagnosisV22,
+    PrimaryDiagnosisV22,
+    Stage3ArithmeticVerificationV22,
+    Stage4SourceLocalizationV22,
+    Stage5AlternativeHypothesisV22,
+)
 from replaysmith.engine.repair.diagnostic.context_builder import (
     CleanroomExtractionResult,
     DiagnosticContextBuilder,
@@ -69,10 +80,14 @@ from replaysmith.engine.repair.diagnostic.runner import (
 
 __all__ = [
     "BusinessContractAnalysis",
+    "CONTRACT_VERSION_V22",
     "CandidateRootCauseItem",
     "CleanroomExtractionResult",
     "DataFlowStep",
     "DiagnosticContextBuilder",
+    "DiagnosticContractV22",
+    "DiagnosticContractV22ParseResult",
+    "DiagnosticContractV22Parser",
     "DiagnosticDecision",
     "DiagnosticExperimentManifest",
     "DiagnosticGroundTruthEvaluator",
@@ -89,6 +104,7 @@ __all__ = [
     "EvidencePackage",
     "EvidenceReferenceAudit",
     "EvidenceReferenceValidator",
+    "FinalDiagnosisV22",
     "FrozenHistoricalContextArtifact",
     "GroundTruthEvaluation",
     "ObservedFactItem",
@@ -97,12 +113,16 @@ __all__ = [
     "PROMPT20_EXPECTED_USER_PROMPT_SHA256",
     "PROTOCOL_SCHEMA_VERSION",
     "PrimaryDiagnosisItem",
+    "PrimaryDiagnosisV22",
     "ProtocolExperimentManifest",
     "ProtocolPromptPayload",
     "ProtocolStageEvaluation",
     "ProtocolSuiteSummary",
     "RUBRIC_VERSION",
     "RUBRIC_VERSION_V19",
+    "Stage3ArithmeticVerificationV22",
+    "Stage4SourceLocalizationV22",
+    "Stage5AlternativeHypothesisV22",
     "StageAlternativeHypothesis",
     "StageArithmeticVerification",
     "StageBusinessContract",
