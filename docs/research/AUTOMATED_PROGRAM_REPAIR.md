@@ -533,3 +533,69 @@ Prompt 19 tested cleanly (`diag_suite_20261111T032628_4d7882`, diagnostic-only: 
 1. **Evidence-Sufficiency Hypothesis Outcome**: *Partially supported for formatting & grounding, NOT supported for reliable 7B root-cause diagnosis.* Compact Condition A+ doubled DeepSeek's schema validity (`2/5 -> 5/5`) and grounding (`0.000 -> 0.650`) and elevated Qwen's mean causal chain score (`0.292 -> 0.500`), yet yielded **`0/20` complete 6-step causal chains**, **`1/20` exact localizations (`#06` with weak prose mechanism)**, and **`19/20` empty `contradicting_evidence` arrays**.
 2. **Discovered Target-Extraction Confound (`context_builder.py:101`)**: Auditing Qwen `#05` (`line 128` flagged as omitted) revealed that `_extract_cleanroom_checkout`'s range `if 125 <= ln <= 133: continue` stripped executable branch header line `128` (`if settings.bug_mode and coupon.discount_type == "fixed_amount":`) alongside comments `125-127, 129-133` in both Prompt 18 and Prompt 19 Condition A / A+. As a result, line `134` appeared syntactically unguarded in the target snippet. Left unmodified during Prompt 19 per preservation rules; fixing this line-128 extraction omission is a prerequisite before trusting any future comparison.
 3. **E4 Decision Gate Outcome**: Both models **FAIL** the Section 13 gate (`>= 4/5` exact localization, `>= 4/5` complete causal chain, maintained grounding, meaningful contradiction checking). **No E4 repair retry is recommended** until (a) line `128` is restored cleanly in a cleanroom `A+ v2` diagnostic package, and (b) either `14B+` local coding models (`qwen2.5-coder:14b-instruct` upon explicit user approval) or API-enabled frontier models pass `>= 4/5` on this diagnostic gate.
+
+---
+
+## 13. Cleanroom Extraction Integrity, Condition A+ V2, and Controlled Diagnostic (`Prompt 20`)
+
+### 13.1 Original Extraction Defect & Corrected AST/Token-Aware Extractor
+
+- **Original Defect (`context_builder.py:101`)**: Historical `_extract_cleanroom_checkout` excluded a hard-coded text range `125 <= ln <= 133`, removing executable statement line `128` (`if settings.bug_mode and coupon.discount_type == "fixed_amount":`) alongside benchmark defect comments (`125-127`, `129-133`), making line `134` appear syntactically unconditional in Prompts 18 and 19.
+- **Corrected Implementation (`extract_cleanroom_checkout_ast`, `apps/backend/src/replaysmith/engine/repair/diagnostic/context_builder.py`)**:
+  - Uses Python `ast.parse` to dynamically extract top-level imports, module `logger`, `CheckoutService.__init__`, and `CheckoutService.process_checkout` without hardcoded broad line exclusions.
+  - Uses `tokenize.generate_tokens` so comment stripping operates strictly on `tokenize.COMMENT` tokens matching verified benchmark annotations (`EXACT_BENCHMARK_ANNOTATION_COMMENTS` / `_BENCHMARK_COMMENT_PHRASES` and directly adjacent separator banners), never removing or truncating executable code tokens sharing a block or line.
+  - Identifies and excludes only the oracle `else:` subtree calling `self.coupon_service.calculate_discount` (canonical lines `154-157`) via AST traversal.
+  - Verifies AST isomorphism automatically (`ast_preserved=True`): strips `NNN:` prefixes back into valid Python source and matches `ast.dump` and execution order of all `41` retained statements in `CheckoutService.process_checkout` 1:1 against the canonical AST (normalized solely by the single documented oracle `else` removal), maintaining bidirectional `original_to_extracted_line` / `extracted_to_original_line` mappings (`143` retained canonical lines, including `128`).
+- **Historical Compatibility & Digest Resolution**:
+  - Historical `_extract_cleanroom_checkout_frozen_p18` keeps Prompt 18 `CONDITION_A` (`c9610aaada16021b7a6c11da3548d08d9daf43b9d05fd7db93870400a337c357` / `85c57b5899693b98ef6af484104828ec3e1753d797ff1030f1e0ef59c357e6fb`) and Prompt 19 `CONDITION_A_PLUS` (`f58f235b9855b899e18ade832335307f38abeee3d975a745d8b4cd535afac4a1` / `66abe683c2746a0a88588779361239cf338f63cc1c3f6ea6a493c36340af219e`) byte-identical.
+  - **Qwen Digest Discrepancy Resolved**: Direct Ollama inspection (`/api/tags`) and audit of all `38` historical raw diagnostic manifests + `AUTOMATED_PROGRAM_REPAIR.md` confirm `qwen2.5-coder:7b-instruct` has 64-char SHA-256 `dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364` (`4,683,087,561` bytes, `7.6B`, `Q4_K_M`) and `deepseek-coder:6.7b-instruct` has `ce298d984115b93bb1b191b47fee6b39e4e9fbd5f18e651c02f9fa74e0edcd13` (`3,827,834,503` bytes, `7B`, `Q4_0`). Prompt 17's probe and `EXPERIMENT_ROADMAP.md` used the valid 12-char prefix `dae161e27b0e`; a missing `9` (`dae161e27b0e0dd...`) occurred only in Prompt 19 chat summary text and was absent from persisted JSON manifests.
+
+### 13.2 Condition A+ V2 Composition, Hashes, & Experiment Setup (`diag_suite_20261111T044617_69baf2`)
+
+- **`CONDITION_A_PLUS_V2` (`3,863` est. tokens; `cleanroom_verified=true`, `ast_preserved=true`)**:
+  - `context_sha256`: `d42f2af48cb7fdd5179b44be4a4c6c0074decef0839f56e67f783f093e7ae6b6`
+  - `user_prompt_sha256`: `13dd98e75118838e29b1a12f1c3e78925fae5b6eeb99cb929a97e957a0420256`
+  - `combined_prompt_sha256`: `2f973107619787d0d4d9083cbf3927bc66872bf1affc3ca9b78e900cf6d321e9`
+  - **Included Provenance (`AP-B`..`AP-E`)**:
+    1. AST-verified cleanroom `checkout_service.py` (`8c32eda9...`, lines `3-16, 18, 21-33, 81-124, 128, 134-153, 159-207`, preserving `line 128`).
+    2. `models/coupon.py` (`2b4a29c8...`, lines `11,12,21-23`) & `schemas/coupon.py` (`832d570d...`, lines `22,26-28`).
+    3. Observed runtime evidence (`failing_coupon_workflow.json` `46c0671d...`, `FLAT200`, `fixed_amount`, `200.00`, `1200.00`, `2400.00`, `settings.bug_mode=True`, HTTP 500 `INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL`).
+    4. Failure signature (`d5e46f99...`), Necessity Map (`nec_report_bug001`), localization tie note (`loc_demoshop_bug001_report.json` `cef23794...`, lines `134-151`), and regression assertions (`test_regression_4e25e5bb..._synth_a19f00f2eb.py` `f0a0cd6c...`, lines `262,286,290,298,302`).
+    5. Source provenance table & 1:1 line mapping metadata (`AP-E`); excludes `calculate_discount`, unrelated services/repos/routes, cheat comments, and oracle branches (`verify_a_plus_exclusions`).
+- **Live Protocol**: `2` models $\times$ `5` attempts = `10` independent stateless calls, `random_seed=20261120`, `temperature=0.2`, `num_ctx=16384`, `max_output_tokens=2048`, `timeout=600s`, `format="json"`, `rubric_version=v1.9.0-diagnostic`. Diagnostic-only: `source_modification_detected=false`, `patch_generated=false`, `canonical_integrity_verified=true`.
+- **Artifacts**: `storage/workflows/repair/diagnostic_suites/diag_suite_20261111T044617_69baf2.json` and `storage/workflows/repair/diagnostic_experiments/diag_condition_a_plus_v2_*.json`.
+
+### 13.3 All 10 Live Run Results & Exploratory Comparison Against Prompt 19 Condition A+
+
+| # | Run ID | Model (Att) | Validity / Conf | Exact / Method | Defective Stmt (`A3`) | 6-Step Chain | C / D / Contra / Cal Err | Latency / Tokens |
+|---:|---|---|---|---|---|---|---:|---:|
+| 01 | `diag_condition_a_plus_v2_01_a3562807` | Qwen (1) | `VALID` (1.00) | `False` / `False` | False | `2/6` (`0.3333`) | `0.50 / 0.75 / 0.00 / 0.6667` | `35.68s` / `4436+571` |
+| 02 | `diag_condition_a_plus_v2_02_7825b265` | DeepSeek (1) | `VALID` (0.98) | `False` / `False` | **True** | `4/6` (`0.6667`) | `0.50 / 0.75 / 0.25 / 0.3133` | `212.80s` / `5758+1062` |
+| 03 | `diag_condition_a_plus_v2_03_c6dc0c63` | DeepSeek (2) | `VALID` (0.98) | `False` / `False` | **True** | `1/6` (`0.1667`) | `0.50 / 0.75 / 0.25 / 0.3133` | `139.81s` / `5758+815` |
+| 04 | `diag_condition_a_plus_v2_04_1d470c0e` | DeepSeek (3) | `VALID` (0.98) | `False` / **True** | False | `3/6` (`0.5000`) | `0.25 / 0.75 / 0.50 / 0.4800` | `247.66s` / `5758+1391` |
+| 05 | `diag_condition_a_plus_v2_05_f23d1954` | DeepSeek (4) | `VALID` (0.95) | `False` / `False` | False | `0/6` (`0.0000`) | `0.50 / 0.75 / 0.50 / 0.6167` | `179.05s` / `5758+931` |
+| 06 | `diag_condition_a_plus_v2_06_68325ff8` | Qwen (2) | `VALID` (1.00) | `False` / `False` | **True** | `2/6` (`0.3333`) | `0.75 / 0.75 / 0.25 / 0.3333` | `53.67s` / `4436+531` |
+| 07 | `diag_condition_a_plus_v2_07_07c57986` | DeepSeek (5) | `VALID` (0.98) | `False` / `False` | False | `2/6` (`0.3333`) | `0.50 / 0.75 / 0.50 / 0.4800` | `193.76s` / `5758+871` |
+| 08 | `diag_condition_a_plus_v2_08_c2e2ba10` | Qwen (3) | `VALID` (0.95) | `False` / `False` | **True** | `2/6` (`0.3333`) | `0.50 / 0.75 / 0.00 / 0.2833` | `49.44s` / `4436+499` |
+| 09 | `diag_condition_a_plus_v2_09_fa24f436` | Qwen (4) | `VALID` (1.00) | `False` / `False` | **True** | `2/6` (`0.3333`) | `0.75 / 0.75 / 0.25 / 0.3333` | `38.37s` / `4436+550` |
+| 10 | `diag_condition_a_plus_v2_10_62cd899d` | Qwen (5) | `VALID` (1.00) | `False` / `False` | **True** | `3/6` (`0.5000`) | `0.50 / 0.50 / 0.25 / 0.3333` | `36.59s` / `4436+594` |
+
+| Exploratory Metric ($N=5$/cell, Unpooled Separate Runs) | DeepSeek P19 `A+` | DeepSeek P20 `A+ V2` | Qwen P19 `A+` | Qwen P20 `A+ V2` | Overall P20 (`10` runs) |
+|---|---:|---:|---:|---:|---:|
+| Output validity (`valid / attempted`) | `5/5` (`100%`) | `5/5` (`100%`) | `4/5` (`80%`) | **`5/5` (`100%`)** | **`10/10` (`100%`)** |
+| Exact root-cause loc (`valid` / `attempted`) | `1/5` / `1/5` (`20%`) | `0/5` / `0/5` (`0%`) | `0/4` / `0/5` (`0%`) | `0/5` / `0/5` (`0%`) | `0/10` (`0%`) |
+| Method-level loc (`valid` / `attempted`) | `1/5` (`20%`) | `1/5` (`20%`) | `0/4` / `0/5` (`0%`) | `0/5` (`0%`) | `1/10` (`10%`) |
+| 6-step chain mean / complete `6/6` | `0.3000` / `0/5` | `0.3333` / `0/5` | `0.5000` / `0/4` | `0.3666` / `0/5` | `0.3500` / `0/10` |
+| Business-contract (C) / Grounding (D) | `0.500` / `0.650` | `0.450` / **`0.750`** | `0.625` / `0.688` | `0.600` / **`0.700`** | `0.525` / `0.725` |
+| Unsupported-claim rate | `0.1333` | **`0.0000`** | `0.0625` | `0.0667` | `0.0333` |
+| Contradiction coverage / non-empty / meaningful | `0.300` / `1/5` / `1/5` | `0.400` / `0/5` / `0/5` | `0.375` / `0/4` / `0/4` | `0.150` / `0/5` / `0/5` | `0.275` / `0/10` / `0/10` |
+| Correct uncertainty / Calibration error | `1/5` / `0.3406` | `0/5` / `0.4407` | `0/4` / `0.3167` | `0/5` / `0.3900` | `0/10` / `0.4153` |
+| Latency mean / median (s) | `158.15` / `146.03` | `194.62` / `193.76` | `15.68` / `15.10` | `42.75` / `38.37` | `118.68` / `96.74` |
+| Total tokens (`prompt + completion`) | `29,906` (`5045+936`) | `33,860` (`5758+1014`) | `22,894` (`3843+736`) | `24,925` (`4436+549`) | `58,785` (`5097+782`) |
+
+### 13.4 Interpretation, Threats to Validity, & Section 9 Decision Gate (`recommend_e4_retry = false`)
+
+1. **Effect of Restoring Branch Line `128`**: Restoring `if settings.bug_mode and coupon.discount_type == "fixed_amount":` lifted schema validity to `10/10` (`100%`), eliminated DeepSeek unsupported claims (`0.000`), and shifted Qwen off the symptom guard (`line 135` in P19 A+) directly onto exact statement `checkout_service.py:134` in `4/5` runs (`#06, #08, #09, #10`) plus quoting the line `128` condition in `#01`.
+2. **Why `0/10` Passed Strict `v1.9.0` Exact Localization & Complete Causal Chain**: Even with `4/5` Qwen runs and `2/5` DeepSeek runs flagging line `134` (`correct_defective_statement = 6/10`), Qwen omitted the enclosing method symbol `process_checkout` from `primary_diagnosis` (`correct_symbol = 0/5`) and summarized the mechanism abstractly without carrying runtime arithmetic (`200.00`, `2400.00`, `1200.00`) through `primary_diagnosis`. Crucially, **every single run (`10/10`) left `contradicting_evidence: []`** and emitted overconfident `DIAGNOSIS_CONFIDENT` (`0.95–1.00`).
+3. **Threats to Validity**: Exploratory `n=5` single-defect design (not pooled with P19 and not statistically powered); all runs evaluate `DemoShop BUG-001` only under fixed schema/rubric rules.
+4. **Decision Gate & Next Recommendation (`recommend_e4_retry = false`)**: Both ~7B models fail the `>= 4/5` exact localization, `>= 4/5` 6-step causal chain, contradiction-handling, and calibration gates despite cleanroom AST extraction integrity. **Do not retry E4 on 7B models.** Next smallest experiment: evaluate a stronger coding model (`14B–32B+` local quant upon explicit user approval, or an approved frontier API model) on the exact verified `CONDITION_A_PLUS_V2` bundle (`context_sha256 = d42f2af...`) before revisiting E4 repair.
