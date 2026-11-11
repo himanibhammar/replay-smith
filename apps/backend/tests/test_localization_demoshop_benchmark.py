@@ -468,9 +468,16 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
         assert top_loc.ef == 2
         assert top_loc.ep == 0
 
-        # Persist benchmark records to storage/benchmarks/localization
+        # Persist benchmark records in isolated tmp_path output directory (never mutating shared storage/benchmarks)
         repo_root = Path(__file__).resolve().parent.parent.parent.parent
-        bench_dir = repo_root / "storage" / "benchmarks" / "localization"
+        shared_canonical_report = (
+            repo_root / "storage" / "benchmarks" / "localization" / "loc_demoshop_bug001_report.json"
+        )
+        shared_before_bytes = (
+            shared_canonical_report.read_bytes() if shared_canonical_report.exists() else None
+        )
+
+        bench_dir = tmp_path / "benchmarks" / "localization"
         bench_dir.mkdir(parents=True, exist_ok=True)
 
         report_file = bench_dir / "loc_demoshop_bug001_report.json"
@@ -519,6 +526,12 @@ async def test_demoshop_fault_localization_benchmark(tmp_path: Path):
             "evaluation_denominator": tie_eval["total_executable_statements"],
         }
         metrics_file.write_text(json.dumps(metrics_data, indent=2), encoding="utf-8")
+
+        assert report_file.exists() and report_file.parent == bench_dir
+        assert md_file.exists() and len(md_content) > 0
+        assert metrics_file.exists()
+        if shared_before_bytes is not None:
+            assert shared_canonical_report.read_bytes() == shared_before_bytes
 
         logger.info(
             "DemoShop Fault Localization Benchmark completed successfully: "
