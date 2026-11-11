@@ -573,37 +573,39 @@ def _evaluate_falsification_v2(
     )
 
 
-def _evaluate_semantic_causal_chain_v2(
+def evaluate_semantic_causal_texts(
     *,
-    contract: DiagnosticContractV22,
-    final_loc: LocalizationEvaluationV2,
-    arithmetic: ArithmeticEvaluationV2,
-    ref_audit: EvidenceReferenceAudit,
+    pd_loc_text: str,
+    pd_mech: str,
+    pd_exp: str,
+    df_transformations: str,
+    df_full: str,
+    bc_expected: str,
+    bc_observed: str,
+    bc_invariant: str,
+    stage2_text: str,
+    stage4_distinction: str,
+    final_all_low: str,
+    correct_defective_statement: bool,
+    arithmetic_passed: bool,
+    grounding_clean: bool,
 ) -> SemanticCausalChainEvaluationV2:
-    fd = contract.final_diagnosis
-    pd = fd.primary_diagnosis
-    bc = fd.business_contract_analysis
-    s4 = contract.stage_4_source_localization
-    s2 = contract.stage_2_business_contract
+    """Shared deterministic semantic 6-step causal evaluation for v2.2 contracts and post-hoc historical audits."""
+    pd_text = f"{pd_loc_text}\n{pd_mech}\n{pd_exp}"
+    combined_low = f"{final_all_low}\n{stage2_text}\n{stage4_distinction}".lower()
 
-    pd_text = f"{pd.file_path} {pd.class_name}.{pd.method_name} {pd.defective_statement} {pd.mechanism} {pd.explanation}"
-    df_text = " ".join(f"{d.variable} {d.origin} {d.transformation} {d.destination}" for d in fd.data_flow_analysis)
-    bc_text = f"{bc.expected_behavior} {bc.observed_behavior} {bc.violated_invariant}"
-    facts_text = " ".join(f.fact for f in fd.observed_facts)
-    stage2_text = f"{s2.fixed_amount_rule} {s2.percentage_rule} {s2.violated_invariant}"
-    final_all_low = f"{pd_text}\n{df_text}\n{bc_text}\n{facts_text}".lower()
-    combined_low = f"{final_all_low}\n{stage2_text}\n{s4.calculation_vs_guard_distinction}".lower()
-
-    grounding_clean = ref_audit.all_references_grounded and any(_substantive_evidence_item(e) for e in pd.supporting_evidence)
-    blames_val = _blames_upstream_validation(pd.file_path, f"{pd.defective_statement} {pd.mechanism}", pd.explanation)
+    blames_val = _blames_upstream_validation(pd_loc_text, pd_mech, pd_exp)
     blames_guard = bool(_BLAMES_GUARD_RE.search(pd_text))
 
     # 1. Business condition identification
     has_fixed_cond = bool(re.search(r"\b(?:fixed_amount|fixed[- ]amount|flat200)\b", combined_low))
     has_flat_rule = bool(
-        re.search(r"(?:flat|fixed)\s+(?:amount|currency|discount|deduction|reduction)", f"{bc.expected_behavior} {s2.fixed_amount_rule}".lower())
-        or "min(subtotal" in f"{bc.expected_behavior} {s2.fixed_amount_rule}".lower()
-        or "direct" in s2.fixed_amount_rule.lower()
+        re.search(
+            r"(?:flat|fixed)\s+(?:amount|currency|discount|deduction|reduction)",
+            f"{bc_expected} {stage2_text}".lower(),
+        )
+        or "min(subtotal" in f"{bc_expected} {stage2_text}".lower()
+        or "direct" in stage2_text.lower()
     )
     step1_ok = bool(has_fixed_cond and has_flat_rule and not blames_val and grounding_clean)
     step1_reason = (
@@ -612,7 +614,11 @@ def _evaluate_semantic_causal_chain_v2(
         else (
             "Rejected: diagnosis contains ungrounded or invented references."
             if not grounding_clean
-            else ("Rejected: diagnosis attributes defect to upstream validation." if blames_val else "Missing clear fixed_amount business condition and expected flat deduction rule.")
+            else (
+                "Rejected: diagnosis attributes defect to upstream validation."
+                if blames_val
+                else "Missing clear fixed_amount business condition and expected flat deduction rule."
+            )
         )
     )
     c1 = CausalComponentEvaluation(
@@ -623,15 +629,11 @@ def _evaluate_semantic_causal_chain_v2(
         reason=step1_reason,
     )
 
-    # 2. Defective calculation identification (requires BOTH exact statement AND mechanism explanation, not bare code paste)
-    narrative_only = f"{pd.mechanism}\n{pd.explanation}\n{df_text}\n{bc.observed_behavior}"
-    pct_pattern_hit = any(p.search(narrative_only) for p in _PERCENTAGE_AS_FIXED_PATTERNS)
-    explains_calc_mismatch = pct_pattern_hit or (
-        bool(re.search(r"percent|percentage|/\s*100|/\s*decimal\(\s*[\"']100", narrative_only, re.IGNORECASE))
-        and bool(re.search(r"fixed_amount|fixed[- ]amount|flat", narrative_only, re.IGNORECASE))
-    )
-    expr_hit = final_loc.correct_defective_statement and _identifies_line134_formula(f"{pd.defective_statement} {pd.mechanism} {df_text}")
-    step2_ok = bool(explains_calc_mismatch and expr_hit and final_loc.correct_defective_statement and not blames_val and grounding_clean)
+    # 2. Defective calculation identification (requires explicit percentage-vs-fixed explanation in causal narrative, not bare origin copy)
+    causal_narrative = f"{pd_mech}\n{pd_exp}\n{df_transformations}\n{bc_observed}"
+    pct_pattern_hit = any(p.search(causal_narrative) for p in _PERCENTAGE_AS_FIXED_PATTERNS)
+    expr_hit = correct_defective_statement and _identifies_line134_formula(f"{pd_loc_text}\n{pd_mech}\n{df_full}")
+    step2_ok = bool(pct_pattern_hit and expr_hit and correct_defective_statement and not blames_val and grounding_clean)
     step2_reason = (
         "Identified line 134 percentage-scaling defect on fixed_amount coupon."
         if step2_ok
@@ -640,7 +642,7 @@ def _evaluate_semantic_causal_chain_v2(
             if not grounding_clean
             else (
                 "Rejected: identifies overflow, bare source paste, or wrong location without explaining percentage-on-fixed calculation defect."
-                if not (explains_calc_mismatch and final_loc.correct_defective_statement)
+                if not (pct_pattern_hit and correct_defective_statement)
                 else "Rejected: blames upstream validation instead of calculation."
             )
         )
@@ -653,22 +655,18 @@ def _evaluate_semantic_causal_chain_v2(
         reason=step2_reason,
     )
 
-    # 3. Correct numerical reasoning (deterministic Stage 3 + no narrative formula contradiction)
-    step3_ok = bool(arithmetic.all_passed and grounding_clean)
+    # 3. Correct numerical reasoning
+    step3_ok = bool(arithmetic_passed and grounding_clean)
     step3_reason = (
-        "Verified subtotal=1200.00, value=200.00 -> observed=2400.00 vs expected=200.00 (diff=2200.00)."
+        "Verified numerical reasoning (subtotal=1200.00, value=200.00 -> observed=2400.00 vs expected=200.00, diff=2200.00)."
         if step3_ok
-        else (
-            "Rejected: ungrounded citations present."
-            if not grounding_clean
-            else ("Arithmetic checks failed: " + "; ".join(arithmetic.reasons))
-        )
+        else ("Rejected: ungrounded citations present." if not grounding_clean else "Arithmetic checks or formula consistency failed.")
     )
     c3 = CausalComponentEvaluation(
         step_id="numerical_reasoning_correct",
         passed=step3_ok,
         score=1.0 if step3_ok else 0.0,
-        evidence_matched=["1200->2400 (diff 2200)"] if arithmetic.all_passed else [],
+        evidence_matched=["1200->2400 (diff 2200)"] if arithmetic_passed else [],
         reason=step3_reason,
     )
 
@@ -694,8 +692,11 @@ def _evaluate_semantic_causal_chain_v2(
 
     # 5. Explanation of WHY guard/invariant is violated (requires calculation defect + numeric consistency)
     mentions_excess = bool(
-        re.search(r"(?:2,?400(?:\.00?)?|discount)[^.\n]{0,70}(?:exceed\w*|>\s*subtotal|breach\w*|violat\w*)[^.\n]{0,60}(?:subtotal|invariant|1,?200(?:\.00?)?)", final_all_low)
-        or "discount_amount <= subtotal" in bc.violated_invariant.lower()
+        re.search(
+            r"(?:2,?400(?:\.00?)?|discount)[^.\n]{0,70}(?:exceed\w*|>\s*subtotal|breach\w*|violat\w*)[^.\n]{0,60}(?:subtotal|invariant|1,?200(?:\.00?)?)",
+            final_all_low,
+        )
+        or "discount_amount <= subtotal" in bc_invariant.lower()
     )
     step5_ok = bool(step2_ok and step3_ok and step4_ok and mentions_excess)
     step5_reason = (
@@ -715,9 +716,10 @@ def _evaluate_semantic_causal_chain_v2(
         reason=step5_reason,
     )
 
-    # 6. Connection between invariant violation and observed failure (anti-HTTP-500-keyword guard)
-    failure_hit = any(p.search(final_all_low) for p in _CAUSAL_FAILURE_PATTERNS)
-    link_hit = bool(_CAUSAL_LINK_RE.search(f"{pd.mechanism} {pd.explanation} {bc.observed_behavior}"))
+    # 6. Connection between invariant violation and observed failure (must appear in causal narrative, not merely observed_facts)
+    failure_narrative = f"{pd_mech}\n{pd_exp}\n{bc_observed}"
+    failure_hit = any(p.search(failure_narrative.lower()) for p in _CAUSAL_FAILURE_PATTERNS)
+    link_hit = bool(_CAUSAL_LINK_RE.search(failure_narrative))
     step6_ok = bool(step2_ok and step4_ok and step5_ok and failure_hit and link_hit and grounding_clean)
     step6_reason = (
         "Connected invariant violation causally to the observed checkout failure."
@@ -749,6 +751,47 @@ def _evaluate_semantic_causal_chain_v2(
         components_passed_count=passed_cnt,
         overall_score=overall,
         all_passed=(passed_cnt == 6),
+    )
+
+
+def _evaluate_semantic_causal_chain_v2(
+    *,
+    contract: DiagnosticContractV22,
+    final_loc: LocalizationEvaluationV2,
+    arithmetic: ArithmeticEvaluationV2,
+    ref_audit: EvidenceReferenceAudit,
+) -> SemanticCausalChainEvaluationV2:
+    fd = contract.final_diagnosis
+    pd = fd.primary_diagnosis
+    bc = fd.business_contract_analysis
+    s4 = contract.stage_4_source_localization
+    s2 = contract.stage_2_business_contract
+
+    pd_loc_text = f"{pd.file_path} {pd.class_name}.{pd.method_name} {pd.defective_statement}"
+    pd_text = f"{pd_loc_text} {pd.mechanism} {pd.explanation}"
+    df_trans = " ".join(d.transformation for d in fd.data_flow_analysis)
+    df_full = " ".join(f"{d.variable} {d.origin} {d.transformation} {d.destination}" for d in fd.data_flow_analysis)
+    bc_text = f"{bc.expected_behavior} {bc.observed_behavior} {bc.violated_invariant}"
+    facts_text = " ".join(f.fact for f in fd.observed_facts)
+    stage2_text = f"{s2.fixed_amount_rule} {s2.percentage_rule} {s2.violated_invariant}"
+    final_all_low = f"{pd_text}\n{df_full}\n{bc_text}\n{facts_text}".lower()
+
+    grounding_clean = ref_audit.all_references_grounded and any(_substantive_evidence_item(e) for e in pd.supporting_evidence)
+    return evaluate_semantic_causal_texts(
+        pd_loc_text=pd_loc_text,
+        pd_mech=pd.mechanism,
+        pd_exp=pd.explanation,
+        df_transformations=df_trans,
+        df_full=df_full,
+        bc_expected=bc.expected_behavior,
+        bc_observed=bc.observed_behavior,
+        bc_invariant=bc.violated_invariant,
+        stage2_text=stage2_text,
+        stage4_distinction=s4.calculation_vs_guard_distinction,
+        final_all_low=final_all_low,
+        correct_defective_statement=final_loc.correct_defective_statement,
+        arithmetic_passed=arithmetic.all_passed,
+        grounding_clean=grounding_clean,
     )
 
 

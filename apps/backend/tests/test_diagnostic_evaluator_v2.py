@@ -475,3 +475,18 @@ def test_16_adversarial_keyword_stuffing_and_opaque_collapse_prevention():
     assert res_fluff.reference_audit.all_references_grounded is False
     assert res_fluff.causal_chain.defective_calculation_identified.passed is False
     assert res_fluff.causal_chain.violation_connected_to_observed_failure.passed is False
+
+    # Mutation D: Pasting '/ 100' inside data_flow.origin with transformation='None' and keeping HTTP 500 only inside observed_facts MUST FAIL Step 2 & Step 6
+    p_origin_only = _make_v22_gold_payload()
+    p_origin_only["final_diagnosis"]["primary_diagnosis"]["mechanism"] = "Incorrect discount calculation when fixed_amount bug_mode is active."
+    p_origin_only["final_diagnosis"]["primary_diagnosis"]["explanation"] = "Computed discount 2400.00 exceeds subtotal 1200.00 violating discount_amount <= subtotal."
+    p_origin_only["final_diagnosis"]["data_flow_analysis"] = [
+        {"variable": "discount_amount", "origin": "coupon.discount_value * subtotal / Decimal('100.00')", "transformation": "None (direct assignment)", "destination": "checkout_service.py:134"}
+    ]
+    p_origin_only["final_diagnosis"]["observed_facts"] = [
+        {"fact": "POST /api/v1/checkout returns HTTP 500 INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL.", "source_reference": "AP-C", "confidence": 1.0}
+    ]
+    p_origin_only["final_diagnosis"]["business_contract_analysis"]["observed_behavior"] = "Computed discount exceeds subtotal."
+    res_origin_only = _eval_v2(p_origin_only)
+    assert res_origin_only.causal_chain.defective_calculation_identified.passed is False
+    assert res_origin_only.causal_chain.violation_connected_to_observed_failure.passed is False
