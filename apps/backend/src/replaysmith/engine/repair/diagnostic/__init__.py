@@ -64,6 +64,17 @@ from replaysmith.engine.repair.diagnostic.parser import (
     DiagnosticResponseParser,
     EvidenceReferenceValidator,
 )
+from replaysmith.engine.repair.diagnostic.posthoc_v2_evaluator import (
+    PostHocCohortComparisonReport,
+    PostHocRunEvaluation,
+    evaluate_historical_manifest_posthoc,
+    run_posthoc_reevaluation,
+)
+from replaysmith.engine.repair.diagnostic.protocol_v22 import (
+    V22_PROMPT_VERSION,
+    V22PromptPayload,
+    build_v22_protocol_prompts,
+)
 from replaysmith.engine.repair.diagnostic.protocol import (
     DiagnosticProtocol,
     DiagnosticProtocolRunner,
@@ -132,6 +143,8 @@ __all__ = [
     "PROMPT20_EXPECTED_CONTEXT_SHA256",
     "PROMPT20_EXPECTED_USER_PROMPT_SHA256",
     "PROTOCOL_SCHEMA_VERSION",
+    "PostHocCohortComparisonReport",
+    "PostHocRunEvaluation",
     "PrimaryDiagnosisItem",
     "PrimaryDiagnosisV22",
     "ProtocolExperimentManifest",
@@ -152,14 +165,19 @@ __all__ = [
     "StructuredProtocolParseResult",
     "StructuredProtocolParser",
     "StructuredProtocolResponse",
+    "V22PromptPayload",
+    "V22_PROMPT_VERSION",
     "build_protocol_prompts",
+    "build_v22_protocol_prompts",
     "compute_canonical_hashes",
     "compute_group_metrics",
     "compute_protocol_cell_metrics",
+    "evaluate_historical_manifest_posthoc",
     "evaluate_structured_coordinates",
     "evaluate_structured_protocol_response",
     "extract_cleanroom_checkout_ast",
     "load_frozen_prompt20_context",
+    "run_posthoc_reevaluation",
     "verify_a_plus_exclusions",
     "verify_no_ground_truth_leak",
 ]
