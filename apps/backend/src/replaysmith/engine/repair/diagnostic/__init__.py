@@ -12,6 +12,13 @@ from replaysmith.engine.repair.diagnostic.evaluator import (
     RUBRIC_VERSION,
     RUBRIC_VERSION_V19,
 )
+from replaysmith.engine.repair.diagnostic.frozen_context import (
+    FrozenHistoricalContextArtifact,
+    PROMPT20_EXPECTED_COMBINED_PROMPT_SHA256,
+    PROMPT20_EXPECTED_CONTEXT_SHA256,
+    PROMPT20_EXPECTED_USER_PROMPT_SHA256,
+    load_frozen_prompt20_context,
+)
 from replaysmith.engine.repair.diagnostic.models import (
     BusinessContractAnalysis,
     CandidateRootCauseItem,
@@ -60,14 +67,19 @@ __all__ = [
     "EvidencePackage",
     "EvidenceReferenceAudit",
     "EvidenceReferenceValidator",
+    "FrozenHistoricalContextArtifact",
     "GroundTruthEvaluation",
     "ObservedFactItem",
+    "PROMPT20_EXPECTED_COMBINED_PROMPT_SHA256",
+    "PROMPT20_EXPECTED_CONTEXT_SHA256",
+    "PROMPT20_EXPECTED_USER_PROMPT_SHA256",
     "PrimaryDiagnosisItem",
     "RUBRIC_VERSION",
     "RUBRIC_VERSION_V19",
     "compute_canonical_hashes",
     "compute_group_metrics",
     "extract_cleanroom_checkout_ast",
+    "load_frozen_prompt20_context",
     "verify_a_plus_exclusions",
     "verify_no_ground_truth_leak",
 ]
