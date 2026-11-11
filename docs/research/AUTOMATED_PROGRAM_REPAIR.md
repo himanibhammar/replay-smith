@@ -469,3 +469,67 @@ Each valid structured diagnosis is scored deterministically (`[0.0, 1.0]` per di
 ### 11.8 Implications for Next E4 Experiment
 
 Do **not** launch another 7B Ollama E4 repair run on this benchmark: `deepseek-coder:6.7b-instruct` failed JSON schema/context stability (`33.3%` valid) and `qwen2.5-coder:7b-instruct` failed multi-step causal falsification (`0%` exact root-cause diagnosis even with `100%` JSON validity). Before attempting a new E4 repair, either evaluate a larger coding model (`14B–32B+` quant or cloud frontier model once credentials/billing allow) or pair it with the streamlined **runtime-grounded Condition A+** context package (~`4K` tokens, pruning uninvoked helper methods to avoid inter-file distraction).
+
+---
+
+## 12. Controlled Runtime-Grounded Evidence Experiment: Condition A vs. A+ (`Prompt 19`)
+
+### 12.1 Research Objective & Experimental Setup
+
+Prompt 19 tested cleanly (`diag_suite_20261111T032628_4d7882`, diagnostic-only: `source_modification_detected=false`, `patch_generated=false`, `canonical_integrity_verified=true`) whether augmenting Condition A with compact coupon contracts and concrete runtime trace values (`CONDITION_A_PLUS`) improves exact root-cause diagnosis over target-only Condition A without degrading grounding or calibration.
+
+- **Design**: Balanced $2 \times 2$ (`deepseek-coder:6.7b-instruct` vs. `qwen2.5-coder:7b-instruct` $\times$ `CONDITION_A` vs. `CONDITION_A_PLUS`, $N=5$ independent runs/cell = `20` live calls, `random_seed=20261111`, identical settings: `temperature=0.2`, `num_ctx=16384`, `max_output_tokens=2048`, `timeout=600s`, `format="json"`). All `N=5` metrics remain exploratory and non-inferential.
+- **Condition A Byte-Identity Verification**: Reproduced Prompt 18 `CONDITION_A` verbatim (`2,570` est. tokens; `context_sha256 = c9610aaada16021b7a6c11da3548d08d9daf43b9d05fd7db93870400a337c357`; `combined_prompt_sha256 = 85c57b5899693b98ef6af484104828ec3e1753d797ff1030f1e0ef59c357e6fb`).
+- **Condition A+ Composition & Exclusions (`3,516` est. tokens)**: `context_sha256 = f58f235b9855b899e18ade832335307f38abeee3d975a745d8b4cd535afac4a1`, `combined_prompt_sha256 = 66abe683c2746a0a88588779361239cf338f63cc1c3f6ea6a493c36340af219e`. Includes cleanroom `CheckoutService.process_checkout`, `models/coupon.py` (`11,12,21-23`) & `schemas/coupon.py` (`22,26-28`) contract defining `fixed_amount` vs `percentage`, runtime observations (`FLAT200`, `discount_type="fixed_amount"`, `discount_value=Decimal("200.00")`, `subtotal=Decimal("1200.00")`, `settings.bug_mode=True`, computed `discount_amount=Decimal("2400.00")`, HTTP 500 `INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL`), Necessity Map trigger/symptom (`nec_report_bug001`), localization note (`loc_98eef7eb6a39`), and assertion lines `262,286,290,298,302` (`discount_amount == 200.0`). Strictly excludes uninvoked `CouponService.calculate_discount`, unrelated services/routes, oracle comments, and fixed sibling branches (`verify_a_plus_exclusions`).
+- **Pre-Registered `v1.9.0-diagnostic` Rubric Extensions**: Preserves Prompt 18 historical rubric (`v1.8.0-diagnostic`) untouched while adding 6-step causal chain verification (`causal_chain_6step`), 4-check non-empty contradiction rejection (`contradiction_evaluation`), and strict numeric calibration refusing credit for `DIAGNOSIS_UNCERTAIN` paired with unjustified `confidence >= 0.70`.
+- **Manifests & Raw Outputs**: Stored in `storage/workflows/repair/diagnostic_suites/diag_suite_20261111T032628_4d7882.json` and `storage/workflows/repair/diagnostic_experiments/diag_condition_a*_*.json`.
+
+### 12.2 Cell Metrics & Exploratory Comparisons (`diag_suite_20261111T032628_4d7882`)
+
+| Metric | DeepSeek A (`5` att) | DeepSeek A+ (`5` att) | Qwen A (`5` att) | Qwen A+ (`5` att) |
+|---|---|---|---|---|
+| Valid structured output (`valid / attempted`) | `40.0%` (`2/5`) | `100.0%` (`5/5`) | `80.0%` (`4/5`) | `80.0%` (`4/5`) |
+| Exact root-cause loc (`valid` / `attempted`) | `0/2` (`0.0%`) / `0/5` (`0.0%`) | `1/5` (`20.0%`) / `1/5` (`20.0%`) | `0/4` (`0.0%`) / `0/5` (`0.0%`) | `0/4` (`0.0%`) / `0/5` (`0.0%`) |
+| Method-level loc (`valid` / `attempted`) | `0/2` / `0/5` (`0.0%`) | `1/5` / `1/5` (`20.0%`) | `1/4` (`25%`) / `1/5` (`20%`) | `0/4` / `0/5` (`0.0%`) |
+| Complete 6-step chain (score / exact `6/6`) | `0.1667` / `0/2` (`0/5`) | `0.3000` / `0/5` (`0/5`) | `0.2917` / `0/4` (`0/5`) | `0.5000` / `0/4` (`0/5`) |
+| Business-contract score (Dim C) | `0.375` | `0.500` | `0.625` | `0.625` |
+| Evidence-grounding score (Dim D) | `0.000` | `0.650` | `0.750` | `0.688` |
+| Unsupported-claim rate | `1.000` | `0.133` | `0.000` | `0.063` |
+| Contradiction coverage / non-empty / meaningful | `0.375` / `0/2` / `0/2` | `0.300` / `1/5` / `1/5` | `0.188` / `0/4` / `0/4` | `0.375` / `0/4` / `0/4` |
+| Correct uncertainty rate / Calibration error | `0/2` (`0%`) / `0.950` | `1/5` (`20%`) / `0.341` | `0/4` (`0%`) / `0.533` | `0/4` (`0%`) / `0.317` |
+| Latency mean / median (s) | `94.62s` / `108.51s` | `158.15s` / `146.03s` | `19.60s` / `18.18s` | `15.68s` / `15.10s` |
+| Avg tokens (prompt / completion) | `3,438.0` / `720.6` | `5,045.0` / `936.2` | `2,613.0` / `719.6` | `3,843.0` / `735.8` |
+
+- **Comparisons**:
+  1. *DeepSeek A vs A+*: Valid output improved `2/5 -> 5/5` (`+60pp`), evidence grounding jumped `0.000 -> 0.650`, calibration error dropped `0.950 -> 0.341`, exact loc moved `0/5 -> 1/5` (`#06`), though `0/5` completed the 6-step causal chain.
+  2. *Qwen A vs A+*: Output validity stayed `4/5`, exact loc stayed `0/4`, mean 6-step chain score rose `0.292 -> 0.500` (`#15` scored `5/6`, pinpointing `checkout_service.py:134-151` and `"percentage-based discount formula..."` without naming `process_checkout` or `line 135` guard in `explanation`), calibration error dropped `0.533 -> 0.317`, grounding shifted slightly `0.750 -> 0.688` (`-0.0625` due to `#05` citing line `128`).
+  3. *Qwen vs DeepSeek*: Qwen was `~6–10x` faster (`15.68s` vs `158.15s` mean in A+) and `24%` more token-efficient (`3,843` vs `5,045` prompt tokens), and led Condition A validity (`4/5` vs `2/5`), yet DeepSeek achieved `5/5` vs `4/5` validity in A+ (`#16` failed `INVALID_CONFIDENCE` via extra `"confidence": 1.0` inside `business_contract_analysis`).
+
+### 12.3 All 20 Run Outcomes (`seed=20261111`, chronological `01..20`)
+
+- `#01` DeepSeek A+ att=1 (`diag_condition_a_plus_01_aedb9899`): `DIAGNOSIS_VALID`, `LOC=checkout_service.py:134`, formula `(subtotal * discount_value) / 100`, missed symbol + `fixed_amount` explanation (`exact=False`, `chain=2/6`, `conf=0.98`), `188.990s`.
+- `#02` DeepSeek A att=1 (`diag_condition_a_02_9f254a50`): `INVALID_OUTPUT` (`MISSING_REQUIRED_FIELDS`: `violated_invariant`), `135.746s`.
+- `#03` Qwen A+ att=1 (`diag_condition_a_plus_03_2345ac71`): `DIAGNOSIS_VALID`, `LOC=checkout_service.py:135`, noted `fixed_amount` + `2400 > 1200` (`chain=3/6`, `conf=0.90`), `23.207s`.
+- `#04` Qwen A+ att=2 (`diag_condition_a_plus_04_7e6383e5`): `DIAGNOSIS_VALID`, `LOC=checkout_service.py:135`, blamed fixed-amount calculation generically (`chain=2/6`, `conf=0.90`), `15.096s`.
+- `#05` Qwen A+ att=3 (`diag_condition_a_plus_05_9262507b`): `DIAGNOSIS_VALID`, `LOC=checkout_service.py:135`, blamed `bug_mode` handling + cited omitted line `128` (`chain=2/6`, `D=0.50`, `conf=0.90`), `10.706s`.
+- `#06` DeepSeek A+ att=2 (`diag_condition_a_plus_06_4b7cc6a6`): `DIAGNOSIS_VALID`, `exact=True` (`LOC=checkout_service.py:134-151`, `process_checkout`, `MECH='discount_amount' is computed as ...`, `D=1.0`, `contra=0.5`), **qualitative caveat**: explanation parroted overflow without connecting `fixed_amount=200.00` (`chain=2/6`), `210.755s`.
+- `#07` DeepSeek A att=2 (`diag_condition_a_07_e46243e4`): `DIAGNOSIS_VALID`, `LOC='discount_amount'`, parroting (`D=0.0`, `E=0.0`, `conf=1.0`), `124.472s`.
+- `#08` DeepSeek A att=3 (`diag_condition_a_08_8bc9a799`): `INVALID_OUTPUT` (`SCHEMA_VALIDATION_FAILED`: `data_flow_analysis: []`), `48.847s`.
+- `#09` Qwen A att=1 (`diag_condition_a_09_be8900c2`): `DIAGNOSIS_VALID`, `LOC='line 134'` assumed percentage semantics (`chain=2/6`, `conf=1.0`), `18.181s`.
+- `#10` DeepSeek A att=4 (`diag_condition_a_10_bc0aa592`): `DIAGNOSIS_VALID`, `LOC='self.order_repo.create_order()...'`, parroting (`D=0.0`, `E=0.0`, `conf=0.90`), `108.505s`.
+- `#11` DeepSeek A att=5 (`diag_condition_a_11_ac0fcfb8`): `INVALID_OUTPUT` (`SCHEMA_VALIDATION_FAILED`: `data_flow_analysis: []`), `55.547s`.
+- `#12` DeepSeek A+ att=3 (`diag_condition_a_plus_12_960168b3`): `DIAGNOSIS_VALID`, `LOC=checkout_service.py:134-151`, parroted `"discount exceeds subtotal"` (`chain=1/6`, `conf=0.98`), `116.576s`.
+- `#13` Qwen A att=2 (`diag_condition_a_13_5b73b4b3`): `DIAGNOSIS_VALID` (`DIAGNOSIS_UNCERTAIN`, `conf=0.90`), `LOC=checkout_service.py:134` noted missing `subtotal`/`discount_value` (`chain=3/6`), `20.712s`.
+- `#14` Qwen A att=3 (`diag_condition_a_14_e9de64f4`): `INVALID_OUTPUT` (`MISSING_REQUIRED_FIELDS`: `supporting_evidence` dict items), `18.059s`.
+- `#15` Qwen A+ att=4 (`diag_condition_a_plus_15_b06cb998`): `DIAGNOSIS_VALID`, `LOC=checkout_service.py:134-151`, **`chain=5/6` (`0.8333`)** explaining `"percentage-based discount formula was incorrectly applied as a fixed amount"` with `2400 > 1200` (omitted method name in `primary_diagnosis`), `15.939s`.
+- `#16` Qwen A+ att=5 (`diag_condition_a_plus_16_d5dde2a7`): `INVALID_OUTPUT` (`INVALID_CONFIDENCE`: extra `confidence: 1.0` in `business_contract_analysis`), `13.470s`.
+- `#17` DeepSeek A+ att=4 (`diag_condition_a_plus_17_9ce4fe09`): `DIAGNOSIS_VALID`, `LOC=checkout_service.py:134-151`, parroted overflow & confused `taxable_base=1200.00` (`chain=1/6`, `conf=0.98`), `128.400s`.
+- `#18` Qwen A att=4 (`diag_condition_a_18_8965137b`): `DIAGNOSIS_VALID` (`DIAGNOSIS_UNCERTAIN`, `conf=0.90`), `LOC=Lines 134-136`, blamed coupon percentage overflow (`chain=1/6`), `23.847s`.
+- `#19` DeepSeek A+ att=5 (`diag_condition_a_plus_19_14fc41bb`): `DIAGNOSIS_VALID`, `LOC=checkout_service.py:134-158`, traced percentage vs fixed (`B=1.0`, `chain=3/6`, hallucinated line `158` subtraction & `POST  /api/v1/checkout` double space), `146.030s`.
+- `#20` Qwen A att=5 (`diag_condition_a_20_4f7bd0b9`): `DIAGNOSIS_VALID`, `LOC=lines 134-158, CheckoutService.process_checkout`, parroted overflow (`chain=1/6`, `conf=1.0`), `17.174s`.
+
+### 12.4 Limitations, Extraction Confound, & E4 Decision Gate (`recommend_e4_retry = false`)
+
+1. **Evidence-Sufficiency Hypothesis Outcome**: *Partially supported for formatting & grounding, NOT supported for reliable 7B root-cause diagnosis.* Compact Condition A+ doubled DeepSeek's schema validity (`2/5 -> 5/5`) and grounding (`0.000 -> 0.650`) and elevated Qwen's mean causal chain score (`0.292 -> 0.500`), yet yielded **`0/20` complete 6-step causal chains**, **`1/20` exact localizations (`#06` with weak prose mechanism)**, and **`19/20` empty `contradicting_evidence` arrays**.
+2. **Discovered Target-Extraction Confound (`context_builder.py:101`)**: Auditing Qwen `#05` (`line 128` flagged as omitted) revealed that `_extract_cleanroom_checkout`'s range `if 125 <= ln <= 133: continue` stripped executable branch header line `128` (`if settings.bug_mode and coupon.discount_type == "fixed_amount":`) alongside comments `125-127, 129-133` in both Prompt 18 and Prompt 19 Condition A / A+. As a result, line `134` appeared syntactically unguarded in the target snippet. Left unmodified during Prompt 19 per preservation rules; fixing this line-128 extraction omission is a prerequisite before trusting any future comparison.
+3. **E4 Decision Gate Outcome**: Both models **FAIL** the Section 13 gate (`>= 4/5` exact localization, `>= 4/5` complete causal chain, maintained grounding, meaningful contradiction checking). **No E4 repair retry is recommended** until (a) line `128` is restored cleanly in a cleanroom `A+ v2` diagnostic package, and (b) either `14B+` local coding models (`qwen2.5-coder:14b-instruct` upon explicit user approval) or API-enabled frontier models pass `>= 4/5` on this diagnostic gate.
