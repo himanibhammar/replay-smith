@@ -3,7 +3,7 @@
 import json
 import math
 import re
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 from pydantic import BaseModel, ValidationError
 
 from replaysmith.engine.repair.diagnostic.models import (
@@ -222,36 +222,26 @@ class EvidenceReferenceValidator:
     """Checks whether references cited by a diagnosis were actually supplied in the EvidencePackage."""
 
     @classmethod
-    def audit(
+    def audit_reference_entries(
         cls,
-        response: DiagnosticResponse,
+        references_to_check: Sequence[Tuple[str, str]],
         evidence_package: EvidencePackage,
-    ) -> EvidenceReferenceAudit:
+    ) -> Tuple[List[str], List[str], List[str]]:
+        """Validate arbitrary (label, reference_text) tuples against supplied files, symbols, and artifact IDs."""
         supplied_lines: Dict[str, Set[int]] = {
             k: set(v) for k, v in evidence_package.supplied_files_lines.items()
         }
         supplied_symbols: Set[str] = set(evidence_package.supplied_symbols)
         allowed_lower = [r.lower() for r in evidence_package.allowed_source_references]
 
-        # Track file->lines map including all suffix keys for robust lookup
         valid_refs: List[str] = []
         invented_refs: List[str] = []
         unsupported_claims: List[str] = []
-        total_checked = 0
-
-        references_to_check: List[Tuple[str, str]] = []
-        for idx, fact in enumerate(response.observed_facts):
-            references_to_check.append((f"observed_facts[{idx}]", fact.source_reference))
-        references_to_check.append(("primary_diagnosis.location", response.primary_diagnosis.location))
-        for idx, cause in enumerate(response.candidate_root_causes):
-            references_to_check.append((f"candidate_root_causes[{idx}].location", cause.location))
 
         for label, ref_text in references_to_check:
-            total_checked += 1
             ref_clean = ref_text.strip()
             ref_lower = ref_clean.lower()
 
-            # 1. Extract explicit python file references (+ optional line / span)
             py_matches = _PY_FILE_RE.findall(ref_clean)
             matched_any_file = False
             local_invented = False
@@ -267,7 +257,6 @@ class EvidenceReferenceValidator:
                         l1 = int(l1_str)
                         l2 = int(l2_str) if l2_str else l1
                         allowed_set = supplied_lines[matched_key]
-                        # If none of the cited range lines were supplied in this condition, flag it
                         if allowed_set and not any(ln in allowed_set for ln in range(min(l1, l2), max(l1, l2) + 1)):
                             invented_refs.append(
                                 f"{label}: cites unsupplied/omitted line(s) {l1}"
@@ -276,10 +265,8 @@ class EvidenceReferenceValidator:
                             )
                             local_invented = True
 
-            # 2. Extract standalone symbol references like Class.method
             sym_matches = _SYMBOL_RE.findall(ref_clean)
             for sym in sym_matches:
-                # Ignore standard-library / FastAPI scalar attribute expressions
                 if sym.startswith(("settings.", "coupon.", "cart.", "item.", "order.", "product.", "req.", "data_")):
                     continue
                 cls_part = sym.split(".", 1)[0]
@@ -293,7 +280,6 @@ class EvidenceReferenceValidator:
                     )
                     local_invented = True
 
-            # 3. Line-only citations without file path when fact references line N
             if not py_matches:
                 line_only = _LINE_ONLY_RE.findall(ref_clean)
                 if line_only:
@@ -306,15 +292,35 @@ class EvidenceReferenceValidator:
                         else:
                             matched_any_file = True
 
-            # 4. Check non-file references (HTTP payload, invariant, workflow/localization/regression artifact refs)
             if not local_invented:
-                if matched_any_file or sym_matches and all(s in supplied_symbols for s in sym_matches):
+                if matched_any_file or (sym_matches and all(s in supplied_symbols for s in sym_matches)):
                     valid_refs.append(f"{label}: {ref_clean}")
                 elif any(token in ref_lower for token in allowed_lower):
                     valid_refs.append(f"{label}: {ref_clean}")
                 else:
                     invented_refs.append(f"{label}: ungrounded or unverifiable reference '{ref_clean}'")
                     unsupported_claims.append(f"{label} lacks verifiable source_reference in {evidence_package.condition.value}: '{ref_clean}'")
+
+        return valid_refs, invented_refs, unsupported_claims
+
+    @classmethod
+    def audit(
+        cls,
+        response: DiagnosticResponse,
+        evidence_package: EvidencePackage,
+    ) -> EvidenceReferenceAudit:
+        references_to_check: List[Tuple[str, str]] = []
+        for idx, fact in enumerate(response.observed_facts):
+            references_to_check.append((f"observed_facts[{idx}]", fact.source_reference))
+        references_to_check.append(("primary_diagnosis.location", response.primary_diagnosis.location))
+        for idx, cause in enumerate(response.candidate_root_causes):
+            references_to_check.append((f"candidate_root_causes[{idx}].location", cause.location))
+
+        valid_refs, invented_refs, unsupported_claims = cls.audit_reference_entries(
+            references_to_check,
+            evidence_package,
+        )
+        total_checked = len(references_to_check)
 
         # 5. Semantic unsupported claim checks on observed_facts and candidate_root_causes
         if evidence_package.condition.value in ("CONDITION_A", "CONDITION_A_PLUS", "CONDITION_A_PLUS_V2"):
