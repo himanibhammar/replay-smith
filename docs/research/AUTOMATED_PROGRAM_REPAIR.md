@@ -665,3 +665,42 @@ Prompt 19 tested cleanly (`diag_suite_20261111T032628_4d7882`, diagnostic-only: 
   - **Gate A Failed**: Neither model cleared `>= 4/5` exact localization (`0/5`), complete 6-step chains (`0/5`), meaningful contradictions (`0/5`), grounding/calibration, or Stage 4->6 consistency.
   - **Interpreted Outcome**: Structured prompting collapsed DeepSeek's schema validity (`5/5 -> 0/5`) and raised Qwen's partial causal/contract scores while surfacing an acute reasoning gap: even when Qwen isolated `CheckoutService.process_checkout` and `2400.00` inside intermediate fields, it systematically lost that information transferring into Stage 6, computed `-1200.00` for `discount_difference`, and refused to populate `contradicting_evidence` (`0/10` across Stage 5 and Stage 6).
 - **Recommended Next Experiment**: Hold E4 repair and evaluate a **stronger model (`14B–32B+` local quant upon explicit user approval or approved frontier API model)** across both Protocol 1 and Protocol 2 on the frozen Prompt 20 evidence context (`d42f2af...`) before considering further protocol tuning or E4 execution.
+
+---
+
+## 15. Stronger Local Model Feasibility, Qwen 14B Evaluation, & Coupling Audit (`Prompt 22`)
+
+### 15.1 Hardware Feasibility, KV-Cache Diagnosis, & Model Storage Relocation
+
+- **Workstation Constraints**: `Intel(R) Core(TM) i7-14650HX` (`16` cores / `24` logical processors), `1 × 24 GiB` SK Hynix DDR5-5600 SO-DIMM (`23.64 GiB` visible, `~7.91 GiB` free under normal IDE+Docker desktop load), `NVIDIA GeForce RTX 5060 Laptop GPU` (`8,151 MiB` total VRAM, `~6.9–7.14 GiB` available under WDDM, Driver `592.19`, CUDA `13.1`), Ollama `0.40.13` (`OLLAMA_FLASH_ATTENTION:false`, FP16 default KV cache).
+- **Root Cause of Prompt 21 DeepSeek Latency**: `deepseek-coder:6.7b-instruct` (`32L`, `32` MHA KV heads) allocates **`8.00 GiB`** FP16 KV cache alone at `num_ctx=16384`, forcing CPU RAM offload even with `3.8 GB` weights (`180.7s–332.7s`), whereas `qwen2.5-coder:7b-instruct` (`28L`, `4` GQA KV heads) needs **`0.88 GiB`** (`23.0s–33.2s`).
+- **Feasibility Conclusion**: Full GPU offload is impossible for any `12B–32B` Q4 model on `8 GB` VRAM, and `20B–32B` models (`~13–20 GB` weights + KV -> `~17–26+ GiB` total) exceed practical `23.64 GiB` single-DIMM DDR5 bandwidth/RAM headroom. **`qwen2.5-coder:14b-instruct-q4_K_M` (`14.8B`, `8,988,124,298 B` / `9.0 GB`, `48L / 8 KV heads`, digest `9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849`)** is the feasible local sweet spot after relocating `OLLAMA_MODELS` off `C:\` (`19.03 GB -> 26.93 GB` free after cleanup) to `D:\ollama-models` (`219.52 GB` free post-pull).
+- **Measured Runtime Footprint (`ollama ps` at `num_ctx=16384`)**: `12,436,824,390 B` (`11.58 GiB` total) with `6,154,155,458 B` (`5.73 GiB`) in VRAM (**`49% GPU / 51% CPU` split**), completing all `10` live runs (`5` P1 + `5` P2) with `0` OOMs and `0` timeouts.
+
+### 15.2 Controlled `qwen2.5-coder:14b-instruct-q4_K_M` Results vs. Qwen 7B (`d42f2af...` Frozen Context)
+
+Executed over immutable Prompt 20 `CONDITION_A_PLUS_V2` (`d42f2af...`) with identical decoding settings (`temperature=0.2`, `num_ctx=16384`, `max_output_tokens=2048`, `repeat_penalty=1.15`, `format="json"`, `timeout_seconds=600.0` P1 / `900.0` HTTP guard P2, rubric `v1.9.0-diagnostic` + `v2.1-structured-diagnostic`):
+
+| Metric | Qwen 7B P1 (`P21`) | Qwen 7B P2 (`P21`) | Qwen 14B P1 (`diag_p22_suite_20261111T085024_0e6c47`) | **Qwen 14B P2 (`diag_p22_p2_suite_20261111T120800_db466f`)** | Δ `14B P2 - 7B P2` |
+|---|---:|---:|---:|---:|---:|
+| Valid output rate | `80.0%` (`4/5`) | `100.0%` (`5/5`) | `100.0%` (`5/5`) | **`100.0%` (`5/5`)** | `0.0 pp` |
+| Exact / Method loc (`S6`) | `0/4` / `0/4` | `0/5` / `0/5` | `0/5` / `0/5` | `0/5` / `0/5` | `0.0 pp` |
+| Mean localization score | `0.5833` | `0.5334` | `0.6667` | **`0.6667`** | `+0.1333` |
+| Causal explanation mean / exact | `0.750` / `25%` | `0.733` / `20%` | `0.867` / `60%` | **`1.000` / `100%`** | `+0.267 / +80 pp` |
+| 6-step causal chain mean / `6/6` | `0.4583` (`0/4`) | `0.6333` (`0/5`) | `0.7667` (`0/5`) | **`0.8333` (`0/5`)** | `+0.2000` |
+| Business contract mean / understood | `0.563` / `25%` | `0.750` / `60%` | `0.650` / `40%` | **`0.800` / `100%`** | `+0.050 / +40 pp` |
+| Evidence grounding (Dim D) / unsup | `0.750` / `0.000` | `0.450` / `0.333` | `0.750` / `0.000` | **`0.750` / `0.000`** | `+0.300 / -0.333` |
+| Combined S1–S6 unsup rate | — | `0.300` | — | **`0.000`** | `-0.300` |
+| Stage 3 arithmetic / `diff=2200.00` | — | `0.857` (`0/5` `diff=2200`) | — | **`0.886` (`5/5` `diff=2200.00`, `1/5` exact `1.0`)** | `+0.029` |
+| Stage 5 meaningful contradiction | — | `0/5` (`0.000`) | — | **`1/5` (`0.400`, `#03` rejected `H2`)** | `+0.400` |
+| Stage 4->6 consistency mean | — | `0.600` (`0/5`) | — | `0.650` (`0/5`) | `+0.050` |
+| Calibration error mean | `0.3208` | `0.3666` | `0.2333` | **`0.1066`** | `-0.2600` |
+| Latency mean / median (`s`) | `23.02` / `18.53` | `33.18` / `33.19` | `237.88` / `228.73` | `374.31` / `352.11` | `+341.12s` |
+| Avg tokens (`P + C`; cell tot) | `4436+621` (`25,283`) | `5057+1653` (`33,548`) | `4436+1096` (`27,659`) | `5057+1649` (`33,532`) | `0P / -3C` |
+
+### 15.3 Prompt, Schema, & Evaluator Coupling Audit (`0/5` Exact / `5/6` Ceiling)
+
+1. **`Stage 4 -> Stage 6` Symbol Transfer Drop (`correct_symbol = 0/10`)**: All `5/5` P2 runs explicitly identified `CheckoutService.process_checkout` in `stage_4_source_localization` (which exposes explicit `class_name` and `method_name` keys, `protocol.py:90`), yet every P1 and P2 run (`10/10`) emitted path-and-line strings (`checkout_service.py:134`) in `final_diagnosis.primary_diagnosis.location` (generic `"location": "..."` schema placeholder, `protocol.py:98`) without repeating `process_checkout` in `mechanism`/`explanation`, failing `evaluator.py:254-257`.
+2. **`step_5_guard_raises_failure = False` on `10/10` Runs (`5/6` Ceiling)**: Line `135` (`if discount_amount > subtotal:`) and HTTP `500` `INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL` (`lines 135–152`) were present in frozen `d42f2af...`, yet `evaluator.py:120-123` requires literal substring co-occurrence in `final_diagnosis` of both a guard token (`discount_amount > subtotal` / `if discount_amount > subtotal` / `line 135`) and a failure token (`500` / `invoice_discount_exceeds_subtotal` / `httpexception`). Because `STRUCTURED_PROTOCOL_SYSTEM_PROMPT` (`protocol.py:74`) instructs concise 1–2 sentence fields, Qwen 14B paraphrased semantically (`"exceeds the subtotal"`, `"causing an internal server error"`, `"before exception"`), scoring `5/6` (`0.8333`) on every P2 run while tripping Step 5 literal matching (`5/5` missed both tokens in P2 `final_diagnosis`; `3/5` P1 runs cited error tokens `HTTPException`/`500`/`INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL` yet lacked literal guard tokens).
+3. **Genuine Falsification Limitation (`Stage 5 -> Stage 6` Contradictions)**: Even at `14.8B`, P1 emitted `1` candidate with `contradicting_evidence: []` on `5/5` runs, while P2 left all Stage 5 `contradicting_evidence` arrays empty on `3/5` runs (`#02,#04,#05`, often marking `H1` and `H3` `supported` concurrently; `#01` emitted only `'AP-C (Runtime)'`; `#03` rejected `H2` cleanly) and dropped `contradicting_evidence` on `5/5` Stage 6 `candidate_root_causes`.
+4. **Decision Gate (`GATE_B_PARTIAL_LOCALIZATION_GAP`; `recommend_e4_retry = false`)**: Existing `v1.9.0-diagnostic` rubric stays unchanged; E4 repair remains held until an approved `27B–32B+` / frontier model (or separately approved prompt/rubric revision addressing schema symbol slots & contradiction enforcement) clears Gate A cleanly.
