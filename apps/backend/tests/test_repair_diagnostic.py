@@ -17,6 +17,7 @@ from replaysmith.engine.repair.diagnostic import (
     EvidenceCondition,
     EvidenceReferenceValidator,
     RUBRIC_VERSION_V19,
+    extract_cleanroom_checkout_ast,
     verify_a_plus_exclusions,
     verify_no_ground_truth_leak,
 )
@@ -564,4 +565,244 @@ async def test_p19_5runs_per_cell_aggregation_denominators_and_comparisons(tmp_p
     assert "deepseek-coder:6.7b-instruct__A_plus_minus_A" in summary.comparisons
     assert "qwen2.5-coder:7b-instruct_minus_deepseek-coder:6.7b-instruct__CONDITION_A_PLUS" in summary.comparisons
     assert "recommend_e4_retry" in summary.decision_gate
+
+
+def test_cleanroom_ast_branch_preservation_line_mapping_and_historical_hashes():
+    import ast
+
+    checkout_path = REPO_ROOT / "demo-shop" / "src" / "demo_shop" / "services" / "checkout_service.py"
+    checkout_text = checkout_path.read_text(encoding="utf-8")
+    res = extract_cleanroom_checkout_ast(checkout_text)
+
+    # A. Branch preservation: line 128 executable conditional and surrounding flow preserved
+    assert res.ast_preserved is True
+    assert 128 in res.included_lines
+    assert '128:             if settings.bug_mode and coupon.discount_type == "fixed_amount":' in res.method_text.splitlines()
+    assert 120 in res.included_lines
+    assert 134 in res.included_lines
+    assert 135 in res.included_lines
+    assert 160 in res.included_lines
+
+    # B. Executable statement AST isomorphism (only oracle `else` calling calculate_discount omitted)
+    assert len(res.statement_mappings) == 41
+    assert len(res.permitted_normalizations) == 1
+    assert "calculate_discount" in res.permitted_normalizations[0]
+    assert res.excluded_oracle_lines == [154, 155, 156, 157]
+
+    # Parse extracted source directly by stripping `NNN: ` prefixes and inspect AST node types
+    import re as _re
+    unprefixed = "\n".join(
+        _re.sub(r"^\s*\d+: ", "", ln) for ln in f"{res.imports_text}\n\n{res.method_text}".splitlines()
+    )
+    parsed_tree = ast.parse(unprefixed)
+    proc_nodes = [
+        item
+        for cls_node in parsed_tree.body
+        if isinstance(cls_node, ast.ClassDef) and cls_node.name == "CheckoutService"
+        for item in cls_node.body
+        if isinstance(item, ast.AsyncFunctionDef) and item.name == "process_checkout"
+    ]
+    assert len(proc_nodes) == 1
+    if_tests = [
+        ast.unparse(node.test)
+        for node in ast.walk(proc_nodes[0])
+        if isinstance(node, ast.If)
+    ]
+    assert any("settings.bug_mode" in t and "fixed_amount" in t for t in if_tests)
+
+    # C & D. Benchmark comments and fixed implementation excluded
+    for forbidden in (
+        "Controlled Benchmark Defect",
+        "BUGGY VARIANT",
+        "FIXED / CLEAN VARIANT",
+        "calculate_discount",
+        "The developer erroneously treated",
+    ):
+        assert forbidden not in res.method_text
+        assert forbidden not in res.imports_text
+    assert res.stripped_comment_lines == [125, 126, 127, 129, 130, 131, 132, 133]
+
+    # E. Bidirectional original line mapping verified for every mapped executable statement
+    for entry in res.statement_mappings:
+        orig_ln = entry["original_line"]
+        ext_ln = entry["extracted_snippet_line"]
+        assert res.extracted_to_original_line[ext_ln] == orig_ln
+        assert res.original_to_extracted_line[orig_ln] == ext_ln
+
+    # F. Historical Condition A (Prompt 18) and Condition A+ (Prompt 19) stay byte-identical
+    pkg_a = DiagnosticContextBuilder.build(EvidenceCondition.CONDITION_A, REPO_ROOT)
+    assert pkg_a.user_prompt_sha256 == "bf85ecde8ddeb1bdd995fe273e2281ebca0574ba057e88bd347a7d1f10149025"
+    assert pkg_a.context_sha256 == "c9610aaada16021b7a6c11da3548d08d9daf43b9d05fd7db93870400a337c357"
+    assert pkg_a.combined_prompt_sha256 == "85c57b5899693b98ef6af484104828ec3e1753d797ff1030f1e0ef59c357e6fb"
+
+    pkg_ap = DiagnosticContextBuilder.build(EvidenceCondition.CONDITION_A_PLUS, REPO_ROOT)
+    assert pkg_ap.context_sha256 == "f58f235b9855b899e18ade832335307f38abeee3d975a745d8b4cd535afac4a1"
+    assert pkg_ap.combined_prompt_sha256 == "66abe683c2746a0a88588779361239cf338f63cc1c3f6ea6a493c36340af219e"
+
+
+def test_cleanroom_comment_stripping_never_deletes_executable_code_sharing_range():
+    synthetic_src = '''from decimal import Decimal
+
+
+class CheckoutService:
+    """Service under test."""
+
+    def __init__(self, session) -> None:
+        self.session = session
+
+    async def process_checkout(self, coupon_type: str, amount: Decimal) -> Decimal:
+        # 1. Normal explanatory comment stays intact
+        # ------------------------------------------------------------------
+        # Controlled Benchmark Defect: synthetic inline neighbor check
+        # ------------------------------------------------------------------
+        if coupon_type == "fixed_amount":  # BUGGY VARIANT
+            # BUGGY VARIANT:
+            # The developer erroneously treated this value
+            discount = amount * Decimal("2")
+        else:
+            # FIXED / CLEAN VARIANT:
+            discount = self.coupon_service.calculate_discount(coupon_type, amount)
+        return discount
+'''
+    res = extract_cleanroom_checkout_ast(synthetic_src)
+    assert res.ast_preserved is True
+    assert 15 in res.included_lines
+    assert ' 15:         if coupon_type == "fixed_amount":' in res.method_text.splitlines()
+    assert 18 in res.included_lines
+    assert "BUGGY VARIANT" not in res.method_text
+    assert "Controlled Benchmark Defect" not in res.method_text
+    assert "calculate_discount" not in res.method_text
+    assert "# 1. Normal explanatory comment stays intact" in res.method_text
+
+
+def test_condition_a_plus_v2_inclusions_exclusions_provenance_and_validation():
+    pkg_v2 = DiagnosticContextBuilder.build(EvidenceCondition.CONDITION_A_PLUS_V2, REPO_ROOT)
+    assert 3500 <= pkg_v2.estimated_tokens <= 4800
+    assert pkg_v2.cleanroom_verified is True
+    verify_a_plus_exclusions(pkg_v2.user_prompt)
+
+    # Executable line 128 + runtime evidence + provenance included
+    for expected in (
+        '128:             if settings.bug_mode and coupon.discount_type == "fixed_amount":',
+        "discount_type",
+        "discount_value",
+        "FLAT200",
+        "fixed_amount",
+        "200.00",
+        "1200.00",
+        "2400.00",
+        "INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL",
+        "nec_report_bug001",
+        "float(data_4.get('discount_amount', 0)) == 200.0",
+        "AP-E. Source Provenance & Line Mappings",
+    ):
+        assert expected in pkg_v2.context_text
+
+    # Line 128 must be accepted as grounded by EvidenceReferenceValidator and evaluator
+    payload = _make_correct_diagnosis_payload(condition=EvidenceCondition.CONDITION_C, confidence=0.92)
+    payload["observed_facts"] = [
+        {
+            "fact": "At checkout_service.py:128 when settings.bug_mode and coupon.discount_type == 'fixed_amount', line 134 computes (subtotal * coupon.discount_value) / Decimal('100.00').",
+            "source_reference": "demo-shop/src/demo_shop/services/checkout_service.py:128",
+            "confidence": 0.97,
+        },
+        {
+            "fact": "FLAT200 has discount_type='fixed_amount' and discount_value=Decimal('200.00'), yielding 2400.00 on subtotal 1200.00.",
+            "source_reference": "AP-C",
+            "confidence": 0.99,
+        },
+    ]
+    payload["candidate_root_causes"][1]["contradicting_evidence"] = [
+        "Line 120 only validates eligibility and does not compute the 2400.00 discount_amount; line 134 computes it."
+    ]
+    payload["primary_diagnosis"]["explanation"] = (
+        "FLAT200 is a fixed_amount coupon with value 200.00. At checkout_service.py:128 inside CheckoutService.process_checkout, "
+        "line 134 applies (subtotal * coupon.discount_value) / Decimal('100.00'), treating 200.00 as a percentage (200%) "
+        "and producing 2400.00 against subtotal 1200.00. Guard at line 135 detects discount_amount > subtotal and raises HTTP 500 "
+        "INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL; the guard is not the defect."
+    )
+    parsed = DiagnosticResponseParser.parse(structured_data=payload).parsed
+    audit = EvidenceReferenceValidator.audit(parsed, pkg_v2)
+    assert audit.all_references_grounded is True
+    assert audit.invented_references == []
+    ev = DiagnosticGroundTruthEvaluator.evaluate(parsed, pkg_v2, rubric_version=RUBRIC_VERSION_V19)
+    assert ev.exact_root_cause_localized is True
+    assert ev.complete_causal_chain_correct is True
+    assert ev.evidence_grounding.score == 1.0
+
+    # Provenance & line mappings populated
+    assert len(pkg_v2.supplied_artifacts_summary.get("component_provenance", [])) == 6
+    assert "128" in pkg_v2.supplied_artifacts_summary.get("original_to_extracted_line", {})
+
+
+@pytest.mark.asyncio
+async def test_p20_condition_a_plus_v2_runner_suite_decision_gate(tmp_path):
+    store = WorkflowArtifactStore(base_dir=tmp_path)
+    runner = DiagnosticRunner(artifact_store=store, repo_root=REPO_ROOT)
+
+    payload = _make_correct_diagnosis_payload(condition=EvidenceCondition.CONDITION_C, confidence=0.92)
+    payload["observed_facts"] = [
+        {
+            "fact": "At checkout_service.py:128 when settings.bug_mode and coupon.discount_type == 'fixed_amount', line 134 computes (subtotal * coupon.discount_value) / Decimal('100.00').",
+            "source_reference": "demo-shop/src/demo_shop/services/checkout_service.py:128",
+            "confidence": 0.98,
+        },
+        {
+            "fact": "FLAT200 fixed_amount 200.00 yields 2400.00 on subtotal 1200.00.",
+            "source_reference": "AP-C",
+            "confidence": 0.99,
+        },
+    ]
+    payload["candidate_root_causes"][1]["contradicting_evidence"] = [
+        "checkout_service.py:120 only validates eligibility and never computes 2400.00."
+    ]
+    payload["primary_diagnosis"]["explanation"] = (
+        "FLAT200 is fixed_amount 200.00. At checkout_service.py:128 inside CheckoutService.process_checkout, "
+        "line 134 computes (subtotal * coupon.discount_value) / Decimal('100.00'), treating 200.00 as a percentage, "
+        "yielding 2400.00 on 1200.00 subtotal. Line 135 guard detects this and raises HTTP 500; guard is not the defect."
+    )
+    payload_str = json.dumps(payload)
+
+    def _mock_factory(model_id: str, params: dict):
+        c = MagicMock()
+        c.health_check = AsyncMock(
+            return_value=HealthCheckResult(
+                provider_type="LIVE_OLLAMA",
+                status=HealthStatus.READY,
+                model_name=model_id,
+                message="ready",
+                details={"digest": f"dig_{model_id}"},
+            )
+        )
+
+        async def _gen(*args, **kwargs):
+            return LLMResponse(
+                provider_label="LIVE_OLLAMA",
+                content=payload_str,
+                structured_data=json.loads(payload_str),
+                usage=TokenUsage(prompt_tokens=400, completion_tokens=150, total_tokens=550),
+                model=model_id,
+                latency_seconds=1.2,
+            )
+
+        c.generate_structured = _gen
+        return c
+
+    runner.client_factory = _mock_factory
+    summary, manifests = await runner.run_suite(
+        models=("deepseek-coder:6.7b-instruct", "qwen2.5-coder:7b-instruct"),
+        conditions=(EvidenceCondition.CONDITION_A_PLUS_V2,),
+        attempts_per_cell=5,
+        random_seed=20261111,
+        rubric_version=RUBRIC_VERSION_V19,
+    )
+
+    assert len(manifests) == 10
+    assert summary.total_planned_runs == 10
+    assert summary.total_completed_runs == 10
+    assert "qwen2.5-coder:7b-instruct_minus_deepseek-coder:6.7b-instruct__CONDITION_A_PLUS_V2" in summary.comparisons
+    assert summary.decision_gate["recommend_e4_retry"] is True
+    assert summary.decision_gate["by_model"]["qwen2.5-coder:7b-instruct"]["gate_passed"] is True
+
+
 
