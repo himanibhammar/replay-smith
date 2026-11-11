@@ -374,7 +374,7 @@ def _verifies_bug001_percentage_operation(text: str) -> bool:
         )
         or re.search(r"200(?:\.0+)?\s*/\s*100(?:\.0+)?\s*(?:=\s*2(?:\.0+)?)?[^.\n]{0,40}(?:\*|x|×|times|multipl)[^.\n]{0,30}1200(?:\.0+)?", norm)
         or re.search(r"200(?:\.0+)?\s*%\s*(?:of|\*|x|×)\s*(?:subtotal|1200(?:\.0+)?)", norm)
-        or re.search(r"(?:decimal\(\s*['\"]?1200(?:\.0+)?['\"]?\s*\)|1200(?:\.0+)?)\s*\*\s*(?:decimal\(\s*['\"]?2(?:\.0+)?['\"]?\s*\)|2(?:\.0+)?)\b(?=.*200\s*/\s*100)", norm)
+        or re.search(r"(?:decimal\(\s*['\"]?1200(?:\.0+)?['\"]?\s*\)|1200(?:\.0+)?)\s*\*\s*(?:decimal\(\s*['\"]?2(?:\.0+)?['\"]?\s*\)|2(?:\.0+)?)(?=\D|$)(?=.*200(?:\.0+)?\s*/\s*100(?:\.0+)?)", norm)
     )
     has_verbal_scaling_with_op = bool(
         re.search(r"divid\w*\s+\(?(?:subtotal\s*\*\s*(?:coupon\.)?discount_value|1200(?:\.0+)?\s*(?:\*|x|×)\s*200(?:\.0+)?)\)?\s+by\s+100", norm)

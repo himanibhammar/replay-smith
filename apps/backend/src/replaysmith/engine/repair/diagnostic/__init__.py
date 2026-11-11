@@ -82,6 +82,8 @@ from replaysmith.engine.repair.diagnostic.parser import (
 from replaysmith.engine.repair.diagnostic.posthoc_v2_evaluator import (
     PostHocCohortComparisonReport,
     PostHocRunEvaluation,
+    aggregate_boolean_metric_with_na,
+    aggregate_float_metric_with_na,
     evaluate_historical_manifest_posthoc,
     run_posthoc_reevaluation,
 )
@@ -115,6 +117,15 @@ from replaysmith.engine.repair.diagnostic.runner import (
     compute_canonical_hashes,
     compute_group_metrics,
 )
+from replaysmith.engine.repair.diagnostic.runner_v22 import (
+    DiagnosticV22Manifest,
+    DiagnosticV22Runner,
+    DiagnosticV22SuiteSummary,
+    EXPECTED_OLLAMA_MODEL_DIGESTS,
+    PROSPECTIVE_DEFAULT_MODELS,
+    ReproducibilitySpecV22,
+    aggregate_v22_metrics,
+)
 
 __all__ = [
     "ArithmeticEvaluationV2",
@@ -143,10 +154,14 @@ __all__ = [
     "DiagnosticRunOutcome",
     "DiagnosticRunner",
     "DiagnosticSuiteSummary",
+    "DiagnosticV22Manifest",
+    "DiagnosticV22Runner",
+    "DiagnosticV22SuiteSummary",
     "DimensionEvaluation",
     "EVALUATION_LAYER_A",
     "EVALUATION_SCOPE_BENCHMARK_ONLY",
     "EVALUATOR_VERSION_V2",
+    "EXPECTED_OLLAMA_MODEL_DIGESTS",
     "EvidenceCondition",
     "EvidencePackage",
     "EvidenceProvenanceItem",
@@ -170,6 +185,7 @@ __all__ = [
     "PROMPT20_EXPECTED_CONTEXT_SHA256",
     "PROMPT20_EXPECTED_USER_PROMPT_SHA256",
     "PROTOCOL_SCHEMA_VERSION",
+    "PROSPECTIVE_DEFAULT_MODELS",
     "PostHocCohortComparisonReport",
     "PostHocRunEvaluation",
     "PrimaryDiagnosisItem",
@@ -180,6 +196,7 @@ __all__ = [
     "ProtocolSuiteSummary",
     "RUBRIC_VERSION",
     "RUBRIC_VERSION_V19",
+    "ReproducibilitySpecV22",
     "SemanticCausalChainEvaluationV2",
     "Stage3ArithmeticVerificationV22",
     "Stage4SourceLocalizationV22",
@@ -194,6 +211,9 @@ __all__ = [
     "StructuredProtocolResponse",
     "V22PromptPayload",
     "V22_PROMPT_VERSION",
+    "aggregate_boolean_metric_with_na",
+    "aggregate_float_metric_with_na",
+    "aggregate_v22_metrics",
     "build_protocol_prompts",
     "build_v22_protocol_prompts",
     "compute_canonical_hashes",

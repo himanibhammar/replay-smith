@@ -1,4 +1,4 @@
-"""Read-only post-hoc re-evaluation of historical Prompt 21 & Prompt 22 manifests under diagnostic-evaluator-v2."""
+"""Read-only post-hoc re-evaluation & capability-aware attribution for Prompt 21/22 historical manifests."""
 
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -10,18 +10,18 @@ from pydantic import BaseModel, Field
 from replaysmith.engine.repair.diagnostic.evaluator_v2 import (
     EVALUATOR_VERSION_V2,
     _FORMULA_CONTRADICTION_RE,
-    _substantive_evidence_item,
     evaluate_semantic_causal_texts,
 )
 from replaysmith.engine.repair.diagnostic.frozen_context import (
     FrozenHistoricalContextArtifact,
     load_frozen_prompt20_context,
 )
+from replaysmith.engine.repair.diagnostic.generic_evaluator import is_substantive_evidence_text
 from replaysmith.engine.repair.diagnostic.models import DiagnosticDecision, EvidencePackage
 
 
 class PostHocRunEvaluation(BaseModel):
-    """Side-by-side historical vs. v2 post-hoc scores and explicit 4-category attribution."""
+    """Side-by-side historical vs. v2 post-hoc scores and 5-way capability-aware attribution."""
 
     experiment_id: str
     suite_id: str
@@ -36,12 +36,14 @@ class PostHocRunEvaluation(BaseModel):
     schema_failures: List[str] = Field(default_factory=list)
     evaluator_failures: List[str] = Field(default_factory=list)
     genuine_reasoning_failures: List[str] = Field(default_factory=list)
+    not_assessable_capabilities: List[str] = Field(default_factory=list)
+    capability_attributions: Dict[str, List[str]] = Field(default_factory=dict)
 
 
 class PostHocCohortComparisonReport(BaseModel):
     """Complete read-only post-hoc re-evaluation report comparing Prompt 21 and Prompt 22 cohorts."""
 
-    report_version: str = "posthoc-v2-p21-p22"
+    report_version: str = "posthoc-v2.1-attribution-hardened"
     evaluator_version: str = EVALUATOR_VERSION_V2
     generated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     source_suites: List[str] = Field(default_factory=list)
@@ -55,8 +57,27 @@ def _mean_opt(values: Sequence[Optional[float]]) -> Optional[float]:
     return round(sum(clean) / len(clean), 4) if clean else None
 
 
-def _rate(cnt: int, denom: int) -> float:
-    return round(cnt / denom, 4) if denom > 0 else 0.0
+def aggregate_boolean_metric_with_na(values: Sequence[Optional[bool]]) -> Dict[str, Any]:
+    """Aggregate optional booleans, excluding None/N/A from denominators and exposing exact denominator."""
+    assessable = [v for v in values if v is not None]
+    denom = len(assessable)
+    if denom == 0:
+        return {"rate": "N/A", "count": "N/A", "denominator": 0, "ratio": "N/A"}
+    cnt = sum(1 for v in assessable if v is True)
+    return {"rate": round(cnt / denom, 4), "count": cnt, "denominator": denom, "ratio": f"{cnt}/{denom}"}
+
+
+def aggregate_float_metric_with_na(values: Sequence[Optional[float]]) -> Dict[str, Any]:
+    """Aggregate optional floats, excluding None/N/A from denominators and exposing exact denominator."""
+    assessable = [float(v) for v in values if v is not None]
+    denom = len(assessable)
+    if denom == 0:
+        return {"mean": "N/A", "denominator": 0}
+    return {"mean": round(sum(assessable) / denom, 4), "denominator": denom}
+
+
+def _rate(cnt: int, denom: int) -> Any:
+    return round(cnt / denom, 4) if denom > 0 else "N/A"
 
 
 def evaluate_historical_manifest_posthoc(
@@ -99,6 +120,8 @@ def evaluate_historical_manifest_posthoc(
         missing_v22.extend([
             "stage_4_source_localization.line_start",
             "stage_4_source_localization.line_end",
+            "stage_4_source_localization.mechanism",
+            "stage_4_source_localization.supporting_evidence",
             "stage_5_alternative_hypotheses[*].missing_evidence",
             "stage_5_alternative_hypotheses[*].confidence",
         ])
@@ -107,12 +130,28 @@ def evaluate_historical_manifest_posthoc(
     schema_failures: List[str] = []
     eval_failures: List[str] = []
     reasoning_failures: List[str] = []
+    not_assessable: List[str] = []
+    cap_attrs: Dict[str, List[str]] = {}
+
+    if not is_p2:
+        not_assessable.extend([
+            "explicit_stage_3_arithmetic",
+            "explicit_stage_4_localization",
+            "explicit_stage_5_hypotheses",
+            "stage_5_to_stage_6_transfer",
+            "final_class_and_method_slot",
+        ])
+    else:
+        not_assessable.append("final_class_and_method_slot")
 
     gt = manifest_data.get("ground_truth_evaluation") or {}
     pe = manifest_data.get("protocol_evaluation") or {}
 
     if outcome != "DIAGNOSIS_VALID" or not gt:
         model_failures.append(f"{outcome}: {err_code or 'UNKNOWN_ERROR'}")
+        not_assessable.append("all_downstream_semantic_capabilities")
+        cap_attrs["json_schema_validity"] = ["A_MODEL_OUTPUT_FAILURE"]
+        cap_attrs["downstream_semantics"] = ["A_MODEL_OUTPUT_FAILURE", "E_NOT_ASSESSABLE"]
         return PostHocRunEvaluation(
             experiment_id=exp_id,
             suite_id=suite_id,
@@ -127,6 +166,8 @@ def evaluate_historical_manifest_posthoc(
             schema_failures=schema_failures,
             evaluator_failures=eval_failures,
             genuine_reasoning_failures=reasoning_failures,
+            not_assessable_capabilities=sorted(set(not_assessable)),
+            capability_attributions=cap_attrs,
         )
 
     loc_sub = (gt.get("root_cause_localization") or {}).get("subchecks") or {}
@@ -192,14 +233,19 @@ def evaluate_historical_manifest_posthoc(
     final_exact_ok = bool(final_file_ok and final_method_ok and final_stmt_ok)
 
     if is_p2 and s4_has_symbol and not final_method_ok:
-        reasoning_failures.append("Stage 4 isolated CheckoutService.process_checkout, but Stage 6 omitted process_checkout in final location/text.")
-    elif not is_p2 and final_file_ok and final_stmt_ok and not final_method_ok:
-        schema_failures.append("Free-text Stage 6 'location' invited path:line notation without explicit method slot.")
+        schema_failures.append(
+            "Stage 4 isolated CheckoutService.process_checkout while Stage 6 'location' lacked dedicated class_name/method_name slots (schema asymmetry confound)."
+        )
+        cap_attrs["final_class_and_method_slot"] = ["B_SCHEMA_OR_PROMPT_LIMITATION", "E_NOT_ASSESSABLE"]
+    elif not is_p2:
+        cap_attrs["final_class_and_method_slot"] = ["B_SCHEMA_OR_PROMPT_LIMITATION", "E_NOT_ASSESSABLE"]
 
     if not final_file_ok:
         reasoning_failures.append(f"Final diagnosis mislocalized target file ('{pd_loc}').")
-    if not final_stmt_ok and final_file_ok:
+        cap_attrs["final_file_and_defective_statement"] = ["D_DEMONSTRATED_REASONING_FAILURE"]
+    elif not final_stmt_ok:
         reasoning_failures.append(f"Final diagnosis failed to isolate line 134 percentage formula ('{pd_loc}').")
+        cap_attrs["final_file_and_defective_statement"] = ["D_DEMONSTRATED_REASONING_FAILURE"]
 
     # Arithmetic audit (Stage 3 if P2; plus Stage 6 formula contradiction check for both P1 and P2)
     formula_contradicted = bool(_FORMULA_CONTRADICTION_RE.search(final_all_low) or "-1200" in final_all_low)
@@ -280,54 +326,92 @@ def evaluate_historical_manifest_posthoc(
             "v1.9.0 literal step_5_guard_raises_failure penalized semantic guard+failure phrasing."
         )
 
-    # Falsification & contradiction audit
+    # Falsification & contradiction audit (EV-DEF-01: respect protocol availability; never penalize unrequested P1 Stage 5)
     cands = fd.get("candidate_root_causes") or []
-    s6_contra_nonempty = any(_substantive_evidence_item(c) for item in cands for c in (item.get("contradicting_evidence") or []))
+    s6_contra_nonempty = any(is_substantive_evidence_text(c) for item in cands for c in (item.get("contradicting_evidence") or []))
     s5_list = parsed_struct.get("stage_5_alternative_hypotheses") or [] if is_p2 else []
-    multi_supported_flag = False
-    s5_contra_sound = False
-    if is_p2 and s5_list:
+    multi_supported_flag: Optional[bool] = None
+    s5_contra_sound: Optional[bool] = None
+    falsification_sound: Optional[bool] = None
+
+    if is_p2:
         supported_hyps = [h for h in s5_list if h.get("status") == "supported"]
         rejected_hyps = [h for h in s5_list if h.get("status") == "rejected"]
         multi_supported_flag = len(supported_hyps) > 1
-        s5_contra_sound = (
-            len(supported_hyps) == 1
+        s5_contra_sound = bool(
+            s5_list
+            and len(supported_hyps) == 1
             and len(rejected_hyps) >= 1
-            and all(any(_substantive_evidence_item(c) for c in (h.get("contradicting_evidence") or [])) for h in rejected_hyps)
+            and all(any(is_substantive_evidence_text(c) for c in (h.get("contradicting_evidence") or [])) for h in rejected_hyps)
         )
+        falsification_sound = bool(s5_contra_sound and s6_contra_nonempty)
         if multi_supported_flag:
             reasoning_failures.append(
                 f"Stage 5 marked multiple competing hypotheses concurrently supported ({[h.get('hypothesis_id') for h in supported_hyps]})."
             )
-        if not any(_substantive_evidence_item(c) for h in s5_list for c in (h.get("contradicting_evidence") or [])):
+            cap_attrs["contradiction_and_falsification"] = ["D_DEMONSTRATED_REASONING_FAILURE"]
+        if not any(is_substantive_evidence_text(c) for h in s5_list for c in (h.get("contradicting_evidence") or [])):
             reasoning_failures.append("Stage 5 left contradicting_evidence empty or non-substantive across all hypotheses.")
-    if not s6_contra_nonempty:
-        reasoning_failures.append("Stage 6 final_diagnosis left contradicting_evidence empty.")
+            cap_attrs["contradiction_and_falsification"] = ["D_DEMONSTRATED_REASONING_FAILURE"]
+        if not s6_contra_nonempty:
+            reasoning_failures.append("Stage 6 candidate_root_causes left contradicting_evidence empty.")
+    else:
+        # P1 only requested comparing competing candidates when multiple candidates were emitted;
+        # single-candidate P1 runs did NOT request a 3-hypothesis falsification table.
+        if len(cands) >= 2 and not s6_contra_nonempty:
+            reasoning_failures.append("P1 emitted multiple competing candidates yet left all contradicting_evidence arrays empty.")
+            cap_attrs["contradiction_and_falsification"] = ["D_DEMONSTRATED_REASONING_FAILURE", "B_SCHEMA_OR_PROMPT_LIMITATION"]
+        else:
+            not_assessable.append("alternative_hypothesis_falsification")
+            cap_attrs["contradiction_and_falsification"] = ["B_SCHEMA_OR_PROMPT_LIMITATION", "E_NOT_ASSESSABLE"]
 
-    # Calibration check under v2
+    # Calibration check under v2 without forcing P1 falsification_sound=False
     conf = float(pd.get("confidence", 0.0))
     decision = str(fd.get("decision", ""))
-    falsification_sound = bool(is_p2 and s5_contra_sound and s6_contra_nonempty)
-    cal_v2_ok = bool(
-        (final_exact_ok and sem_complete and falsification_sound and grounding_clean and decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT.value and conf >= 0.65)
-        or (decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN.value and conf < 0.70 and len(fd.get("missing_evidence") or []) > 0)
+    p1_semantic_without_stage2 = bool(
+        sem_steps["defective_calculation_identified"]
+        and sem_steps["numerical_reasoning_correct"]
+        and sem_steps["guard_or_invariant_identified"]
+        and sem_steps["violation_connected_to_observed_failure"]
+        and not formula_contradicted
     )
-    if not cal_v2_ok and decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT.value and conf >= 0.75:
-        reasoning_failures.append(f"Overconfident DIAGNOSIS_CONFIDENT (conf={conf}) despite incomplete localization/falsification.")
+    if is_p2:
+        cal_v2_ok: Optional[bool] = bool(
+            (final_exact_ok and sem_complete and falsification_sound and grounding_clean and decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT.value and conf >= 0.65)
+            or (decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN.value and conf < 0.70 and len(fd.get("missing_evidence") or []) > 0)
+        )
+        if not cal_v2_ok and decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT.value and conf >= 0.75:
+            reasoning_failures.append(f"Overconfident DIAGNOSIS_CONFIDENT (conf={conf}) despite incomplete arithmetic/falsification.")
+            cap_attrs["calibration"] = ["D_DEMONSTRATED_REASONING_FAILURE"]
+    else:
+        p1_core_sound = bool(final_file_ok and final_stmt_ok and p1_semantic_without_stage2 and grounding_clean)
+        if not p1_core_sound and decision == DiagnosticDecision.DIAGNOSIS_CONFIDENT.value and conf >= 0.75:
+            cal_v2_ok = False
+            reasoning_failures.append(f"Overconfident DIAGNOSIS_CONFIDENT (conf={conf}) despite P1-assessable localization/causal/grounding errors.")
+            cap_attrs["calibration"] = ["D_DEMONSTRATED_REASONING_FAILURE"]
+        elif decision == DiagnosticDecision.DIAGNOSIS_UNCERTAIN.value and conf < 0.70 and len(fd.get("missing_evidence") or []) > 0:
+            cal_v2_ok = True
+        elif p1_core_sound:
+            # Cannot assess full P2-level calibration on P1 without Stage 5/Stage 6 slots; do not convert to D.
+            cal_v2_ok = None
+            not_assessable.append("calibration_against_stage5_falsification")
+            cap_attrs["calibration"] = ["B_SCHEMA_OR_PROMPT_LIMITATION", "E_NOT_ASSESSABLE"]
+        else:
+            cal_v2_ok = False
 
     v2_scores = {
         "valid": True,
-        "final_exact_localized": final_exact_ok,
-        "final_method_identified": final_method_ok,
+        "final_exact_localized": final_exact_ok if is_p2 else None,
+        "final_method_identified": final_method_ok if is_p2 else None,
         "final_defective_statement": final_stmt_ok,
         "arithmetic_correct": arith_correct,
         "arithmetic_notes": arith_notes,
         "semantic_6step_score": sem_score,
         "semantic_6step_complete": sem_complete,
         "semantic_6step_subchecks": sem_steps,
-        "contradiction_present_final": s6_contra_nonempty,
-        "contradiction_sound_stage5": s5_contra_sound if is_p2 else None,
-        "multi_supported_without_justification": multi_supported_flag if is_p2 else None,
+        "contradiction_present_final": s6_contra_nonempty if (is_p2 or len(cands) >= 2) else None,
+        "contradiction_sound_stage5": s5_contra_sound,
+        "multi_supported_without_justification": multi_supported_flag,
         "falsification_sound": falsification_sound,
         "grounding_clean": grounding_clean,
         "unsupported_claim_rate": unsup_rate,
@@ -350,6 +434,8 @@ def evaluate_historical_manifest_posthoc(
         schema_failures=schema_failures,
         evaluator_failures=eval_failures,
         genuine_reasoning_failures=reasoning_failures,
+        not_assessable_capabilities=sorted(set(not_assessable)),
+        capability_attributions=cap_attrs,
     )
 
 
@@ -358,7 +444,7 @@ def run_posthoc_reevaluation(
     suite_paths: Sequence[Path],
     frozen_context: Optional[FrozenHistoricalContextArtifact] = None,
 ) -> PostHocCohortComparisonReport:
-    """Audit all persisted Prompt 21 & Prompt 22 manifests read-only and summarize per cohort."""
+    """Audit persisted Prompt 21 & Prompt 22 manifests read-only preserving N/A and explicit denominators."""
     frozen = frozen_context or load_frozen_prompt20_context(repo_root)
     exp_dir = Path(repo_root) / "storage" / "workflows" / "repair" / "diagnostic_experiments"
     evals: List[PostHocRunEvaluation] = []
@@ -383,47 +469,79 @@ def run_posthoc_reevaluation(
         n_val = len(valid_runs)
         is_p2 = any(r.protocol == "PROTOCOL_2_STRUCTURED" for r in runs)
 
+        metrics_with_denom = {
+            "final_defective_statement_valid": aggregate_boolean_metric_with_na(
+                [r.posthoc_v2_scores.get("final_defective_statement") for r in valid_runs]
+            ),
+            "final_method_identified_valid": aggregate_boolean_metric_with_na(
+                [r.posthoc_v2_scores.get("final_method_identified") for r in valid_runs]
+            ),
+            "arithmetic_correct_valid": aggregate_boolean_metric_with_na(
+                [r.posthoc_v2_scores.get("arithmetic_correct") for r in valid_runs]
+            ),
+            "semantic_6step_complete": aggregate_boolean_metric_with_na(
+                [r.posthoc_v2_scores.get("semantic_6step_complete") for r in valid_runs]
+            ),
+            "contradiction_present_final": aggregate_boolean_metric_with_na(
+                [r.posthoc_v2_scores.get("contradiction_present_final") for r in valid_runs]
+            ),
+            "contradiction_sound_stage5": aggregate_boolean_metric_with_na(
+                [r.posthoc_v2_scores.get("contradiction_sound_stage5") for r in valid_runs]
+            ),
+            "multi_supported_errors": aggregate_boolean_metric_with_na(
+                [r.posthoc_v2_scores.get("multi_supported_without_justification") for r in valid_runs]
+            ),
+            "grounding_clean_valid": aggregate_boolean_metric_with_na(
+                [r.posthoc_v2_scores.get("grounding_clean") for r in valid_runs]
+            ),
+            "calibration_v2_sound": aggregate_boolean_metric_with_na(
+                [r.posthoc_v2_scores.get("calibration_v2_sound") for r in valid_runs]
+            ),
+            "stage4_to_stage6_method_consistent": aggregate_boolean_metric_with_na(
+                [r.posthoc_v2_scores.get("stage4_to_stage6_method_consistent") for r in valid_runs]
+            ),
+            "semantic_6step_mean": aggregate_float_metric_with_na(
+                [r.posthoc_v2_scores.get("semantic_6step_score") for r in valid_runs]
+            ),
+        }
+
         cohort_summary[key] = {
             "attempted_runs": n_att,
             "valid_runs": n_val,
-            "original_exact_localization_valid": f"{sum(1 for r in valid_runs if r.original_scores.get('v19_exact_localized'))}/{n_val}",
-            "posthoc_final_exact_localization_valid": f"{sum(1 for r in valid_runs if r.posthoc_v2_scores.get('final_exact_localized'))}/{n_val}",
-            "final_method_identified_valid": f"{sum(1 for r in valid_runs if r.posthoc_v2_scores.get('final_method_identified'))}/{n_val}",
-            "final_defective_statement_valid": f"{sum(1 for r in valid_runs if r.posthoc_v2_scores.get('final_defective_statement'))}/{n_val}",
+            "original_exact_localization_valid": f"{sum(1 for r in valid_runs if r.original_scores.get('v19_exact_localized'))}/{n_val}" if n_val > 0 else "N/A",
+            "posthoc_final_exact_localization_valid": aggregate_boolean_metric_with_na([r.posthoc_v2_scores.get("final_exact_localized") for r in valid_runs])["ratio"],
+            "final_method_identified_valid": metrics_with_denom["final_method_identified_valid"]["ratio"],
+            "final_defective_statement_valid": metrics_with_denom["final_defective_statement_valid"]["ratio"],
             "arithmetic_correct_valid": (
-                f"{sum(1 for r in valid_runs if r.posthoc_v2_scores.get('arithmetic_correct') is True)}/{n_val}"
-                if is_p2
-                else "N/A (Stage 3 absent in P1)"
+                metrics_with_denom["arithmetic_correct_valid"]["ratio"] if is_p2 else "N/A (Stage 3 absent in P1)"
             ),
-            "original_v19_6step_mean": _mean_opt([r.original_scores.get("v19_6step_score") for r in valid_runs]),
-            "original_v19_6step_complete": f"{sum(1 for r in valid_runs if r.original_scores.get('v19_6step_complete'))}/{n_val}",
-            "posthoc_v2_semantic_6step_mean": _mean_opt([r.posthoc_v2_scores.get("semantic_6step_score") for r in valid_runs]),
-            "posthoc_v2_semantic_6step_complete": f"{sum(1 for r in valid_runs if r.posthoc_v2_scores.get('semantic_6step_complete'))}/{n_val}",
-            "contradiction_present_final": f"{sum(1 for r in valid_runs if r.posthoc_v2_scores.get('contradiction_present_final'))}/{n_val}",
+            "original_v19_6step_mean": _mean_opt([r.original_scores.get("v19_6step_score") for r in valid_runs]) if n_val > 0 else "N/A",
+            "original_v19_6step_complete": f"{sum(1 for r in valid_runs if r.original_scores.get('v19_6step_complete'))}/{n_val}" if n_val > 0 else "N/A",
+            "posthoc_v2_semantic_6step_mean": metrics_with_denom["semantic_6step_mean"]["mean"],
+            "posthoc_v2_semantic_6step_complete": metrics_with_denom["semantic_6step_complete"]["ratio"],
+            "contradiction_present_final": metrics_with_denom["contradiction_present_final"]["ratio"],
             "contradiction_sound_stage5": (
-                f"{sum(1 for r in valid_runs if r.posthoc_v2_scores.get('contradiction_sound_stage5'))}/{n_val}"
-                if is_p2
-                else "N/A"
+                metrics_with_denom["contradiction_sound_stage5"]["ratio"] if is_p2 else "N/A"
             ),
             "multi_supported_errors": (
-                sum(1 for r in valid_runs if r.posthoc_v2_scores.get("multi_supported_without_justification"))
-                if is_p2
-                else 0
-            ),
-            "grounding_clean_valid": f"{sum(1 for r in valid_runs if r.posthoc_v2_scores.get('grounding_clean'))}/{n_val}",
-            "mean_unsupported_claim_rate": _mean_opt([r.posthoc_v2_scores.get("unsupported_claim_rate") for r in valid_runs]),
-            "original_calibrated_runs": f"{sum(1 for r in valid_runs if r.original_scores.get('v19_calibrated'))}/{n_val}",
-            "posthoc_v2_calibrated_runs": f"{sum(1 for r in valid_runs if r.posthoc_v2_scores.get('calibration_v2_sound'))}/{n_val}",
-            "stage4_to_stage6_method_consistent_valid": (
-                f"{sum(1 for r in valid_runs if r.posthoc_v2_scores.get('stage4_to_stage6_method_consistent'))}/{n_val}"
-                if is_p2
+                metrics_with_denom["multi_supported_errors"]["count"]
+                if (is_p2 and metrics_with_denom["multi_supported_errors"]["count"] != "N/A")
                 else "N/A"
             ),
+            "grounding_clean_valid": metrics_with_denom["grounding_clean_valid"]["ratio"],
+            "mean_unsupported_claim_rate": _mean_opt([r.posthoc_v2_scores.get("unsupported_claim_rate") for r in valid_runs]) if n_val > 0 else "N/A",
+            "original_calibrated_runs": f"{sum(1 for r in valid_runs if r.original_scores.get('v19_calibrated'))}/{n_val}" if n_val > 0 else "N/A",
+            "posthoc_v2_calibrated_runs": metrics_with_denom["calibration_v2_sound"]["ratio"],
+            "stage4_to_stage6_method_consistent_valid": (
+                metrics_with_denom["stage4_to_stage6_method_consistent"]["ratio"] if is_p2 else "N/A"
+            ),
+            "metrics_with_denominators": metrics_with_denom,
             "failure_attribution_counts": {
                 "model_output_failure_runs": sum(1 for r in runs if r.model_output_failures),
                 "schema_failure_runs": sum(1 for r in runs if r.schema_failures),
                 "evaluator_failure_runs": sum(1 for r in runs if r.evaluator_failures),
                 "genuine_reasoning_failure_runs": sum(1 for r in runs if r.genuine_reasoning_failures),
+                "not_assessable_runs": sum(1 for r in runs if r.not_assessable_capabilities),
             },
         }
 

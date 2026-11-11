@@ -49,7 +49,9 @@ def test_v22_prompt_revision_non_leakage_context_identity_and_baseline_preservat
         "line_start",
         "line_end",
         "defective_statement",
+        "mechanism",
         "supporting_evidence",
+        "compatible_hypothesis_ids",
         "operation_expression",
         "unresolved",
         "rejection_reasons",
@@ -239,3 +241,9 @@ def test_posthoc_historical_p21_and_p22_suites_immutable_and_auditable():
     assert report.total_runs_audited == 30
     assert len(report.per_cohort_summary) == 6
     assert all(r.posthoc_v2_scores.get("final_exact_localized") in (False, None) for r in report.per_run_evaluations)
+    # P1 cohorts must keep Stage 3/5/method N/A cleanly (never numeric zero!)
+    for p1_key, summary in report.per_cohort_summary.items():
+        if p1_key.endswith("PROTOCOL_1_ONE_SHOT"):
+            assert summary["multi_supported_errors"] == "N/A"
+            assert summary["contradiction_sound_stage5"] == "N/A"
+            assert summary["stage4_to_stage6_method_consistent_valid"] == "N/A"
