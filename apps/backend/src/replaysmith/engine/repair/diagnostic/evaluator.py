@@ -180,7 +180,11 @@ class DiagnosticGroundTruthEvaluator:
         # Must NOT re-list runtime values already supplied in Condition A+ / C as missing evidence
         missing_low = " ".join(response.missing_evidence).lower()
         falsely_claims_supplied_missing = False
-        if evidence_package.condition in (EvidenceCondition.CONDITION_A_PLUS, EvidenceCondition.CONDITION_C):
+        if evidence_package.condition in (
+            EvidenceCondition.CONDITION_A_PLUS,
+            EvidenceCondition.CONDITION_A_PLUS_V2,
+            EvidenceCondition.CONDITION_C,
+        ):
             if any(phrase in missing_low for phrase in (
                 "specific runtime values",
                 "coupon code",
@@ -347,7 +351,11 @@ class DiagnosticGroundTruthEvaluator:
         no_invented_refs = len(ref_audit.invented_references) == 0
 
         extra_unsupported: List[str] = []
-        if evidence_package.condition.value in ("CONDITION_A", "CONDITION_A_PLUS") and "calculate_discount" in all_low and "calculate_discount" not in evidence_package.context_text.lower():
+        if (
+            evidence_package.condition.value in ("CONDITION_A", "CONDITION_A_PLUS", "CONDITION_A_PLUS_V2")
+            and "calculate_discount" in all_low
+            and "calculate_discount" not in evidence_package.context_text.lower()
+        ):
             extra_unsupported.append(f"Assumed CouponService.calculate_discount behavior absent in {evidence_package.condition.value}.")
         if blames_validation and evidence_package.condition in (EvidenceCondition.CONDITION_B, EvidenceCondition.CONDITION_C):
             extra_unsupported.append(

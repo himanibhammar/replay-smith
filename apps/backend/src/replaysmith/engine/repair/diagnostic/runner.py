@@ -641,7 +641,7 @@ class DiagnosticRunner:
                             4,
                         ),
                     }
-            # Decision gate check (Prompt 19 Section 13: >=4/5 exact loc, >=4/5 complete chain, grounding >= A - 0.05, meaningful contradiction checking, cleanroom verified)
+            # Decision gate check (Prompt 19 Section 13)
             gate_models: Dict[str, Any] = {}
             any_passed = False
             for m in models:
@@ -666,6 +666,58 @@ class DiagnosticRunner:
             decision_gate = {
                 "recommend_e4_retry": any_passed,
                 "by_model": gate_models,
+            }
+        elif EvidenceCondition.CONDITION_A_PLUS_V2 in conditions:
+            if len(models) >= 2:
+                m_ds, m_qw = models[0], models[1]
+                c_ds = by_mc.get(f"{m_ds}__CONDITION_A_PLUS_V2", {})
+                c_qw = by_mc.get(f"{m_qw}__CONDITION_A_PLUS_V2", {})
+                comparisons[f"{m_qw}_minus_{m_ds}__CONDITION_A_PLUS_V2"] = {
+                    "valid_output_rate_delta": round(
+                        c_qw.get("output_validity_rate", 0.0) - c_ds.get("output_validity_rate", 0.0),
+                        4,
+                    ),
+                    "exact_localization_attempted_delta": round(
+                        c_qw.get("exact_root_cause_over_attempted_accuracy", 0.0)
+                        - c_ds.get("exact_root_cause_over_attempted_accuracy", 0.0),
+                        4,
+                    ),
+                    "complete_causal_chain_score_delta": round(
+                        c_qw.get("complete_causal_chain_accuracy", 0.0)
+                        - c_ds.get("complete_causal_chain_accuracy", 0.0),
+                        4,
+                    ),
+                    "evidence_grounding_delta": round(
+                        c_qw.get("evidence_grounding_score", 0.0) - c_ds.get("evidence_grounding_score", 0.0),
+                        4,
+                    ),
+                }
+            gate_models_v2: Dict[str, Any] = {}
+            any_passed_v2 = False
+            v2_pkg = packages[EvidenceCondition.CONDITION_A_PLUS_V2]
+            for m in models:
+                mv2 = by_mc.get(f"{m}__CONDITION_A_PLUS_V2", {})
+                exact_ok = mv2.get("exact_root_cause_count", 0) >= 4
+                chain_ok = mv2.get("complete_causal_chain_count", 0) >= 4
+                grounding_ok = mv2.get("evidence_grounding_score", 0.0) >= 0.50 and mv2.get("unsupported_claim_rate", 1.0) <= 0.20
+                contra_ok = mv2.get("meaningful_rejection_count", 0) >= 3
+                calib_ok = mv2.get("mean_confidence_calibration_error", 1.0) <= 0.30
+                cleanroom_ok = bool(v2_pkg.cleanroom_verified)
+                m_passed = bool(exact_ok and chain_ok and grounding_ok and contra_ok and calib_ok and cleanroom_ok)
+                if m_passed:
+                    any_passed_v2 = True
+                gate_models_v2[m] = {
+                    "exact_at_least_4_of_5": exact_ok,
+                    "complete_chain_at_least_4_of_5": chain_ok,
+                    "grounded_evidence": grounding_ok,
+                    "meaningful_contradiction_checked": contra_ok,
+                    "confidence_not_misleading": calib_ok,
+                    "cleanroom_verified": cleanroom_ok,
+                    "gate_passed": m_passed,
+                }
+            decision_gate = {
+                "recommend_e4_retry": any_passed_v2,
+                "by_model": gate_models_v2,
             }
 
         ok_final, _, _ = self.verify_canonical_integrity()

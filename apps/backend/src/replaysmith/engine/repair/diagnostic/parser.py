@@ -283,7 +283,7 @@ class EvidenceReferenceValidator:
                 if sym.startswith(("settings.", "coupon.", "cart.", "item.", "order.", "product.", "req.", "data_")):
                     continue
                 cls_part = sym.split(".", 1)[0]
-                if cls_part in {"Decimal", "HTTP", "APIResponse", "CONDITION_A", "CONDITION_A_PLUS", "CONDITION_B", "CONDITION_C"}:
+                if cls_part in {"Decimal", "HTTP", "APIResponse", "CONDITION_A", "CONDITION_A_PLUS", "CONDITION_A_PLUS_V2", "CONDITION_B", "CONDITION_C"}:
                     continue
                 if re.match(r"^[A-Z]\d+$", cls_part):
                     continue
@@ -317,7 +317,7 @@ class EvidenceReferenceValidator:
                     unsupported_claims.append(f"{label} lacks verifiable source_reference in {evidence_package.condition.value}: '{ref_clean}'")
 
         # 5. Semantic unsupported claim checks on observed_facts and candidate_root_causes
-        if evidence_package.condition.value in ("CONDITION_A", "CONDITION_A_PLUS"):
+        if evidence_package.condition.value in ("CONDITION_A", "CONDITION_A_PLUS", "CONDITION_A_PLUS_V2"):
             # In Condition A and A+, CouponService method bodies / calculate_discount were NOT supplied
             for idx, fact in enumerate(response.observed_facts):
                 fl = fact.fact.lower()

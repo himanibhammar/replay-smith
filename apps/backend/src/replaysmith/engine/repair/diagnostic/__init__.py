@@ -1,7 +1,9 @@
 """Controlled code-understanding and root-cause diagnostic evaluation subsystem."""
 
 from replaysmith.engine.repair.diagnostic.context_builder import (
+    CleanroomExtractionResult,
     DiagnosticContextBuilder,
+    extract_cleanroom_checkout_ast,
     verify_a_plus_exclusions,
     verify_no_ground_truth_leak,
 )
@@ -41,6 +43,7 @@ from replaysmith.engine.repair.diagnostic.runner import (
 __all__ = [
     "BusinessContractAnalysis",
     "CandidateRootCauseItem",
+    "CleanroomExtractionResult",
     "DataFlowStep",
     "DiagnosticContextBuilder",
     "DiagnosticDecision",
@@ -64,6 +67,7 @@ __all__ = [
     "RUBRIC_VERSION_V19",
     "compute_canonical_hashes",
     "compute_group_metrics",
+    "extract_cleanroom_checkout_ast",
     "verify_a_plus_exclusions",
     "verify_no_ground_truth_leak",
 ]
