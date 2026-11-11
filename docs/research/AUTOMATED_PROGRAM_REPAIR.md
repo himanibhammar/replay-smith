@@ -599,3 +599,69 @@ Prompt 19 tested cleanly (`diag_suite_20261111T032628_4d7882`, diagnostic-only: 
 2. **Why `0/10` Passed Strict `v1.9.0` Exact Localization & Complete Causal Chain**: Even with `4/5` Qwen runs and `2/5` DeepSeek runs flagging line `134` (`correct_defective_statement = 6/10`), Qwen omitted the enclosing method symbol `process_checkout` from `primary_diagnosis` (`correct_symbol = 0/5`) and summarized the mechanism abstractly without carrying runtime arithmetic (`200.00`, `2400.00`, `1200.00`) through `primary_diagnosis`. Crucially, **every single run (`10/10`) left `contradicting_evidence: []`** and emitted overconfident `DIAGNOSIS_CONFIDENT` (`0.95–1.00`).
 3. **Threats to Validity**: Exploratory `n=5` single-defect design (not pooled with P19 and not statistically powered); all runs evaluate `DemoShop BUG-001` only under fixed schema/rubric rules.
 4. **Decision Gate & Next Recommendation (`recommend_e4_retry = false`)**: Both ~7B models fail the `>= 4/5` exact localization, `>= 4/5` 6-step causal chain, contradiction-handling, and calibration gates despite cleanroom AST extraction integrity. **Do not retry E4 on 7B models.** Next smallest experiment: evaluate a stronger coding model (`14B–32B+` local quant upon explicit user approval, or an approved frontier API model) on the exact verified `CONDITION_A_PLUS_V2` bundle (`context_sha256 = d42f2af...`) before revisiting E4 repair.
+
+---
+
+## 14. Structured Diagnostic Reasoning Protocol vs. One-Shot Diagnosis (`Prompt 21`)
+
+### 14.1 Context Drift Recovery, Persistence Isolation, & Immutable Loader
+
+- **Context Drift Root Cause & Fix**: Post-Prompt 20 full-suite testing executed `test_localization_demoshop_benchmark.py:476-477`, which overwrote `storage/benchmarks/localization/loc_demoshop_bug001_report.json` with a regenerated timestamp and `localization_id` (`loc_5e4e3cf14f39`, file SHA-256 `fb592fa7ae7e255d...`). Because `storage/` is `.gitignore`-ignored and `DiagnosticContextBuilder._build_a_plus_sections` hashed that file dynamically into `AP-E`, live rebuilding drifted `context_sha256` to `1171a97f...` (`test_localization_demoshop_benchmark.py` was isolated to `tmp_path` in commit `f5c010e`).
+- **Frozen Historical Loader (`frozen_context.py`, commit `7d4b8a2`)**: Recovers the immutable `CONDITION_A_PLUS_V2` payload verbatim from all `10` verified Prompt 20 manifests (`diag_condition_a_plus_v2_01_a3562807.json` selected; `context_sha256 = d42f2af48cb7fdd5179b44be4a4c6c0074decef0839f56e67f783f093e7ae6b6`, `user_prompt_sha256 = 13dd98e75118838e29b1a12f1c3e78925fae5b6eeb99cb929a97e957a0420256`, `combined_prompt_sha256 = 2f973107619787d0d4d9083cbf3927bc66872bf1affc3ca9b78e900cf6d321e9`, `3,863` est. tokens) without invoking `DiagnosticContextBuilder.build()` or reading live localization reports.
+
+### 14.2 Experimental Design & Protocol Definitions (`diag_p21_suite_20261111T065348_e59453`)
+
+- **Matrix**: `2` models (`deepseek-coder:6.7b-instruct` `ce298d98...`, `qwen2.5-coder:7b-instruct` `dae161e2...`) $\times$ `2` protocols $\times$ `5` independent sequential runs = `20` live calls (`random_seed=20261121`). Zero patches generated, zero source modifications, `0` `replaysmith` containers (`Docker` preflight available).
+- **Shared Decoding Controls**: `temperature=0.2`, `context_length=16384`, `max_output_tokens=2048`, `repeat_penalty=1.15`, `format="json"`, `timeout=600s`. Explicitly recorded limitation: `OllamaClient.generate` does not forward `top_p` or per-request `seed` to `/api/chat` (remaining at Ollama defaults); `random_seed` governed execution order only.
+- **Protocol 1 (`PROTOCOL_1_ONE_SHOT`)**: Reproduces Prompt 20 baseline byte-identically (`system_prompt_sha256 = e122a4b2...`, `user_prompt_sha256 = 13dd98e7...`, `combined_prompt_sha256 = 2f973107...`). Evaluated with `v1.9.0-diagnostic`.
+- **Protocol 2 (`PROTOCOL_2_STRUCTURED`)**: Injects identical `d42f2af...` context bytes (`user_prompt_sha256 = 6f715bda...`, `system_prompt_sha256 = 9b22f388...`, `combined_prompt_sha256 = fdc2d7bb...`) and enforces versioned 6-stage schema (`v2.1-structured-diagnostic`): Stage 1 `stage_1_observed_facts`, Stage 2 `stage_2_business_contract`, Stage 3 `stage_3_arithmetic_verification`, Stage 4 `stage_4_source_localization`, Stage 5 `stage_5_alternative_hypotheses` (`min_length=3`), and Stage 6 `final_diagnosis` (unmodified `DiagnosticResponse` scored strictly under `v1.9.0-diagnostic`, plus independent stage & intermediate-to-final consistency metrics in `protocol.py`).
+
+### 14.3 All 20 Live Run Results (`seed=20261121`)
+
+| # | Run ID | Model / Protocol (Att) | Outcome | Exact / Method | 6-Step | C / D / Cal Err | P2 Stages (`S1/S2/S3/S4/S5con/Cons`) | Lat (s) / Tokens | Notes |
+|---:|---|---|---|---|---:|---|---|---:|---|
+| 01 | `diag_p21_p1_01_e6ef7ac5` | Qwen P1 (1) | `VALID` | `False / False` | `1/6` | `0.50 / 0.75 / 0.4500` | — | `41.32` / `4436+557` | Cited `:128` |
+| 02 | `diag_p21_p2_02_1eeedf8d` | Qwen P2 (1) | `VALID` | `False / False` | `4/6` | `0.50 / 0.00 / 0.3333` | `0.50/0.80/0.86/0.75/0.00(0)/0.75` | `25.66` / `5057+1349` | `diff=-1200`; `S4` had `CheckoutService.process_checkout`, `S6` dropped symbol; generic refs `D=0` |
+| 03 | `diag_p21_p2_03_54d33119` | DeepSeek P2 (1) | `INVALID` | — | — | — | — | `361.25` / `6641+2048` | `MALFORMED_JSON` (hit `2048` cap, truncated) |
+| 04 | `diag_p21_p1_04_941db443` | DeepSeek P1 (1) | `VALID` | `False / False` | `2/6` | `0.50 / 0.75 / 0.4500` | — | `141.02` / `5758+902` | `lines 134 to 172` |
+| 05 | `diag_p21_p2_05_684a8020` | DeepSeek P2 (2) | `INVALID` | — | — | — | — | `255.95` / `6641+1465` | `INVALID_ARITHMETIC_FIELDS` (`Decimal('1200.00')` literal + `'runtime_derived'`) |
+| 06 | `diag_p21_p1_06_6bdd44aa` | DeepSeek P1 (2) | `VALID` | `False / False` | `1/6` | `0.50 / 0.50 / 0.6367` | — | `158.36` / `5758+1003` | File-only + cited absent `coupon_service.py` |
+| 07 | `diag_p21_p1_07_c3aede44` | Qwen P1 (2) | `VALID` | `False / False` | `2/6` | `0.50 / 0.75 / 0.3333` | — | `20.46` / `4436+558` | Cited `:134` |
+| 08 | `diag_p21_p1_08_b055a13d` | Qwen P1 (3) | `INVALID` | — | — | — | — | `16.36` / `4436+911` | `INVALID_CONFIDENCE` (dicts in `supporting_evidence`) |
+| 09 | `diag_p21_p2_09_69786d60` | DeepSeek P2 (3) | `INVALID` | — | — | — | — | `380.88` / `6641+2048` | `MALFORMED_JSON` (hit `2048` cap, truncated) |
+| 10 | `diag_p21_p1_10_4b8458e0` | Qwen P1 (4) | `VALID` | `False / False` | **`5/6`** | `0.75 / 0.75 / 0.1666` | — | `18.53` / `4436+536` | Cited `:134-151`, omitted `process_checkout` & `value 200` |
+| 11 | `diag_p21_p2_11_57bbc752` | Qwen P2 (2) | `VALID` | `False / False` | `4/6` | `1.00 / 0.75 / 0.3333` | `0.75/0.80/0.86/0.75/0.00(0)/0.75` | `33.19` / `5057+1797` | `diff=-1200`; `S4` had symbol, `S6` dropped `process_checkout`; `S5con=0(0)` |
+| 12 | `diag_p21_p2_12_15756f2c` | Qwen P2 (3) | `VALID` | `False / False` | `2/6` | `0.50 / 0.00 / 0.3333` | `0.50/0.80/0.86/0.75/0.00(0)/0.50` | `23.39` / `5057+1342` | `diff=-1200`; `S6` lost `S4` symbol & `S3` formula; `Observed Failure Payload` ref `D=0` |
+| 13 | `diag_p21_p1_13_e43d1f7a` | DeepSeek P1 (3) | `VALID` | `False / False` | `3/6` | `0.50 / 0.50 / 0.6467` | — | `294.39` / `5758+1715` | Cited `:153` + absent `coupon_service.py` |
+| 14 | `diag_p21_p1_14_49bea0c1` | DeepSeek P1 (4) | `VALID` | `False / False` | `1/6` | `0.50 / 0.50 / 0.6667` | — | `132.79` / `5758+852` | Cited `:153` + absent `coupon_service.py` |
+| 15 | `diag_p21_p2_15_06baa7ba` | Qwen P2 (4) | `VALID` | `False / False` | `4/6` | `0.75 / 0.75 / 0.3333` | `0.75/0.60/0.86/0.75/0.00(0)/0.50` | `40.62` / `5057+1822` | `diff=-1200`; `S4` had symbol, `S6` dropped symbol & `S3` math |
+| 16 | `diag_p21_p1_16_dff9b583` | DeepSeek P1 (5) | `VALID` | `False / False` | `2/6` | `0.50 / 0.75 / 0.6467` | — | `176.88` / `5758+1024` | Cited `:153` |
+| 17 | `diag_p21_p1_17_4329c4ae` | Qwen P1 (5) | `VALID` | `False / False` | `3/6` | `0.50 / 0.75 / 0.3333` | — | `18.42` / `4436+541` | Cited `:134` |
+| 18 | `diag_p21_p2_18_0f6f0768` | DeepSeek P2 (4) | `INVALID` | — | — | — | — | `347.84` / `6641+1871` | `INVALID_ARITHMETIC_FIELDS` (formula string in decimal field) |
+| 19 | `diag_p21_p2_19_74821db8` | DeepSeek P2 (5) | `INVALID` | — | — | — | — | `317.43` / `6641+1798` | `INVALID_ARITHMETIC_FIELDS` (`Decimal('1200.00')` + `'runtime_derived'`) |
+| 20 | `diag_p21_p2_20_f03f0c47` | Qwen P2 (5) | `VALID` | `False / False` | **`5/6`** | `1.00 / 0.75 / 0.5000` | `0.75/0.80/0.86/0.75/0.00(0)/0.50` | `43.05` / `5057+1953` | `diff=-1200`; `S4` had file+method+line `134`, `S6` emitted `'Line 134: ...'` only |
+
+### 14.4 Within-Model Cell Comparisons (Exploratory $N=5$/cell, Unpooled)
+
+| Metric | DeepSeek P1 (`5` att) | DeepSeek P2 (`5` att) | Qwen P1 (`5` att) | Qwen P2 (`5` att) | Qwen $\Delta$ (`P2 - P1`) |
+|---|---:|---:|---:|---:|---:|
+| Valid output rate | `100.0%` (`5/5`) | `0.0%` (`0/5`) | `80.0%` (`4/5`) | **`100.0%` (`5/5`)** | `+20.0 pp` |
+| Exact loc (`valid` / `att`) | `0/5` (`0/5`) | `0/0` (`0/5`) | `0/4` (`0/5`) | `0/5` (`0/5`) | `0.0 pp` |
+| Method-level loc (`valid` / `att`) | `0/5` (`0/5`) | `0/0` (`0/5`) | `0/4` (`0/5`) | `0/5` (`0/5`) | `0.0 pp` |
+| 6-step causal chain mean / `6/6` | `0.3000` / `0/5` | — / `0/5` | `0.4583` / `0/4` | **`0.6333` / `0/5`** | `+0.1750` mean / `0/5` exact |
+| Business contract mean (Dim C) | `0.500` | — | `0.5625` | **`0.7500`** | `+0.1875` |
+| Grounding (Dim D) / Unsup rate | `0.600` / `0.150` | — | `0.750` / `0.000` | `0.450` / `0.333` | `-0.300` / `+0.333` |
+| Contradiction non-empty (`S6` & `S5`) | `0/5` / — | — / `0/5` | `0/4` / — | `0/5` / `0/5` | `0/5` (zero credit) |
+| Calibrated runs / Cal error mean | `0/5` / `0.6094` | — | `0/4` / `0.3208` | `0/5` / `0.3666` | `+0.0458` error |
+| Latency mean / median (s) | `180.69` / `158.36` | `332.67` / `347.84` | `23.02` / `18.53` | `33.18` / `33.19` | `+10.16s` mean |
+| Avg tokens (prompt + comp) | `5758 + 1099` | `6641 + 1846` | `4436 + 621` | `5057 + 1653` | `+621P / +1032C` |
+
+- **Protocol 2 Intermediate Stage Scores (Qwen `5/5` valid):** Stage 1 fact mean `0.650`, Stage 2 contract mean `0.760`, Stage 3 arithmetic mean `0.8571` (`6/7` on every run; `0/5` got `difference = 2200.00` because all 5 runs computed `1200.00 - 2400.00 = -1200.00`), Stage 4 localization `0.750` (**`5/5` named `checkout_service.py` + `CheckoutService.process_checkout` + `:134` expression**, failing only guard distinction), Stage 5 alternative coverage `1.000` vs Stage 5 contradiction `0.000` (`0` non-empty Stage 5 contradictions across all 5 runs), Intermediate-to-Final consistency `0.600` (`5/5` dropped `process_checkout` between Stage 4 and Stage 6; `3/5` dropped Stage 3 formula derivation in Stage 6), combined Stages 1–6 unsupported rate `0.300`.
+
+### 14.5 Limitations, Decision Gate Verdict, & Recommendation
+
+- **Limitations**: Exploratory $N=5$/cell single-defect comparison; Ollama client did not transmit `top_p` or request-level `seed`; strict `2048`-token cap truncated 2 of 5 DeepSeek P2 outputs.
+- **Decision Gate Result (`recommend_e4_retry = false`; programmatic `GATE_B_PARTIAL_LOCALIZATION_GAP`)**:
+  - **Gate A Failed**: Neither model cleared `>= 4/5` exact localization (`0/5`), complete 6-step chains (`0/5`), meaningful contradictions (`0/5`), grounding/calibration, or Stage 4->6 consistency.
+  - **Interpreted Outcome**: Structured prompting collapsed DeepSeek's schema validity (`5/5 -> 0/5`) and raised Qwen's partial causal/contract scores while surfacing an acute reasoning gap: even when Qwen isolated `CheckoutService.process_checkout` and `2400.00` inside intermediate fields, it systematically lost that information transferring into Stage 6, computed `-1200.00` for `discount_difference`, and refused to populate `contradicting_evidence` (`0/10` across Stage 5 and Stage 6).
+- **Recommended Next Experiment**: Hold E4 repair and evaluate a **stronger model (`14B–32B+` local quant upon explicit user approval or approved frontier API model)** across both Protocol 1 and Protocol 2 on the frozen Prompt 20 evidence context (`d42f2af...`) before considering further protocol tuning or E4 execution.
