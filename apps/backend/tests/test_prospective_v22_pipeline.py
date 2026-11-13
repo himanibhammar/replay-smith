@@ -587,7 +587,7 @@ async def test_p25_15_na_metrics_excluded_from_denominators_in_prospective_runne
             "qwen2.5-coder:14b-instruct-q4_K_M",
             responses=[gold_json, gold_json],
             healthy=False,
-            digest="9ec8897f747e938a7c73906e060461598431b5d4713163bd75ff78bb4a8d9675",
+            digest="9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
         ),
     }
 
