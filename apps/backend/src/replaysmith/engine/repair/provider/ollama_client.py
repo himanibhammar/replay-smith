@@ -57,6 +57,13 @@ class OllamaClient:
         ctx_env = os.environ.get("REPAIR_OLLAMA_CONTEXT_LENGTH") or os.environ.get("REPAIR_QWEN_CONTEXT_LENGTH")
         self.context_length = int(ctx_env) if ctx_env else (self.config.context_length or 16384)
         self.timeout_seconds = self.config.timeout_seconds
+        self.seed = self.config.seed
+        # Deadline machinery (overridable in tests): wall and monotonic clocks, poll interval, transport.
+        self._wall_clock = time.time
+        self._mono_clock = time.monotonic
+        self.deadline_poll_seconds = 0.25
+        self._transport: Optional[httpx.AsyncBaseTransport] = None
+        self.last_request_options: Dict[str, Any] = {}
 
         if "deepseek" in self.model_name.lower():
             self.provider_label = ProviderType.LIVE_DEEPSEEK.value
@@ -82,7 +89,7 @@ class OllamaClient:
 
         tags_url = f"{self.base_url}/api/tags"
         try:
-            async with httpx.AsyncClient(timeout=4.0) as client:
+            async with httpx.AsyncClient(timeout=4.0, transport=self._transport) as client:
                 resp = await client.get(tags_url)
 
             if resp.status_code != 200:
@@ -178,6 +185,100 @@ class OllamaClient:
         }
 
 
+    async def get_server_version(self) -> Optional[str]:
+        """Return the Ollama server version string (GET /api/version) or None if unavailable."""
+        try:
+            async with httpx.AsyncClient(timeout=4.0, transport=self._transport) as client:
+                resp = await client.get(f"{self.base_url}/api/version")
+            if resp.status_code == 200:
+                return resp.json().get("version")
+        except Exception:
+            return None
+        return None
+
+    async def _stream_chat(self, endpoint: str, payload: Dict[str, Any], partial: Dict[str, Any]) -> Dict[str, Any]:
+        """Stream /api/chat NDJSON, accumulating partial output into ``partial``; return an aggregated final dict."""
+        from replaysmith.engine.repair.provider.client import ProviderError
+
+        timeout = httpx.Timeout(connect=10.0, read=self.timeout_seconds, write=30.0, pool=10.0)
+        final: Dict[str, Any] = {}
+        async with httpx.AsyncClient(timeout=timeout, transport=self._transport) as client:
+            async with client.stream("POST", endpoint, json=payload) as resp:
+                if resp.status_code != 200:
+                    body = (await resp.aread()).decode("utf-8", errors="replace")
+                    raise ProviderError(f"Ollama returned HTTP {resp.status_code}: {body[:300]}")
+                async for line in resp.aiter_lines():
+                    if not line.strip():
+                        continue
+                    obj = json.loads(line)
+                    if obj.get("error"):
+                        raise ProviderError(f"Ollama stream error: {str(obj['error'])[:300]}")
+                    if obj.get("model"):
+                        partial["model"] = obj["model"]
+                    msg = obj.get("message") or {}
+                    if msg.get("content"):
+                        partial["chunks"].append(msg["content"])
+                    if msg.get("tool_calls"):
+                        partial["tool_calls"].extend(msg["tool_calls"])
+                    if obj.get("done"):
+                        final = obj
+        if not final:
+            raise ProviderError("Ollama stream ended without a final 'done' message.")
+        aggregated = dict(final)
+        aggregated["model"] = final.get("model") or partial.get("model")
+        aggregated["message"] = {
+            "role": "assistant",
+            "content": "".join(partial["chunks"]),
+            "tool_calls": list(partial["tool_calls"]),
+        }
+        return aggregated
+
+    async def _chat_with_deadline(self, endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Run the chat request under a TOTAL deadline (wall OR monotonic clock). Never retries.
+
+        httpx timeouts are per-read inactivity limits and follow the monotonic clock, so they can
+        neither bound total time nor notice system sleep. This enforces a hard total deadline.
+        """
+        from replaysmith.engine.repair.provider.client import InfrastructureError, InfrastructureTimeout
+
+        partial: Dict[str, Any] = {"chunks": [], "tool_calls": [], "model": None}
+        w0, m0 = self._wall_clock(), self._mono_clock()
+        deadline = float(self.timeout_seconds)
+
+        def _build(cls: Any, msg: str) -> Any:
+            return cls(
+                msg,
+                partial_output="".join(partial["chunks"]),
+                partial_tokens=len(partial["chunks"]),
+                wall_elapsed_seconds=round(self._wall_clock() - w0, 3),
+                monotonic_elapsed_seconds=round(self._mono_clock() - m0, 3),
+                deadline_seconds=deadline,
+                request_options=dict(self.last_request_options),
+            )
+
+        task = asyncio.ensure_future(self._stream_chat(endpoint, payload, partial))
+        try:
+            while True:
+                done, _ = await asyncio.wait({task}, timeout=self.deadline_poll_seconds)
+                if done:
+                    break
+                if (self._wall_clock() - w0) >= deadline or (self._mono_clock() - m0) >= deadline:
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+                    raise _build(
+                        InfrastructureTimeout,
+                        f"Ollama inference exceeded total deadline of {deadline}s (no retry attempted)",
+                    )
+            try:
+                return task.result()
+            except httpx.TimeoutException as texc:
+                raise _build(InfrastructureTimeout, f"Ollama httpx timeout ({type(texc).__name__}) within {deadline}s deadline") from texc
+            except (httpx.TransportError, json.JSONDecodeError) as exc:
+                raise _build(InfrastructureError, f"Ollama transport interrupted: {type(exc).__name__}: {exc}") from exc
+        except asyncio.CancelledError:
+            task.cancel()
+            raise
+
     async def generate(
         self,
         messages: List[LLMMessage],
@@ -214,11 +315,14 @@ class OllamaClient:
             "num_predict": max_tokens or self.config.max_output_tokens or 1024,
             "repeat_penalty": 1.15,
         }
+        if self.seed is not None:
+            options["seed"] = int(self.seed)
+        self.last_request_options = dict(options)
 
         payload: Dict[str, Any] = {
             "model": self.model_name,
             "messages": ollama_messages,
-            "stream": False,
+            "stream": True,
             "options": options,
         }
 
@@ -229,21 +333,9 @@ class OllamaClient:
 
         endpoint = f"{self.base_url}/api/chat"
         start_time = time.perf_counter()
-
-        try:
-            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
-                resp = await client.post(endpoint, json=payload)
-        except httpx.TimeoutException as texc:
-            from replaysmith.engine.repair.provider.client import ProviderTimeoutError
-            raise ProviderTimeoutError(f"Ollama inference timed out after {self.timeout_seconds}s: {texc}") from texc
-
+        data = await self._chat_with_deadline(endpoint, payload)
         latency = round(time.perf_counter() - start_time, 3)
 
-        if resp.status_code != 200:
-            from replaysmith.engine.repair.provider.client import ProviderError
-            raise ProviderError(f"Ollama returned HTTP {resp.status_code}: {resp.text[:300]}")
-
-        data = resp.json()
         returned_model = data.get("model")
         expected_resp_models = {self.model_name}
         if ":" not in self.model_name:

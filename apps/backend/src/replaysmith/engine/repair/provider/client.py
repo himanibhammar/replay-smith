@@ -40,6 +40,42 @@ class ProviderTimeoutError(ProviderError):
     pass
 
 
+class InfrastructureError(ProviderError):
+    """Transport/infrastructure failure (not a model or reasoning failure); may carry partial output."""
+
+    kind = "INFRASTRUCTURE_ERROR"
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        partial_output: str = "",
+        partial_tokens: int = 0,
+        wall_elapsed_seconds: float = 0.0,
+        monotonic_elapsed_seconds: float = 0.0,
+        deadline_seconds: Optional[float] = None,
+        request_options: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        super().__init__(message)
+        self.partial_output = partial_output
+        self.partial_tokens = partial_tokens
+        self.wall_elapsed_seconds = wall_elapsed_seconds
+        self.monotonic_elapsed_seconds = monotonic_elapsed_seconds
+        self.deadline_seconds = deadline_seconds
+        self.request_options = request_options or {}
+
+    @property
+    def suspected_system_suspend(self) -> bool:
+        """True when wall-clock advanced noticeably more than the monotonic clock (e.g. laptop sleep)."""
+        return (self.wall_elapsed_seconds - self.monotonic_elapsed_seconds) > 5.0
+
+
+class InfrastructureTimeout(InfrastructureError, ProviderTimeoutError):
+    """Total per-request wall-clock (or monotonic) deadline exceeded. Never retried."""
+
+    kind = "INFRASTRUCTURE_TIMEOUT"
+
+
 class ProviderRateLimitError(ProviderError):
     """Raised when an LLM provider signals rate limits (HTTP 429)."""
     pass

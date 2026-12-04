@@ -87,3 +87,4 @@ class ProviderConfig(BaseModel):
     temperature: float = Field(default=0.2, ge=0.0, le=1.0, description="Sampling temperature.")
     max_output_tokens: Optional[int] = Field(default=None, description="Maximum output tokens allowed.")
     context_length: Optional[int] = Field(default=16384, description="Context window length for local models.")
+    seed: Optional[int] = Field(default=None, description="Sampling seed forwarded to Ollama options when set.")

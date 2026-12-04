@@ -46,7 +46,12 @@ from replaysmith.engine.repair.diagnostic.runner import (
     _build_default_ollama_client,
     compute_canonical_hashes,
 )
-from replaysmith.engine.repair.provider.client import LLMClient, ProviderError, ProviderTimeoutError
+from replaysmith.engine.repair.provider.client import (
+    InfrastructureError,
+    LLMClient,
+    ProviderError,
+    ProviderTimeoutError,
+)
 from replaysmith.engine.repair.provider.models import HealthStatus, LLMMessage, LLMRole
 
 PROSPECTIVE_DEFAULT_MODELS: Tuple[str, ...] = (
@@ -141,6 +146,11 @@ class DiagnosticV22Manifest(BaseModel):
     canonical_hashes_after: Dict[str, str] = Field(default_factory=dict)
     canonical_integrity_verified: bool = True
     error_message: Optional[str] = None
+    infrastructure_failure_kind: Optional[str] = None
+    partial_output_text: str = ""
+    wall_elapsed_seconds: Optional[float] = None
+    monotonic_elapsed_seconds: Optional[float] = None
+    suspected_system_suspend: bool = False
     timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
@@ -425,6 +435,16 @@ class DiagnosticV22Runner:
             )
         except (ProviderTimeoutError, ProviderError, Exception) as exc:
             _, post_hashes, _ = self.verify_integrity_gate()
+            infra_extra: Dict[str, Any] = {}
+            if isinstance(exc, InfrastructureError):
+                infra_extra = {
+                    "infrastructure_failure_kind": exc.kind,
+                    "partial_output_text": mask_sensitive_data(exc.partial_output),
+                    "wall_elapsed_seconds": exc.wall_elapsed_seconds,
+                    "monotonic_elapsed_seconds": exc.monotonic_elapsed_seconds,
+                    "suspected_system_suspend": exc.suspected_system_suspend,
+                    "latency_seconds": exc.wall_elapsed_seconds,
+                }
             return self._persist_manifest(
                 DiagnosticV22Manifest(
                     experiment_id=exp_id,
@@ -448,6 +468,7 @@ class DiagnosticV22Runner:
                     canonical_integrity_verified=(pre_hashes == post_hashes),
                     not_assessable_capabilities=["all_capabilities"],
                     error_message=mask_sensitive_data(f"Provider request failed: {exc}"),
+                    **infra_extra,
                 )
             )
 

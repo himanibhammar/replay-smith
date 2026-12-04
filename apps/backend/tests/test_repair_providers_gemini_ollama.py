@@ -119,8 +119,8 @@ async def test_ollama_client_generate_when_model_ready():
 
     with patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
         mock_get.return_value = mock_tags_resp
-        with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_post.return_value = mock_chat_resp
+        with patch("replaysmith.engine.repair.provider.ollama_client.OllamaClient._stream_chat", new_callable=AsyncMock) as mock_post:
+            mock_post.return_value = mock_chat_resp.json.return_value
             resp = await client.generate(
                 messages=[LLMMessage(role=LLMRole.USER, content="Hello")]
             )
@@ -168,7 +168,7 @@ async def test_ollama_client_rejects_mismatched_model_tag_and_identity():
         "done": True,
     }
     with patch("httpx.AsyncClient.get", new_callable=AsyncMock, return_value=mock_tags_ok):
-        with patch("httpx.AsyncClient.post", new_callable=AsyncMock, return_value=mock_chat_bad):
+        with patch("replaysmith.engine.repair.provider.ollama_client.OllamaClient._stream_chat", new_callable=AsyncMock, return_value=mock_chat_bad.json.return_value):
             with pytest.raises(ProviderError, match="model mismatch"):
                 await client.generate(messages=[LLMMessage(role=LLMRole.USER, content="hi")])
 
