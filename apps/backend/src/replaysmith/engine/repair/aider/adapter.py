@@ -22,6 +22,7 @@ from replaysmith.engine.budget.ledger import BudgetLedger
 from replaysmith.engine.budget.redaction import SecretScrubber
 from replaysmith.engine.repair.generator import PatchGenerator
 from replaysmith.engine.repair.models import PatchCandidate, RepairConfiguration, RepairContext
+from replaysmith.engine.validation.ground_truth import GroundTruthLeakError, assert_agent_workspace_clean
 
 _SAFE_ENV_KEYS = ("PATH", "SYSTEMROOT", "SYSTEMDRIVE", "COMSPEC", "PATHEXT", "WINDIR", "TEMP", "TMP", "LANG", "LC_ALL")
 _DIFF_EXCLUDES = [":(exclude).aider*", ":(exclude)__pycache__", ":(exclude)*.pyc", ":(exclude).pytest_cache"]
@@ -159,6 +160,7 @@ class AiderAdapter(PatchGenerator):
         try:
             _git(run_dir, "clone", "-q", "--no-hardlinks", str(Path(repo_path).resolve()), str(clone))
             _git(clone, "remote", "remove", "origin", check=False)  # no remote left to reach
+            assert_agent_workspace_clean(clone)  # fail loudly if evaluator-only material is reachable
             head_before = _git(clone, "rev-parse", "HEAD").strip()
             msg_file = run_dir / "task.txt"
             msg_file.write_text(task_message, encoding="utf-8")
@@ -189,6 +191,8 @@ class AiderAdapter(PatchGenerator):
             res.patch = _git(clone, "diff", "--cached", "--no-color", "--binary")
             res.files_touched = [l for l in _git(clone, "diff", "--cached", "--name-only").splitlines() if l]
             res.proxy_usage = self._usage_since(started)
+        except GroundTruthLeakError:
+            raise
         except Exception as exc:
             res.error = self.scrubber.scrub(f"{type(exc).__name__}: {exc}")
         finally:
