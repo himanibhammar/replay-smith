@@ -30,6 +30,24 @@ class WorkflowArtifactStore:
 
         self.base_dir.mkdir(parents=True, exist_ok=True)
 
+    @classmethod
+    def from_settings(cls, repo_root: Union[str, Path]) -> "WorkflowArtifactStore":
+        """Build a store rooted at the configured workflow storage dir, resolved against ``repo_root``.
+
+        A relative ``workflow_storage_dir`` (default ``./storage/workflows``) is anchored to the
+        repository root rather than the process CWD so artifacts cannot land in a stray location.
+        """
+        from replaysmith.core.config import get_settings
+
+        configured = Path(get_settings().workflow_storage_dir)
+        root = configured if configured.is_absolute() else Path(repo_root) / configured
+        return cls(base_dir=root)
+
+    @property
+    def diagnostic_experiments_dir(self) -> Path:
+        """Directory holding diagnostic experiment manifests (``<base>/repair/diagnostic_experiments``)."""
+        return (self.base_dir / "repair" / "diagnostic_experiments").resolve()
+
     def _resolve_safe_path(self, workflow_id: str) -> Path:
         """Enforce strict path traversal defense and alphanumeric naming."""
         clean_id = str(workflow_id).strip()
@@ -961,7 +979,7 @@ class WorkflowArtifactStore:
 
     def list_diagnostic_experiment_manifests(self) -> List[Dict[str, Any]]:
         """List summary descriptors of stored diagnostic experiment manifests."""
-        diag_dir = self.base_dir / "repair" / "diagnostic_experiments"
+        diag_dir = self.diagnostic_experiments_dir
         if not diag_dir.exists():
             return []
         summaries: List[Dict[str, Any]] = []

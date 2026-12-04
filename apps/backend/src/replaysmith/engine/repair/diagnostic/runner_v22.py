@@ -323,8 +323,22 @@ class DiagnosticV22Runner:
             })
         return schedule
 
+    @classmethod
+    def from_settings(
+        cls,
+        repo_root: Path,
+        frozen_context: FrozenHistoricalContextArtifact,
+        **kwargs: Any,
+    ) -> "DiagnosticV22Runner":
+        """Construct a runner whose store comes from central settings (``storage/workflows/...``)."""
+        store = WorkflowArtifactStore.from_settings(repo_root)
+        return cls(artifact_store=store, repo_root=repo_root, frozen_context=frozen_context, **kwargs)
+
     def _persist_manifest(self, manifest: DiagnosticV22Manifest) -> DiagnosticV22Manifest:
-        self.artifact_store.save_diagnostic_experiment_manifest(manifest)
+        written = self.artifact_store.save_diagnostic_experiment_manifest(manifest)
+        expected = self.artifact_store.diagnostic_experiments_dir
+        if Path(written).resolve().parent != expected:
+            raise RuntimeError(f"Manifest written outside intended directory {expected}: {written}")
         return manifest
 
     async def run_single_episode(
