@@ -1,6 +1,6 @@
 # Prompt 26 — Benchmark recovery, storage fix, local-model baseline closure
 
-Status: IN PROGRESS (Tasks 1–5 only; Task 6 is blocked on explicit approval).
+Status: CLOSED. Local-model baseline closed as INCONCLUSIVE (see section 5). Task 6 was cancelled by the user.
 Scope: local Ollama models only. No Gemini/Aider, no API keys, no hosted LLM.
 
 ## 1. Findings — why Episode 2 ran 2458 s under a 600 s timeout
@@ -82,3 +82,40 @@ strictly comparable and this is recorded in manifests going forward (Task 4).
 both 96 tokens, output sha256 prefix `527b453ba5d88d38` for both -> byte-identical. Run 1 took 141.8 s
 (includes model load), run 2 13.9 s (~6.9 tok/s warm). One prompt, one pair of runs, same process and
 hardware: this shows no divergence in this case, not general determinism (and not across the 14B / CPU offload).
+
+## 3. Bounded preflight (Task 5, run once, 2026-12-04; manifests preserved, not deleted)
+
+Infrastructure vs reasoning failures are reported separately. Both episodes used the v2.2 runner with the new deadline, sampling seed 20261126 (schedule seed + attempt 1), Ollama 0.40.19.
+
+| Model | Manifest | Outcome | Class | Wall | Detail |
+|---|---|---|---|---|---|
+| qwen2.5-coder:7b-instruct | diag_v22_01_221dab1a | INVALID_OUTPUT (MALFORMED_JSON) | model-output (not infrastructure) | 332.2 s | 5296 prompt tok, 2048 completion tok (= the max_output_tokens cap), ~6.2 tok/s. Output hit the token cap; truncation as the cause of the malformed JSON is plausible but was not verified. |
+| qwen2.5-coder:14b-instruct-q4_K_M | diag_v22_02_f44aaf48 | INFRASTRUCTURE_FAILURE | INFRASTRUCTURE_TIMEOUT | 900.06 s (monotonic 900.06 s, no suspend) | Total deadline fired at the 900 s cap; 6713 chars of partial output recorded; no retry; no usable response. |
+
+The deadline fix behaved as designed (900.058 s against a 900 s cap). No repeat runs were made.
+
+## 4. Test results (2026-12-05, nothing else using the GPU)
+
+| Suite | Result now | Baseline (Prompt 25) |
+|---|---|---|
+| Backend (`apps/backend/tests`, includes localization) | 387 passed, 4 skipped, 2 failed | 377 passed, 2 skipped |
+| DemoShop (`demo-shop/tests`) | 42 passed | 42 passed |
+| Localization benchmark | FAILED (included in backend run above) | 1 passed |
+
+Difference explained:
+- +14 new tests were added in this prompt (4 storage-path, 10 deadline/seed), all passing.
+- 2 failures, both environmental: Docker Desktop's daemon is not running (`docker info` shows only the client).
+  - `test_demoshop_fault_localization_benchmark` falls back to a local process and found nothing listening on 127.0.0.1:8041 (WinError 10061); it passed in Prompt 25 (16.70 s).
+  - `test_experiment_runner_e1_baseline_mock` reports `SANDBOX_UNAVAILABLE: Docker daemon, sandbox images, or --internal network isolation unavailable` and 0 tokens consumed.
+- 2 extra skips (4 vs 2): the two Docker-gated sandbox tests in `test_repair_agent_sandbox.py` ("Docker daemon not available"). The other 2 skips are provider-key gated (no keys used).
+- Arithmetic: 387 − 14 new = 373 passed; 373 + 2 failed + 2 extra skips = 377, matching the baseline.
+- I did NOT re-run these two failing tests with Docker running, so the attribution to Docker is from their error output, not from a confirmed pass. I did not modify any code these tests exercise beyond the provider/runner changes listed above; no failure message points at them.
+
+## 5. Conclusion: local-model baseline CLOSED AS INCONCLUSIVE
+
+- The planned 10-episode 7B/14B comparison was never completed.
+- The 14B model is infeasible for repeated evaluation on this hardware (RTX 5060 Laptop 8 GB, heavy CPU offload; the single bounded 14B episode ended in a 900 s infrastructure timeout).
+- Local-model results from earlier prompts may be affected by a possible `num_ctx` / prompt-length mismatch (prompt ~5.3k tokens against configured contexts) that was not investigated.
+- The 7B determinism result (section 2) is one prompt, one pair of runs, one process; it is not evidence of general determinism.
+- This is a single-benchmark (DemoShop), single-defect (BUG-001) local setting; no capability or model-comparison claim is made.
+- The infrastructure defects found (storage path, non-binding timeout, unsent seed) are fixed and tested, which makes any future run trustworthy, but no new scientific result is claimed from this prompt.
