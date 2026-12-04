@@ -1,5 +1,8 @@
 {
   "files": {
+    "BUG-001/README_INVOCATION.md": "15832331df02e249c5cc003ba224483fba79193e829bb703cf3fa1071f0c98e1",
+    "BUG-001/heldout/test_heldout_bug001.py": "5a0fb8b720c1edb6a218f1fdef63078e335b944855d7d9d885f21e3d5daff64b",
+    "BUG-001/run_heldout.sh": "ba7ec81711aadb78e10a3c5a7be498f4203f13375d3bd29fe03b3c4bb9820f55",
     "README_EVALUATOR_ONLY.md": "3c035b3d19d69573e4c7582e6170fdf3f1a626a5f55397b4cd88f6ba23c39dbb"
   }
 }
