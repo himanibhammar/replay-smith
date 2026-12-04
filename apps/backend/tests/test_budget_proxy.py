@@ -211,3 +211,16 @@ def test_only_local_mock_upstreams_contacted(rig):
     providers = {e["provider"] for e in _entries(r)}
     assert providers <= {"mock", "ollama"}
     assert r.up.url.startswith("http://127.0.0.1:")
+
+
+def test_circuit_breaker_stops_client_side_retry_spend(rig):
+    r = rig(script=[{"status": 500}], max_consecutive_failures=2)
+    codes = [r.post().status_code for _ in range(5)]
+    assert codes == [500, 500, 503, 503, 503]
+    assert len(r.up.requests) == 2  # later attempts refused without touching the upstream
+    assert r.manager.ledger.state().reserved_inr == 0
+
+
+def test_circuit_breaker_resets_after_success(rig):
+    r = rig(script=[{"status": 500}, {"content": "ok"}, {"status": 500}, {"content": "ok"}], max_consecutive_failures=2)
+    assert [r.post().status_code for _ in range(4)] == [500, 200, 500, 200]
