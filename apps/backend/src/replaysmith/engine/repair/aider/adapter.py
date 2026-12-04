@@ -160,7 +160,7 @@ class AiderAdapter(PatchGenerator):
         try:
             _git(run_dir, "clone", "-q", "--no-hardlinks", str(Path(repo_path).resolve()), str(clone))
             _git(clone, "remote", "remove", "origin", check=False)  # no remote left to reach
-            assert_agent_workspace_clean(clone)  # fail loudly if evaluator-only material is reachable
+            assert_agent_workspace_clean(clone, allow_git=True)  # fail loudly if evaluator-only material is reachable
             head_before = _git(clone, "rev-parse", "HEAD").strip()
             msg_file = run_dir / "task.txt"
             msg_file.write_text(task_message, encoding="utf-8")

@@ -94,10 +94,15 @@ def test_guard_rejects_workspace_inside_or_containing_ground_truth(fake_repo):
         assert_agent_workspace_clean(fake_repo, fake_repo)
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="symlink creation needs privileges on Windows")
-def test_guard_catches_symlink_into_ground_truth(fake_repo, clean_ws):
-    os.symlink(ground_truth_dir(fake_repo) / "BUG-X", clean_ws / "link")
-    with pytest.raises(GroundTruthLeakError, match="symlink"):
+def test_guard_catches_symlink_or_junction_into_ground_truth(fake_repo, clean_ws):
+    target, link = ground_truth_dir(fake_repo) / "BUG-X", clean_ws / "link"
+    if sys.platform == "win32":  # directory junction needs no privileges
+        import subprocess
+
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
+    else:
+        os.symlink(target, link)
+    with pytest.raises(GroundTruthLeakError, match="symlink/junction"):
         assert_agent_workspace_clean(clean_ws, fake_repo)
 
 

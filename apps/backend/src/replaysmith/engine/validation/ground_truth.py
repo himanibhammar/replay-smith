@@ -85,8 +85,13 @@ def _manifest_hashes(repo_root: Optional[Path]) -> set:
     return hashes
 
 
-def find_leaks(workspace: Path, repo_root: Optional[Path] = None, extra_hashes: Iterable[str] = ()) -> List[str]:
-    """Inspect a candidate agent workspace; return human-readable violations (empty = clean)."""
+def find_leaks(
+    workspace: Path, repo_root: Optional[Path] = None, extra_hashes: Iterable[str] = (), allow_git: bool = False
+) -> List[str]:
+    """Inspect a candidate agent workspace; return human-readable violations (empty = clean).
+
+    ``allow_git`` permits a workspace-local ``.git`` (adapter clones need one); its contents are not scanned.
+    """
     import fnmatch
 
     ws = Path(workspace).resolve()
@@ -102,21 +107,21 @@ def find_leaks(workspace: Path, repo_root: Optional[Path] = None, extra_hashes: 
             violations.append(f"workspace CONTAINS the ground-truth area: {gt}")
     forbidden_hashes = _manifest_hashes(repo_root) | set(extra_hashes)
     for dirpath, dirnames, filenames in os.walk(ws):
-        dirnames[:] = [d for d in dirnames if d not in _SKIP_DIRS]
+        dirnames[:] = [d for d in dirnames if d not in _SKIP_DIRS and not (allow_git and d == ".git")]
         rel_dir = Path(dirpath).relative_to(ws)
         for d in list(dirnames):
             if d.lower() in FORBIDDEN_DIR_NAMES:
                 violations.append(f"forbidden directory: {(rel_dir / d).as_posix()}")
             full = Path(dirpath) / d
-            if full.is_symlink() and gt is not None and gt in Path(os.path.realpath(full)).parents:
-                violations.append(f"symlink into ground truth: {(rel_dir / d).as_posix()}")
+            if gt is not None and (Path(os.path.realpath(full)) == gt or gt in Path(os.path.realpath(full)).parents):
+                violations.append(f"symlink/junction into ground truth: {(rel_dir / d).as_posix()}")
         for fn in filenames:
             full = Path(dirpath) / fn
             rel = (rel_dir / fn).as_posix()
             if any(fnmatch.fnmatch(fn.lower(), g.lower()) for g in FORBIDDEN_FILE_GLOBS):
                 violations.append(f"forbidden file name: {rel}")
-            if full.is_symlink() and gt is not None and gt in Path(os.path.realpath(full)).parents:
-                violations.append(f"symlink into ground truth: {rel}")
+            if gt is not None and gt in Path(os.path.realpath(full)).parents:
+                violations.append(f"symlink/junction into ground truth: {rel}")
                 continue
             try:
                 if forbidden_hashes and sha256_file(full) in forbidden_hashes:
@@ -129,8 +134,10 @@ def find_leaks(workspace: Path, repo_root: Optional[Path] = None, extra_hashes: 
     return violations
 
 
-def assert_agent_workspace_clean(workspace: Path, repo_root: Optional[Path] = None, extra_hashes: Iterable[str] = ()) -> None:
+def assert_agent_workspace_clean(
+    workspace: Path, repo_root: Optional[Path] = None, extra_hashes: Iterable[str] = (), allow_git: bool = False
+) -> None:
     """Guard: fail loudly if any evaluator-only material is reachable from ``workspace``."""
-    v = find_leaks(workspace, repo_root, extra_hashes)
+    v = find_leaks(workspace, repo_root, extra_hashes, allow_git=allow_git)
     if v:
         raise GroundTruthLeakError("Ground-truth/held-out material reachable from agent workspace:\n  - " + "\n  - ".join(v))
