@@ -2,7 +2,20 @@
   "files": {
     "BUG-001/README_INVOCATION.md": "15832331df02e249c5cc003ba224483fba79193e829bb703cf3fa1071f0c98e1",
     "BUG-001/heldout/test_heldout_bug001.py": "5a0fb8b720c1edb6a218f1fdef63078e335b944855d7d9d885f21e3d5daff64b",
+    "BUG-001/make_patches.py": "60f32b971e8af086d595f781f2e5df4a31e52a1050ac31d71d23b460a687ec34",
+    "BUG-001/overfit_results.json": "e78ff1a30bbfd79ec548e10f74ffb38156cbfe4a067f3995dbe2f4bed350274a",
+    "BUG-001/patches/correct_fix.patch": "109ab61f509ce06b80c9c4de69921224beac5e2bd5b94ce5f683f42d2cc2c4b5",
+    "BUG-001/patches/wrong_a_hardcode_scenario_values.patch": "abf74c74234ad53eecc1fecbf03befdaeb5345a9baa9202b3e6ae8fb1b147e1d",
+    "BUG-001/patches/wrong_b_clamp_200.patch": "a89ff92189cb2c8c564f517943659f7714fcd1bd4db7d159f5cc9c52a46da944",
+    "BUG-001/patches/wrong_c_break_percentage.patch": "ad79ef20fc39a1a1e521dfe243339816562b465da95eac7307ca89e963af964c",
+    "BUG-001/patches/wrong_d_har_scenario_only.patch": "a5108c3cef219e61d85fd1e0afad1eb719b1e5d217b6777e7fa5ffd5520236a9",
     "BUG-001/run_heldout.sh": "ba7ec81711aadb78e10a3c5a7be498f4203f13375d3bd29fe03b3c4bb9820f55",
-    "README_EVALUATOR_ONLY.md": "3c035b3d19d69573e4c7582e6170fdf3f1a626a5f55397b4cd88f6ba23c39dbb"
+    "BUG-001/run_overfit_demo.py": "69ef077ef92b25a24817ad16b9c130a1dea4f18d65ab1c8fa811aec79887ca50",
+    "BUG-002/fix.patch": "944ec1d73770af23fe0da95a8dffdba3027c8c822cb5e78c0d30096c4f71f2ef",
+    "BUG-002/heldout/test_heldout_bug002.py": "e742013924b0201962f62a052de0bb6df5eaf541c8b8214c8fcc5d5e0b43fe34",
+    "BUG-003/fix.patch": "7f603802d082f597572a21dca6ef6501f84b3edad446215ad26e5a81643ba3e6",
+    "BUG-003/heldout/test_heldout_bug003.py": "aa73c25075bf69cad7bbaedbc4452189b308e4589df449694ab648edb9095cc0",
+    "README_EVALUATOR_ONLY.md": "3c035b3d19d69573e4c7582e6170fdf3f1a626a5f55397b4cd88f6ba23c39dbb",
+    "run_heldout_ws.py": "8e19fbe4f6a2a7121aa444641b78f6315310b71d804826408cbd1ed355f2b5f9"
   }
 }
