@@ -27,8 +27,10 @@ async def test_p26_deadline_respected_and_classified_infrastructure():
         with pytest.raises(InfrastructureTimeout) as ei:
             await c.generate(MSG)
         elapsed = time.monotonic() - t0
-    assert 1.5 <= elapsed < 1.5 + 1.0
     exc = ei.value
+    # Tolerance applies to the deadline itself (health check / client construction are outside it).
+    assert 1.5 <= exc.wall_elapsed_seconds < 1.5 + 0.75
+    assert elapsed < 1.5 + 4.0
     assert isinstance(exc, InfrastructureError) and isinstance(exc, ProviderTimeoutError)
     assert exc.kind == "INFRASTRUCTURE_TIMEOUT"
     assert exc.deadline_seconds == 1.5
@@ -58,7 +60,8 @@ async def test_p26_steady_trickle_cannot_evade_total_deadline():
         with pytest.raises(InfrastructureTimeout) as ei:
             await c.generate(MSG)
         elapsed = time.monotonic() - t0
-    assert 2.0 <= elapsed < 3.0
+    assert 2.0 <= ei.value.wall_elapsed_seconds < 2.75
+    assert elapsed < 6.0
     assert ei.value.partial_output.startswith("partial.")
 
 
@@ -78,7 +81,7 @@ async def test_p26_system_suspend_wall_clock_jump_triggers_deadline():
         t0 = time.monotonic()
         with pytest.raises(InfrastructureTimeout) as ei:
             await c.generate(MSG)
-        assert time.monotonic() - t0 < 10.0  # fired promptly, not after 600 s of monotonic time
+        assert time.monotonic() - t0 < 12.0  # fired promptly, not after 600 s of monotonic time
     assert ei.value.wall_elapsed_seconds >= 600.0
     assert ei.value.monotonic_elapsed_seconds < 10.0
     assert ei.value.suspected_system_suspend is True
@@ -141,4 +144,35 @@ async def test_p26_runner_records_timeout_as_infrastructure_with_partial_output(
     assert man.infrastructure_failure_kind == "INFRASTRUCTURE_TIMEOUT"
     assert man.partial_output_text == "partial"
     assert man.parse_success is False and man.attribution_categories == []  # not a model/reasoning failure
-    assert 1.5 <= man.wall_elapsed_seconds < 2.5
+    assert 1.5 <= man.wall_elapsed_seconds < 2.25
+
+
+async def test_p26_runner_manifest_records_seed_options_digest_version(tmp_path):
+    from pathlib import Path
+
+    from replaysmith.engine.ingestion.storage.artifact_store import WorkflowArtifactStore
+    from replaysmith.engine.repair.diagnostic import DiagnosticV22Runner, load_frozen_prompt20_context
+    from replaysmith.engine.repair.diagnostic.protocol_v22 import build_v22_protocol_prompts
+    from replaysmith.engine.repair.diagnostic.runner import _build_default_ollama_client
+
+    repo = Path(__file__).resolve().parents[3]
+    frozen = load_frozen_prompt20_context(repo)
+    runner = DiagnosticV22Runner(
+        artifact_store=WorkflowArtifactStore(base_dir=tmp_path / "storage" / "workflows"),
+        repo_root=repo, frozen_context=frozen,
+    )
+    with FakeOllama(MODEL, "ok") as srv:
+        man = await runner.run_single_episode(
+            suite_id="s", execution_order=1, attempt_number=3, random_seed=20261125, model_identifier=MODEL,
+            prompt_payload=build_v22_protocol_prompts(frozen),
+            generation_params={"base_url": srv.url, "temperature": 0.2, "max_output_tokens": 77, "context_length": 4096},
+            client=None,  # use the default factory so config -> wire pass-through is exercised end to end
+        )
+        wire = srv.chat_requests[0]["options"]
+    assert man.sampling_seed == 20261125 + 3
+    assert wire["seed"] == man.sampling_seed
+    assert man.options_sent == wire
+    assert wire["temperature"] == 0.2 and wire["num_ctx"] == 4096 and wire["num_predict"] == 77
+    assert man.model_digest == DIGEST
+    assert man.ollama_version == "0.0.0-fake"
+    assert man.generation_params["seed"] == man.sampling_seed

@@ -65,3 +65,20 @@ Offload recorded in the benchmark-time server log: 7B `offloaded 29/29 layers to
 14B `offloaded 24/49 layers to GPU` (ctx 16384, KV cache 3072 MiB), generation ≈ 4 tok/s.
 The server version differs between the benchmark (0.40.16) and now (0.40.19): runs before/after are not
 strictly comparable and this is recorded in manifests going forward (Task 4).
+
+## 2. Fixes
+
+- Task 2 (`4139f2f`): store anchored to `storage/workflows` via settings; runner raises on out-of-dir writes.
+  Misplaced manifests copied (not moved) to `.../diagnostic_experiments/_misplaced_prompt25_aborted/`;
+  originals left with `MOVED_README.txt`. SHA-256 identical before/after:
+  `diag_v22_01_ea4e3006.json` 958cd357395b267d8fd19b6cd8ec14c3ad16382e8dcc7e3aa5b44fca83dd5d3c,
+  `diag_v22_02_ed01f5b2.json` 89babfc32b52e2a56a5b24ce967931c5b785a9d1dc090fa9d57432d3be4fcbad.
+- Task 3 (`d3f06d7`): streaming + total wall/monotonic deadline, `InfrastructureTimeout`, no retry, partial output recorded.
+- Task 4: `seed` was previously NOT sent. Now sent in Ollama `options`; manifests record sampling seed
+  (schedule seed + attempt number), options actually sent, model digest, Ollama server version.
+
+### Determinism check (real 7B, 2026-12-04)
+`qwen2.5-coder:7b-instruct`, temperature 0, seed 1234, num_ctx 4096, num_predict 96, same prompt, two runs:
+both 96 tokens, output sha256 prefix `527b453ba5d88d38` for both -> byte-identical. Run 1 took 141.8 s
+(includes model load), run 2 13.9 s (~6.9 tok/s warm). One prompt, one pair of runs, same process and
+hardware: this shows no divergence in this case, not general determinism (and not across the 14B / CPU offload).

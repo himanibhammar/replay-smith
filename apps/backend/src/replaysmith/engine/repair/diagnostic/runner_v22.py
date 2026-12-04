@@ -79,7 +79,7 @@ class ReproducibilitySpecV22(BaseModel):
     user_prompt_sha256: str
     combined_prompt_sha256: str
     schedule_seed: int
-    ollama_chat_seed_sent: bool = False
+    ollama_chat_seed_sent: bool = True
     temperature: float = 0.2
     context_window: int = 16384
     max_output_tokens: int = 2048
@@ -146,6 +146,9 @@ class DiagnosticV22Manifest(BaseModel):
     canonical_hashes_after: Dict[str, str] = Field(default_factory=dict)
     canonical_integrity_verified: bool = True
     error_message: Optional[str] = None
+    sampling_seed: Optional[int] = None
+    options_sent: Dict[str, Any] = Field(default_factory=dict)
+    ollama_version: Optional[str] = None
     infrastructure_failure_kind: Optional[str] = None
     partial_output_text: str = ""
     wall_elapsed_seconds: Optional[float] = None
@@ -391,9 +394,19 @@ class DiagnosticV22Runner:
                 )
             )
 
+        # Per-episode sampling seed (schedule seed + attempt number => paired across models, distinct across
+        # repeats). An explicit "seed" in generation_params wins.
+        sampling_seed = int(generation_params.get("seed", random_seed + attempt_number))
+        generation_params = {**generation_params, "seed": sampling_seed}
         llm = client or self.client_factory(model_identifier, generation_params)
         health = await llm.health_check()
         model_digest = (health.details or {}).get("digest")
+        get_version = getattr(llm, "get_server_version", None)
+        meta: Dict[str, Any] = {
+            "sampling_seed": sampling_seed,
+            "ollama_version": (await get_version()) if get_version else None,
+            "options_sent": {},
+        }
 
         if health.status != HealthStatus.READY:
             return self._persist_manifest(
@@ -405,6 +418,7 @@ class DiagnosticV22Runner:
                     random_seed=random_seed,
                     model_identifier=model_identifier,
                     model_digest=model_digest,
+                    **meta,
                     generation_params=dict(generation_params),
                     frozen_source_manifest_id=self.frozen_context.experiment_id,
                     frozen_source_manifest_sha256=self.frozen_context.source_manifest_sha256,
@@ -434,6 +448,7 @@ class DiagnosticV22Runner:
                 max_tokens=int(generation_params.get("max_output_tokens", 2048)),
             )
         except (ProviderTimeoutError, ProviderError, Exception) as exc:
+            meta["options_sent"] = dict(getattr(llm, "last_request_options", {}) or {})
             _, post_hashes, _ = self.verify_integrity_gate()
             infra_extra: Dict[str, Any] = {}
             if isinstance(exc, InfrastructureError):
@@ -454,6 +469,7 @@ class DiagnosticV22Runner:
                     random_seed=random_seed,
                     model_identifier=model_identifier,
                     model_digest=model_digest,
+                    **meta,
                     generation_params=dict(generation_params),
                     frozen_source_manifest_id=self.frozen_context.experiment_id,
                     frozen_source_manifest_sha256=self.frozen_context.source_manifest_sha256,
@@ -472,6 +488,7 @@ class DiagnosticV22Runner:
                 )
             )
 
+        meta["options_sent"] = dict(getattr(llm, "last_request_options", {}) or {})
         raw_text = mask_sensitive_data(resp.content or "")
         out_sha = hashlib.sha256(raw_text.encode("utf-8")).hexdigest()
         returned_model = resp.model or model_identifier
@@ -528,6 +545,7 @@ class DiagnosticV22Runner:
                 random_seed=random_seed,
                 model_identifier=model_identifier,
                 model_digest=model_digest,
+                **meta,
                 returned_model=returned_model,
                 model_identity_matched=id_matched,
                 generation_params=dict(generation_params),
@@ -582,7 +600,7 @@ class DiagnosticV22Runner:
                 "format": "json",
                 "timeout_seconds": 600.0,
                 "schedule_seed": random_seed,
-                "ollama_chat_seed_sent": False,
+                "ollama_chat_seed_sent": True,
             }
         )
         suite_id = f"diag_v22_suite_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')}_{uuid.uuid4().hex[:6]}"

@@ -72,6 +72,7 @@ def _build_default_ollama_client(model_identifier: str, params: Dict[str, Any]) 
             context_length=int(params.get("context_length", 16384)),
             max_output_tokens=int(params.get("max_output_tokens", 2048)),
             timeout_seconds=float(params.get("timeout_seconds", 600.0)),
+            seed=(int(params["seed"]) if params.get("seed") is not None else None),
         )
     )
 
