@@ -80,6 +80,15 @@ class TestRunner:
             "--tb=short",
             "-o",
             "asyncio_mode=auto",
+            # Pin rootdir/confcutdir to the test's own folder. Without an ini file above it, pytest 8 on Windows
+            # can pick a drive root and fail collection with PermissionError on a junction (e.g. "C:\Documents
+            # and Settings"), which the verifier then misreads as a failing test (FALSE_FAILURE on both variants).
+            "--rootdir",
+            str(Path(test_file_path).resolve().parent),
+            "--confcutdir",
+            str(Path(test_file_path).resolve().parent),
+            "-p",
+            "no:cacheprovider",
         ]
 
         logger.debug("Executing test command: %s (variant=%s, iter=%d)", " ".join(cmd), variant, iteration)
