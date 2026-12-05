@@ -50,3 +50,5 @@ Canonical hashes unchanged: `checkout_service.py` 8c32eda9..., synthesized test 
 
 ## 5. Not done / needs explicit approval
 No Gemini or any hosted-model call, no real-model Aider run, no real GitHub repo/token/App/push, no ablation run. All of these are blocked until approved.
+
+**Correction (2026-12-05, Prompt 27D):** the `FALSE_FAILURE` cause is now established: the verifier's `TestRunner` ran pytest without a pinned rootdir, so for test files outside an ini-bearing tree pytest failed collection with `PermissionError` on `C:Documents and Settings` on every run, buggy and fixed; the verifier read that as a failing test. Fixed in commit `1cd5c06`; evidence and the minimal reproduction are in `PROMPT27D_EVIDENCE_VALIDITY.md` section 2. The sentences above calling it unexplained or a BUG-002/003 property are superseded. The flake of `test_p27_upstream_timeout_*` is also explained there (shared `--basetemp` wiped by concurrent sessions; fixed in `c888c54`).
