@@ -50,8 +50,13 @@ def enclosing_function(source: str, line: int) -> Optional[str]:
     return best.name if best else None
 
 
+_ORACLE = re.compile(r"file (\S+), function (\w+)\(\)")
+
+
 def named_locations(task_message: str) -> list[dict]:
-    return [{"file": m[0], "line": int(m[1]), "score": m[2], "tied_with": int(m[3])} for m in _LOC.findall(task_message)]
+    locs = [{"file": m[0], "line": int(m[1]), "score": m[2], "tied_with": int(m[3])} for m in _LOC.findall(task_message)]
+    locs += [{"file": m[0], "line": None, "function": m[1], "oracle": True} for m in _ORACLE.findall(task_message)]   # C2
+    return locs
 
 
 def _norm_file(p: str) -> str:
@@ -91,7 +96,8 @@ def discrimination(root: Path, bid: str, test_file: Path, buggy_ws: Path, fixed_
     return out
 
 
-def compute(root: Optional[Path] = None, test_files: Optional[dict] = None, with_discrimination: bool = True) -> dict:
+def compute(root: Optional[Path] = None, test_files: Optional[dict] = None, with_discrimination: bool = True,
+            spec_dir: Optional[Path] = None, conditions: tuple = ("C0", "C1")) -> dict:
     from replaysmith.engine.repair.ablation_specs import TEST_FILES
     root = root or repo_root_from()
     test_files = test_files or {k: root / v for k, v in TEST_FILES.items()}
@@ -103,20 +109,20 @@ def compute(root: Optional[Path] = None, test_files: Optional[dict] = None, with
         patch = root / bug.inject_patch if bug.inject_patch else None
         buggy_ws = build_agent_workspace(tmp / f"buggy_{bid}", bug_patch=patch)
         truth = defect_truth(root, bid, buggy_ws)
-        spec_dir = root / "storage/benchmarks/ablation_specs" / bid
+        sdir = (spec_dir or root / "storage/benchmarks/ablation_specs") / bid
         disc = discrimination(root, bid, test_files[bid], buggy_ws, fixed_ws) if with_discrimination else None
         row = {"defect": truth, "defect_file_in_editable_scope": truth["file"] in pool, "localization": loc_stats(root, bid),
                "visible_test_discrimination": disc, "conditions": {}}
-        for c in ("C0", "C1"):
-            spec = json.loads((spec_dir / f"{c}.json").read_text(encoding="utf-8"))
+        for c in conditions:
+            spec = json.loads((sdir / f"{c}.json").read_text(encoding="utf-8"))
             locs = named_locations(spec["task_message"])
             src = (buggy_ws / truth["file"]).read_text(encoding="utf-8")
             hit_file = [l for l in locs if "src/" + _norm_file(l["file"]) == truth["file"] or _norm_file(l["file"]) == _norm_file(truth["file"])]
-            hit_func = [l for l in hit_file if enclosing_function(src, l["line"]) == truth["function"]]
+            hit_func = [l for l in hit_file if (l.get("function") if l["line"] is None else enclosing_function(src, l["line"])) == truth["function"]]
             row["conditions"][c] = {
                 "names_any_location": bool(locs), "named_locations": locs,
                 "named_file_contains_defect": bool(hit_file), "named_function_contains_defect": bool(hit_func),
-                "named_line_is_defect_line": any(l["line"] in truth["lines"] for l in locs),
+                "named_line_is_defect_line": any(l["line"] in truth["lines"] for l in locs if l["line"] is not None),
                 "has_failing_test_section": "test_assertions" in spec["sections"],
                 "evidence_contains_defect": bool(hit_func)}
         rows[bid] = row

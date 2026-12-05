@@ -16,3 +16,8 @@ def test_named_locations_parser():
     t = "- demo_shop/services/c.py:79 score=n/a (tied with 4 location(s))\n- a/b.py:5 score=1.0 (tied with 0 location(s))\n"
     assert named_locations(t) == [{"file": "demo_shop/services/c.py", "line": 79, "score": "n/a", "tied_with": 4},
                                   {"file": "a/b.py", "line": 5, "score": "1.0", "tied_with": 0}]
+
+
+def test_named_locations_parses_c2_oracle_sentence():
+    t = "Defect location (supplied by the evaluator, NOT produced by ReplaySmith): file src/demo_shop/services/c.py, function process_checkout()."
+    assert named_locations(t) == [{"file": "src/demo_shop/services/c.py", "line": None, "function": "process_checkout", "oracle": True}]

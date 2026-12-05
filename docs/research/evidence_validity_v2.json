@@ -1,0 +1,236 @@
+{
+ "BUG-001": {
+  "defect": {
+   "file": "src/demo_shop/services/checkout_service.py",
+   "lines": [
+    134
+   ],
+   "function": "process_checkout"
+  },
+  "defect_file_in_editable_scope": true,
+  "localization": {
+   "defect_ranked": true,
+   "rank_interval": [
+    1,
+    15
+   ],
+   "tie_group_size": 15,
+   "in_top_tie_group": true
+  },
+  "visible_test_discrimination": {
+   "buggy": {
+    "passed": 0,
+    "failed": 1,
+    "errors": 0
+   },
+   "fixed": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0
+   },
+   "discriminates": true
+  },
+  "conditions": {
+   "C0": {
+    "names_any_location": false,
+    "named_locations": [],
+    "named_file_contains_defect": false,
+    "named_function_contains_defect": false,
+    "named_line_is_defect_line": false,
+    "has_failing_test_section": false,
+    "evidence_contains_defect": false
+   },
+   "C1": {
+    "names_any_location": true,
+    "named_locations": [
+     {
+      "file": "demo_shop/services/checkout_service.py",
+      "line": 134,
+      "score": "1.0",
+      "tied_with": 15
+     },
+     {
+      "file": "demo_shop/services/checkout_service.py",
+      "line": 135,
+      "score": "1.0",
+      "tied_with": 15
+     },
+     {
+      "file": "demo_shop/services/checkout_service.py",
+      "line": 136,
+      "score": "1.0",
+      "tied_with": 15
+     }
+    ],
+    "named_file_contains_defect": true,
+    "named_function_contains_defect": true,
+    "named_line_is_defect_line": true,
+    "has_failing_test_section": true,
+    "evidence_contains_defect": true
+   },
+   "C2": {
+    "names_any_location": true,
+    "named_locations": [
+     {
+      "file": "src/demo_shop/services/checkout_service.py",
+      "line": null,
+      "function": "process_checkout",
+      "oracle": true
+     }
+    ],
+    "named_file_contains_defect": true,
+    "named_function_contains_defect": true,
+    "named_line_is_defect_line": false,
+    "has_failing_test_section": true,
+    "evidence_contains_defect": true
+   }
+  }
+ },
+ "BUG-002": {
+  "defect": {
+   "file": "src/demo_shop/services/cart_service.py",
+   "lines": [
+    78
+   ],
+   "function": "add_item_to_cart"
+  },
+  "defect_file_in_editable_scope": true,
+  "localization": {
+   "defect_ranked": true,
+   "rank_interval": [
+    5,
+    17
+   ],
+   "tie_group_size": 13,
+   "in_top_tie_group": false
+  },
+  "visible_test_discrimination": {
+   "buggy": {
+    "passed": 0,
+    "failed": 1,
+    "errors": 0
+   },
+   "fixed": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0
+   },
+   "discriminates": true
+  },
+  "conditions": {
+   "C0": {
+    "names_any_location": false,
+    "named_locations": [],
+    "named_file_contains_defect": false,
+    "named_function_contains_defect": false,
+    "named_line_is_defect_line": false,
+    "has_failing_test_section": false,
+    "evidence_contains_defect": false
+   },
+   "C1": {
+    "names_any_location": true,
+    "named_locations": [
+     {
+      "file": "demo_shop/services/cart_service.py",
+      "line": 79,
+      "score": "n/a",
+      "tied_with": 4
+     }
+    ],
+    "named_file_contains_defect": true,
+    "named_function_contains_defect": true,
+    "named_line_is_defect_line": false,
+    "has_failing_test_section": true,
+    "evidence_contains_defect": true
+   },
+   "C2": {
+    "names_any_location": true,
+    "named_locations": [
+     {
+      "file": "src/demo_shop/services/cart_service.py",
+      "line": null,
+      "function": "add_item_to_cart",
+      "oracle": true
+     }
+    ],
+    "named_file_contains_defect": true,
+    "named_function_contains_defect": true,
+    "named_line_is_defect_line": false,
+    "has_failing_test_section": true,
+    "evidence_contains_defect": true
+   }
+  }
+ },
+ "BUG-003": {
+  "defect": {
+   "file": "src/demo_shop/services/checkout_service.py",
+   "lines": [
+    188
+   ],
+   "function": "process_checkout"
+  },
+  "defect_file_in_editable_scope": true,
+  "localization": {
+   "defect_ranked": false,
+   "rank_interval": [],
+   "tie_group_size": 0,
+   "in_top_tie_group": false
+  },
+  "visible_test_discrimination": {
+   "buggy": {
+    "passed": 0,
+    "failed": 1,
+    "errors": 0
+   },
+   "fixed": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0
+   },
+   "discriminates": true
+  },
+  "conditions": {
+   "C0": {
+    "names_any_location": false,
+    "named_locations": [],
+    "named_file_contains_defect": false,
+    "named_function_contains_defect": false,
+    "named_line_is_defect_line": false,
+    "has_failing_test_section": false,
+    "evidence_contains_defect": false
+   },
+   "C1": {
+    "names_any_location": true,
+    "named_locations": [
+     {
+      "file": "demo_shop/services/cart_service.py",
+      "line": 79,
+      "score": "n/a",
+      "tied_with": 4
+     }
+    ],
+    "named_file_contains_defect": false,
+    "named_function_contains_defect": false,
+    "named_line_is_defect_line": false,
+    "has_failing_test_section": true,
+    "evidence_contains_defect": false
+   },
+   "C2": {
+    "names_any_location": true,
+    "named_locations": [
+     {
+      "file": "src/demo_shop/services/checkout_service.py",
+      "line": null,
+      "function": "process_checkout",
+      "oracle": true
+     }
+    ],
+    "named_file_contains_defect": true,
+    "named_function_contains_defect": true,
+    "named_line_is_defect_line": false,
+    "has_failing_test_section": true,
+    "evidence_contains_defect": true
+   }
+  }
+ }
+}
