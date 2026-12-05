@@ -23,6 +23,10 @@ class ExtractedContract(BaseModel):
         default_factory=list,
         description="Logical business assertions expected to hold.",
     )
+    observed_failure_status: Optional[int] = Field(
+        default=None, description="Status of a >=400 baseline response (the reported symptom); NOT an expected value.")
+    observed_failure_message: Optional[str] = Field(
+        default=None, description="Error text of that baseline response, used only to assert the failure does not recur.")
     source: str = Field(
         default="inferred_baseline",
         description="Provenance of contract ('inferred_baseline', 'domain_contract', 'clean_variant', 'user_specified').",
@@ -152,13 +156,33 @@ class ContractExtractor:
                             if isinstance(k, str) and not k.startswith("_"):
                                 required_fields.append(k)
 
+        obs_status: Optional[int] = None
+        obs_message: Optional[str] = None
+        if baseline_response is not None and isinstance(getattr(baseline_response, "status_code", None), int)                 and baseline_response.status_code >= 400:
+            obs_status = baseline_response.status_code
+            obs_message = self._error_text(getattr(baseline_response, "body", None))
+
         return ExtractedContract(
             step_index=step_idx,
             endpoint=path,
             http_method=method,
+            observed_failure_status=obs_status,
+            observed_failure_message=obs_message,
             expected_status_code=expected_status,
             required_response_fields=required_fields,
             business_invariants=[],
             source="inferred_baseline",
             description=f"Inferred {method} contract on {path} from workflow baseline evidence.",
         )
+
+    @staticmethod
+    def _error_text(body: Optional[Any]) -> Optional[str]:
+        """Short error text from a JSON error payload (detail / message), generic across APIs; None when absent."""
+        payload = getattr(body, "json_payload", None) if body is not None else None
+        cand = None
+        if isinstance(payload, dict):
+            d = payload.get("detail", payload.get("message"))
+            if isinstance(d, dict):
+                d = d.get("message", d.get("error_code"))
+            cand = d if isinstance(d, str) else None
+        return cand[:120] if cand and cand.strip() else None

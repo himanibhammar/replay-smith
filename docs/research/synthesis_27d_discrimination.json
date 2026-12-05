@@ -1,0 +1,41 @@
+{
+ "BUG-001": {
+  "buggy": {
+   "passed": 0,
+   "failed": 1,
+   "errors": 0
+  },
+  "fixed": {
+   "passed": 1,
+   "failed": 0,
+   "errors": 0
+  },
+  "discriminates": true
+ },
+ "BUG-002": {
+  "buggy": {
+   "passed": 0,
+   "failed": 1,
+   "errors": 0
+  },
+  "fixed": {
+   "passed": 1,
+   "failed": 0,
+   "errors": 0
+  },
+  "discriminates": true
+ },
+ "BUG-003": {
+  "buggy": {
+   "passed": 0,
+   "failed": 1,
+   "errors": 0
+  },
+  "fixed": {
+   "passed": 1,
+   "failed": 0,
+   "errors": 0
+  },
+  "discriminates": true
+ }
+}

@@ -105,6 +105,30 @@ class OracleSelector:
                 )
             )
 
+        # 5. Failure-must-not-recur (negative oracle). A >=400 baseline is the reported symptom, so no expected status
+        # can be invented (see ContractExtractor); but a regression test for a bug report can still assert that the
+        # reported failure does not reproduce. Uses only the recorded symptom, never a fixed-application behaviour.
+        if contract.observed_failure_status is not None and not any(a.assertion_type == AssertionType.HTTP_STATUS for a in assertions):
+            msg = contract.observed_failure_message
+            cond = f"response.status_code == {contract.observed_failure_status}"
+            if msg:
+                cond += f" and {msg!r} in response.text"
+            assertions.append(
+                SynthesizedAssertion(
+                    assertion_id=f"assert-norecur-{step_idx}",
+                    target_step_index=step_idx,
+                    assertion_type=AssertionType.HTTP_STATUS,
+                    provenance=AssertionProvenance.INFERRED_INVARIANT,
+                    expression=f"not ({cond})",
+                    expected_value=True,
+                    description=f"The reported failure (HTTP {contract.observed_failure_status}) must not recur on {contract.endpoint}.",
+                    confidence=0.6,
+                    source_evidence=["Recorded failing baseline response (symptom, not an expected value)."],
+                    unresolved_limitations=["Negative oracle: any response other than the reported failure passes, "
+                                            "including a different wrong one."],
+                )
+            )
+
         return assertions
 
     def _format_invariant_expression(self, invariant_str: str) -> str:
