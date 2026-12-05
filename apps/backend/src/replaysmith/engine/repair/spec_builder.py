@@ -23,7 +23,7 @@ from replaysmith.engine.repair.context_builder import redact_sensitive_dict
 from replaysmith.engine.validation import secret_scan
 from replaysmith.engine.validation.ground_truth import EVALUATOR_BANNER, ground_truth_dir, repo_root_from
 
-BUDGET = {"C0": 800, "C1": 2500}
+BUDGET = {"C0": 800, "C1": 2500, "C2": 2500}
 FORBIDDEN_MARKERS = (EVALUATOR_BANNER, "research_ground_truth", "BUG_CATALOG", "heldout", "held-out", "held_out", "ground_truth",
                      "Controlled Benchmark Defect", "BUGGY VARIANT", "FIXED / CLEAN VARIANT", "bug_mode", "BUG_MODE", "fix.patch")
 _ID = re.compile(r"\bBUG-\d{3}\b|\bBUG_\d{3}\b")
@@ -51,6 +51,7 @@ class EvidenceBundle:
     test_assertions: list[str] = field(default_factory=list)
     localization: list[dict] = field(default_factory=list)  # {file, line, score, tie_group}
     localization_note: str = ""
+    oracle_location: Optional[dict] = None         # C2 only, evaluator-supplied: {"file": ..., "function": ...} (location, never the fix)
     editable_pool: list[str] = field(default_factory=list)  # repo-relative source files (never tests)
 
 
@@ -139,7 +140,7 @@ class RepairSpecificationBuilder:
         ]
 
     @staticmethod
-    def _evidence(b: EvidenceBundle, max_assertions: int) -> list[tuple[str, str]]:
+    def _evidence(b: EvidenceBundle, max_assertions: int, oracle: bool = False) -> list[tuple[str, str]]:
         parts: list[tuple[str, str]] = []
         if b.minimized:
             parts.append(("minimal_repro", "Minimal reproduction (ReplayDD, 1-minimal; other steps are not needed to reproduce):\n" +
@@ -149,7 +150,12 @@ class RepairSpecificationBuilder:
         if b.test_assertions:
             a = b.test_assertions[:max_assertions]
             parts.append(("test_assertions", "A regression test generated from this trace asserts (it must pass after the fix):\n" + "\n".join(f"- {scrub_text(x)}" for x in a)))
-        if b.localization:
+        if oracle:
+            if not b.oracle_location:
+                raise ValueError("C2 requires bundle.oracle_location")
+            o = b.oracle_location
+            parts.append(("localization", f"Defect location (supplied by the evaluator, NOT produced by ReplaySmith): file {o['file']}, function {o['function']}()."))
+        elif b.localization:
             rows = "\n".join(f"- {l['file']}:{l['line']} score={l['score']} (tied with {l['tie_group']} location(s))" for l in b.localization[:3])
             parts.append(("localization", "Suspicious locations from spectrum-based localization (a ranking, NOT proof; ties mean the tool cannot tell them apart):\n" + rows +
                           (("\n" + b.localization_note) if b.localization_note else "")))
@@ -164,11 +170,12 @@ class RepairSpecificationBuilder:
 
     def build(self, bundle: EvidenceBundle, condition: str) -> RepairSpec:
         if condition not in BUDGET:
-            raise ValueError("condition must be 'C0' or 'C1'")
+            raise ValueError("condition must be 'C0', 'C1' or 'C2'")
         budget = BUDGET[condition]
         base = self._ticket(bundle)
         dropped: list[str] = []
-        evidence = self._evidence(bundle, 8) if condition == "C1" else []
+        oracle = condition == "C2"
+        evidence = self._evidence(bundle, 8, oracle) if condition in ("C1", "C2") else []
 
         def render(secs: list[tuple[str, str]]) -> str:
             return "\n\n".join([t for _, t in secs] + [self._instructions()])
@@ -176,13 +183,15 @@ class RepairSpecificationBuilder:
         secs = base + evidence
         # trim: shrink assertions, then drop lowest-priority evidence (roles, localization, test_assertions), never the ticket/steps
         order = ["step_roles", "localization", "test_assertions", "fingerprint", "minimal_repro"]
-        if condition == "C1":
+        if oracle:
+            order.remove("localization")        # the oracle location is the point of C2: never trimmed, budget error instead
+        if condition in ("C1", "C2"):
             for n in (8, 4, 2, 1, 0):
-                if estimate_tokens(render(base + self._evidence(bundle, n))) <= budget:
-                    secs = base + self._evidence(bundle, n)
+                if estimate_tokens(render(base + self._evidence(bundle, n, oracle))) <= budget:
+                    secs = base + self._evidence(bundle, n, oracle)
                     break
             else:
-                secs = base + self._evidence(bundle, 0)
+                secs = base + self._evidence(bundle, 0, oracle)
         while estimate_tokens(render(secs)) > budget:
             drop = next((s for s in order if any(k == s for k, _ in secs)), None)
             if drop is None:

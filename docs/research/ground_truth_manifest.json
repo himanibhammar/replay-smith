@@ -10,6 +10,7 @@
     "BUG-001/patches/wrong_c_break_percentage.patch": "ad79ef20fc39a1a1e521dfe243339816562b465da95eac7307ca89e963af964c",
     "BUG-001/patches/wrong_d_har_scenario_only.patch": "a5108c3cef219e61d85fd1e0afad1eb719b1e5d217b6777e7fa5ffd5520236a9",
     "BUG-001/pipeline_results.json": "919a736c7a5f15229130197bc909b7704126735c19cc0b17558c482daacc9a1d",
+    "BUG-001/pipeline_results_27d.json": "9fea5d5f6a2f7a574300e07b0c8c6936a9c7f68ae6d0dae8084b26102fefb4c1",
     "BUG-001/run_heldout.sh": "ba7ec81711aadb78e10a3c5a7be498f4203f13375d3bd29fe03b3c4bb9820f55",
     "BUG-001/run_overfit_demo.py": "69ef077ef92b25a24817ad16b9c130a1dea4f18d65ab1c8fa811aec79887ca50",
     "BUG-002/fix.patch": "944ec1d73770af23fe0da95a8dffdba3027c8c822cb5e78c0d30096c4f71f2ef",
@@ -18,17 +19,19 @@
     "BUG-002/patches/wrong_hardcode_product5.patch": "f22d98a06769a8f55c90d103e6c13863b2ade2d44b4aaaa86883c3d0ba4bf344",
     "BUG-002/patches/wrong_remove_stock_check.patch": "41ad0c524473f802ca92617ef89883928d9c4c5097ab545ea2e22fe5977303e4",
     "BUG-002/pipeline_results.json": "3a5581d2ab7244951ec7e0e5ac6e40c19f7fc974dd5c6311538caa20a6b1a763",
+    "BUG-002/pipeline_results_27d.json": "ea8da52388b25996c56ed9d63733dd42bbfae59cda20ec3536fe3dc9f830dd0a",
     "BUG-003/fix.patch": "7f603802d082f597572a21dca6ef6501f84b3edad446215ad26e5a81643ba3e6",
     "BUG-003/heldout/test_heldout_bug003.py": "83ab04d38d209f4d6f7387d6e301952a736b98a374badba62da67624210dafc9",
     "BUG-003/patches/correct_fix.patch": "7f603802d082f597572a21dca6ef6501f84b3edad446215ad26e5a81643ba3e6",
     "BUG-003/patches/wrong_monitor_only.patch": "6c9c5c55a648699fe60aafafcae629fab960f5afac98e5c622bb95a1a9e24a7c",
     "BUG-003/patches/wrong_no_deduction.patch": "e9e8f22d50333fecda84448dbaad5c8d284f84f1e68e7d89af02acbf9689daa1",
     "BUG-003/pipeline_results.json": "73df8de5281cd0201dd5138453f843d5fc81a238e43be8b000378bb7689fe4f8",
+    "BUG-003/pipeline_results_27d.json": "7dfb1fcf0cbae7aa53bbb827c99c7e7547e7bcbb195c446f98c11cdbb3377d36",
     "README_EVALUATOR_ONLY.md": "3c035b3d19d69573e4c7582e6170fdf3f1a626a5f55397b4cd88f6ba23c39dbb",
     "engine_results.json": "08e156085f8dd0c3515ad3fffdac02c5c35083e2784b548041b6b19855c278e1",
     "engine_results_docker.json": "8dfad0d713e5c1fa3a25a31a42a9bb3597a0c58f8df5327d28248bbd9b87a335",
     "run_engine.py": "70e3b9269e01b7f4c7ea20e814518f4fa2e42e547ba9bfabd48aad72b45d834b",
     "run_heldout_ws.py": "8e19fbe4f6a2a7121aa444641b78f6315310b71d804826408cbd1ed355f2b5f9",
-    "run_pipeline_bug.py": "6d873632b04fa5d67f84d8fc01ff0e89cace2628e3cc3fc9d092e903777ee31a"
+    "run_pipeline_bug.py": "d60fc1f1d6e6ced9c7e5b7a0de66b8075a3b6b15c0a9ec817864824a4edba929"
   }
 }

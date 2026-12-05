@@ -74,7 +74,29 @@ def test_hash_is_stable_and_sensitive(builder):
 
 def test_unknown_condition_rejected(builder):
     with pytest.raises(ValueError):
+        builder.build(bundle(), "C9")
+
+
+# ------------------------------------------------------------------ C2 (oracle-localized; evaluator-only arm)
+def test_c2_replaces_localization_with_oracle_location_and_keeps_other_evidence(builder):
+    b = bundle(oracle_location={"file": "src/demo_shop/services/checkout_service.py", "function": "process_checkout"})
+    c1, c2 = builder.build(b, "C1"), builder.build(b, "C2")
+    assert "Defect location (supplied by the evaluator" in c2.task_message and "process_checkout()" in c2.task_message
+    assert "spectrum-based" not in c2.task_message and "spectrum-based" in c1.task_message
+    assert [s for s in c1.sections if s != "localization"] == [s for s in c2.sections if s != "localization"]
+    assert c2.budget_tokens == BUDGET["C2"] == BUDGET["C1"] and c2.content_hash != c1.content_hash
+
+
+def test_c2_requires_oracle_location_and_never_trims_it(builder, monkeypatch):
+    with pytest.raises(ValueError):
         builder.build(bundle(), "C2")
+    b = bundle(oracle_location={"file": "src/demo_shop/services/a.py", "function": "f"})
+    monkeypatch.setitem(BUDGET, "C2", 150)
+    try:
+        spec = builder.build(b, "C2")
+        assert "localization" in spec.sections          # evidence dropped first, oracle kept
+    except SpecBudgetError:
+        pass                                            # or refused outright; never silently dropped
 
 
 # ------------------------------------------------------------------ leak scanner
