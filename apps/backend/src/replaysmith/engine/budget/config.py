@@ -1,6 +1,7 @@
 """Budget configuration. All prices and caps live here (data), never in logic."""
 
 import json
+from datetime import date
 from pathlib import Path
 from typing import Dict, Optional
 
@@ -17,10 +18,13 @@ class ModelPrice(BaseModel):
     verified_on: Optional[str] = None  # ISO date
     status: str = "UNVERIFIED"  # "UNVERIFIED" | "VERIFIED"
     free: bool = False  # local/mock upstream with zero cost (still metered)
+    valid_until: Optional[str] = None  # ISO date: introductory price ends after this day (prices are higher later)
 
-    def is_usable(self) -> bool:
+    def is_usable(self, today: Optional[date] = None) -> bool:
         if self.free:
             return True
+        if self.valid_until and (today or date.today()) > date.fromisoformat(self.valid_until):
+            return False  # stale introductory price: refuse rather than under-account
         return (
             self.status == "VERIFIED"
             and bool(self.verified_on)
@@ -62,6 +66,26 @@ class BudgetConfig(BaseModel):
 
     def price_for(self, model: str) -> Optional[ModelPrice]:
         return self.prices.get(model)
+
+
+GEMINI_MODEL = "gemini-3.8-flash"
+
+
+def gemini_budget_config() -> BudgetConfig:
+    """Default config plus the ONE verified Gemini price entry (Prompt 28; sources and dates in docs/research/PROMPT28_GEMINI_API_SETUP.md).
+
+    Introductory Standard-tier price, valid through 2026-12-31; from 2027-01-01 Google lists input $1.50 / output $7.50, so the
+    entry becomes unusable after that day until re-verified. Output price includes thinking tokens (no separate thinking price).
+    Every other model stays UNVERIFIED and is refused.
+    """
+    cfg = default_budget_config()
+    cfg.prices[GEMINI_MODEL] = ModelPrice(
+        input_usd_per_mtok=0.75, output_usd_per_mtok=3.75, thinking_usd_per_mtok=None,
+        price_source_url="https://aistudio.google.com/docs/pricing", verified_on="2026-12-05",
+        status="VERIFIED", valid_until="2026-12-31")
+    cfg.fx = FxRate(usd_to_inr=93.0431, source_url="https://www.rbi.org.in/ (FBIL reference rate, as at 1.00pm Dec 04, 2026)",
+                    verified_on="2026-12-04", status="VERIFIED")
+    return cfg
 
 
 def default_budget_config() -> BudgetConfig:

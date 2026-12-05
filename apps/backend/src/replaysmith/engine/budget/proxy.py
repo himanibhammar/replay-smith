@@ -118,7 +118,8 @@ def create_proxy_app(
         prompt_hash = hashlib.sha256(json.dumps(messages, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         auth = manager.authorize(
             provider=upstream.provider_label, model=model, estimated_input_tokens=est_in,
-            max_output_tokens=max_tokens, purpose=cfg.purpose, prompt_sha256=prompt_hash,
+            max_output_tokens=max_tokens, thinking_budget_tokens=getattr(upstream, "thinking_reserve_tokens", 0),
+            purpose=cfg.purpose, prompt_sha256=prompt_hash,
         )
         if not auth.ok:
             logger.warning("refused request model=%s reason=%s", model, auth.reason)
