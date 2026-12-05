@@ -1,8 +1,9 @@
-"""GEMINI_API_KEY may be read ONLY by the budget proxy's upstream module; nothing else in src may reference it."""
+"""GEMINI_API_KEY may be read ONLY by the budget proxy's upstream module and its process runner; nothing else in src may reference it."""
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "replaysmith"
-ALLOWED = {Path("engine/budget/upstreams.py")}
+# upstreams.py is the proxy upstream; gemini_smoke.py is the proxy process runner (it builds the redaction scrubber from the key)
+ALLOWED = {Path("engine/budget/upstreams.py"), Path("engine/budget/gemini_smoke.py")}
 
 
 def test_only_the_proxy_upstream_module_reads_gemini_api_key():
