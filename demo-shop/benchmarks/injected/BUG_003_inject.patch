@@ -1,0 +1,11 @@
+--- a/src/demo_shop/services/checkout_service.py
++++ b/src/demo_shop/services/checkout_service.py
+@@ -185,7 +185,7 @@
+             # Deduct inventory stock
+             product = await self.product_repo.get_by_id(item.product_id)
+             if product:
+-                product.stock_quantity -= item.quantity
++                product.stock_quantity -= item.quantity * 2
+                 await self.session.flush()
+ 
+         # 7. Mark cart as checked out

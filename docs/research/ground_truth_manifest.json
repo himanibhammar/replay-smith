@@ -1,7 +1,7 @@
 {
   "files": {
     "BUG-001/README_INVOCATION.md": "15832331df02e249c5cc003ba224483fba79193e829bb703cf3fa1071f0c98e1",
-    "BUG-001/heldout/test_heldout_bug001.py": "5a0fb8b720c1edb6a218f1fdef63078e335b944855d7d9d885f21e3d5daff64b",
+    "BUG-001/heldout/test_heldout_bug001.py": "27a97a82c28837d5e970468126c718119dbc644997a21fbf2849ce498f41a444",
     "BUG-001/make_patches.py": "60f32b971e8af086d595f781f2e5df4a31e52a1050ac31d71d23b460a687ec34",
     "BUG-001/overfit_results.json": "e78ff1a30bbfd79ec548e10f74ffb38156cbfe4a067f3995dbe2f4bed350274a",
     "BUG-001/patches/correct_fix.patch": "109ab61f509ce06b80c9c4de69921224beac5e2bd5b94ce5f683f42d2cc2c4b5",
@@ -13,9 +13,21 @@
     "BUG-001/run_overfit_demo.py": "69ef077ef92b25a24817ad16b9c130a1dea4f18d65ab1c8fa811aec79887ca50",
     "BUG-002/fix.patch": "944ec1d73770af23fe0da95a8dffdba3027c8c822cb5e78c0d30096c4f71f2ef",
     "BUG-002/heldout/test_heldout_bug002.py": "e742013924b0201962f62a052de0bb6df5eaf541c8b8214c8fcc5d5e0b43fe34",
+    "BUG-002/patches/correct_fix.patch": "944ec1d73770af23fe0da95a8dffdba3027c8c822cb5e78c0d30096c4f71f2ef",
+    "BUG-002/patches/wrong_hardcode_product5.patch": "f22d98a06769a8f55c90d103e6c13863b2ade2d44b4aaaa86883c3d0ba4bf344",
+    "BUG-002/patches/wrong_remove_stock_check.patch": "41ad0c524473f802ca92617ef89883928d9c4c5097ab545ea2e22fe5977303e4",
+    "BUG-002/pipeline_results.json": "3a5581d2ab7244951ec7e0e5ac6e40c19f7fc974dd5c6311538caa20a6b1a763",
     "BUG-003/fix.patch": "7f603802d082f597572a21dca6ef6501f84b3edad446215ad26e5a81643ba3e6",
-    "BUG-003/heldout/test_heldout_bug003.py": "aa73c25075bf69cad7bbaedbc4452189b308e4589df449694ab648edb9095cc0",
+    "BUG-003/heldout/test_heldout_bug003.py": "83ab04d38d209f4d6f7387d6e301952a736b98a374badba62da67624210dafc9",
+    "BUG-003/patches/correct_fix.patch": "7f603802d082f597572a21dca6ef6501f84b3edad446215ad26e5a81643ba3e6",
+    "BUG-003/patches/wrong_monitor_only.patch": "6c9c5c55a648699fe60aafafcae629fab960f5afac98e5c622bb95a1a9e24a7c",
+    "BUG-003/patches/wrong_no_deduction.patch": "e9e8f22d50333fecda84448dbaad5c8d284f84f1e68e7d89af02acbf9689daa1",
+    "BUG-003/pipeline_results.json": "73df8de5281cd0201dd5138453f843d5fc81a238e43be8b000378bb7689fe4f8",
     "README_EVALUATOR_ONLY.md": "3c035b3d19d69573e4c7582e6170fdf3f1a626a5f55397b4cd88f6ba23c39dbb",
-    "run_heldout_ws.py": "8e19fbe4f6a2a7121aa444641b78f6315310b71d804826408cbd1ed355f2b5f9"
+    "engine_results.json": "08e156085f8dd0c3515ad3fffdac02c5c35083e2784b548041b6b19855c278e1",
+    "engine_results_docker.json": "8dfad0d713e5c1fa3a25a31a42a9bb3597a0c58f8df5327d28248bbd9b87a335",
+    "run_engine.py": "70e3b9269e01b7f4c7ea20e814518f4fa2e42e547ba9bfabd48aad72b45d834b",
+    "run_heldout_ws.py": "8e19fbe4f6a2a7121aa444641b78f6315310b71d804826408cbd1ed355f2b5f9",
+    "run_pipeline_bug.py": "58913399f91deafb3057ff4208ded99880eb4546d2760a99c05c43ee913883dc"
   }
 }

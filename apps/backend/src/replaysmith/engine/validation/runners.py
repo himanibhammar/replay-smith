@@ -110,6 +110,9 @@ def run_test_file(test_file: Path, base_url: str, workspace: Path, bug_mode: boo
     """Run ONE test file (visible synthesized or evaluator held-out) against a live target."""
     env = _env(workspace, bug_mode, Path(tempfile.gettempdir()) / "unused.db")
     env["TARGET_BASE_URL"] = base_url
+    # DemoShop SEED test credentials (public in demo-shop/src/demo_shop/seed.py); synthesized tests require them via env
+    env.setdefault("DEMOSHOP_PASSWORD", "AlicePassword123!")
+    env.setdefault("DEMOSHOP_ADMIN_PASSWORD", "AdminPassword123!")
     # isolated cwd + rootdir: no repo pytest.ini (basetemp etc.), no conftest pickup from the workspace
     with tempfile.TemporaryDirectory(prefix="vt_run_") as cwd:
         return _run_pytest(["-c", _ini(), "--rootdir", cwd, "--confcutdir", str(Path(test_file).parent), str(test_file)], Path(cwd), env, timeout)
