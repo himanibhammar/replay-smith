@@ -6,6 +6,7 @@ open sockets. See docs/research/PROMPT27A_BUDGET_PROXY_AND_AIDER.md for why Dock
 """
 
 import asyncio
+import json
 import os
 import shutil
 import signal
@@ -16,28 +17,47 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from replaysmith.engine.budget.ledger import BudgetLedger
+from replaysmith.engine.budget.proxy import ProxyConfig
 from replaysmith.engine.budget.redaction import SecretScrubber
 from replaysmith.engine.repair.generator import PatchGenerator
 from replaysmith.engine.repair.models import PatchCandidate, RepairConfiguration, RepairContext
 from replaysmith.engine.validation.ground_truth import GroundTruthLeakError, assert_agent_workspace_clean
 
 _SAFE_ENV_KEYS = ("PATH", "SYSTEMROOT", "SYSTEMDRIVE", "COMSPEC", "PATHEXT", "WINDIR", "TEMP", "TMP", "LANG", "LC_ALL")
-_DIFF_EXCLUDES = [":(exclude).aider*", ":(exclude)__pycache__", ":(exclude)*.pyc", ":(exclude).pytest_cache"]
+_DIFF_EXCLUDES = [":(exclude,glob).aider*", ":(exclude,glob)**/.aider*", ":(exclude,glob)**/.aider*/**", ":(exclude,glob)**/__pycache__/**",
+                  ":(exclude,glob)**/*.pyc", ":(exclude,glob)**/.pytest_cache/**"]  # files Aider/pytest write are never part of a patch
+_EDIT_FORMATS = ("diff", "whole", "udiff", "diff-fenced")
 
 
 class AiderRunConfig(BaseModel):
     aider_python: Path
     model: str = "test-model"  # name as known to the proxy; passed to Aider as openai/<model>
-    edit_format: str = "diff"
+    edit_format: str  # REQUIRED and explicit: Aider's default for unknown models is "whole", which silently overwrites files
+    max_requests: int = 1  # LLM requests allowed per run; enforce on the proxy with hardened_proxy_config()
+    egress_sink_url: Optional[str] = None  # evidence/tests only: point HTTP(S)_PROXY at a loopback sink to observe egress attempts
     map_tokens: int = 0
     subprocess_timeout_seconds: float = 120.0
     aider_api_timeout_seconds: int = 60
     isolation: str = "weaker"
     command_override: Optional[List[str]] = None  # tests only (e.g. a hanging stub in place of Aider)
     extra_args: List[str] = Field(default_factory=list)
+
+
+    @field_validator("edit_format")
+    @classmethod
+    def _known_format(cls, v: str) -> str:
+        if v not in _EDIT_FORMATS:
+            raise ValueError(f"edit_format must be one of {_EDIT_FORMATS}")
+        return v
+
+
+def hardened_proxy_config(run: "AiderRunConfig", **kw: Any) -> ProxyConfig:
+    """ProxyConfig whose per-run request cap equals the run's cap: a malformed edit gets exactly one LLM request,
+    because Aider's reflection retry (no --max-reflections flag exists) is refused with HTTP 429 by the proxy."""
+    return ProxyConfig(max_requests=run.max_requests, **kw)
 
 
 class AiderResult(BaseModel):
@@ -54,6 +74,8 @@ class AiderResult(BaseModel):
     proxy_usage: Dict[str, Any] = Field(default_factory=dict)
     error: Optional[str] = None
     duration_seconds: float = 0.0
+    request_cap: int = 1
+    exceeded_request_cap: bool = False
 
 
 def _kill_tree(proc: subprocess.Popen) -> None:
@@ -105,13 +127,26 @@ class AiderAdapter(PatchGenerator):
         return bool(self.config.command_override or Path(self.config.aider_python).exists())
 
     # -- environment ---------------------------------------------------------------------------
+    @property
+    def _egress(self) -> str:
+        return self.config.egress_sink_url or "http://127.0.0.1:9"  # default: a dead port
+
+    def _seed_offline_caches(self, home: Path) -> None:
+        """Aider fetches litellm's model price map from raw.githubusercontent.com at startup unless a fresh, NON-empty cache exists
+        under ~/.aider/caches (an empty {} is treated as missing). Seed a minimal offline map so that fetch never happens."""
+        d = home / ".aider" / "caches"
+        d.mkdir(parents=True, exist_ok=True)
+        entry = {"max_input_tokens": 128000, "max_output_tokens": 4096, "input_cost_per_token": 0.0, "output_cost_per_token": 0.0,
+                 "litellm_provider": "openai", "mode": "chat"}
+        (d / "model_prices_and_context_window.json").write_text(json.dumps({self.config.model: entry, f"openai/{self.config.model}": entry}), encoding="utf-8")
+
     def _build_env(self, home: Path) -> Dict[str, str]:
         env = {k: os.environ[k] for k in _SAFE_ENV_KEYS if k in os.environ}
         env.update(
             HOME=str(home), USERPROFILE=str(home), APPDATA=str(home), LOCALAPPDATA=str(home),
             OPENAI_API_KEY=self.proxy_token,  # per-run proxy token via env (not argv); never a provider key
             PYTHONIOENCODING="utf-8", PYTHONUTF8="1", LITELLM_LOCAL_MODEL_COST_MAP="True",
-            HTTP_PROXY="http://127.0.0.1:9", HTTPS_PROXY="http://127.0.0.1:9", ALL_PROXY="http://127.0.0.1:9",
+            HTTP_PROXY=self._egress, HTTPS_PROXY=self._egress, ALL_PROXY=self._egress,
             NO_PROXY="127.0.0.1,localhost",
             GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_TERMINAL_PROMPT="0", GIT_ASKPASS="",
             SSH_ASKPASS="", AIDER_ANALYTICS="false",
@@ -127,7 +162,8 @@ class AiderAdapter(PatchGenerator):
             "--model", f"openai/{c.model}", "--weak-model", f"openai/{c.model}",
             "--openai-api-base", f"{self.proxy_url}/v1",
             "--edit-format", c.edit_format, "--map-tokens", str(c.map_tokens),
-            "--no-auto-commits", "--no-dirty-commits", "--no-auto-lint", "--no-stream", "--yes-always",
+            "--no-auto-commits", "--no-dirty-commits", "--no-auto-lint", "--no-auto-test", "--no-suggest-shell-commands",
+            "--no-stream", "--yes-always",
             "--no-analytics", "--no-check-update", "--no-show-release-notes", "--no-show-model-warnings",
             "--no-restore-chat-history", "--no-pretty", "--no-fancy-input", "--no-detect-urls", "--no-gitignore",
             "--no-attribute-author", "--no-attribute-committer",
@@ -164,6 +200,7 @@ class AiderAdapter(PatchGenerator):
             head_before = _git(clone, "rev-parse", "HEAD").strip()
             msg_file = run_dir / "task.txt"
             msg_file.write_text(task_message, encoding="utf-8")
+            self._seed_offline_caches(home)
             env = self._build_env(home)
             res.aider_version = self._version(env)
             cmd = self._aider_cmd(clone, run_dir, msg_file, editable_files)
@@ -191,6 +228,8 @@ class AiderAdapter(PatchGenerator):
             res.patch = _git(clone, "diff", "--cached", "--no-color", "--binary")
             res.files_touched = [l for l in _git(clone, "diff", "--cached", "--name-only").splitlines() if l]
             res.proxy_usage = self._usage_since(started)
+            res.request_cap = self.config.max_requests
+            res.exceeded_request_cap = res.proxy_usage.get("requests_reconciled", 0) > self.config.max_requests
         except GroundTruthLeakError:
             raise
         except Exception as exc:

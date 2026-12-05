@@ -63,3 +63,25 @@ Single `--message` ("Fix add() ..."), `calc.py` added, 1 request, `--no-auto-lin
 Repo map on this tiny repo costs only ~341 bytes; the fixed overhead is Aider's system prompt + few-shot examples (diff format ~5.3 KB system, ~4.9 KB examples).
 The mock reported fake usage (1/1), so these are request sizes, not real model token counts. Worst-case output reservation is dominated by the proxy
 `max_tokens` ceiling (4096 in these runs), which should be set per experiment.
+
+---
+
+## Addendum 2026-12-05 (Prompt 27C, T3): hardening, verified against real Aider 0.86.2 with a mock upstream
+
+All results below come from `apps/backend/tests/test_aider_adapter_plumbing.py` (real Aider subprocess, mock upstream, no hosted model).
+
+| Concern | Mechanism | Evidence |
+|---|---|---|
+| Shell commands | `--no-suggest-shell-commands` always passed. | Command-line test. Control run with the flag re-enabled: Aider *offers* the model's shell block (appears in its output); hardened run never mentions it. **Nothing executes in either mode**: Aider's shell handler calls `confirm_ask(explicit_yes_required=True)`, which `--yes-always` does not satisfy. The flag is defence in depth, not the only barrier. |
+| Auto test / lint | `--no-auto-test`, `--no-auto-lint`, no `--test-cmd`/`--lint-cmd`. | Command-line test. |
+| Edit format | `AiderRunConfig.edit_format` is **required** (`diff`/`whole`/`udiff`/`diff-fenced`), always passed as `--edit-format`. Aider's default for unknown models is `whole`, so leaving it implicit would change behaviour silently. | Validation test. |
+| One request per iteration | Aider 0.86.2 has no `--max-reflections`. Enforced at the proxy: `ProxyConfig.max_requests` (default 1 via `hardened_proxy_config`) returns HTTP 429 `max_requests_per_run` on the second request. | Malformed-edit test: exactly one request reaches the upstream, no patch, `exceeded_request_cap` False/recorded as designed. |
+| Aider-written files in patch | Glob excludes `.aider*`, `__pycache__`, `*.pyc`, `.pytest_cache`. | Stub-command test. |
+| Egress | Aider's only observed outbound attempt is the litellm model-price-map fetch from `raw.githubusercontent.com`. The adapter seeds a fresh, non-empty offline price cache in the isolated `HOME`. | `EgressSink` (loopback proxy that records `CONNECT`/`GET` lines): **zero attempts** with the seeded cache; control without the seed shows the sink recording `githubusercontent`. |
+
+### Docker isolation decision
+**Not adopted for the pre-registered ablation; revisit before any run with real credentials.**
+- Evidence for sufficiency: every egress path Aider was observed to use respects `HTTP(S)_PROXY`, and the sink recorded none once the cache is seeded. Per-run request cap and budget ledger are enforced at the proxy, outside Aider.
+- Limitation, stated plainly: the sink cannot observe a process that ignores proxy variables (raw sockets), so "zero egress" means *zero proxy-respecting egress*, not a kernel-level guarantee.
+- Cost: existing Docker images contain no Aider; building one needs pip downloads and a model-free but network-dependent build, which this phase forbids.
+- Residual risk is low because the repaired repo is a copy in a temp directory, shell commands are not run, and the patch is inspected by `PatchInspector` before anything is applied. If the project later wants a hard guarantee, run Aider in a container with `--network` restricted to the proxy.

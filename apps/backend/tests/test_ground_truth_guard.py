@@ -134,7 +134,7 @@ def test_aider_adapter_refuses_workspace_with_leaked_material(tmp_path):
     (repo / "a.py").write_text("a = 1\n")
     g = lambda *a: subprocess.run(["git", *a], cwd=repo, capture_output=True, check=True)
     g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t"); g("add", "."); g("commit", "-qm", "i")
-    ad = AiderAdapter(AiderRunConfig(aider_python=Path("x"), command_override=[sys.executable, "-c", "print(1)"]),
+    ad = AiderAdapter(AiderRunConfig(aider_python=Path("x"), edit_format="diff", command_override=[sys.executable, "-c", "print(1)"]),
                       proxy_url="http://127.0.0.1:1", proxy_token="tok-123456")
     with pytest.raises(GroundTruthLeakError, match="forbidden directory"):
         ad.run_sync("noop", repo, [])
