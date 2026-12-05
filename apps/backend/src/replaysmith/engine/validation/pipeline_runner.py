@@ -28,7 +28,7 @@ async def _stage(name: str, fn: Callable[[], Awaitable[dict]], out: dict) -> Any
 
 
 async def run_pipeline(har: Path, buggy_ws: Path, fixed_ws: Path, work: Path, localization_scenarios: Optional[dict] = None,
-                       known_defect: Optional[dict] = None) -> dict:
+                       known_defect: Optional[dict] = None, buggy_bug_mode: bool = False) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     out: dict = {}
     store = WorkflowArtifactStore(base_dir=work / "store")
@@ -38,7 +38,7 @@ async def run_pipeline(har: Path, buggy_ws: Path, fixed_ws: Path, work: Path, lo
     out["interactions"] = [f"i{i}: {x.request.method} {x.request.path}" for i, x in enumerate(ints)]
 
     # --- reproduction fingerprint (target hash for the stages below)
-    rep = await replay_once(store, template, buggy_ws, False, "pipe-repro")
+    rep = await replay_once(store, template, buggy_ws, buggy_bug_mode, "pipe-repro")
     out["reproduction"] = rep.__dict__
     if not rep.reproduced:
         out["abort"] = "bug did not reproduce; stages skipped"
@@ -54,8 +54,8 @@ async def run_pipeline(har: Path, buggy_ws: Path, fixed_ws: Path, work: Path, lo
 
     async def replaydd():
         nonlocal minimized
-        env = WorkspaceProcessEnvironment(buggy_ws, 8001, force_bug_mode=False)
-        await env.start(bug_mode=False)
+        env = WorkspaceProcessEnvironment(buggy_ws, 8001, force_bug_mode=buggy_bug_mode)
+        await env.start(bug_mode=buggy_bug_mode)
         try:
             assert await env.wait_ready(40)
             cfg = MinimizationConfiguration(
@@ -81,8 +81,8 @@ async def run_pipeline(har: Path, buggy_ws: Path, fixed_ws: Path, work: Path, lo
     from replaysmith.engine.necessity.services.necessity_service import NecessityService
 
     async def necessity():
-        env = WorkspaceProcessEnvironment(buggy_ws, 8001, force_bug_mode=False)
-        await env.start(bug_mode=False)
+        env = WorkspaceProcessEnvironment(buggy_ws, 8001, force_bug_mode=buggy_bug_mode)
+        await env.start(bug_mode=buggy_bug_mode)
         try:
             assert await env.wait_ready(40)
             cfg = NecessityAnalysisConfiguration(
@@ -103,7 +103,7 @@ async def run_pipeline(har: Path, buggy_ws: Path, fixed_ws: Path, work: Path, lo
     from replaysmith.engine.synthesis.services.synthesis_service import SynthesisService
 
     async def synthesis():
-        buggy_env = WorkspaceProcessEnvironment(buggy_ws, 8031, force_bug_mode=False)
+        buggy_env = WorkspaceProcessEnvironment(buggy_ws, 8031, force_bug_mode=buggy_bug_mode)
         fixed_env = WorkspaceProcessEnvironment(fixed_ws, 8032, force_bug_mode=False)
         try:
             cfg = SynthesisConfiguration(test_framework="pytest", output_async=True, include_traceability_comments=True,
