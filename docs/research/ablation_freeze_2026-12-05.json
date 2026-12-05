@@ -1,0 +1,112 @@
+{
+ "freeze_version": "2026-12-05",
+ "spec_packages": {
+  "BUG-001/C0": "444e2c67184b7bcb2cfc6f5f0ea65a6a577b7773e5046f2f1b07b947bd386c02",
+  "BUG-001/C1": "6ac578eac7aed75f8814b91af5b558606afee1dc764ea32d664ba51aa2bbd769",
+  "BUG-001/C2": "e4ba12fc5292f554201466029d76a96f90ec88c7bfdfe71435ae24045c37dc22",
+  "BUG-002/C0": "56ff3e5e69bc906badc16cec0c0b64643be123fd98c2a82109ecc4b1a0ed31e4",
+  "BUG-002/C1": "ec934b1221431514a77877399bff95354195072b8607553d8e8d46d2fe2d9ee3",
+  "BUG-002/C2": "7ffeb855915def281962f5b34d5c43e65245bb0d73d76dab003e87a99975e46c",
+  "BUG-003/C0": "4c76ad2729c0a0dca2f1f7ccf75d3c3cf8d0601d83b648cac36374496c22c5df",
+  "BUG-003/C1": "15225c41d55ac279b9416fd021a587c44b6a28699f7794634768ed731368f241",
+  "BUG-003/C2": "e4d49cc6ee9741e8d3e4942a51848ccbea9810380d926ee3720355461c1aefec"
+ },
+ "spec_manifest_sha256": "ff6c66129b828a1fbc8a290336a7218becd7b82f04254f2218dc962b50267179",
+ "heldout_suites_sha256": {
+  "BUG-001": "f3c97876d144e3a053925ea0430ab4b625cbec22133854f7c9b38a37f50e0f58",
+  "BUG-002": "e742013924b0201962f62a052de0bb6df5eaf541c8b8214c8fcc5d5e0b43fe34",
+  "BUG-003": "7e03cfeefa24a45e62ec68f27f53440959d5381955afaa5fd5cba8da0b6f8447"
+ },
+ "validation_engine": {
+  "replay_runs_default": 1,
+  "patch_policy": {
+   "allowed_source_globs": [
+    "src/demo_shop/*.py",
+    "src/demo_shop/*/*.py",
+    "src/demo_shop/*/*/*.py"
+   ],
+   "max_changed_lines": 60,
+   "max_files": 3,
+   "trivial_numbers": [
+    -1.0,
+    0.0,
+    1.0,
+    2.0,
+    100.0
+   ]
+  },
+  "source_sha256": {
+   "validation/engine.py": "2c2aaaaef95bdd5b373c4a71fabd2603217a152d6025bdd2a6add3c10d1f157a",
+   "validation/patch_inspector.py": "0e7b36db2d6ec7f62a1d33e9ddb861959e7852018f6bc3c4ec352e7cf997460b",
+   "validation/secret_scan.py": "14994bfa0ae30b6e59e012126c55c3ccdc8ae2167bb5f274fe09b45b7cab4f72",
+   "validation/runners.py": "d9a52774369d087ce87155b0a9bcfeefd94d0c82316ca3a62340300ee4df70cd",
+   "validation/replay_check.py": "1abb24e97009f064b1fae16b4a51b9117037146b18bc4da7f0e2b5d7bcab35af",
+   "validation/workspace.py": "91c24dc6cc9e7f0a57a1bc07b7e1292b88689f517d30ecc370cadfd71a1a8840",
+   "validation/bugs.py": "41b1e0c31f4d869942125fe403e1856f1fa64617d64f1196623ca5a4a4a070a2"
+  }
+ },
+ "aider": {
+  "version": "0.86.2",
+  "edit_format": "diff",
+  "map_tokens": 0,
+  "max_requests_per_attempt": 1,
+  "flags": [
+   "--model",
+   "openai/test-model",
+   "--weak-model",
+   "openai/test-model",
+   "--openai-api-base",
+   "http://127.0.0.1:PORT/v1",
+   "--edit-format",
+   "diff",
+   "--map-tokens",
+   "0",
+   "--no-auto-commits",
+   "--no-dirty-commits",
+   "--no-auto-lint",
+   "--no-auto-test",
+   "--no-suggest-shell-commands",
+   "--no-stream",
+   "--yes-always",
+   "--no-analytics",
+   "--no-check-update",
+   "--no-show-release-notes",
+   "--no-show-model-warnings",
+   "--no-restore-chat-history",
+   "--no-pretty",
+   "--no-fancy-input",
+   "--no-detect-urls",
+   "--no-gitignore",
+   "--no-attribute-author",
+   "--no-attribute-committer",
+   "--input-history-file",
+   "RUN_DIR\\input.hist",
+   "--chat-history-file",
+   "RUN_DIR\\chat.md",
+   "--llm-history-file",
+   "RUN_DIR\\llm.log",
+   "--message-file",
+   "MSG_FILE",
+   "--timeout",
+   "60",
+   "--file",
+   "EDITABLE_FILE"
+  ],
+  "adapter_source_sha256": "b513f936840e09981c0b3e338c0ed8b9b0f44e861baa11f939125b701595b71c"
+ },
+ "spec_builder_sha256": "2a82d956f3e833cdd8219f239948238417522731bbebf2e991e1ff1289bfdcb2",
+ "run_order": {
+  "seed": 270512,
+  "function": "random.Random(seed).shuffle over sorted(bug) x arm x attempt",
+  "arms": [
+   "C0",
+   "C1",
+   "C2"
+  ],
+  "bugs": [
+   "BUG-001",
+   "BUG-002",
+   "BUG-003"
+  ]
+ }
+}
