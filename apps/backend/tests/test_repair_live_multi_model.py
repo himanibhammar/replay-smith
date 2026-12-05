@@ -10,12 +10,14 @@ from replaysmith.engine.repair.provider.ollama_client import OllamaQwenClient
 
 @pytest.mark.asyncio
 async def test_live_gemini_api_readiness():
-    """Probe live Gemini API using environment GEMINI_API_KEY if present."""
-    api_key = os.environ.get("GEMINI_API_KEY")
+    """Direct live Gemini probe. Disabled by default: GEMINI_API_KEY is read only by the budget proxy (Prompt 28), and a
+    direct health check would be an unmetered call. Opt in explicitly with a dedicated variable."""
+    api_key = os.environ.get("REPLAYSMITH_ALLOW_DIRECT_GEMINI_PROBE_KEY")
     if not api_key:
-        pytest.skip("BLOCKED: GEMINI_API_KEY not configured in environment.")
+        pytest.skip("Direct Gemini probes are disabled; use the budget proxy.")
 
-    client = GeminiClient()
+    from replaysmith.engine.repair.provider.models import ProviderConfig
+    client = GeminiClient(config=ProviderConfig(provider_name="gemini", api_key=api_key))
     health = await client.health_check()
 
     # The key is configured; verify it is transparently reported as READY or BLOCKED

@@ -41,8 +41,7 @@ class GeminiClient:
         self.config = config or ProviderConfig(provider_name="gemini")
         self.api_key = (
             self.config.api_key
-            or os.environ.get("GEMINI_API_KEY")
-            or os.environ.get("REPAIR_LLM_API_KEY")
+            or os.environ.get("REPAIR_LLM_API_KEY")   # the Gemini key is read only by the budget proxy (Prompt 28)
         )
         self.model_name = (
             os.environ.get("GEMINI_MODEL")

@@ -479,9 +479,8 @@ class ProviderFactory:
             )
 
         # Fallback automatic discovery
-        if os.environ.get("GEMINI_API_KEY"):
-            from replaysmith.engine.repair.provider.gemini_client import GeminiClient
-            return GeminiClient(config=cfg)
+        # GEMINI_API_KEY is deliberately NOT consulted here: only the budget proxy process may read it (Prompt 28),
+        # so no direct, unmetered Gemini call can be configured from the environment.
 
         if os.environ.get("REPAIR_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY"):
             return OpenAICompatibleClient(config=cfg)
@@ -522,7 +521,7 @@ class ProviderFactory:
         if pname in ("gemini", "google", "genai"):
             return ProviderConfig(
                 provider_name="gemini",
-                api_key=os.environ.get("GEMINI_API_KEY"),
+                api_key=None,  # never from GEMINI_API_KEY: only the budget proxy reads it
                 model_name=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
                 temperature=float(os.environ.get("GEMINI_TEMPERATURE", "0.2")),
                 timeout_seconds=float(os.environ.get("REPAIR_AGENT_TIMEOUT_SECONDS", "60.0")),
