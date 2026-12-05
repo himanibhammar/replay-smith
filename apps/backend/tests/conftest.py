@@ -21,6 +21,27 @@ from replaysmith.db.base import Base
 from replaysmith.db.session import reset_engine
 from replaysmith.main import create_app
 
+# Per-session basetemp. A single shared --basetemp (previously set in pyproject addopts) is wiped by EVERY new pytest
+# session at startup, so a second session started while the first is running deleted the first session's tmp_path
+# directories mid-test (reproduced: test_p27_upstream_timeout_* failed with FileNotFoundError on ledger.lock).
+_TMP_ROOT = Path(os.environ.get("REPLAYSMITH_TEST_TMP", "d:/data/tmp_pytest"))
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_configure(config):
+    import shutil
+    import time
+    if config.option.basetemp is None:
+        config.option.basetemp = _TMP_ROOT / f"s{os.getpid()}"
+    # prune stale session directories of other (finished) sessions, never a recent one
+    try:
+        for d in _TMP_ROOT.glob("s[0-9]*"):
+            if d.is_dir() and time.time() - d.stat().st_mtime > 24 * 3600:
+                shutil.rmtree(d, ignore_errors=True)
+    except OSError:
+        pass
+
+
 # Force testing environment variables
 os.environ["ENVIRONMENT"] = "testing"
 os.environ["DEBUG"] = "true"

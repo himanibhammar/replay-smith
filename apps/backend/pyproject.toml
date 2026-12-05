@@ -53,7 +53,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = ["--basetemp=d:/data/tmp_pytest"]
+# basetemp is set per session in tests/conftest.py (a shared fixed basetemp is wiped by concurrent sessions)
 filterwarnings = [
     "ignore::DeprecationWarning",
 ]
