@@ -1,0 +1,43 @@
+# Template CI for DemoShop. Intentionally minimal and safe for untrusted patches:
+#   - triggers on the plain pull_request event (never the privileged variant): fork/agent PRs run without secrets and with a read-only token
+#   - read-only permissions; no secrets are referenced anywhere
+#   - no network services, no deployment steps
+# Action versions are pinned to major tags; pin to commit SHAs before enabling on a real repository.
+name: demo-shop-ci
+
+on:
+  pull_request:
+    paths:
+      - "demo-shop/**"
+  push:
+    branches: [main]
+    paths:
+      - "demo-shop/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-shop-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: demo-shop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: demo-shop/pyproject.toml
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Test
+        run: python -m pytest tests -q -p no:cacheprovider
