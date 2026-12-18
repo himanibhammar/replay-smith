@@ -37,6 +37,22 @@ class ExperimentPlanner:
         self.symptom_runner = SymptomExperimentRunner(executor)
         self.substitution_runner = SubstitutionExperimentRunner(executor)
 
+    @staticmethod
+    def _neighbour_mutations(interaction: Any, max_experiments: int = 4) -> List[Dict[str, Any]]:
+        """Deterministic +/-1 mutations of the integer top-level JSON body fields of an interaction (v-1 only when it stays >= 1)."""
+        body = getattr(getattr(interaction, "request", None), "body", None)
+        payload = getattr(body, "json_payload", None)
+        if not isinstance(payload, dict):
+            return []
+        mutations: List[Dict[str, Any]] = []
+        for key, value in payload.items():
+            if isinstance(value, bool) or not isinstance(value, int):
+                continue
+            mutations.append({"param": key, "new_value": value + 1})
+            if value - 1 >= 1:
+                mutations.append({"param": key, "new_value": value - 1})
+        return mutations[:max_experiments]
+
     async def plan_and_execute(
         self,
         base_template: WorkflowTemplate,
@@ -154,6 +170,23 @@ class ExperimentPlanner:
                         authorized_target_origin=authorized_target_origin,
                     )
                     all_experiments.append(trig_exp)
+                elif self.config.http_class_aware:
+                    for mutation in self._neighbour_mutations(interactions_by_id.get(iid)):
+                        trig_exp = await self.trigger_runner.run_trigger_isolation(
+                            target_interaction_id=iid,
+                            target_interaction_index=active_ids.index(iid) if iid in active_ids else None,
+                            active_interaction_ids=active_ids,
+                            mutations=[mutation],
+                            base_template=base_template,
+                            target_failure_hash=target_failure_hash,
+                            timeout_seconds=self.config.execution_timeout_seconds,
+                            authorized_target_origin=authorized_target_origin,
+                        )
+                        res = trig_exp.result
+                        if res and not res.target_failure_reproduced and res.status_code_observed is not None and res.status_code_observed >= 500:
+                            # The mutated workflow broke differently (server error): that does not show the mutated input prevents the failure.
+                            res.validity = ExperimentValidity.EXECUTION_ERROR
+                        all_experiments.append(trig_exp)
 
         # Phase 6: Symptom evaluation on terminal observation site
         if self.config.enable_symptom_isolation and candidate_necessary_ids:

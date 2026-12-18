@@ -67,6 +67,11 @@ class FaultLocalizationService:
             strict_single_revision=config.strict_single_revision,
         )
 
+        # 2b. Optional (default off): control-dependence propagation, see analysis/control_dependence.py
+        if config.control_dependence_propagation:
+            from replaysmith.engine.localization.analysis.control_dependence import propagate_control_dependence
+            spectrum_locations = propagate_control_dependence(spectrum_locations, self.source_roots)
+
         # 3. Ochiai ranking with deterministic tie-breaking
         ranked_locations = rank_spectrum_locations(
             locations=spectrum_locations,

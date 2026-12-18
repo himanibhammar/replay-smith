@@ -55,6 +55,14 @@ class NecessityAnalysisConfiguration(BaseModel):
         default_factory=dict,
         description="Optional custom input mutations keyed by interaction ID.",
     )
+    http_class_aware: bool = Field(
+        default=False,
+        description=(
+            "Opt-in (default off = original behaviour, bit for bit). For necessary interactions without custom mutations, generate +/-1 neighbour mutations of "
+            "their integer body fields (at most 4 experiments per interaction) so trigger isolation can run without a caller-supplied mutation list; a mutated run "
+            "that ends in a server error (>= 500) is treated as non-isolating. See docs/research/PREREG_http_class_improvement.md."
+        ),
+    )
 
 
 class NecessityMapReport(BaseModel):

@@ -237,6 +237,10 @@ class LocalizationConfiguration(BaseModel):
         default=True,
         description="Enforce strict single-revision comparability for Ochiai scoring.",
     )
+    control_dependence_propagation: bool = Field(
+        default=False,
+        description="Opt-in: predicate (if/elif/while) lines inherit the best score of the statements they directly guard. Off = original behaviour, bit for bit.",
+    )
 
 
 class FaultLocalizationReport(BaseModel):
