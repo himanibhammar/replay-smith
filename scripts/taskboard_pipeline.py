@@ -27,6 +27,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 os.environ.setdefault("TARGET_ADMIN_EMAIL", "admin@taskboard.internal")
 os.environ.setdefault("TARGET_ADMIN_PASSWORD", "AdminPass123!")
 os.environ.setdefault("DEMOSHOP_ADMIN_PASSWORD", "AdminPass123!")
+# The synthesized tests read the user password from DEMOSHOP_PASSWORD; the synthesis test runner only defaults it to DemoShop's password when unset.
+os.environ.setdefault("DEMOSHOP_PASSWORD", "AlicePass123!")
+os.environ.setdefault("TEST_PASSWORD", "AlicePass123!")
 
 import httpx                                                    # noqa: E402
 import taskboard_validate as tv                                 # noqa: E402
@@ -308,7 +311,8 @@ async def amain(a):
             rf.write_text(json.dumps(rec, indent=1, default=str))
             print(f"[wl] {bug} {w['har']} repro={pipe.get('reproduction', {}).get('assessment')} "
                   f"rdd={pipe.get('replaydd', {}).get('status')} nec={pipe.get('necessity', {}).get('status')} syn={pipe.get('synthesis', {}).get('status')} {rec['seconds']}s", flush=True)
-            shutil.rmtree(work, ignore_errors=True)
+            if not os.environ.get("TB_KEEP_WORK"):                 # debugging aid: keep per-workload files (synthesized test, stores)
+                shutil.rmtree(work, ignore_errors=True)
         shutil.rmtree(buggy_ws, ignore_errors=True)
     shutil.rmtree(fixed_ws, ignore_errors=True)
 
