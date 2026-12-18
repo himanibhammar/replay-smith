@@ -1,0 +1,336 @@
+{
+ "rows": [
+  {
+   "set": "demoshop",
+   "bug": "BUG-001",
+   "mode": "old",
+   "metric": "localization",
+   "rank_interval": [
+    1,
+    15
+   ],
+   "tie_group": 15,
+   "defect_in_top_tie_group": true,
+   "top_tie_group_size": 15,
+   "top1_in_defect_function": true,
+   "all_top_group_in_defect_function": true,
+   "any_top_group_in_defect_function": true,
+   "error": null
+  },
+  {
+   "set": "demoshop",
+   "bug": "BUG-001",
+   "mode": "new",
+   "metric": "localization",
+   "rank_interval": [
+    1,
+    17
+   ],
+   "tie_group": 17,
+   "defect_in_top_tie_group": true,
+   "top_tie_group_size": 17,
+   "top1_in_defect_function": true,
+   "all_top_group_in_defect_function": true,
+   "any_top_group_in_defect_function": true,
+   "error": null
+  },
+  {
+   "set": "demoshop",
+   "bug": "BUG-002",
+   "mode": "old",
+   "metric": "localization",
+   "rank_interval": [
+    5,
+    17
+   ],
+   "tie_group": 13,
+   "defect_in_top_tie_group": false,
+   "top_tie_group_size": 4,
+   "top1_in_defect_function": true,
+   "all_top_group_in_defect_function": true,
+   "any_top_group_in_defect_function": true,
+   "error": null
+  },
+  {
+   "set": "demoshop",
+   "bug": "BUG-002",
+   "mode": "new",
+   "metric": "localization",
+   "rank_interval": [
+    1,
+    5
+   ],
+   "tie_group": 5,
+   "defect_in_top_tie_group": true,
+   "top_tie_group_size": 5,
+   "top1_in_defect_function": true,
+   "all_top_group_in_defect_function": true,
+   "any_top_group_in_defect_function": true,
+   "error": null
+  },
+  {
+   "set": "demoshop",
+   "bug": "BUG-003",
+   "mode": "old",
+   "metric": "localization",
+   "rank_interval": [
+    5,
+    78
+   ],
+   "tie_group": 74,
+   "defect_in_top_tie_group": false,
+   "top_tie_group_size": 4,
+   "top1_in_defect_function": false,
+   "all_top_group_in_defect_function": false,
+   "any_top_group_in_defect_function": false,
+   "error": null
+  },
+  {
+   "set": "demoshop",
+   "bug": "BUG-003",
+   "mode": "new",
+   "metric": "localization",
+   "rank_interval": [
+    6,
+    79
+   ],
+   "tie_group": 74,
+   "defect_in_top_tie_group": false,
+   "top_tie_group_size": 5,
+   "top1_in_defect_function": false,
+   "all_top_group_in_defect_function": false,
+   "any_top_group_in_defect_function": false,
+   "error": null
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-001",
+   "mode": "old",
+   "metric": "localization",
+   "rank_interval": [
+    4,
+    11
+   ],
+   "tie_group": 8,
+   "defect_in_top_tie_group": false,
+   "top_tie_group_size": 3,
+   "top1_in_defect_function": false,
+   "all_top_group_in_defect_function": false,
+   "any_top_group_in_defect_function": true,
+   "error": null
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-001",
+   "mode": "new",
+   "metric": "localization",
+   "rank_interval": [
+    5,
+    12
+   ],
+   "tie_group": 8,
+   "defect_in_top_tie_group": false,
+   "top_tie_group_size": 4,
+   "top1_in_defect_function": false,
+   "all_top_group_in_defect_function": false,
+   "any_top_group_in_defect_function": true,
+   "error": null
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-002",
+   "mode": "old",
+   "metric": "localization",
+   "rank_interval": [
+    13,
+    24
+   ],
+   "tie_group": 12,
+   "defect_in_top_tie_group": false,
+   "top_tie_group_size": 12,
+   "top1_in_defect_function": false,
+   "all_top_group_in_defect_function": false,
+   "any_top_group_in_defect_function": false,
+   "error": null
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-002",
+   "mode": "new",
+   "metric": "localization",
+   "rank_interval": [
+    14,
+    24
+   ],
+   "tie_group": 11,
+   "defect_in_top_tie_group": false,
+   "top_tie_group_size": 13,
+   "top1_in_defect_function": false,
+   "all_top_group_in_defect_function": false,
+   "any_top_group_in_defect_function": false,
+   "error": null
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-003",
+   "mode": "old",
+   "metric": "localization",
+   "rank_interval": [
+    3,
+    16
+   ],
+   "tie_group": 14,
+   "defect_in_top_tie_group": false,
+   "top_tie_group_size": 2,
+   "top1_in_defect_function": false,
+   "all_top_group_in_defect_function": false,
+   "any_top_group_in_defect_function": true,
+   "error": null
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-003",
+   "mode": "new",
+   "metric": "localization",
+   "rank_interval": [
+    1,
+    3
+   ],
+   "tie_group": 3,
+   "defect_in_top_tie_group": true,
+   "top_tie_group_size": 3,
+   "top1_in_defect_function": false,
+   "all_top_group_in_defect_function": false,
+   "any_top_group_in_defect_function": true,
+   "error": null
+  },
+  {
+   "set": "demoshop",
+   "bug": "BUG-001",
+   "mode": "old",
+   "metric": "necessity",
+   "trigger_identified": false,
+   "false_triggers": 0,
+   "triggers": [],
+   "experiments": 11,
+   "status": "OK"
+  },
+  {
+   "set": "demoshop",
+   "bug": "BUG-001",
+   "mode": "new",
+   "metric": "necessity",
+   "trigger_identified": false,
+   "false_triggers": 0,
+   "triggers": [],
+   "experiments": 16,
+   "status": "OK"
+  },
+  {
+   "set": "demoshop",
+   "bug": "BUG-002",
+   "mode": "old",
+   "metric": "necessity",
+   "trigger_identified": false,
+   "false_triggers": 0,
+   "triggers": [],
+   "experiments": 7,
+   "status": "OK"
+  },
+  {
+   "set": "demoshop",
+   "bug": "BUG-002",
+   "mode": "new",
+   "metric": "necessity",
+   "trigger_identified": false,
+   "false_triggers": 0,
+   "triggers": [],
+   "experiments": 10,
+   "status": "OK"
+  },
+  {
+   "set": "demoshop",
+   "bug": "BUG-003",
+   "mode": "old",
+   "metric": "necessity",
+   "trigger_identified": false,
+   "false_triggers": 0,
+   "triggers": [],
+   "experiments": 9,
+   "status": "OK"
+  },
+  {
+   "set": "demoshop",
+   "bug": "BUG-003",
+   "mode": "new",
+   "metric": "necessity",
+   "trigger_identified": false,
+   "false_triggers": 1,
+   "triggers": [
+    "i3"
+   ],
+   "experiments": 16,
+   "status": "OK"
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-001",
+   "mode": "new",
+   "metric": "necessity",
+   "n": 10,
+   "trigger_identified": 0,
+   "false_triggers": 0,
+   "experiments": 173
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-001",
+   "mode": "old",
+   "metric": "necessity",
+   "n": 10,
+   "trigger_identified": 0,
+   "false_triggers": 0,
+   "experiments": 173
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-002",
+   "mode": "new",
+   "metric": "necessity",
+   "n": 10,
+   "trigger_identified": 0,
+   "false_triggers": 0,
+   "experiments": 224
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-002",
+   "mode": "old",
+   "metric": "necessity",
+   "n": 10,
+   "trigger_identified": 0,
+   "false_triggers": 0,
+   "experiments": 184
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-003",
+   "mode": "new",
+   "metric": "necessity",
+   "n": 10,
+   "trigger_identified": 0,
+   "false_triggers": 0,
+   "experiments": 170
+  },
+  {
+   "set": "taskboard",
+   "bug": "TB-003",
+   "mode": "old",
+   "metric": "necessity",
+   "n": 10,
+   "trigger_identified": 0,
+   "false_triggers": 0,
+   "experiments": 170
+  }
+ ]
+}

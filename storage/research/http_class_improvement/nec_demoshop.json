@@ -1,0 +1,116 @@
+[
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "SETUP",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "SETUP",
+   "i8": "UNCLEAR"
+  },
+  "experiments": 11,
+  "failing_step": 8,
+  "seconds": 21.0,
+  "set": "demoshop",
+  "bug": "BUG-001",
+  "mode": "old",
+  "true_trigger": "i8"
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "SETUP",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "SETUP",
+   "i8": "UNCLEAR"
+  },
+  "experiments": 16,
+  "failing_step": 8,
+  "seconds": 31.4,
+  "set": "demoshop",
+  "bug": "BUG-001",
+  "mode": "new",
+  "true_trigger": "i8"
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "NOISE",
+   "i4": "UNCLEAR"
+  },
+  "experiments": 7,
+  "failing_step": 4,
+  "seconds": 10.0,
+  "set": "demoshop",
+  "bug": "BUG-002",
+  "mode": "old",
+  "true_trigger": "i4"
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "NOISE",
+   "i4": "UNCLEAR"
+  },
+  "experiments": 10,
+  "failing_step": 4,
+  "seconds": 14.0,
+  "set": "demoshop",
+  "bug": "BUG-002",
+  "mode": "new",
+  "true_trigger": "i4"
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "SETUP",
+   "i5": "NOISE",
+   "i6": "UNCLEAR"
+  },
+  "experiments": 9,
+  "failing_step": 6,
+  "seconds": 15.6,
+  "set": "demoshop",
+  "bug": "BUG-003",
+  "mode": "old",
+  "true_trigger": "i4"
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "TRIGGER",
+   "i4": "SETUP",
+   "i5": "NOISE",
+   "i6": "UNCLEAR"
+  },
+  "experiments": 16,
+  "failing_step": 6,
+  "seconds": 27.7,
+  "set": "demoshop",
+  "bug": "BUG-003",
+  "mode": "new",
+  "true_trigger": "i4"
+ }
+]

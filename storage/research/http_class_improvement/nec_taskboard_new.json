@@ -1,0 +1,4805 @@
+[
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "SETUP",
+   "i3": "NOISE",
+   "i4": "SETUP",
+   "i5": "SETUP",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "NOISE",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "SYMPTOM"
+  },
+  "experiments": 16,
+  "failing_step": 13,
+  "seconds": 41.1,
+  "set": "taskboard",
+  "bug": "TB-001",
+  "mode": "new",
+  "workload": "TB-001_w00_seed52000.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "archive",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 9,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "patch1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "summary",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "SETUP",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "SETUP",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "SYMPTOM"
+  },
+  "experiments": 17,
+  "failing_step": 14,
+  "seconds": 47.0,
+  "set": "taskboard",
+  "bug": "TB-001",
+  "mode": "new",
+  "workload": "TB-001_w01_seed52001.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "comment1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "archive",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 11,
+     "key": "patch1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "comment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "summary",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "NOISE",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "SETUP",
+   "i9": "SETUP",
+   "i10": "SETUP",
+   "i11": "SETUP",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "NOISE",
+   "i15": "NOISE",
+   "i16": "NOISE",
+   "i17": "SYMPTOM"
+  },
+  "experiments": 20,
+  "failing_step": 17,
+  "seconds": 62.1,
+  "set": "taskboard",
+  "bug": "TB-001",
+  "mode": "new",
+  "workload": "TB-001_w02_seed52002.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r7",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r8",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "comment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "archive",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 12,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "comment1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "read_r6",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 16,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 17,
+     "key": "summary",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "NOISE",
+   "i5": "SETUP",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "SETUP",
+   "i11": "SETUP",
+   "i12": "SYMPTOM"
+  },
+  "experiments": 15,
+  "failing_step": 12,
+  "seconds": 34.3,
+  "set": "taskboard",
+  "bug": "TB-001",
+  "mode": "new",
+  "workload": "TB-001_w03_seed52003.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "comment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "task4",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "archive",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 12,
+     "key": "summary",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "NOISE",
+   "i5": "SETUP",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "SETUP",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "SYMPTOM"
+  },
+  "experiments": 17,
+  "failing_step": 14,
+  "seconds": 44.9,
+  "set": "taskboard",
+  "bug": "TB-001",
+  "mode": "new",
+  "workload": "TB-001_w04_seed52004.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "comment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "patch1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "archive",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 11,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "summary",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "SETUP",
+   "i3": "NOISE",
+   "i4": "NOISE",
+   "i5": "SETUP",
+   "i6": "SETUP",
+   "i7": "SETUP",
+   "i8": "NOISE",
+   "i9": "NOISE",
+   "i10": "NOISE",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "SYMPTOM"
+  },
+  "experiments": 16,
+  "failing_step": 13,
+  "seconds": 40.0,
+  "set": "taskboard",
+  "bug": "TB-001",
+  "mode": "new",
+  "workload": "TB-001_w05_seed52005.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "archive",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 8,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "comment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "comment1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "summary",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "SETUP",
+   "i3": "SETUP",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "SETUP",
+   "i7": "NOISE",
+   "i8": "NOISE",
+   "i9": "NOISE",
+   "i10": "SETUP",
+   "i11": "SETUP",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "SYMPTOM"
+  },
+  "experiments": 17,
+  "failing_step": 14,
+  "seconds": 44.3,
+  "set": "taskboard",
+  "bug": "TB-001",
+  "mode": "new",
+  "workload": "TB-001_w06_seed52006.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "archive",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 12,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "comment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "summary",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "NOISE",
+   "i5": "SETUP",
+   "i6": "SETUP",
+   "i7": "SETUP",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "SETUP",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "NOISE",
+   "i15": "SYMPTOM"
+  },
+  "experiments": 18,
+  "failing_step": 15,
+  "seconds": 50.2,
+  "set": "taskboard",
+  "bug": "TB-001",
+  "mode": "new",
+  "workload": "TB-001_w07_seed52007.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "task4",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "patch1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "archive",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 11,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "summary",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "SETUP",
+   "i3": "NOISE",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "NOISE",
+   "i9": "SETUP",
+   "i10": "SETUP",
+   "i11": "NOISE",
+   "i12": "SETUP",
+   "i13": "SYMPTOM"
+  },
+  "experiments": 16,
+  "failing_step": 13,
+  "seconds": 40.5,
+  "set": "taskboard",
+  "bug": "TB-001",
+  "mode": "new",
+  "workload": "TB-001_w08_seed52008.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r6",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "comment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "archive",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 13,
+     "key": "summary",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "SETUP",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "NOISE",
+   "i9": "SETUP",
+   "i10": "SETUP",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "SETUP",
+   "i15": "NOISE",
+   "i16": "NOISE",
+   "i17": "SETUP",
+   "i18": "SYMPTOM"
+  },
+  "experiments": 21,
+  "failing_step": 18,
+  "seconds": 71.9,
+  "set": "taskboard",
+  "bug": "TB-001",
+  "mode": "new",
+  "workload": "TB-001_w09_seed52009.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r7",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "read_r6",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "comment1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "read_r8",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "task4",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 16,
+     "key": "comment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 17,
+     "key": "archive",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 18,
+     "key": "summary",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "NOISE",
+   "i4": "SETUP",
+   "i5": "SETUP",
+   "i6": "SETUP",
+   "i7": "SETUP",
+   "i8": "NOISE",
+   "i9": "SETUP",
+   "i10": "SETUP",
+   "i11": "NOISE",
+   "i12": "SYMPTOM"
+  },
+  "experiments": 19,
+  "failing_step": 12,
+  "seconds": 44.9,
+  "set": "taskboard",
+  "bug": "TB-002",
+  "mode": "new",
+  "workload": "TB-002_w00_seed52100.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "assign1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "commentA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "delcomment",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "other0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 8,
+     "key": "oassign0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "reassign",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 10,
+     "key": "other1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 11,
+     "key": "ocomment1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "getA",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.6666666666666666,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "SETUP",
+   "i5": "SETUP",
+   "i6": "NOISE",
+   "i7": "SETUP",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "SETUP",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "SYMPTOM"
+  },
+  "experiments": 20,
+  "failing_step": 13,
+  "seconds": 51.2,
+  "set": "taskboard",
+  "bug": "TB-002",
+  "mode": "new",
+  "workload": "TB-002_w01_seed52101.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "other0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 4,
+     "key": "ocomment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 5,
+     "key": "assign1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "commentA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "delcomment",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "other1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "reassign",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 11,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "getA",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.7142857142857143,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "SETUP",
+   "i3": "NOISE",
+   "i4": "NOISE",
+   "i5": "SETUP",
+   "i6": "SETUP",
+   "i7": "SETUP",
+   "i8": "NOISE",
+   "i9": "NOISE",
+   "i10": "NOISE",
+   "i11": "SETUP",
+   "i12": "NOISE",
+   "i13": "SETUP",
+   "i14": "SYMPTOM"
+  },
+  "experiments": 21,
+  "failing_step": 14,
+  "seconds": 61.1,
+  "set": "taskboard",
+  "bug": "TB-002",
+  "mode": "new",
+  "workload": "TB-002_w02_seed52102.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "assign1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "other1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 6,
+     "key": "commentA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "other0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 8,
+     "key": "oassign0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "delcomment",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "reassign",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 14,
+     "key": "getA",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.75,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "NOISE",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "SETUP",
+   "i11": "SETUP",
+   "i12": "NOISE",
+   "i13": "SETUP",
+   "i14": "NOISE",
+   "i15": "NOISE",
+   "i16": "SYMPTOM"
+  },
+  "experiments": 23,
+  "failing_step": 16,
+  "seconds": 69.0,
+  "set": "taskboard",
+  "bug": "TB-002",
+  "mode": "new",
+  "workload": "TB-002_w03_seed52103.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r8",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r7",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "taskA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "NOISE",
+     "match": false
+    },
+    {
+     "i": 7,
+     "key": "other0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "assign1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r6",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "commentA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "delcomment",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "reassign",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 14,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 16,
+     "key": "getA",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 0.8
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "NOISE",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "SETUP",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "SETUP",
+   "i11": "SETUP",
+   "i12": "NOISE",
+   "i13": "SETUP",
+   "i14": "NOISE",
+   "i15": "NOISE",
+   "i16": "SETUP",
+   "i17": "NOISE",
+   "i18": "SETUP",
+   "i19": "NOISE",
+   "i20": "SYMPTOM"
+  },
+  "experiments": 27,
+  "failing_step": 20,
+  "seconds": 100.3,
+  "set": "taskboard",
+  "bug": "TB-002",
+  "mode": "new",
+  "workload": "TB-002_w04_seed52104.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "read_r7",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "other1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 8,
+     "key": "ocomment1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 9,
+     "key": "oassign1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "assign1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "commentA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "other0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 14,
+     "key": "ocomment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "oassign0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 16,
+     "key": "delcomment",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 17,
+     "key": "read_r6",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 18,
+     "key": "reassign",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 19,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 20,
+     "key": "getA",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.7857142857142857,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "SETUP",
+   "i3": "SETUP",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "SETUP",
+   "i7": "SETUP",
+   "i8": "NOISE",
+   "i9": "SETUP",
+   "i10": "SETUP",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "NOISE",
+   "i15": "SETUP",
+   "i16": "NOISE",
+   "i17": "NOISE",
+   "i18": "SYMPTOM"
+  },
+  "experiments": 25,
+  "failing_step": 18,
+  "seconds": 86.3,
+  "set": "taskboard",
+  "bug": "TB-002",
+  "mode": "new",
+  "workload": "TB-002_w05_seed52105.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "taskA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "assign1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "commentA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "delcomment",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "reassign",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 10,
+     "key": "other1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 11,
+     "key": "ocomment1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "oassign1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "read_r6",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "other0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 16,
+     "key": "ocomment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 17,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 18,
+     "key": "getA",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.8333333333333334,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "SETUP",
+   "i3": "SETUP",
+   "i4": "SETUP",
+   "i5": "NOISE",
+   "i6": "SETUP",
+   "i7": "SETUP",
+   "i8": "NOISE",
+   "i9": "NOISE",
+   "i10": "SETUP",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "SETUP",
+   "i15": "NOISE",
+   "i16": "SYMPTOM"
+  },
+  "experiments": 23,
+  "failing_step": 16,
+  "seconds": 71.5,
+  "set": "taskboard",
+  "bug": "TB-002",
+  "mode": "new",
+  "workload": "TB-002_w06_seed52106.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "other0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 3,
+     "key": "ocomment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 4,
+     "key": "assign1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "commentA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "delcomment",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "other1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 11,
+     "key": "oassign1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "reassign",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 15,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 16,
+     "key": "getA",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.7,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "SETUP",
+   "i3": "NOISE",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "SETUP",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "NOISE",
+   "i11": "NOISE",
+   "i12": "SETUP",
+   "i13": "SETUP",
+   "i14": "SETUP",
+   "i15": "SYMPTOM"
+  },
+  "experiments": 22,
+  "failing_step": 15,
+  "seconds": 65.4,
+  "set": "taskboard",
+  "bug": "TB-002",
+  "mode": "new",
+  "workload": "TB-002_w07_seed52107.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "other0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 2,
+     "key": "ocomment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 3,
+     "key": "oassign0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "taskA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "assign1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "commentA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "delcomment",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "reassign",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 15,
+     "key": "getA",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.7777777777777778,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "NOISE",
+   "i4": "NOISE",
+   "i5": "SETUP",
+   "i6": "SETUP",
+   "i7": "NOISE",
+   "i8": "SETUP",
+   "i9": "SETUP",
+   "i10": "NOISE",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "SETUP",
+   "i14": "SETUP",
+   "i15": "SETUP",
+   "i16": "SETUP",
+   "i17": "SETUP",
+   "i18": "SYMPTOM"
+  },
+  "experiments": 25,
+  "failing_step": 18,
+  "seconds": 85.1,
+  "set": "taskboard",
+  "bug": "TB-002",
+  "mode": "new",
+  "workload": "TB-002_w08_seed52108.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "read_r7",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "other0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 6,
+     "key": "ocomment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 7,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "other1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 9,
+     "key": "ocomment1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 10,
+     "key": "read_r6",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "taskA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "assign1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "commentA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 16,
+     "key": "delcomment",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 17,
+     "key": "reassign",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 18,
+     "key": "getA",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.6666666666666666,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "SETUP",
+   "i5": "SETUP",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "NOISE",
+   "i9": "SETUP",
+   "i10": "SETUP",
+   "i11": "NOISE",
+   "i12": "SYMPTOM"
+  },
+  "experiments": 19,
+  "failing_step": 12,
+  "seconds": 44.7,
+  "set": "taskboard",
+  "bug": "TB-002",
+  "mode": "new",
+  "workload": "TB-002_w09_seed52109.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "assign1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "commentA",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "other0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 6,
+     "key": "ocomment0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "oassign0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "delcomment",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "reassign",
+     "truth_role": "trigger",
+     "expected": "TRIGGER",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 11,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "getA",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "SYMPTOM",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.8333333333333334,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "SETUP",
+   "i3": "SETUP",
+   "i4": "SETUP",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "NOISE",
+   "i11": "UNCLEAR"
+  },
+  "experiments": 14,
+  "failing_step": 11,
+  "seconds": 29.5,
+  "set": "taskboard",
+  "bug": "TB-003",
+  "mode": "new",
+  "workload": "TB-003_w00_seed52200.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "patch1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "task4",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "UNCLEAR",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "SETUP",
+   "i3": "SETUP",
+   "i4": "SETUP",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "NOISE",
+   "i11": "NOISE",
+   "i12": "SETUP",
+   "i13": "SETUP",
+   "i14": "NOISE",
+   "i15": "UNCLEAR"
+  },
+  "experiments": 18,
+  "failing_step": 15,
+  "seconds": 50.4,
+  "set": "taskboard",
+  "bug": "TB-003",
+  "mode": "new",
+  "workload": "TB-003_w01_seed52201.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "patch1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "proj2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 9,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "p2task0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 13,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "task4",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "UNCLEAR",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.8,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "NOISE",
+   "i4": "NOISE",
+   "i5": "SETUP",
+   "i6": "SETUP",
+   "i7": "SETUP",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "NOISE",
+   "i11": "UNCLEAR"
+  },
+  "experiments": 14,
+  "failing_step": 11,
+  "seconds": 30.2,
+  "set": "taskboard",
+  "bug": "TB-003",
+  "mode": "new",
+  "workload": "TB-003_w02_seed52202.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "proj2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "p2task0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "p2task1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "task4",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "UNCLEAR",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.8333333333333334,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "NOISE",
+   "i9": "NOISE",
+   "i10": "SETUP",
+   "i11": "SETUP",
+   "i12": "NOISE",
+   "i13": "UNCLEAR"
+  },
+  "experiments": 16,
+  "failing_step": 13,
+  "seconds": 38.5,
+  "set": "taskboard",
+  "bug": "TB-003",
+  "mode": "new",
+  "workload": "TB-003_w03_seed52203.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r6",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r7",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "task4",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "UNCLEAR",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "SETUP",
+   "i5": "NOISE",
+   "i6": "SETUP",
+   "i7": "SETUP",
+   "i8": "NOISE",
+   "i9": "NOISE",
+   "i10": "NOISE",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "NOISE",
+   "i15": "NOISE",
+   "i16": "SETUP",
+   "i17": "UNCLEAR"
+  },
+  "experiments": 20,
+  "failing_step": 17,
+  "seconds": 62.8,
+  "set": "taskboard",
+  "bug": "TB-003",
+  "mode": "new",
+  "workload": "TB-003_w04_seed52204.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "proj2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 8,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "p2task0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "p2task1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "read_r8",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "read_r7",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "read_r6",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 16,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 17,
+     "key": "task4",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "UNCLEAR",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.9166666666666666,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "SETUP",
+   "i3": "SETUP",
+   "i4": "NOISE",
+   "i5": "SETUP",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "NOISE",
+   "i11": "SETUP",
+   "i12": "SETUP",
+   "i13": "NOISE",
+   "i14": "NOISE",
+   "i15": "NOISE",
+   "i16": "NOISE",
+   "i17": "UNCLEAR"
+  },
+  "experiments": 20,
+  "failing_step": 17,
+  "seconds": 66.0,
+  "set": "taskboard",
+  "bug": "TB-003",
+  "mode": "new",
+  "workload": "TB-003_w05_seed52205.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r6",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "proj2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 3,
+     "key": "p2task0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 4,
+     "key": "read_r7",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "patch1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 16,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 17,
+     "key": "task4",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "UNCLEAR",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.8333333333333334,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "SETUP",
+   "i5": "SETUP",
+   "i6": "SETUP",
+   "i7": "SETUP",
+   "i8": "NOISE",
+   "i9": "NOISE",
+   "i10": "UNCLEAR"
+  },
+  "experiments": 13,
+  "failing_step": 10,
+  "seconds": 27.0,
+  "set": "taskboard",
+  "bug": "TB-003",
+  "mode": "new",
+  "workload": "TB-003_w06_seed52206.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "proj2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 8,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "p2task0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "task4",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "UNCLEAR",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.8,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "SETUP",
+   "i3": "SETUP",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "SETUP",
+   "i7": "SETUP",
+   "i8": "NOISE",
+   "i9": "SETUP",
+   "i10": "NOISE",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "NOISE",
+   "i15": "UNCLEAR"
+  },
+  "experiments": 18,
+  "failing_step": 15,
+  "seconds": 50.8,
+  "set": "taskboard",
+  "bug": "TB-003",
+  "mode": "new",
+  "workload": "TB-003_w07_seed52207.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "proj2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 10,
+     "key": "p2task0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "p2task1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "task4",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "UNCLEAR",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.9,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "NOISE",
+   "i4": "SETUP",
+   "i5": "SETUP",
+   "i6": "NOISE",
+   "i7": "SETUP",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "SETUP",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "NOISE",
+   "i15": "UNCLEAR"
+  },
+  "experiments": 18,
+  "failing_step": 15,
+  "seconds": 52.1,
+  "set": "taskboard",
+  "bug": "TB-003",
+  "mode": "new",
+  "workload": "TB-003_w08_seed52208.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "proj2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 8,
+     "key": "p2task0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "SETUP",
+     "match": false
+    },
+    {
+     "i": 9,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "patch1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "task4",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "UNCLEAR",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 0.8,
+   "setup_recall": 1.0
+  }
+ },
+ {
+  "status": "OK",
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "SETUP",
+   "i9": "NOISE",
+   "i10": "NOISE",
+   "i11": "NOISE",
+   "i12": "NOISE",
+   "i13": "NOISE",
+   "i14": "SETUP",
+   "i15": "NOISE",
+   "i16": "UNCLEAR"
+  },
+  "experiments": 19,
+  "failing_step": 16,
+  "seconds": 59.3,
+  "set": "taskboard",
+  "bug": "TB-003",
+  "mode": "new",
+  "workload": "TB-003_w09_seed52209.har",
+  "necessity_vs_truth": {
+   "rows": [
+    {
+     "i": 0,
+     "key": "login",
+     "truth_role": "login",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 2,
+     "key": "read_r6",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 4,
+     "key": "read_r4",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 5,
+     "key": "read_r5",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 6,
+     "key": "patch1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 7,
+     "key": "read_r7",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 8,
+     "key": "task2",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 9,
+     "key": "read_r0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 10,
+     "key": "read_r2",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 11,
+     "key": "patch0",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 12,
+     "key": "read_r3",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 13,
+     "key": "read_r1",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 14,
+     "key": "task3",
+     "truth_role": "essential",
+     "expected": "SETUP",
+     "got": "SETUP",
+     "match": true
+    },
+    {
+     "i": 15,
+     "key": "read_r8",
+     "truth_role": "noise",
+     "expected": "NOISE",
+     "got": "NOISE",
+     "match": true
+    },
+    {
+     "i": 16,
+     "key": "task4",
+     "truth_role": "symptom",
+     "expected": "SYMPTOM",
+     "got": "UNCLEAR",
+     "match": true
+    }
+   ],
+   "trigger_identified": false,
+   "triggers_labelled": 0,
+   "noise_recall": 1.0,
+   "setup_recall": 1.0
+  }
+ }
+]
