@@ -47,6 +47,22 @@ def _git(cwd: Path, *args: str, stdin: Optional[bytes] = None, check: bool = Tru
     return p.stdout.decode("utf-8", "replace")
 
 
+_TEXT_SUFFIXES = {".py", ".md", ".toml", ".txt", ".json", ".cfg", ".ini", ".yml", ".yaml"}
+
+
+def normalize_line_endings(ws: Path) -> int:
+    """CRLF -> LF for text files of the agent workspace (git apply of the bug-injection patch can leave CRLF files on Windows). Without this,
+    Aider's LF rewrite becomes a whole-file diff and a strict apply of that diff fails."""
+    n = 0
+    for p in ws.rglob("*"):
+        if p.is_file() and p.suffix in _TEXT_SUFFIXES and ".git" not in p.parts:
+            b = p.read_bytes()
+            if b"\r\n" in b:
+                p.write_bytes(b.replace(b"\r\n", b"\n"))
+                n += 1
+    return n
+
+
 @dataclass
 class OrchestratorDeps:
     """Everything the orchestrator needs from outside; tests inject fakes for agent/checker/scorer."""
@@ -63,6 +79,7 @@ class OrchestratorDeps:
     agent_factory: Optional[Callable[..., AgentFn]] = None
     checker_factory: Optional[Callable[[str], Any]] = None
     scorer_factory: Optional[Callable[[str], Callable[[str, str], Awaitable[dict]]]] = None
+    proxy_overrides: Optional[dict] = None               # rehearsal only (e.g. a short request deadline); the frozen policy is the default
 
 
 def usage_since(ledger: BudgetLedger, t0: float) -> dict:
@@ -114,6 +131,7 @@ class RepairOrchestrator:
         ws = tmp / "ws"
         inj = (d.root / BUGS[bug].inject_patch) if BUGS[bug].inject_patch else None
         build_agent_workspace(ws, repo_root=d.root, bug_patch=inj)
+        normalize_line_endings(ws)
         _git(ws, "init", "-q"); _git(ws, "config", "user.email", "attempt@localhost"); _git(ws, "config", "user.name", "attempt")
         _git(ws, "config", "core.autocrlf", "false"); _git(ws, "add", "-A"); _git(ws, "commit", "-q", "-m", "baseline")
         base = _git(ws, "rev-parse", "HEAD").strip()
@@ -121,7 +139,7 @@ class RepairOrchestrator:
         baseline_src = lambda p: (_git(ws, "show", f"{base}:{p}", check=False) or None)  # noqa: E731
 
         token = secrets.token_urlsafe(24)
-        pol = POLICY["proxy"]
+        pol = {**POLICY["proxy"], **(d.proxy_overrides or {})}
         app = create_proxy_app(d.manager, d.upstream, ProxyConfig(token=token, max_tokens_ceiling=pol["max_tokens_ceiling"], max_requests=0,
                                request_deadline_seconds=float(pol["request_deadline_s"]), purpose=PURPOSE, plumbing_only=d.plumbing_only,
                                max_consecutive_failures=pol["max_consecutive_failures"]))
