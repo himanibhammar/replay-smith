@@ -107,3 +107,39 @@ Spec hashes at freeze: BUG-001 C0 `444e2c67...`, C1 `6ac578ea...`, C2 `e4ba12fc.
 - B = 3 bugs, A = 3 arms (C0, C1, C2), K attempts per (bug, arm): **N = B x A x K = 9K** planned attempts. Infrastructure failures may be retried once (section 6), so N <= 18K worst case.
 - Cost = sum over attempts of (T_in x P_in + T_out x P_out), where P_in and P_out are the provider's per-token prices recorded at approval time (placeholders, not assumed here), T_in = spec tokens + Aider fixed overhead + editable file contents, and T_out is bounded by the proxy output ceiling. The ledger cap per attempt and in total are set in the approval request.
 - Each of the 9 cells is separately reported with its K attempts; K must be identical across cells.
+
+
+---
+
+## Addendum v3 (2026-12-18, Prompt 30): iteration and feedback policy, failure taxonomy, runner rules. Appended; everything above is unchanged
+
+Status: still PRE-REGISTERED, NOT RUN. No model-driven repair attempt exists, so this addendum changes a frozen choice legitimately (section 10: a change creates a new dated version; v1, v2 and v3 data are never pooled). **v3 supersedes the v2 choice "1 LLM request per attempt".** This is a deliberate change requested by the owner; it alters the construct (iterative repair with agent-visible feedback instead of a single shot) and the cost (up to 3x).
+
+Machine-readable and hashed: `engine/experiment/policy.py::POLICY` (sha256 `9c688a30...23be` at registration), frozen in `docs/research/ablation_freeze_2026-12-18_v3.json`.
+
+### A. Iteration and feedback policy
+1. Every attempt gets a **fresh isolated agent workspace** built through `build_agent_workspace` (guard-checked) and is never reused.
+2. The agent receives exactly the frozen C0/C1/C2 package. Its recomputed content hash must equal the frozen hash; on mismatch the run aborts before any model request.
+3. Up to **3 iterations**, exactly **1 model request per iteration** (enforced at the proxy; a malformed edit does not buy a retry). After each iteration only **agent-visible checks** run: patch inspection (scope, size, secrets, risky constructs), compile, the visible regression test, the existing DemoShop suite, replay of the original failure, final-tree secret scan. If all pass the agent is done. If any fails, a **redacted failure report** (failing stage, failing assertion line, last 15 lines, hard cap 1,500 characters, credentials scrubbed, workspace-relative paths) is appended to the next iteration's task message.
+4. **Held-out tests are never used for feedback and never shown.** They run exactly once, evaluator-side, after the agent stops, only to score (`accepted`, `overfit_suspected`). Test-enforced: the feedback text is scanned for held-out test names and contents.
+5. The final patch is the cumulative diff against the baseline commit when the agent stopped or after iteration 3, whichever is first.
+6. A run that is not accepted is final. **No automatic rerun, ever** (this tightens v1 section 6 "retry once"). An infrastructure failure (proxy, upstream, Docker, timeout, rate limit, Aider crash) is recorded as `INFRA_FAILURE`, excluded from the reasoning denominator, flagged for manual review. A manual rerun needs `--allow-rerun RUN_ID --reason "..."`; the reason is recorded and the original record is kept and linked.
+7. Records hold hashes and counts only. Prompts and model replies are not stored.
+
+### B. `accepted`
+`accepted` is exactly the `ValidationEngine` verdict (inspection, compile, visible test, shop suite, replay, held-out suite, final secret scan all pass). This is the protocol's "Correct" outcome.
+
+### C. Failure categories (first matching rule wins) and mapping to the v1 classes
+`INFRA_FAILURE` (v1 `infra_failure`), `BUDGET_STOP` (infra, budget refusal), `MALFORMED_EDIT` and `NO_EDIT` (v1 `no_patch`), `SCOPE_VIOLATION` (v1 `patch_rejected_by_inspector`), `ACCEPTED` (Correct), `OVERFIT` (v1 `heldout_fail`), `WRONG_LOCATION` and `WRONG_LOGIC` (v1 `replay_still_fails`/`regression`/`heldout_fail`, split by whether the edit is at the evaluator-side defect file and function). WRONG_LOCATION is reported as a diagnostic, never as success.
+
+### D. Runner rules
+Strictly sequential; the plan file (bugs x arms x K in the frozen seeded order) is generated, hashed and frozen before the first run. Resumable (a completed run id is never repeated; a crashed run stays `INCOMPLETE` and is flagged). Stop conditions: remaining budget below the next attempt's worst case plus margin; 2 consecutive `INFRA_FAILURE`; a `STOP` file in the run directory; price entry expired or unverified; frozen-hash mismatch; dirty git tree or branch `main`. The v1 rule "stop a cell above 25 % infra" still applies in reporting. `billing_mode` is `paid` or `free_tier_shadow` (shadow: actual cost 0, a shadow cost at the verified paid price is recorded and used for the same caps); the mode is written into every record and the report header. In shadow mode the report carries a loud note that provider-side data-use terms may differ from paid.
+
+### E. Other fixes made explicit
+Validation (agent-visible checks and scoring) runs in **Docker** mode in the real run (agent-produced code executes tests); research ledger = the project ledger (`storage/budget/ledger`), purpose tag `ablation` with a soft allocation of INR 140 (the three earlier repair allocations are folded into it; the INR 200 cap is unchanged); per-iteration Aider timeout 240 s and per-attempt wall-clock limit 900 s; `evidence_contains_defect` is taken from `docs/research/evidence_validity_v2.json` (C0 false by definition, C2 true).
+
+### F. Refreeze (2026-12-18-v3)
+Changed versus the 2026-12-05 freeze: `aider.max_iterations` 1 -> 3, `aider.max_requests_per_iteration` 1, `aider.max_requests_per_attempt` 1 -> 3, `iteration_timeout_s` 240, `validation_mode` docker, `attempt_wall_clock_limit_s` 900, new `policy` (version and sha256), new `experiment_code_sha256` (orchestrator, runner, reporter, policy, config, spec store, feedback, categorizer; sealed after the code is final and before any real run). Unchanged and re-verified: the nine spec-package hashes, the three held-out suite hashes, the ValidationEngine policy and source hashes, adapter and spec-builder sources, run-order seed 270512. Still not frozen (needs approval): model name, temperature, K, billing mode, prices.
+
+### G. Cost consequence (estimates from the Prompt 28 analysis; not measured)
+The earlier "K = 5 fits INR 140" used one request per attempt. At up to 3 requests per attempt the worst case is about 3 x INR 2.37 = INR 7.1 per attempt, so INR 140 covers at most about 19 attempts at worst case: **K = 2 (18 attempts) fits (about INR 128 worst case); K = 3 (27) does not at worst case** and will be governed by the runner's budget stop. Typical cost is lower because attempts stop as soon as the visible checks pass and input grows only by the short feedback. The recommended K must be re-decided with the owner before approval.

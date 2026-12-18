@@ -94,3 +94,35 @@ def verify_freeze(stored: dict, root: Optional[Path] = None, **kw) -> list[str]:
     now = _flatten(compute_freeze(root, **kw))
     old = _flatten(stored)
     return sorted(k for k in set(now) | set(old) if now.get(k) != old.get(k))
+
+
+# ---------------------------------------------------------------------------------------------------------------- v3 (2026-12-18)
+FREEZE_V3_VERSION = "2026-12-18-v3"
+EXPERIMENT_CODE_FILES = ("experiment/policy.py", "experiment/config.py", "experiment/spec_store.py", "experiment/feedback.py",
+                         "experiment/categorize.py", "experiment/orchestrator.py", "experiment/runner.py", "experiment/reporter.py")
+
+
+def compute_freeze_v3(root: Optional[Path] = None, seal_code: bool = True, **kw) -> dict:
+    """v2 content plus the iteration policy (max 3 iterations, 1 request each), validation mode, policy hash and, once sealed, the
+    hashes of the orchestrator/runner/reporter sources. Supersedes the 2026-12-05 freeze (its 1-request-per-attempt choice)."""
+    from replaysmith.engine.experiment.policy import POLICY, policy_sha256
+    root = root or repo_root_from()
+    f = compute_freeze(root, **kw)
+    f["freeze_version"], f["supersedes"] = FREEZE_V3_VERSION, "2026-12-05"
+    f["aider"]["max_iterations"] = POLICY["max_iterations"]
+    f["aider"]["max_requests_per_iteration"] = POLICY["max_requests_per_iteration"]
+    f["aider"]["max_requests_per_attempt"] = POLICY["max_iterations"] * POLICY["max_requests_per_iteration"]
+    f["aider"]["iteration_timeout_s"] = POLICY["iteration_timeout_s"]
+    f["validation_mode"] = POLICY["validation_mode"]
+    f["attempt_wall_clock_limit_s"] = POLICY["attempt_wall_clock_limit_s"]
+    f["policy"] = {"version": POLICY["version"], "sha256": policy_sha256()}
+    eng = root / "apps/backend/src/replaysmith/engine"
+    f["experiment_code_sha256"] = {n: sha256_text_file(eng / n) for n in EXPERIMENT_CODE_FILES} if seal_code else {}
+    f["experiment_code_sealed"] = bool(seal_code)
+    return f
+
+
+def verify_freeze_v3(stored: dict, root: Optional[Path] = None, **kw) -> list[str]:
+    now = _flatten(compute_freeze_v3(root, seal_code=bool(stored.get("experiment_code_sealed")), **kw))
+    old = _flatten(stored)
+    return sorted(k for k in set(now) | set(old) if now.get(k) != old.get(k))
