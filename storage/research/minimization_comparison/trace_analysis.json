@@ -1,0 +1,78 @@
+{
+ "extra_noise_kept": {
+  "replaydd": {
+   "runs": 20,
+   "extra_noise_steps_total": 154,
+   "mean_per_run": 7.7,
+   "by_type": {
+    "add": 76,
+    "del": 76,
+    "welcome": 2
+   },
+   "groups": {
+    "add+del kept together": 76,
+    "other": 2
+   }
+  },
+  "ddmin": {
+   "runs": 20,
+   "extra_noise_steps_total": 58,
+   "mean_per_run": 2.9,
+   "by_type": {
+    "add": 29,
+    "del": 28,
+    "patch": 1
+   },
+   "groups": {
+    "add kept without its delete": 12,
+    "delete kept without its add": 11,
+    "add+del kept together": 17
+   }
+  },
+  "probdd": {
+   "runs": 60,
+   "extra_noise_steps_total": 452,
+   "mean_per_run": 7.53,
+   "by_type": {
+    "add": 232,
+    "del": 215,
+    "read": 5
+   },
+   "groups": {
+    "add kept without its delete": 59,
+    "delete kept without its add": 42,
+    "add+del kept together": 173,
+    "other": 5
+   }
+  },
+  "cdd_lite": {
+   "runs": 20,
+   "extra_noise_steps_total": 34,
+   "mean_per_run": 1.7,
+   "by_type": {
+    "add": 17,
+    "del": 17
+   },
+   "groups": {
+    "add+del kept together": 13,
+    "add kept without its delete": 4,
+    "delete kept without its add": 4
+   }
+  }
+ },
+ "value_graph": {
+  "workflows": 20,
+  "true_id_flow_edges": 184,
+  "recovered": 0,
+  "recovered_by_type": {},
+  "missed_by_type": {
+   "add->patch": 48,
+   "add->del": 136
+  },
+  "producer_types_of_all_edges_found": {
+   "login": 677,
+   "read": 7,
+   "welcome": 2
+  }
+ }
+}

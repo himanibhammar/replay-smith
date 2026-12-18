@@ -1,0 +1,15 @@
+{
+ "code_commit_tested": "e6dbb4ccd5e9c93414dd6f528d49aa4ef472d8d4",
+ "prereg_commit": "e6dbb4ccd5e9c93414dd6f528d49aa4ef472d8d4",
+ "max_evaluations": 300,
+ "max_seconds": 1500.0,
+ "reps": {
+  "replaydd": 1,
+  "ddmin": 1,
+  "probdd": 3,
+  "cdd_lite": 1
+ },
+ "seed_base": 31000,
+ "started": "2026-12-18T21:53:50",
+ "python": "3.13.11"
+}
