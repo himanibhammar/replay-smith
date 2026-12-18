@@ -11,7 +11,7 @@
     5. results report build (from the STORED result files, not from this run's reduced outputs)
   Reduced runs write to storage\research\reproduce_keyfree\ and never overwrite the stored research results.
   It uses port 8001 (and 8031/8032/8041): stop other ReplaySmith processes first. Fast mode took about 9.5 minutes on the reference machine (measured 2026-12-19: tests 20 s, minimization 232 s, TaskBoard 307 s)
-  (the reduced minimization run dominates); timings are machine dependent.
+  (the TaskBoard step dominates); timings are machine dependent.
 .EXAMPLE
   .\scripts\reproduce_keyfree.ps1
   .\scripts\reproduce_keyfree.ps1 -Full
