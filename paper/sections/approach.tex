@@ -1,0 +1,23 @@
+\section{Approach}
+\subsection{HAR ingestion and deterministic replay}
+% TODO-CITE: HAR format specification; record-and-replay tools for web applications.
+Requests are normalized, dynamic values (ids, tokens) are bound to earlier responses, and each replay yields a failure fingerprint
+(category, status, error pattern, structural hash). \emph{Limitation:} the failure detector flags status codes $\ge 400$ only;
+silent wrong-value responses are not detected unless an integrity check surfaces them.
+\subsection{ReplayDD}
+% TODO-CITE: delta debugging (ddmin); probabilistic delta debugging.
+Delta debugging with value-dependency grouping, slippage detection and an execution oracle keyed on the failure fingerprint.
+\subsection{Necessity Map}
+Counterfactual experiments (deletion, substitution, state injection, input mutation) assign each interaction a role:
+trigger, setup, symptom, noise or unclear. \emph{Current status:} no trigger has been identified on any seeded bug (Section~\ref{sec:results}).
+\subsection{Test synthesis and fault localization}
+% TODO-CITE: spectrum-based fault localization (Ochiai); regression-test synthesis from recorded workflows.
+A visible regression test is synthesized from the minimized workflow. Statement-coverage spectra over failing and passing scenarios
+are scored with Ochiai; ties are reported rather than broken arbitrarily.
+\subsection{Evidence package}
+Condition C0 is a plain bug ticket; C1 adds the ReplaySmith evidence; C2 (diagnostic only, not deployable) adds the true defect file and function.
+A leak scanner rejects any package containing ground-truth text.
+\subsection{Budget-bounded repair and independent validation}
+% TODO-CITE: Aider; LLM-based program repair; overfitting in automated program repair.
+An agent edits a copy of the repository through the budget proxy. Patches are inspected (scope, secrets, risky constructs) and then
+validated by stages the agent cannot see, including held-out tests.

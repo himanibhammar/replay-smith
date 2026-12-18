@@ -1,0 +1,7 @@
+\section{Problem and Threat Model}
+\paragraph{Problem.} Given a HAR recording of a workflow against a web application that ends in a failure, produce evidence that
+lets an agent (or human) repair the defect, and decide independently whether a candidate patch is acceptable.
+\paragraph{Threat model for the repair experiment.} The agent is untrusted: it may overfit visible tests, edit outside scope,
+add risky constructs, or exfiltrate. The evaluator holds the ground-truth fix, held-out tests and the budget; none of these is readable
+from the agent workspace. Model traffic passes through a loopback budget proxy that enforces a hard spending cap, refuses unpriced models
+and never retries. See Section~\ref{sec:threats} for what this does and does not guarantee.

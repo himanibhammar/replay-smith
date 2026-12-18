@@ -1,0 +1,13 @@
+\section{Introduction}
+% TODO-CITE: motivation, production failures reported as recorded HTTP sessions (HAR), cost of triage.
+Recorded sessions of failing web workflows are long and noisy; most requests are irrelevant to the failure.
+We study whether a pipeline that (i) replays the recording deterministically, (ii) minimizes it with dependency- and state-aware
+delta debugging (\emph{ReplayDD}), (iii) classifies the role of each remaining request (\emph{Necessity Map}),
+(iv) synthesizes a regression test and localizes the defect, and (v) packages this as evidence for a repair agent,
+helps an automated repair agent compared with a plain bug ticket.
+
+\paragraph{Contributions (to be confirmed against \texttt{CLAIMS\_TO\_EVIDENCE.md}).}
+(1) A comparison of ReplayDD with ddmin, ProbDD and a dependency-aware baseline on identical oracles (Section~\ref{sec:results}).
+(2) A characterization of where the pipeline stages succeed and fail on two reference applications.
+(3) A leakage-controlled, budget-bounded repair-evaluation protocol with independent held-out validation.
+(4) \textbf{Pending:} whether the evidence package improves model repair (requires the paid run; not yet executed).
