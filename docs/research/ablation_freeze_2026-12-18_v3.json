@@ -117,7 +117,7 @@
  "attempt_wall_clock_limit_s": 900,
  "policy": {
   "version": "v3-2026-12-18",
-  "sha256": "9c688a30789c99334d4325615f58fed501be6f03b1ccf35d29e53dd8ae1423be"
+  "sha256": "358a05b04f928172aaf57ce422b53cc3a92f660cf3342aa1cb3d9a7e966775a9"
  },
  "experiment_code_sha256": {},
  "experiment_code_sealed": false

@@ -115,7 +115,7 @@ Spec hashes at freeze: BUG-001 C0 `444e2c67...`, C1 `6ac578ea...`, C2 `e4ba12fc.
 
 Status: still PRE-REGISTERED, NOT RUN. No model-driven repair attempt exists, so this addendum changes a frozen choice legitimately (section 10: a change creates a new dated version; v1, v2 and v3 data are never pooled). **v3 supersedes the v2 choice "1 LLM request per attempt".** This is a deliberate change requested by the owner; it alters the construct (iterative repair with agent-visible feedback instead of a single shot) and the cost (up to 3x).
 
-Machine-readable and hashed: `engine/experiment/policy.py::POLICY` (sha256 `9c688a30...23be` at registration), frozen in `docs/research/ablation_freeze_2026-12-18_v3.json`.
+Machine-readable and hashed: `engine/experiment/policy.py::POLICY` (sha256 recorded in the v3 freeze file), frozen in `docs/research/ablation_freeze_2026-12-18_v3.json`.
 
 ### A. Iteration and feedback policy
 1. Every attempt gets a **fresh isolated agent workspace** built through `build_agent_workspace` (guard-checked) and is never reused.

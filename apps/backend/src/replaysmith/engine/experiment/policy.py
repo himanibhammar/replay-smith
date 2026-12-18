@@ -37,6 +37,7 @@ POLICY = {
     "attempt_wall_clock_limit_s": 900,
     "validation_mode": "docker",
     "purpose_tag": "ablation",
+    "proxy": {"max_tokens_ceiling": 4096, "request_deadline_s": 120, "max_consecutive_failures": 2, "one_proxy_and_token_per_attempt": True},
     "agent_visible_checks": AGENT_VISIBLE_STAGES,
     "stop_iterating_when": "all agent-visible checks pass",
     "feedback": {

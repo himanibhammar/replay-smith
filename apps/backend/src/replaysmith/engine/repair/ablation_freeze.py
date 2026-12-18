@@ -99,7 +99,8 @@ def verify_freeze(stored: dict, root: Optional[Path] = None, **kw) -> list[str]:
 # ---------------------------------------------------------------------------------------------------------------- v3 (2026-12-18)
 FREEZE_V3_VERSION = "2026-12-18-v3"
 EXPERIMENT_CODE_FILES = ("experiment/policy.py", "experiment/config.py", "experiment/spec_store.py", "experiment/feedback.py",
-                         "experiment/categorize.py", "experiment/orchestrator.py", "experiment/runner.py", "experiment/reporter.py")
+                         "experiment/categorize.py", "experiment/checks.py", "experiment/orchestrator.py", "experiment/runner.py",
+                         "experiment/reporter.py")
 
 
 def compute_freeze_v3(root: Optional[Path] = None, seal_code: bool = True, **kw) -> dict:
