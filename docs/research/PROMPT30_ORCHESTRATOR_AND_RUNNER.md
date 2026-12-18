@@ -2,6 +2,8 @@
 
 Status: COMPLETE (2026-12-18), stopped at the approval gate. Branch `experiment-runner`, based on `main` (not `demo-ui`: `demo-ui` is unmerged and nothing here needs it). No key, no hosted model, no paid call, no GitHub write. Every model reply in this document's rehearsals comes from the local mock upstream.
 
+> **Update 2026-12-18 (Prompt 30B): the v3 iteration policy described below is SUPERSEDED by Addendum v4.** The primary study is single-shot (1 request, no feedback, K = 5, 45 attempts, worst case INR 130.63); the 3-iteration feedback loop survives only as an exploratory secondary study (C1, 1 attempt per bug, never pooled or compared inferentially). Sections 2-7 below are kept as the historical record of v3 and its mock rehearsal (run under v3, host mode). The K = 2 figures and the "worst case INR 156.76 for 18 attempts" in sections 5-7 refer to v3. Current numbers: `docs/research/REPAIR_ABLATION_PROTOCOL.md` Addendum v4 and `scripts/preflight_real_run.ps1`. With Docker up the earlier Docker-dependent failures are resolved (backend 646 passed / 2 skipped / 0 failed).
+
 ## 1. Inventory (Task 1)
 
 ### 1.1 What exists and is reused unchanged
