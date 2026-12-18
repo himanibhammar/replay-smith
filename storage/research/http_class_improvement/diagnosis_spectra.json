@@ -1,0 +1,282 @@
+{
+ "BUG-002": {
+  "bug": "BUG-002",
+  "failing": [
+   "fail_a",
+   "fail_b"
+  ],
+  "passing": [
+   "login",
+   "catalog",
+   "cart",
+   "checkout",
+   "overask",
+   "coupon"
+  ],
+  "defect": {
+   "file": "demo_shop/services/cart_service.py",
+   "line": 78,
+   "spectrum": {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 78,
+    "ef": 2,
+    "ep": 4,
+    "nf": 0,
+    "ochiai": 0.57735
+   },
+   "rank_among_all_lines": 19,
+   "n_lines_covered": 261
+  },
+  "top10": [
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 79,
+    "ef": 2,
+    "ep": 1,
+    "nf": 0,
+    "ochiai": 0.816497
+   },
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 80,
+    "ef": 2,
+    "ep": 1,
+    "nf": 0,
+    "ochiai": 0.816497
+   },
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 82,
+    "ef": 2,
+    "ep": 1,
+    "nf": 0,
+    "ochiai": 0.816497
+   },
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 83,
+    "ef": 2,
+    "ep": 1,
+    "nf": 0,
+    "ochiai": 0.816497
+   },
+   {
+    "file": "demo_shop/api/routes/cart.py",
+    "line": 69,
+    "ef": 2,
+    "ep": 4,
+    "nf": 0,
+    "ochiai": 0.57735
+   },
+   {
+    "file": "demo_shop/api/routes/cart.py",
+    "line": 70,
+    "ef": 2,
+    "ep": 4,
+    "nf": 0,
+    "ochiai": 0.57735
+   },
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 16,
+    "ef": 2,
+    "ep": 4,
+    "nf": 0,
+    "ochiai": 0.57735
+   },
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 17,
+    "ef": 2,
+    "ep": 4,
+    "nf": 0,
+    "ochiai": 0.57735
+   },
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 18,
+    "ef": 2,
+    "ep": 4,
+    "nf": 0,
+    "ochiai": 0.57735
+   },
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 22,
+    "ef": 2,
+    "ep": 4,
+    "nf": 0,
+    "ochiai": 0.57735
+   }
+  ],
+  "defect_file_ids": [
+   {
+    "line": 79,
+    "ef": 2,
+    "ep": 1,
+    "ochiai": 0.816497
+   },
+   {
+    "line": 80,
+    "ef": 2,
+    "ep": 1,
+    "ochiai": 0.816497
+   },
+   {
+    "line": 75,
+    "ef": 2,
+    "ep": 4,
+    "ochiai": 0.57735
+   },
+   {
+    "line": 77,
+    "ef": 2,
+    "ep": 4,
+    "ochiai": 0.57735
+   },
+   {
+    "line": 78,
+    "ef": 2,
+    "ep": 4,
+    "ochiai": 0.57735
+   }
+  ]
+ },
+ "BUG-003": {
+  "bug": "BUG-003",
+  "failing": [
+   "fail_a",
+   "fail_b"
+  ],
+  "passing": [
+   "login",
+   "catalog",
+   "cart",
+   "checkout",
+   "other",
+   "coupon"
+  ],
+  "defect": {
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 188,
+   "spectrum": {
+    "file": "demo_shop/services/checkout_service.py",
+    "line": 188,
+    "ef": 2,
+    "ep": 3,
+    "nf": 0,
+    "ochiai": 0.632456
+   },
+   "rank_among_all_lines": 74,
+   "n_lines_covered": 261
+  },
+  "top10": [
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 79,
+    "ef": 2,
+    "ep": 0,
+    "nf": 0,
+    "ochiai": 1.0
+   },
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 80,
+    "ef": 2,
+    "ep": 0,
+    "nf": 0,
+    "ochiai": 1.0
+   },
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 82,
+    "ef": 2,
+    "ep": 0,
+    "nf": 0,
+    "ochiai": 1.0
+   },
+   {
+    "file": "demo_shop/services/cart_service.py",
+    "line": 83,
+    "ef": 2,
+    "ep": 0,
+    "nf": 0,
+    "ochiai": 1.0
+   },
+   {
+    "file": "demo_shop/api/routes/checkout.py",
+    "line": 27,
+    "ef": 2,
+    "ep": 3,
+    "nf": 0,
+    "ochiai": 0.632456
+   },
+   {
+    "file": "demo_shop/api/routes/checkout.py",
+    "line": 28,
+    "ef": 2,
+    "ep": 3,
+    "nf": 0,
+    "ochiai": 0.632456
+   },
+   {
+    "file": "demo_shop/api/routes/checkout.py",
+    "line": 29,
+    "ef": 2,
+    "ep": 3,
+    "nf": 0,
+    "ochiai": 0.632456
+   },
+   {
+    "file": "demo_shop/api/routes/checkout.py",
+    "line": 30,
+    "ef": 2,
+    "ep": 3,
+    "nf": 0,
+    "ochiai": 0.632456
+   },
+   {
+    "file": "demo_shop/api/routes/checkout.py",
+    "line": 31,
+    "ef": 2,
+    "ep": 3,
+    "nf": 0,
+    "ochiai": 0.632456
+   },
+   {
+    "file": "demo_shop/api/routes/checkout.py",
+    "line": 32,
+    "ef": 2,
+    "ep": 3,
+    "nf": 0,
+    "ochiai": 0.632456
+   }
+  ],
+  "defect_file_ids": [
+   {
+    "line": 186,
+    "ef": 2,
+    "ep": 3,
+    "ochiai": 0.632456
+   },
+   {
+    "line": 187,
+    "ef": 2,
+    "ep": 3,
+    "ochiai": 0.632456
+   },
+   {
+    "line": 188,
+    "ef": 2,
+    "ep": 3,
+    "ochiai": 0.632456
+   },
+   {
+    "line": 189,
+    "ef": 2,
+    "ep": 3,
+    "ochiai": 0.632456
+   }
+  ]
+ }
+}
