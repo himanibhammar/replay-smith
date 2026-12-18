@@ -20,3 +20,11 @@ def test_freeze_v3_changes_only_what_the_addendum_says():
     assert v3["aider"]["adapter_source_sha256"] == v2["aider"]["adapter_source_sha256"] and v3["aider"]["flags"] == v2["aider"]["flags"]
     assert (v2["aider"]["max_requests_per_attempt"], v3["aider"]["max_requests_per_attempt"], v3["aider"]["max_iterations"]) == (1, 3, 3)
     assert v3["freeze_version"] == "2026-12-18-v3" and v3["policy"]["sha256"] == policy_sha256()
+
+
+def test_sealed_v3_freeze_matches_the_current_code_and_inputs():
+    """Any edit to the orchestrator/runner/reporter/policy sources (or a frozen input) after sealing makes this fail on purpose."""
+    from replaysmith.engine.repair.ablation_freeze import verify_freeze_v3
+    st = json.load(open("docs/research/ablation_freeze_2026-12-18_v3.json", encoding="utf-8"))
+    assert st["experiment_code_sealed"] is True and len(st["experiment_code_sha256"]) == 9
+    assert verify_freeze_v3(st) == []

@@ -119,6 +119,16 @@
   "version": "v3-2026-12-18",
   "sha256": "358a05b04f928172aaf57ce422b53cc3a92f660cf3342aa1cb3d9a7e966775a9"
  },
- "experiment_code_sha256": {},
- "experiment_code_sealed": false
+ "experiment_code_sha256": {
+  "experiment/policy.py": "8032183bcc29223fc22a212c4765c1804da3dd3613ced939c297c060371729d3",
+  "experiment/config.py": "c0cd0e42ccc1cc1df7e5673254ed668314d95b701aa5cb85bd3b9b6f1134032e",
+  "experiment/spec_store.py": "9686586e8941b2967d5b76cf014edd0201e768587e8f75d94857870005fb23c1",
+  "experiment/feedback.py": "199001c6a973dc47e537d4d172da497972ac54f00c23a2c83276d85dd0fc5a92",
+  "experiment/categorize.py": "fd63d660569eec24b19ffb7367f98d2640c9f002b7fe1b1bd9a100607f751d22",
+  "experiment/checks.py": "bdd6d6e79f1041cb72b1fa9863cff82880c43c63d17dcf65fbb499ad04ac1964",
+  "experiment/orchestrator.py": "b64fc294b218ba43e61f2f48daff2243414993bb803e10cfc8b1e9f318ad5826",
+  "experiment/runner.py": "7728303602800d160e92dc96b560767a9a09ca4f440b35dfdbc89be632dc07d6",
+  "experiment/reporter.py": "5cd96fe6fb4fa8dc4a48cfc9e4576514a969209f26d2f7d44392f6952f582de2"
+ },
+ "experiment_code_sealed": true
 }
