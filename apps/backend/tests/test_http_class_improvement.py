@@ -178,3 +178,13 @@ def test_custom_mutations_take_precedence_and_server_error_is_not_isolating():
     assert trig and all(e.result.validity == ExperimentValidity.EXECUTION_ERROR for e in trig)   # a 5xx after mutation is not evidence of prevention
     trig, _ = _run(NecessityAnalysisConfiguration(http_class_aware=True), mutation_status=None)
     assert trig and all(e.result.validity == ExperimentValidity.VALID for e in trig)             # a clean mutated run keeps its evidence
+
+
+def test_nested_predicates_are_lifted_innermost_first(tmp_path):
+    root = tmp_path / "src"
+    (root / "pkg").mkdir(parents=True)
+    (root / "pkg" / "svc.py").write_text("def f(a, b):\n    if a:\n        if b:\n            x = 1\n        y = 2\n    return 0\n", encoding="utf-8")
+    locs = [_loc(2, 2, 4, 0.5), _loc(3, 2, 3, 0.55), _loc(4, 2, 0, 0.9), _loc(5, 2, 4, 0.4)]
+    out = {l.line_number: l.ochiai_score for l in propagate_control_dependence(locs, [root])}
+    assert out[3] == 0.9 and out[2] == 0.9                        # line 4 lifts the inner `if b`, whose lifted score then reaches the outer `if a`
+    assert out[4] == 0.9 and out[5] == 0.4

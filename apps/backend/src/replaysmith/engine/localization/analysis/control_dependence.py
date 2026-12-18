@@ -5,7 +5,7 @@ failing and passing runs as the predicate plus the runs where the predicate went
 predicate (measured on BUG-002: the guarded lines 79/80/82 score 0.816 against 0.577 for the predicate on line 78).
 
 Rule (deterministic, AST only): for every `if`/`elif`/`while` statement whose test line was executed, the test line takes the best (score, ef, -ep) among itself and
-the lines of the statements directly in its body (not nested deeper, not the `else` branch). The counts ef/ep/nf/np of the best line are copied with the score so
+the lines of the statements directly in its body (not nested deeper, not the `else` branch). Predicates are processed innermost first, so a nested guard's lifted score reaches its parent guard. The counts ef/ep/nf/np of the best line are copied with the score so
 the usual tie-breaking stays meaningful. Lines that were not executed are never created. Nothing else changes: with the flag off this module is not called.
 """
 
@@ -60,15 +60,17 @@ def propagate_control_dependence(
                 guarded = {}
         else:
             logger.debug("control dependence: source for %s not found; leaving scores unchanged", file_path)
-        for line_no in sorted(lines):
-            own = lines[line_no]
-            members: List[SpectrumLocation] = [own] + [lines[g] for g in guarded.get(line_no, []) if g in lines]
+        current = dict(lines)
+        # Innermost first: a nested predicate always starts on a later line than the predicate whose body contains it, so descending line order
+        # lets an outer predicate see the already-lifted value of the nested predicate it directly guards.
+        for line_no in sorted((l for l in guarded if l in current), reverse=True):
+            own = current[line_no]
+            members = [own] + [current[g] for g in guarded[line_no] if g in current]
             best = max(members, key=lambda m: (m.ochiai_score, m.ef, -m.ep))
-            if best is own:
-                out.append(own)
-            else:
-                out.append(own.model_copy(update={
+            if best is not own:
+                current[line_no] = own.model_copy(update={
                     "ochiai_score": best.ochiai_score, "ef": best.ef, "ep": best.ep, "nf": best.nf, "np": best.np,
                     "failing_execution_ids": list(best.failing_execution_ids), "passing_execution_ids": list(best.passing_execution_ids),
-                }))
+                })
+        out.extend(current[l] for l in sorted(current))
     return out
