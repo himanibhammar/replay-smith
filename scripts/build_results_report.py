@@ -99,22 +99,31 @@ def main():
         d = load(key, manifest)
         if d:
             rows.append(["DemoShop", bug, d["reproduction"]["assessment"], d["replaydd"]["status"], f"{d['replaydd']['original']}->{d['replaydd']['minimized']}", str(d["necessity"]["distribution"].get("TRIGGER", 0)),
-                         d["synthesis"]["verification"], f"{d['localization']['tie_aware'].get('rank_interval')}"])
+                         d["synthesis"]["verification"], f"{d['localization']['tie_aware'].get('rank_interval') or 'not ranked'}"])
     tb = load("taskboard_pipeline", manifest)
     if tb:
         for bug, v in tb["per_bug"].items():
             rows.append(["TaskBoard", bug, f"{v['stages']['replay']['ok']}/{v['stages']['replay']['total']}", f"{v['stages']['replaydd']['ok']}/{v['stages']['replaydd']['total']}", v.get("replaydd_reduction", ""),
-                         str(v.get("necessity_triggers_found", "")), f"{v['stages']['synthesis']['ok']}/{v['stages']['synthesis']['total']}", str(v.get("localization_rank_interval", ""))])
+                         str(v.get("necessity_triggers_found", "")), f"{v['synthesis_discriminating']}/{v['stages']['synthesis']['total']}", str(v.get("localization_rank_interval") or "not ranked")])
     else:
         rows.append(["TaskBoard", "TB-001..003", PENDING, PENDING, PENDING, PENDING, PENDING, PENDING])
     write_table(out, "pipeline_stages", "Pipeline stages: DemoShop vs TaskBoard (counts are workflows ok/total for TaskBoard; single recorded workflow for DemoShop)",
-                ["app", "bug", "replay", "ReplayDD", "steps", "triggers found", "synthesis", "defect rank interval"], rows, ["demoshop_bug002", "demoshop_bug003", "taskboard_pipeline"], manifest)
+                ["app", "bug", "replay", "ReplayDD", "steps", "triggers found", "visible test discriminates buggy/fixed", "defect rank interval"], rows, ["demoshop_bug002", "demoshop_bug003", "taskboard_pipeline"], manifest)
 
     # 3. HTTP-class improvement
     hc = load("http_class", manifest)
     if hc:
-        rows = [[r["set"], r["bug"], r["mode"], r["trigger_identified"], r["defect_rank_interval"], r["tie_group"]] for r in hc["rows"]]
-        write_table(out, "http_class", "HTTP-class improvement: old vs new", ["set", "bug", "mode", "trigger identified", "defect rank interval", "top tie group"], rows, ["http_class"], manifest)
+        loc = [[r["set"], r["bug"], r["mode"], str(r["rank_interval"]), r["tie_group"], r["top_tie_group_size"], r["defect_in_top_tie_group"]] for r in hc["rows"] if r["metric"] == "localization"]
+        write_table(out, "http_class_localization", "HTTP-class improvement, localization: old vs new (control-dependence propagation)",
+                    ["set", "bug", "mode", "defect rank interval", "defect tie group", "top tie group size", "defect in top tie group"], loc, ["http_class"], manifest)
+        nec = []
+        for r in hc["rows"]:
+            if r["metric"] == "necessity":
+                n = r.get("n", 1)
+                ti = r["trigger_identified"] if r["set"] == "taskboard" else ("yes" if r["trigger_identified"] else "no")
+                nec.append([r["set"], r["bug"], r["mode"], n, ti, r["false_triggers"], r.get("experiments")])
+        write_table(out, "http_class_necessity", "HTTP-class improvement, Necessity Map: old vs new (neighbour mutations)",
+                    ["set", "bug", "mode", "n", "ground-truth trigger labelled TRIGGER", "false TRIGGER labels", "experiments"], nec, ["http_class"], manifest)
     else:
         pending_table(out, "http_class", "HTTP-class improvement", "http_class_improvement summary.json not produced yet", manifest, ["http_class"])
 

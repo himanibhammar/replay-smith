@@ -1,0 +1,121 @@
+{
+ "sources": {
+  "minimization_summary": {
+   "path": "storage/research/minimization_comparison/summary.json",
+   "exists": true,
+   "sha256": "604a5237178bc6c3b31b4f5814cf4863e5555edcd7c2a2d1305b9ce8f2952907"
+  },
+  "demoshop_bug002": {
+   "path": "storage/benchmarks/ground_truth/BUG-002/pipeline_results_27d.json",
+   "exists": true,
+   "sha256": "ea8da52388b25996c56ed9d63733dd42bbfae59cda20ec3536fe3dc9f830dd0a"
+  },
+  "demoshop_bug003": {
+   "path": "storage/benchmarks/ground_truth/BUG-003/pipeline_results_27d.json",
+   "exists": true,
+   "sha256": "7dfb1fcf0cbae7aa53bbb827c99c7e7547e7bcbb195c446f98c11cdbb3377d36"
+  },
+  "taskboard_pipeline": {
+   "path": "storage/research/taskboard/pipeline_summary.json",
+   "exists": true,
+   "sha256": "62ce55afa8dc569b23efe7e3fd2f448699e751e047509ae661665f72d46b00a4"
+  },
+  "http_class": {
+   "path": "storage/research/http_class_improvement/summary.json",
+   "exists": true,
+   "sha256": "49485925c345cadf785510533a9e2e35bcde4e0241811912c21f202189197700"
+  },
+  "validation_engine": {
+   "path": "storage/benchmarks/ground_truth/engine_results.json",
+   "exists": true,
+   "sha256": "08e156085f8dd0c3515ad3fffdac02c5c35083e2784b548041b6b19855c278e1"
+  },
+  "evidence_sizes": {
+   "path": "storage/benchmarks/ablation_specs_27d/manifest.json",
+   "exists": true,
+   "sha256": "29512e287e8cdd5b2fcea05647ffe19f0c90a0abb7625f16ca70a468f139750d"
+  },
+  "minimization_results": {
+   "path": "storage/research/minimization_comparison/results.jsonl",
+   "exists": true,
+   "sha256": "bc5f4b12ac5efc0fa833a027f62208df16084d7030eecdca04511af033a8f849"
+  },
+  "evidence_validity": {
+   "path": "docs/research/evidence_validity_v2.json",
+   "exists": true,
+   "sha256": "3faa2ff379380cbc8f65bbc2e6ee34d0e6fe148b3d0468ac4621ad221a891981"
+  }
+ },
+ "outputs": {
+  "minimization": {
+   "sources": [
+    "minimization_summary"
+   ],
+   "status": "BUILT"
+  },
+  "minimization_paired": {
+   "sources": [
+    "minimization_summary"
+   ],
+   "status": "BUILT"
+  },
+  "pipeline_stages": {
+   "sources": [
+    "demoshop_bug002",
+    "demoshop_bug003",
+    "taskboard_pipeline"
+   ],
+   "status": "BUILT"
+  },
+  "http_class_localization": {
+   "sources": [
+    "http_class"
+   ],
+   "status": "BUILT"
+  },
+  "http_class_necessity": {
+   "sources": [
+    "http_class"
+   ],
+   "status": "BUILT"
+  },
+  "validation": {
+   "sources": [
+    "validation_engine"
+   ],
+   "status": "BUILT"
+  },
+  "evidence_sizes": {
+   "sources": [
+    "evidence_sizes"
+   ],
+   "status": "BUILT"
+  },
+  "repair_ablation": {
+   "sources": [],
+   "status": "PENDING"
+  }
+ },
+ "figures": {
+  "fig_evaluations": {
+   "sources": [
+    "minimization_results"
+   ],
+   "n": 21
+  },
+  "fig_invalid_candidates": {
+   "sources": [
+    "minimization_results"
+   ],
+   "n": 21
+  },
+  "fig_localization_ranks": {
+   "sources": [
+    "evidence_validity",
+    "taskboard_pipeline"
+   ],
+   "n": 6
+  }
+ },
+ "note": "Real-repair (model) results do not exist; the corresponding table is a PENDING placeholder."
+}

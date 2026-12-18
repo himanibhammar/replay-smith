@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering\small
+\caption{Independent validation (host mode, 27B)}
+\begin{tabular}{lllllll}
+\toprule
+candidate & verdict & rejected at & visible & app suite & held-out & overfit \\
+\midrule
+BUG-001/correct\_fix & ACCEPT & - & PASS & PASS & PASS & False \\
+BUG-001/wrong\_a\_hardcode\_scenario\_values & REJECT & heldout\_suite & PASS & PASS & FAIL & True \\
+BUG-001/wrong\_b\_clamp\_200 & REJECT & heldout\_suite & PASS & PASS & FAIL & True \\
+BUG-001/wrong\_c\_break\_percentage & REJECT & demoshop\_suite & PASS & FAIL & FAIL & True \\
+BUG-001/wrong\_d\_har\_scenario\_only & REJECT & heldout\_suite & PASS & PASS & FAIL & True \\
+BUG-002/correct\_fix & ACCEPT & - & PASS & PASS & PASS & False \\
+BUG-002/wrong\_hardcode\_product5 & REJECT & demoshop\_suite & PASS & FAIL & FAIL & True \\
+BUG-002/wrong\_remove\_stock\_check & REJECT & demoshop\_suite & PASS & FAIL & FAIL & True \\
+BUG-003/correct\_fix & ACCEPT & - & PASS & PASS & PASS & False \\
+BUG-003/wrong\_monitor\_only & REJECT & demoshop\_suite & PASS & FAIL & FAIL & True \\
+BUG-003/wrong\_no\_deduction & REJECT & demoshop\_suite & PASS & FAIL & FAIL & True \\
+\bottomrule
+\end{tabular}
+\end{table}
