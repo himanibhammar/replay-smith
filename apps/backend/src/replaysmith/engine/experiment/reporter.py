@@ -72,6 +72,10 @@ def cell_stats(recs: list[dict]) -> dict:
 def build_report(results_dir: Path, rehearsal: bool = False) -> dict:
     results_dir = Path(results_dir)
     recs, reruns = load_records(results_dir)
+    studies = {r.get("study", "primary") for r in recs + reruns}
+    if len(studies) > 1:
+        raise MixedRecords(f"results directory mixes studies {sorted(studies)}; the primary and the exploratory iterative study are never pooled")
+    study = next(iter(studies)) if studies else "primary"
     plumb = {bool(r.get("plumbing_only")) for r in recs + reruns}
     if len(plumb) > 1:
         raise MixedRecords("results directory mixes plumbing_only (mock) and real records; refusing to build research tables")
@@ -100,7 +104,8 @@ def build_report(results_dir: Path, rehearsal: bool = False) -> dict:
                 strata[f"{a}/evidence_contains_defect={flag}"] = {"bugs": sorted({r["bug"] for r in sel}), **cell_stats(sel)}
     arms = {a: cell_stats([r for r in recs if r["arm"] == a]) for a in ("C0", "C1", "C2") if any(r["arm"] == a for r in recs)}
     rep = {
-        "header": {"experiment": plan.get("experiment"), "rehearsal_plumbing_only": plumb == {True}, "billing_modes": modes,
+        "header": {"experiment": plan.get("experiment"), "study": study, "study_label": plan.get("study_label") or ("iterative, exploratory" if study == "secondary" else "primary (single-shot)"),
+                   "max_iterations": plan.get("max_iterations"), "feedback_enabled": plan.get("feedback_enabled"), "rehearsal_plumbing_only": plumb == {True}, "billing_modes": modes,
                    "model_ids": sorted({r.get("model_id") for r in recs}), "aider_version": (freeze.get("aider") or {}).get("version"),
                    "freeze_version": plan.get("freeze_version") or (recs[0].get("freeze_version") if recs else None), "config_hash": plan.get("config_hash"),
                    "plan_sha256": plan.get("plan_sha256"), "policy_sha256": (freeze.get("policy") or {}).get("sha256"), "seed": plan.get("seed"), "k": plan.get("k"),
@@ -135,18 +140,27 @@ def _table(title: str, rows: dict) -> list[str]:
 
 def render_markdown(rep: dict) -> str:
     h = rep["header"]
-    L = ["# ReplaySmith repair ablation: results", ""]
+    secondary = h["study"] == "secondary"
+    L = [f"# ReplaySmith repair ablation: results ({h['study_label']})", ""]
+    if secondary:
+        L += ["> **ITERATIVE, EXPLORATORY study (secondary).** Up to 3 iterations with the redacted agent-visible feedback loop, arm C1 only, one attempt per bug. "
+              "Descriptive only: these results are never pooled with, and must never be compared inferentially against, the primary single-shot study. "
+              "No confidence intervals or strata are shown because n = 1 per bug.", ""]
     if h["rehearsal_plumbing_only"]:
         L += ["> **REHEARSAL (plumbing_only = true). These records came from a scripted MOCK model. They are NOT research results and say nothing about repair ability.**", ""]
-    L += ["## Header", "", f"- experiment: `{h['experiment']}`  |  K = {h['k']}  |  planned runs: {h['planned_runs']}  |  seed: {h['seed']}",
+    L += ["## Header", "", f"- study: **{h['study_label']}**  |  max iterations {h['max_iterations']}  |  feedback {'on' if h['feedback_enabled'] else 'off'}",
+          f"- experiment: `{h['experiment']}`  |  K = {h['k']}  |  planned runs: {h['planned_runs']}  |  seed: {h['seed']}",
           f"- billing mode(s): **{', '.join(h['billing_modes'])}**  |  model id(s): {', '.join(map(str, h['model_ids']))}  |  Aider {h['aider_version']}",
           f"- frozen: version `{h['freeze_version']}`, config hash `{(h['config_hash'] or '')[:16]}`, policy `{(h['policy_sha256'] or '')[:16]}`, plan `{(h['plan_sha256'] or '')[:16]}`",
           f"- runner stopped because: {h['stopped_reason'] or 'ran to completion'}", ""]
     if rep["shadow_note"]:
         L += [f"> **{rep['shadow_note']}**", ""]
     L += ["## Results (descriptive; denominators are reasoning attempts only: INFRA_FAILURE, BUDGET_STOP and INCOMPLETE are excluded and listed below)", ""]
-    L += _table("Per arm (all bugs pooled by plain sum)", rep["per_arm"]) + _table("Per bug and arm", rep["per_bug_arm"])
-    L += _table("Stratified by evidence_contains_defect (covariate recorded before any run)", rep["stratified_by_evidence_contains_defect"])
+    if secondary:
+        L += _table("Per bug and arm (exploratory, descriptive)", rep["per_bug_arm"])
+    else:
+        L += _table("Per arm (all bugs pooled by plain sum)", rep["per_arm"]) + _table("Per bug and arm", rep["per_bug_arm"])
+        L += _table("Stratified by evidence_contains_defect (covariate recorded before any run)", rep["stratified_by_evidence_contains_defect"])
     s = rep["separate_lists"]
     L += ["## Infrastructure, budget and incomplete runs (not in the denominators)", "",
           f"- INFRA_FAILURE ({len(s['infra_failures'])}): {', '.join(s['infra_failures']) or 'none'}",
@@ -156,6 +170,14 @@ def render_markdown(rep: dict) -> str:
           f"- manual reruns (original records are kept; reruns are not pooled into the tables above): "
           f"{'; '.join(r['run_id'] + ' of ' + r['rerun_of'] + ' (' + str(r['reason']) + ') -> ' + str(r['category']) for r in s['reruns']) or 'none'}", "", rep["caveat"], ""]
     return "\n".join(L)
+
+
+def write_combined(primary_dir: Path, secondary_dir: Path, out_path: Path, rehearsal: bool = False) -> None:
+    """One document, two SEPARATE sections. There is deliberately no column or sentence comparing the two studies."""
+    p, s = build_report(primary_dir, rehearsal), build_report(secondary_dir, rehearsal)
+    if p["header"]["study"] != "primary" or s["header"]["study"] != "secondary":
+        raise MixedRecords("write_combined needs (primary_dir, secondary_dir) with matching study labels")
+    out_path.write_text(render_markdown(p) + "\n\n---\n\n" + render_markdown(s), encoding="utf-8")
 
 
 def write_report(results_dir: Path, rehearsal: bool = False) -> dict:

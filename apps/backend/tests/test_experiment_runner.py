@@ -33,14 +33,15 @@ class FakeOrch:
                 "plumbing_only": True}
 
 
-def make_runner(tmp, orch=None, cap=200.0, k=2, cfg=None, **kw):
+def make_runner(tmp, orch=None, cap=200.0, k=2, cfg=None, study="primary", **kw):
     ledger = BudgetLedger(tmp / "led")
     mgr = BudgetManager(ledger, cfg or synthetic_cfg(cap), plumbing_only=True)
     orch = orch or FakeOrch(mgr)
-    st = RunnerSettings(experiment="t", results_dir=tmp / "res", k=k, model_id=MODEL, plumbing_only=True, **kw.pop("settings", {}))
+    opts = {"plumbing_only": True, **kw.pop("settings", {})}
+    st = RunnerSettings(experiment="t", results_dir=tmp / "res", k=k, model_id=MODEL, study=study, **opts)
     defaults = dict(git_probe=lambda r, d: ("experiment-runner", False), freeze_verifier=lambda: [], root=tmp)
     defaults.update(kw)
-    return ExperimentRunner(st, FrozenConfig.load(), orch, mgr, ledger, **defaults), orch, mgr
+    return ExperimentRunner(st, FrozenConfig.load(study=study), orch, mgr, ledger, **defaults), orch, mgr
 
 
 def go(r):
@@ -107,12 +108,12 @@ def test_stop_file_before_first_run(tmp_path):
 def test_budget_stop_when_remaining_cannot_cover_the_next_worst_case_attempt(tmp_path):
     cfg = synthetic_cfg(25.0)
     worst = worst_case_attempt_inr(cfg, MODEL)
-    assert 9 < worst < 10
+    assert 3 < worst < 3.5                                              # primary study: ONE request per attempt
     r, orch, mgr = make_runner(tmp_path, cfg=cfg)
     orch.manager, orch.cost = mgr, 7500                                    # each fake attempt really spends INR 3.00 via the manager
     out = go(r)
-    assert out["completed_now"] == 5 and "remaining budget" in out["stopped"]
-    assert len(list((tmp_path / "res" / "runs").glob("*.json"))) == 5
+    assert out["completed_now"] == 7 and "remaining budget" in out["stopped"]      # runs while remaining >= worst 3.24 + margin 2.5, each spends 3.00
+    assert len(list((tmp_path / "res" / "runs").glob("*.json"))) == 7
 
 
 def test_two_consecutive_infra_failures_stop_the_runner(tmp_path):
@@ -225,3 +226,84 @@ def test_runner_and_orchestrator_never_read_the_environment_or_ground_truth_path
     for name in ("runner.py", "config.py", "policy.py", "spec_store.py", "feedback.py", "categorize.py"):
         src = (pkg / name).read_text(encoding="utf-8")
         assert "os.environ" not in src and "getenv" not in src and "GEMINI_API_KEY" not in src, name
+
+
+# ------------------------------------------------------------------------------------------------ v4: studies
+def test_plan_lock_carries_study_iterations_feedback_arms_and_k(tmp_path):
+    r, _, _ = make_runner(tmp_path, k=None)
+    plan = r.write_plan()
+    assert (plan["study"], plan["study_label"], plan["max_iterations"], plan["feedback_enabled"], plan["arms"], plan["k"], plan["n_runs"], plan["purpose_tag"]) == \
+        ("primary", "primary (single-shot)", 1, False, ["C0", "C1", "C2"], 5, 45, "ablation")
+    assert len({x["run_id"] for x in plan["runs"]}) == 45
+
+
+def test_a_run_cannot_start_under_the_wrong_study(tmp_path):
+    r, _, _ = make_runner(tmp_path, k=1, study="primary")
+    r.write_plan()
+    r2, o2, _ = make_runner(tmp_path, k=1, study="secondary", settings={"allow_secondary_without_primary": True})
+    out = go(r2)                                                   # same directory, different study: the plan lock differs
+    assert "plan differs" in out["stopped"] and o2.calls == []
+    with pytest.raises(ValueError):                                # runner study must equal the frozen configuration's study
+        ExperimentRunner(RunnerSettings(experiment="t", results_dir=tmp_path / "x", k=1, model_id=MODEL, study="secondary"), FrozenConfig.load(study="primary"),
+                         FakeOrch(), None, None)
+
+
+def test_real_k_must_equal_the_frozen_k_but_rehearsals_may_differ(tmp_path):
+    r, o, _ = make_runner(tmp_path / "real", k=2, settings={"plumbing_only": False})
+    assert "differs from the frozen K=5" in go(r)["stopped"] and o.calls == []
+    r2, o2, _ = make_runner(tmp_path / "reh", k=2)
+    assert go(r2)["completed_now"] == 18
+
+
+def test_primary_plan_that_does_not_fit_its_allocation_stops_with_the_real_number(tmp_path):
+    cfg = synthetic_cfg(200.0); cfg.allocations_inr["ablation"] = 10.0
+    r, o, _ = make_runner(tmp_path, k=5, cfg=cfg, settings={"plumbing_only": False})
+    out = go(r)
+    assert "exceeds the INR 10.0 allocation" in out["stopped"] and o.calls == []
+
+
+def test_secondary_study_is_refused_without_a_complete_primary_result_set(tmp_path):
+    r, o, _ = make_runner(tmp_path / "a", k=1, study="secondary")
+    out = go(r)
+    assert "secondary study refused" in out["stopped"] and "primary-study result set" in out["stopped"] and o.calls == []
+    # an INCOMPLETE primary set (fewer records than its plan) is not enough
+    prim = tmp_path / "prim"; (prim / "runs").mkdir(parents=True)
+    (prim / "plan.json").write_text(json.dumps({"study": "primary", "n_runs": 45}))
+    for i in range(10):
+        (prim / "runs" / f"BUG-001-C0-a{i}.json").write_text("{}")
+    r2, o2, _ = make_runner(tmp_path / "b", k=1, study="secondary", settings={"primary_results_dir": prim})
+    assert "secondary study refused" in go(r2)["stopped"] and o2.calls == []
+    # a primary directory that is itself labelled secondary does not count
+    (prim / "plan.json").write_text(json.dumps({"study": "secondary", "n_runs": 3}))
+    r3, _, _ = make_runner(tmp_path / "c", k=1, study="secondary", settings={"primary_results_dir": prim})
+    assert "secondary study refused" in go(r3)["stopped"]
+
+
+def test_secondary_runs_after_a_complete_primary_or_with_the_explicit_flag_and_is_c1_only(tmp_path):
+    prim = tmp_path / "prim"; (prim / "runs").mkdir(parents=True)
+    (prim / "plan.json").write_text(json.dumps({"study": "primary", "n_runs": 3}))
+    for i in range(3):
+        (prim / "runs" / f"BUG-001-C0-a{i}.json").write_text("{}")
+    r, o, _ = make_runner(tmp_path / "a", k=1, study="secondary", settings={"primary_results_dir": prim})
+    out = go(r)
+    plan = json.loads((tmp_path / "a" / "res" / "plan.json").read_text())
+    assert out["stopped"] is None and len(o.calls) == 3 and plan["arms"] == ["C1"] and plan["max_iterations"] == 3 and plan["feedback_enabled"] is True
+    assert plan["study_label"] == "iterative, exploratory" and plan["purpose_tag"] == "ablation_secondary" and all(x["arm"] == "C1" for x in plan["runs"])
+    r2, o2, _ = make_runner(tmp_path / "b", k=1, study="secondary", settings={"allow_secondary_without_primary": True})
+    assert go(r2)["stopped"] is None and len(o2.calls) == 3
+
+
+def test_secondary_study_is_refused_when_the_remaining_budget_cannot_cover_its_worst_case(tmp_path):
+    prim = tmp_path / "prim"; (prim / "runs").mkdir(parents=True)
+    (prim / "plan.json").write_text(json.dumps({"study": "primary", "n_runs": 1}))
+    (prim / "runs" / "x.json").write_text("{}")
+    r, o, _ = make_runner(tmp_path / "x", k=1, cap=20.0, study="secondary", settings={"plumbing_only": False, "primary_results_dir": prim})
+    out = go(r)
+    assert "secondary study refused: remaining budget" in out["stopped"] and o.calls == []
+
+
+def test_cost_table_is_recorded_in_the_runner_state(tmp_path):
+    r, _, _ = make_runner(tmp_path, k=1)
+    go(r)
+    st = json.loads((tmp_path / "res" / "runner_state.json").read_text())
+    assert st["study"] == "primary" and set(st["cost_table"]) == {"primary", "secondary", "_total"} and st["cost_table"]["primary"]["attempts"] == 45

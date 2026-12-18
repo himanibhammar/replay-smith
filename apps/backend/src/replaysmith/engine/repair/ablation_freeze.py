@@ -106,7 +106,7 @@ EXPERIMENT_CODE_FILES = ("experiment/policy.py", "experiment/config.py", "experi
 def compute_freeze_v3(root: Optional[Path] = None, seal_code: bool = True, **kw) -> dict:
     """v2 content plus the iteration policy (max 3 iterations, 1 request each), validation mode, policy hash and, once sealed, the
     hashes of the orchestrator/runner/reporter sources. Supersedes the 2026-12-05 freeze (its 1-request-per-attempt choice)."""
-    from replaysmith.engine.experiment.policy import POLICY, policy_sha256
+    from replaysmith.engine.experiment.policy_history import POLICY_V3 as POLICY, policy_v3_sha256 as policy_sha256   # historical, never edited
     root = root or repo_root_from()
     f = compute_freeze(root, **kw)
     f["freeze_version"], f["supersedes"] = FREEZE_V3_VERSION, "2026-12-05"
@@ -127,3 +127,35 @@ def verify_freeze_v3(stored: dict, root: Optional[Path] = None, **kw) -> list[st
     now = _flatten(compute_freeze_v3(root, seal_code=bool(stored.get("experiment_code_sealed")), **kw))
     old = _flatten(stored)
     return sorted(k for k in set(now) | set(old) if now.get(k) != old.get(k))
+
+
+# ---------------------------------------------------------------------------------------------------------------- v4 (2026-12-18)
+FREEZE_V4_VERSION = "2026-12-18-v4"
+EXPERIMENT_CODE_FILES_V4 = EXPERIMENT_CODE_FILES + ("experiment/policy_history.py",)
+
+
+def compute_freeze_v4(root: Optional[Path] = None, seal_code: bool = True, **kw) -> dict:
+    """v2 content (spec packages, held-out suites, engine, adapter, spec builder, run order) + the v4 policy with its TWO studies.
+    Supersedes v3 (3 iterations for every arm), which was superseded before any model request. v2 and v3 freeze files stay as history."""
+    from replaysmith.engine.experiment.policy import POLICY, policy_sha256
+    root = root or repo_root_from()
+    f = compute_freeze(root, **kw)
+    f["freeze_version"], f["supersedes"] = FREEZE_V4_VERSION, "2026-12-18-v3"
+    f["aider"].pop("max_requests_per_attempt", None)                  # per study now
+    f["aider"]["max_requests_per_iteration"] = POLICY["max_requests_per_iteration"]
+    f["aider"]["iteration_timeout_s"] = POLICY["iteration_timeout_s"]
+    f["studies"] = POLICY["studies"]
+    f["validation_mode"] = POLICY["validation_mode"]
+    f["attempt_wall_clock_limit_s"] = POLICY["attempt_wall_clock_limit_s"]
+    f["policy"] = {"version": POLICY["version"], "sha256": policy_sha256()}
+    eng = root / "apps/backend/src/replaysmith/engine"
+    f["experiment_code_sha256"] = {n: sha256_text_file(eng / n) for n in EXPERIMENT_CODE_FILES_V4} if seal_code else {}
+    f["experiment_code_sealed"] = bool(seal_code)
+    return f
+
+
+def verify_freeze_v4(stored: dict, root: Optional[Path] = None, **kw) -> list[str]:
+    now = _flatten(compute_freeze_v4(root, seal_code=bool(stored.get("experiment_code_sealed")), **kw))
+    old = _flatten(stored)
+    return sorted(k for k in set(now) | set(old) if now.get(k) != old.get(k))
+

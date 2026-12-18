@@ -16,7 +16,7 @@ BAD_EDIT = ("src/demo_shop/services/cart_service.py\n```python\n<<<<<<< SEARCH\n
             ">>>>>>> REPLACE\n```\n")
 
 
-def run_attempt(deps, bug="BUG-002", arm="C0"):
+def run_attempt(deps, bug="BUG-002", arm="C1"):
     return asyncio.run(RepairOrchestrator(deps).run_attempt(bug, arm, 1, "it-1"))
 
 
@@ -24,7 +24,7 @@ def test_malformed_edit_costs_exactly_one_request_per_iteration(tmp_path):
     up = MockUpstream([{"content": BAD_EDIT, "usage": {"prompt_tokens": 3000, "completion_tokens": 60}}]).start()
     try:
         s = Script([], [ok_stages()])
-        deps = make_deps(s, tmp_path, upstream=mock_upstream(up.url))
+        deps = make_deps(s, tmp_path, upstream=mock_upstream(up.url), study="secondary")
         deps.agent_factory = None                                  # real Aider
         r = run_attempt(deps)
     finally:
@@ -38,7 +38,7 @@ def test_malformed_edit_costs_exactly_one_request_per_iteration(tmp_path):
 def test_budget_refusal_ends_the_run_as_budget_stop_without_reaching_the_upstream(tmp_path):
     up = MockUpstream([{"content": BAD_EDIT}]).start()
     try:
-        deps = make_deps(Script([], [ok_stages()]), tmp_path, cap=0.05, upstream=mock_upstream(up.url))   # INR 0.05: worst case can never fit
+        deps = make_deps(Script([], [ok_stages()]), tmp_path, cap=0.05, upstream=mock_upstream(up.url), study="secondary")   # INR 0.05: worst case can never fit
         deps.agent_factory = None
         r = run_attempt(deps)
     finally:

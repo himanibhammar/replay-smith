@@ -17,7 +17,7 @@ MODEL = "mock-model"
 
 
 def synthetic_cfg(cap=200.0) -> BudgetConfig:
-    return BudgetConfig(project_cap_inr=cap, allocations_inr={"ablation": 10_000.0, "smoke": 10.0},
+    return BudgetConfig(project_cap_inr=cap, allocations_inr={"ablation": 10_000.0, "ablation_secondary": 10_000.0, "smoke": 10.0},
                         prices={MODEL: ModelPrice(input_usd_per_mtok=1.0, output_usd_per_mtok=4.0, price_source_url="TEST-ONLY", verified_on="2000-01-01", status="VERIFIED")},
                         fx=FxRate(usd_to_inr=100.0, source_url="TEST-ONLY", verified_on="2000-01-01", status="VERIFIED"))
 
@@ -89,9 +89,9 @@ def overfit_score():
     return d
 
 
-def make_deps(script: Script, tmp: Path, cap=200.0, upstream=None, frozen=None, evidence=None, **kw) -> OrchestratorDeps:
+def make_deps(script: Script, tmp: Path, cap=200.0, upstream=None, frozen=None, evidence=None, study="primary", **kw) -> OrchestratorDeps:
     ledger = BudgetLedger(tmp / "ledger")
-    return OrchestratorDeps(frozen=frozen or FrozenConfig.load(), root=ROOT, spec_dir=SPEC_DIR, manager=BudgetManager(ledger, synthetic_cfg(cap), plumbing_only=True),
+    return OrchestratorDeps(frozen=frozen or FrozenConfig.load(study=study), root=ROOT, spec_dir=SPEC_DIR, manager=BudgetManager(ledger, synthetic_cfg(cap), plumbing_only=True),
                             ledger=ledger, upstream=upstream or mock_upstream("http://127.0.0.1:9"), model_id=MODEL, plumbing_only=True,
                             evidence_flags=evidence or {}, agent_factory=script.agent_factory, checker_factory=script.checker_factory,
                             scorer_factory=script.scorer_factory, **kw)

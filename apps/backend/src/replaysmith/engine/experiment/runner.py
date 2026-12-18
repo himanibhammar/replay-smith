@@ -18,10 +18,10 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 from replaysmith.engine.budget.upstreams import Upstream
-from replaysmith.engine.experiment.config import FrozenConfig, worst_case_attempt_inr
+from replaysmith.engine.experiment.config import FrozenConfig, cost_table, worst_case_attempt_inr
 from replaysmith.engine.experiment.policy import POLICY, canonical
 from replaysmith.engine.experiment.spec_store import SpecHashMismatch
-from replaysmith.engine.repair.ablation_freeze import run_order, verify_freeze_v3
+from replaysmith.engine.repair.ablation_freeze import run_order, verify_freeze_v4
 from replaysmith.engine.validation.ground_truth import repo_root_from
 
 BILLING_MODES = ("paid", "free_tier_shadow")
@@ -55,8 +55,11 @@ class PacedUpstream(Upstream):
 class RunnerSettings:
     experiment: str
     results_dir: Path
-    k: int
+    k: Optional[int]                       # None = the frozen K of the study
     model_id: str
+    study: str = "primary"
+    primary_results_dir: Optional[Path] = None
+    allow_secondary_without_primary: bool = False
     billing_mode: str = "paid"
     plumbing_only: bool = False
     pace_attempt_s: float = 0.0
@@ -86,10 +89,14 @@ class ExperimentRunner:
                  on_attempt_start: Optional[Callable[[dict], None]] = None, thinking_reserve_tokens: int = 0) -> None:
         if settings.billing_mode not in BILLING_MODES:
             raise ValueError(f"billing_mode must be one of {BILLING_MODES}")
+        if frozen.study != settings.study:
+            raise ValueError(f"runner study '{settings.study}' differs from the frozen configuration's study '{frozen.study}'")
+        if settings.k is None:
+            settings.k = frozen.study_k
         self.s, self.f, self.orch, self.manager, self.ledger = settings, frozen, orchestrator, manager, ledger
         self.root = Path(root) if root else repo_root_from()
         self.git_probe, self.today, self.sleep, self.on_attempt_start = git_probe, today, sleep, on_attempt_start
-        self.freeze_verifier = freeze_verifier or (lambda: verify_freeze_v3(json.loads(frozen.path.read_text(encoding="utf-8")), self.root))
+        self.freeze_verifier = freeze_verifier or (lambda: verify_freeze_v4(json.loads(frozen.path.read_text(encoding="utf-8")), self.root))
         self.thinking_reserve = thinking_reserve_tokens
         self.dir = Path(settings.results_dir)
         self.runs_dir = self.dir / "runs"
@@ -99,14 +106,47 @@ class ExperimentRunner:
     def build_plan(self) -> dict:
         order = run_order(self.f.bugs, tuple(self.f.arms), self.s.k, self.f.seed)
         runs = [{"run_id": f"{b}-{a}-a{i}", "bug": b, "arm": a, "attempt": i} for b, a, i in order]
-        body = {"experiment": self.s.experiment, "freeze_version": self.f.freeze["freeze_version"], "config_hash": self.f.config_hash(), "seed": self.f.seed,
+        # study, iterations, feedback, arms and K are explicit plan-lock fields: a run cannot start under the wrong study
+        body = {"experiment": self.s.experiment, "study": self.f.study, "study_label": self.f.study_label, "max_iterations": self.f.max_iterations,
+                "feedback_enabled": self.f.feedback_enabled, "purpose_tag": self.f.purpose_tag,
+                "freeze_version": self.f.freeze["freeze_version"], "config_hash": self.f.config_hash(), "seed": self.f.seed,
                 "k": self.s.k, "bugs": self.f.bugs, "arms": self.f.arms, "model_id": self.s.model_id, "billing_mode": self.s.billing_mode,
                 "plumbing_only": self.s.plumbing_only, "n_runs": len(runs), "runs": runs}
         body["plan_sha256"] = hashlib.sha256(canonical(body).encode()).hexdigest()
         return body
 
+    def costs(self) -> dict:
+        cfg = self.manager.config
+        return cost_table(cfg, self.s.model_id, self.thinking_reserve, self.s.worst_case_input_tokens)
+
+    def _check_study_rules(self) -> None:
+        """Rules fixed by the study (checked before the plan is written or any run starts)."""
+        if not self.s.plumbing_only and self.s.k != self.f.study_k:
+            raise StopRun(f"K={self.s.k} differs from the frozen K={self.f.study_k} of the {self.f.study} study")
+        if self.f.study == "primary":
+            c = self.costs()["primary"]
+            if not self.s.plumbing_only and not c["fits_allocation"]:
+                raise StopRun(f"primary plan worst case INR {c['plan_worst_inr']} exceeds the INR {c['allocation_inr']} allocation")
+            return
+        # secondary (exploratory) study: only after a complete primary result set, unless explicitly overridden
+        if not self.s.allow_secondary_without_primary:
+            pd = Path(self.s.primary_results_dir) if self.s.primary_results_dir else None
+            plan = json.loads((pd / "plan.json").read_text(encoding="utf-8")) if pd and (pd / "plan.json").exists() else None
+            done = len(list((pd / "runs").glob("*.json"))) if pd and (pd / "runs").exists() else 0
+            n = sum(1 for p in (pd / "runs").glob("*.json") if ".rerun" not in p.name) if done else 0
+            if not plan or plan.get("study") != "primary" or n < plan.get("n_runs", 1 << 30):
+                raise StopRun("secondary study refused: no complete primary-study result set found "
+                              "(pass --primary-results-dir, or --allow-secondary-without-primary to override explicitly)")
+        sec = self.costs()["secondary"]
+        st = self.ledger.state()
+        remaining = self.manager.config.project_cap_inr - st.spent_inr - st.reserved_inr
+        margin = self.manager.config.safety_margin_fraction * self.manager.config.project_cap_inr
+        if not self.s.plumbing_only and remaining < sec["plan_worst_inr"] + margin:
+            raise StopRun(f"secondary study refused: remaining budget INR {remaining:.2f} < its worst case INR {sec['plan_worst_inr']} + margin INR {margin:.2f}")
+
     def write_plan(self) -> dict:
         self.runs_dir.mkdir(parents=True, exist_ok=True)
+        self._check_study_rules()
         plan = self.build_plan()
         lock = self.dir / "plan.lock"
         if lock.exists():
@@ -136,7 +176,7 @@ class ExperimentRunner:
         price = cfg.price_for(self.s.model_id)
         if price is None or not price.is_usable(self.today()) or not cfg.fx.is_usable():
             raise StopRun("price entry missing, unverified or expired (or FX unverified)")
-        worst = worst_case_attempt_inr(cfg, self.s.model_id, self.thinking_reserve, self.s.worst_case_input_tokens)
+        worst = worst_case_attempt_inr(cfg, self.s.model_id, self.thinking_reserve, self.s.worst_case_input_tokens, iterations=self.f.max_iterations)
         margin = self.s.safety_margin_inr if self.s.safety_margin_inr is not None else cfg.safety_margin_fraction * cfg.project_cap_inr
         st = self.ledger.state()
         remaining = cfg.project_cap_inr - st.spent_inr - st.reserved_inr
@@ -193,7 +233,7 @@ class ExperimentRunner:
         except StopRun as e:
             self._state(stopped_reason=str(e))
             return {"stopped": str(e), "completed": 0}
-        self._state(experiment=self.s.experiment, billing_mode=self.s.billing_mode, plumbing_only=self.s.plumbing_only, started_at=time.strftime("%Y-%m-%dT%H:%M:%S"), stopped_reason=None)
+        self._state(experiment=self.s.experiment, study=self.f.study, study_label=self.f.study_label, cost_table=self.costs(), billing_mode=self.s.billing_mode, plumbing_only=self.s.plumbing_only, started_at=time.strftime("%Y-%m-%dT%H:%M:%S"), stopped_reason=None)
         settled = self._settle_incomplete(plan)
         if self.s.allow_rerun:
             return await self._manual_rerun(plan)
@@ -242,7 +282,10 @@ def main(argv=None) -> int:
     proxy process). Rehearsals use replaysmith.engine.experiment.rehearsal instead."""
     ap = argparse.ArgumentParser(description="Run the pre-registered ablation (bugs x arms x K) sequentially through the budget proxy.")
     ap.add_argument("--experiment", required=True)
-    ap.add_argument("--k", type=int, required=True)
+    ap.add_argument("--study", choices=["primary", "secondary"], default="primary")
+    ap.add_argument("--k", type=int, default=None, help="default: the frozen K of the study (primary 5, secondary 1)")
+    ap.add_argument("--primary-results-dir", default=None, help="required for the secondary study: the complete primary result set")
+    ap.add_argument("--allow-secondary-without-primary", action="store_true")
     ap.add_argument("--model", required=True)
     ap.add_argument("--billing-mode", choices=BILLING_MODES, default="paid")
     ap.add_argument("--results-dir", default=None)
@@ -269,14 +312,17 @@ def main(argv=None) -> int:
     upstream = PacedUpstream(inner, a.pace_request)
     ledger = BudgetLedger(root / "storage/budget/ledger")
     manager = BudgetManager(ledger, cfg)
-    frozen = FrozenConfig.load(root=root)
+    frozen = FrozenConfig.load(root=root, study=a.study)
     ev = json.loads((root / "docs/research/evidence_validity_v2.json").read_text(encoding="utf-8"))
     flags = {f"{b}/{c}": v["conditions"][c]["evidence_contains_defect"] for b, v in ev.items() for c in v["conditions"]}
     deps = OrchestratorDeps(frozen=frozen, root=root, spec_dir=root / "storage/benchmarks/ablation_specs_27d", manager=manager, ledger=ledger, upstream=upstream,
                             model_id=a.model, billing_mode=a.billing_mode, plumbing_only=False, evidence_flags=flags)
-    settings = RunnerSettings(experiment=a.experiment, results_dir=Path(a.results_dir) if a.results_dir else root / "results" / a.experiment, k=a.k,
-                              model_id=a.model, billing_mode=a.billing_mode, pace_attempt_s=a.pace_attempt, allow_rerun=a.allow_rerun, rerun_reason=a.reason)
+    settings = RunnerSettings(experiment=a.experiment, results_dir=Path(a.results_dir) if a.results_dir else root / "results" / a.experiment, k=a.k, study=a.study,
+                              primary_results_dir=Path(a.primary_results_dir) if a.primary_results_dir else None,
+                              allow_secondary_without_primary=a.allow_secondary_without_primary, model_id=a.model, billing_mode=a.billing_mode, pace_attempt_s=a.pace_attempt, allow_rerun=a.allow_rerun, rerun_reason=a.reason)
     runner = ExperimentRunner(settings, frozen, RepairOrchestrator(deps), manager, ledger, root=root, thinking_reserve_tokens=inner.thinking_reserve_tokens)
+    print("Worst-case plan cost per study (verified price, thinking reserve included):")
+    print(json.dumps(runner.costs(), indent=1))
     try:
         out = asyncio.run(runner.run())
     except StopRun as e:

@@ -79,3 +79,47 @@ def test_reruns_are_listed_separately_and_do_not_enter_the_tables(tmp_path):
     write(tmp_path, [rec("BUG-001", "C0", 1, "INFRA_FAILURE"), rec("BUG-001", "C0", 1, "ACCEPTED", run_id="BUG-001-C0-a1.rerun1", rerun_of="BUG-001-C0-a1", rerun_reason="docker restart")])
     rep = build_report(tmp_path)
     assert rep["per_bug_arm"]["BUG-001/C0"]["n_attempted"] == 1 and rep["separate_lists"]["reruns"][0]["reason"] == "docker restart"
+
+
+# ------------------------------------------------------------------------------------------------ v4: study separation
+def _study_plan(tmp, study):
+    (tmp / "plan.json").write_text(json.dumps({"experiment": "t", "k": 1 if study == "secondary" else 5, "n_runs": 3, "seed": 270512, "plan_sha256": "ab" * 32, "config_hash": "cd" * 32,
+                                               "freeze_version": "2026-12-18-v4", "study": study, "study_label": "iterative, exploratory" if study == "secondary" else "primary (single-shot)",
+                                               "max_iterations": 3 if study == "secondary" else 1, "feedback_enabled": study == "secondary"}))
+
+
+def test_a_directory_mixing_studies_is_refused(tmp_path):
+    write(tmp_path, [rec("BUG-001", "C1", 1, "ACCEPTED", study="primary"), rec("BUG-001", "C1", 2, "ACCEPTED", study="secondary")])
+    with pytest.raises(MixedRecords, match="never pooled"):
+        build_report(tmp_path)
+
+
+def test_secondary_report_is_labelled_exploratory_and_has_no_intervals_or_strata(tmp_path):
+    write(tmp_path, [rec("BUG-001", "C1", 1, "ACCEPTED", study="secondary"), rec("BUG-002", "C1", 1, "WRONG_LOGIC", study="secondary"), rec("BUG-003", "C1", 1, "OVERFIT", study="secondary")], plan=False)
+    _study_plan(tmp_path, "secondary")
+    rep = build_report(tmp_path)
+    md = render_markdown(rep)
+    assert rep["header"]["study"] == "secondary" and rep["header"]["study_label"] == "iterative, exploratory" and rep["header"]["max_iterations"] == 3
+    assert "ITERATIVE, EXPLORATORY" in md and "never pooled with" in md and "must never be compared inferentially" in md
+    assert "Stratified by evidence_contains_defect" not in md and "Per arm (all bugs pooled" not in md and "(exploratory, descriptive)" in md
+
+
+def test_primary_report_is_labelled_single_shot_and_keeps_its_strata(tmp_path):
+    write(tmp_path, [rec("BUG-001", "C1", 1, "ACCEPTED", study="primary")], plan=False)
+    _study_plan(tmp_path, "primary")
+    md = render_markdown(build_report(tmp_path))
+    assert "primary (single-shot)" in md and "Stratified by evidence_contains_defect" in md and "EXPLORATORY" not in md
+
+
+def test_combined_document_keeps_two_separate_sections_with_no_comparison(tmp_path):
+    from replaysmith.engine.experiment.reporter import write_combined
+    a, b = tmp_path / "p", tmp_path / "s"
+    write(a, [rec("BUG-001", "C1", 1, "ACCEPTED", study="primary")], plan=False); _study_plan(a, "primary")
+    write(b, [rec("BUG-001", "C1", 1, "OVERFIT", study="secondary")], plan=False); _study_plan(b, "secondary")
+    out = tmp_path / "combined.md"
+    write_combined(a, b, out)
+    md = out.read_text(encoding="utf-8")
+    assert md.count("# ReplaySmith repair ablation: results") == 2 and "primary (single-shot)" in md and "iterative, exploratory" in md
+    assert not any(w in md.lower() for w in ("difference between the studies", "improvement over", "vs. primary", "compared with the primary"))
+    with pytest.raises(MixedRecords):
+        write_combined(b, a, out)

@@ -25,8 +25,8 @@ def run(coro):
     return asyncio.run(coro)
 
 
-def attempt(script, tmp, bug="BUG-002", arm="C1", **kw):
-    return run(RepairOrchestrator(make_deps(script, tmp, **kw)).run_attempt(bug, arm, 1, f"{bug}-{arm}-1"))
+def attempt(script, tmp, bug="BUG-002", arm="C1", study="secondary", **kw):
+    return run(RepairOrchestrator(make_deps(script, tmp, study=study, **kw)).run_attempt(bug, arm, 1, f"{bug}-{arm}-1"))
 
 
 def wrong_location_patch(ws):
@@ -45,7 +45,7 @@ def test_accepted_on_first_iteration_stops_early(tmp_path):
     r = attempt(s, tmp_path, evidence={"BUG-002/C1": True})
     assert (r["failure_category"], r["accepted"], r["iterations_used"], s.agent_calls, s.score_calls) == ("ACCEPTED", True, 1, 1, 1)
     assert r["location_matches_defect"] is True and r["evidence_contains_defect"] is True and r["heldout_verdict"] == "PASS"
-    assert r["spec_hash"] == FrozenConfig.load().spec_hash("BUG-002", "C1") and r["plumbing_only"] is True and r["billing_mode"] == "paid"
+    assert r["spec_hash"] == FrozenConfig.load().spec_hash("BUG-002", "C1") and r["study"] == "secondary" and r["feedback_enabled"] is True and r["plumbing_only"] is True and r["billing_mode"] == "paid"
 
 
 def test_wrong_location_after_three_iterations_with_feedback(tmp_path):
@@ -53,7 +53,7 @@ def test_wrong_location_after_three_iterations_with_feedback(tmp_path):
     r = attempt(s, tmp_path)
     assert r["failure_category"] == "WRONG_LOCATION" and r["iterations_used"] == 3 and s.agent_calls == 3 and r["location_matches_defect"] is False
     assert "stage `visible_test`" in s.messages[1] and "stage `visible_test`" not in s.messages[0]
-    assert s.messages[1].startswith(FrozenConfig.load() and s.messages[0])               # iteration 2 = original package + feedback
+    assert s.messages[1].startswith(s.messages[0])               # iteration 2 = original package + feedback
 
 
 def test_wrong_logic_when_edit_is_at_the_defect_function(tmp_path):
@@ -108,7 +108,7 @@ def test_hash_mismatch_aborts_before_any_request(tmp_path):
     bad = copy.deepcopy(fz.freeze); bad["spec_packages"]["BUG-002/C1"] = "0" * 64
     s = Script([FIX], [ok_stages()], accepted_score())
     with pytest.raises(SpecHashMismatch):
-        attempt(s, tmp_path, frozen=FrozenConfig(bad, fz.path))
+        attempt(s, tmp_path, frozen=FrozenConfig(bad, fz.path, "secondary"))
     assert s.agent_calls == 0 and s.score_calls == 0
 
 
@@ -162,3 +162,18 @@ def test_edit_location_resolution_and_iteration_signals():
     assert classify_iteration(mk(stdout="litellm.RateLimitError max_requests_per_run", proxy_usage={"requests_reconciled": 1, "outcomes": ["OK"]})).kind == "OK"
     assert classify_iteration(mk(stdout="failed to match")).malformed is True
     assert classify_iteration(mk(patch="diff", stdout="failed to match")).malformed is False
+
+
+def test_primary_study_is_single_shot_without_feedback_even_when_checks_fail(tmp_path):
+    s = Script([wrong_location_patch], [fail_stage()], overfit_score())
+    r = attempt(s, tmp_path, study="primary")
+    assert r["study"] == "primary" and r["max_iterations"] == 1 and r["feedback_enabled"] is False
+    assert r["iterations_used"] == 1 and s.agent_calls == 1 and len(s.messages) == 1 and r["failure_category"] == "WRONG_LOCATION"
+    assert all(i["feedback_chars"] == 0 and i["feedback_sha256"] is None for i in r["iterations"])
+
+
+def test_studies_have_their_own_iterations_arms_and_budget_purpose():
+    from replaysmith.engine.experiment.config import FrozenConfig as F
+    assert F.load(study="primary").purpose_tag == "ablation" and F.load(study="secondary").purpose_tag == "ablation_secondary"
+    assert F.load(study="primary").max_iterations == 1 and F.load(study="secondary").max_iterations == 3
+    assert F.load(study="primary").study_arms == ["C0", "C1", "C2"] and F.load(study="secondary").study_arms == ["C1"]

@@ -34,7 +34,6 @@ from replaysmith.engine.validation.bugs import BUGS, heldout_file
 from replaysmith.engine.validation.evidence_validity import defect_truth
 from replaysmith.engine.validation.workspace import build_agent_workspace
 
-PURPOSE = POLICY["purpose_tag"]
 AgentFn = Callable[[str, Path, list], Any]
 
 
@@ -82,8 +81,8 @@ class OrchestratorDeps:
     proxy_overrides: Optional[dict] = None               # rehearsal only (e.g. a short request deadline); the frozen policy is the default
 
 
-def usage_since(ledger: BudgetLedger, t0: float) -> dict:
-    es = [e for e in ledger.read_entries() if e.get("ts", 0) >= t0 - 1 and e.get("purpose") == PURPOSE]
+def usage_since(ledger: BudgetLedger, t0: float, purpose: str) -> dict:
+    es = [e for e in ledger.read_entries() if e.get("ts", 0) >= t0 - 1 and e.get("purpose") == purpose]
     rec = [e for e in es if e.get("kind") == "reconcile"]
     return {"input_tokens": sum(e.get("input_tokens", 0) for e in rec), "output_tokens": sum(e.get("output_tokens", 0) for e in rec),
             "thinking_tokens": sum(e.get("thinking_tokens", 0) for e in rec), "cost_inr": round(sum(e.get("cost_inr", 0.0) for e in rec), 6),
@@ -141,7 +140,7 @@ class RepairOrchestrator:
         token = secrets.token_urlsafe(24)
         pol = {**POLICY["proxy"], **(d.proxy_overrides or {})}
         app = create_proxy_app(d.manager, d.upstream, ProxyConfig(token=token, max_tokens_ceiling=pol["max_tokens_ceiling"], max_requests=0,
-                               request_deadline_seconds=float(pol["request_deadline_s"]), purpose=PURPOSE, plumbing_only=d.plumbing_only,
+                               request_deadline_seconds=float(pol["request_deadline_s"]), purpose=f.purpose_tag, plumbing_only=d.plumbing_only,
                                max_consecutive_failures=pol["max_consecutive_failures"]))
         srv = ThreadedServer(app).start()
         agent = (d.agent_factory(srv.url, token, f.iteration_timeout_s) if d.agent_factory else self._default_agent(srv.url, token, f.iteration_timeout_s))
@@ -149,7 +148,8 @@ class RepairOrchestrator:
 
         rec: dict[str, Any] = {"run_id": run_id, "bug": bug, "arm": arm, "attempt": attempt, "seed": seed if seed is not None else f.seed,
                                "spec_hash": spec.content_hash, "frozen_config_hash": f.config_hash(), "freeze_version": f.freeze["freeze_version"],
-                               "policy_sha256": f.policy_sha256, "model_id": d.model_id, "billing_mode": d.billing_mode, "plumbing_only": d.plumbing_only,
+                               "policy_sha256": f.policy_sha256, "study": f.study, "study_label": f.study_label, "max_iterations": f.max_iterations,
+                               "feedback_enabled": f.feedback_enabled, "model_id": d.model_id, "billing_mode": d.billing_mode, "plumbing_only": d.plumbing_only,
                                "evidence_contains_defect": bool((d.evidence_flags or {}).get(f"{bug}/{arm}", False)), "iterations": [],
                                "started_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
         infra = budget = malformed_seen = False
@@ -168,7 +168,7 @@ class RepairOrchestrator:
                 t_it, u0 = time.monotonic(), time.time()
                 res = await asyncio.to_thread(agent, msg, ws, spec.editable_files)
                 sig = classify_iteration(res)
-                u = usage_since(d.ledger, u0)
+                u = usage_since(d.ledger, u0, f.purpose_tag)
                 it.update({"agent_seconds": round(time.monotonic() - t_it, 1), "signal": sig.kind, "signal_reason": sig.reason, "aider_exit": getattr(res, "exit_status", None),
                            "requests_reconciled": u["reconciled"], "refusals": u["refusals"], "input_tokens": u["input_tokens"], "output_tokens": u["output_tokens"],
                            "thinking_tokens": u["thinking_tokens"], "cost_inr": u["cost_inr"], "patch_empty": not (res.patch or "").strip()})
@@ -189,7 +189,7 @@ class RepairOrchestrator:
                 malformed_seen = malformed_seen or sig.malformed
                 diff = _git(ws, "diff", "--no-color", "--binary", base, "HEAD", "--", ".", *_DIFF_EXCLUDES)
                 if not diff.strip():
-                    feedback_text = NO_EDIT_FEEDBACK
+                    feedback_text = NO_EDIT_FEEDBACK if f.feedback_enabled else ""
                     it["stages"] = {}
                     continue
                 t_chk = time.monotonic()
@@ -202,7 +202,8 @@ class RepairOrchestrator:
                     break
                 if all(s.verdict == PASS for s in stages if s.name in AGENT_VISIBLE_STAGES):
                     break                                                  # the agent is "done"
-                feedback_text = build_feedback([{"name": s.name, "verdict": s.verdict, "detail": s.detail, "tail": s.tail} for s in stages if s.verdict == FAIL])
+                feedback_text = (build_feedback([{"name": s.name, "verdict": s.verdict, "detail": s.detail, "tail": s.tail} for s in stages if s.verdict == FAIL])
+                                 if f.feedback_enabled else "")      # the primary (single-shot) study never builds feedback
             final_diff = _git(ws, "diff", "--no-color", "--binary", base, "HEAD", "--", ".", *_DIFF_EXCLUDES)
             files = [l for l in _git(ws, "diff", "--name-only", base, "HEAD", "--", ".", *_DIFF_EXCLUDES).splitlines() if l]
             out_of_pool = [x for x in files if x not in spec.editable_files]
@@ -224,7 +225,7 @@ class RepairOrchestrator:
                 scope_blocked=inspection_blocked or bool(out_of_pool), accepted=bool(scored and scored["accepted"]),
                 rejected_at=(scored or {}).get("rejected_at"), visible_pass=visible_pass, location_ok=loc_ok)
             hs = next((s for s in (scored or {}).get("stages", []) if s["name"] == HELDOUT_STAGE), None)
-            use = usage_since(d.ledger, t_attempt)
+            use = usage_since(d.ledger, t_attempt, f.purpose_tag)
             cost = use["cost_inr"]
             rec.update({
                 "iterations_used": len(rec["iterations"]), "final_diff_sha256": hashlib.sha256(final_diff.encode()).hexdigest() if final_diff else None,
