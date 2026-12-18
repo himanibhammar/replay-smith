@@ -84,4 +84,4 @@ async def cov_stop(b: CovStop, u=Depends(current_user)):
 @router.get("/coverage/status")
 async def cov_status(u=Depends(current_user)):
     _admin(u)
-    return ok({"active": _active["on"], "session_id": _active["session"]})
+    return ok({"available": True, "active": _active["on"], "session_id": _active["session"]})
