@@ -11,7 +11,7 @@ the canonical file itself was not touched), and 66 existing localization/Necessi
 | B has no effect on BUG-003 | **Confirmed for the defect** (interval [5,78] -> [6,79], tie group still 74, not in the top group); but one more line joined the top group (4 -> 5). |
 | B on BUG-001: tie +1 or no change | **Missed:** the defect's tie group grew from 15 to 17 (+2). |
 | A: BUG-002's failing add becomes TRIGGER | **Wrong.** No trigger found on BUG-002. That add is the terminal POST, which the role classifier labels UNCLEAR by design before any mutation evidence counts. |
-| A: BUG-003's failing add becomes a false TRIGGER | **Partly:** a false TRIGGER appeared on BUG-003 but on `i3` (an earlier cart add), not on the failing add; the true trigger `i4` (the earlier checkout) stays SETUP. |
+| A: BUG-003's failing add becomes a false TRIGGER | **Partly:** a false TRIGGER appeared on BUG-003 but on `i3` (the first `POST /cart/items`, before the checkout), not on the failing add; the true trigger `i4` (the earlier checkout) stays SETUP. |
 | A: no mutation for TB-001/TB-003 (no integer body field), no isolation on TB-002 | **Confirmed.** TB-001 and TB-003 ran the same number of experiments as old mode; TB-002 ran 40 more experiments (224 vs 184) with no label change. |
 
 ## No-regression check on BUG-001 (pre-registered criteria)
@@ -25,7 +25,7 @@ So BUG-001 is reported as a regression, mild in absolute terms (the defect was a
   (BUG-001 hi +2; TB-001 [4,11] -> [5,12]; TB-002 [13,24] -> [14,24] with the top group 12 -> 13). The two improvements are the two bugs whose defect is a wrong *guard* (`if` on the quota / the stock boundary) that sits next to its consequence;
   the worse cases are where an unrelated guard on the failing path inherits a high score and joins the top group. The top-ranked line is in the defect's function after the change only where it already was; it never became so for BUG-003 or TaskBoard.
   No case reached a conservative top-1 or top-3 hit apart from TB-003's interval [1,3].
-- **Necessity (A):** **no benefit measured.** It found 0 additional ground-truth triggers on 33 workflows and added 1 false trigger (BUG-003). It costs 30-40% more experiments where it applies (BUG-001 11 -> 16, BUG-002 7 -> 10, BUG-003 9 -> 16, TB-002 +22%).
+- **Necessity (A):** **no benefit measured.** It found 0 additional ground-truth triggers on 33 workflows and added 1 false trigger (BUG-003). It costs more experiments where it applies (BUG-001 11 -> 16, BUG-002 7 -> 10, BUG-003 9 -> 16, i.e. +43% to +78%; TB-002 +22%).
   The result matches the pre-registered limitation that an interaction can only become TRIGGER if it has an integer body field and is not the terminal mutating request; the true triggers in these bugs (an archive with no body, a reassign, a 5th creation, a checkout) fail one of those tests.
   A different design is needed (e.g. mutating the *observed values the failing step depends on*, or comparing state before and after each request); I did not try one, because the pre-registration allows only implementation fixes after the first look.
 
