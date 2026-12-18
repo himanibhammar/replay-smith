@@ -60,3 +60,22 @@ class FrozenConfig:
     def policy_matches_code(self) -> bool:
         from replaysmith.engine.experiment.policy import policy_sha256
         return policy_sha256() == self.policy_sha256 and POLICY["max_iterations"] == self.max_iterations
+
+
+def ablation_budget_config():
+    """Verified Gemini price entry (expires 2026-12-31) with the soft allocations used by the pre-registered ablation: the three earlier
+    repair allocations (initial_repair 30 + iterative 60 + final_demo 50) are folded into one `ablation` purpose of INR 140. The INR 200
+    cap and the 10 % safety margin are unchanged."""
+    from replaysmith.engine.budget.config import gemini_budget_config
+    cfg = gemini_budget_config()
+    cfg.allocations_inr = {"smoke": 10.0, "ablation": 140.0, "reserve": 50.0}
+    return cfg
+
+
+def worst_case_attempt_inr(cfg, model: str, thinking_reserve_tokens: int = 0, est_input_tokens: int = 16000) -> float:
+    """Upper bound for one attempt: max_iterations x worst-case reservation of one request (same formula as BudgetManager)."""
+    pr = POLICY["proxy"]
+    price = cfg.price_for(model)
+    think_price = price.thinking_usd_per_mtok if price.thinking_usd_per_mtok is not None else price.output_usd_per_mtok
+    usd = (est_input_tokens * price.input_usd_per_mtok + pr["max_tokens_ceiling"] * price.output_usd_per_mtok + thinking_reserve_tokens * think_price) / 1e6
+    return round(usd * cfg.fx.usd_to_inr * POLICY["max_iterations"], 6)
