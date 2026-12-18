@@ -1,0 +1,88 @@
+{
+  "TB-001": {
+    "clean": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": true
+    },
+    "buggy": {
+      "app_suite": true,
+      "visible": false,
+      "heldout": false
+    },
+    "correct_fix": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": true
+    },
+    "wrong_hide_archived_everywhere": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": false
+    },
+    "wrong_remove_integrity_check": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": false
+    }
+  },
+  "TB-002": {
+    "clean": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": true
+    },
+    "buggy": {
+      "app_suite": true,
+      "visible": false,
+      "heldout": false
+    },
+    "correct_fix": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": true
+    },
+    "wrong_count_from_history": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": false
+    },
+    "wrong_remove_integrity_check": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": false
+    }
+  },
+  "TB-003": {
+    "clean": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": true
+    },
+    "buggy": {
+      "app_suite": true,
+      "visible": false,
+      "heldout": false
+    },
+    "correct_fix": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": true
+    },
+    "wrong_allow_sixth": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": false
+    },
+    "wrong_quota_nine": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": false
+    },
+    "wrong_remove_quota": {
+      "app_suite": true,
+      "visible": true,
+      "heldout": false
+    }
+  }
+}
