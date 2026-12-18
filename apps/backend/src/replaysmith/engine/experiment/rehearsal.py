@@ -178,20 +178,23 @@ async def run_rehearsal(experiment: str, k: int, cap: float, validation_mode: st
     return out
 
 
-def verify(experiment: str, allow_missing: bool = False) -> dict:
+def verify(experiment: str) -> dict:
+    """Compare every record with the category fixed BY DESIGN. INCOMPLETE records (runs killed on purpose) are reported on their own line
+    and are not mismatches; their manual reruns are checked like any other record."""
     root = repo_root_from()
     results, _ = rehearsal_dirs(root, experiment)
-    rows, bad = [], 0
+    rows, bad, incomplete = [], 0, []
     for p in sorted((results / "runs").glob("*.json")):
         rec = json.loads(p.read_text(encoding="utf-8"))
         rid = rec.get("rerun_of") or rec["run_id"]
         d = design_for(rid)
-        exp = d[1] if d else "?"
-        got = rec.get("failure_category")
-        ok = got == exp or (rec.get("incomplete") and not allow_missing and False)
+        exp, got = (d[1] if d else "?"), rec.get("failure_category")
+        if got == "INCOMPLETE":
+            incomplete.append(rec["run_id"])
+            continue
         rows.append({"run_id": rec["run_id"], "behaviour": d[0] if d else "?", "expected": exp, "got": got, "match": got == exp, "plumbing_only": rec.get("plumbing_only")})
         bad += got != exp
-    return {"rows": rows, "mismatches": bad, "n": len(rows), "all_plumbing_only": all(r["plumbing_only"] for r in rows)}
+    return {"rows": rows, "mismatches": bad, "n": len(rows), "incomplete_by_design": incomplete, "all_plumbing_only": all(r["plumbing_only"] for r in rows)}
 
 
 def main(argv=None) -> int:

@@ -59,11 +59,11 @@ def test_rehearsal_output_is_stored_apart_from_research_results():
 def test_verify_compares_records_with_the_design(tmp_path, monkeypatch):
     res = tmp_path / "storage" / "rehearsal" / "x" / "results" / "runs"
     res.mkdir(parents=True)
-    for rid, cat in (("BUG-002-C1-a1", "ACCEPTED"), ("BUG-001-C0-a1", "WRONG_LOGIC")):
+    for rid, cat in (("BUG-002-C1-a1", "ACCEPTED"), ("BUG-001-C0-a1", "WRONG_LOGIC"), ("BUG-002-C1-a2", "INCOMPLETE")):
         (res / f"{rid}.json").write_text(json.dumps({"run_id": rid, "failure_category": cat, "plumbing_only": True}))
     monkeypatch.setattr(R, "repo_root_from", lambda: tmp_path)
     v = R.verify("x")
-    assert v["n"] == 2 and v["mismatches"] == 1 and v["all_plumbing_only"] is True
+    assert v["n"] == 2 and v["mismatches"] == 1 and v["all_plumbing_only"] is True and v["incomplete_by_design"] == ["BUG-002-C1-a2"]
 
 
 def test_workspace_line_endings_are_normalised_to_lf(tmp_path):
