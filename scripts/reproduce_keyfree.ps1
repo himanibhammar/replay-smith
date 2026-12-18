@@ -6,11 +6,11 @@
   Steps, in order, all logged to storage\research\reproduce_keyfree\run_<timestamp>.log:
     1. hash verification (canonical artifacts, ablation freezes, ground-truth manifests)
     2. unit tests (fast subset; -Full runs the whole backend suite, about 30 minutes with Docker up)
-    3. minimization comparison on a reduced seed set (3 workflows + the canonical one; -Full uses the pre-registered 20)
-    4. TaskBoard pipeline on a reduced set (2 workloads per bug; -Full uses 10)
+    3. minimization comparison on a reduced seed set (1 short workflow + the canonical one; -Full uses the pre-registered 20)
+    4. TaskBoard pipeline on a reduced set (1 workload per bug; -Full uses 10)
     5. results report build (from the STORED result files, not from this run's reduced outputs)
   Reduced runs write to storage\research\reproduce_keyfree\ and never overwrite the stored research results.
-  It uses port 8001 (and 8031/8032/8041): stop other ReplaySmith processes first. Fast mode is under 10 minutes on the reference machine
+  It uses port 8001 (and 8031/8032/8041): stop other ReplaySmith processes first. Fast mode took about 9.5 minutes on the reference machine (measured 2026-12-19: tests 20 s, minimization 232 s, TaskBoard 307 s)
   (the reduced minimization run dominates); timings are machine dependent.
 .EXAMPLE
   .\scripts\reproduce_keyfree.ps1
@@ -32,16 +32,24 @@ $env:PYTHONUTF8 = '1'
 $py = 'python'
 $failed = @()
 
+function Log([string]$line) { Add-Content -LiteralPath $log -Value $line -Encoding UTF8; Write-Host $line }
+
 function Step([string]$name, [scriptblock]$body) {
     $t0 = Get-Date
-    "[$(Get-Date -Format s)] === $name" | Tee-Object -FilePath $log -Append | Write-Host
+    Log "[$(Get-Date -Format s)] === $name"
+    # Native tools write warnings to stderr; that must not abort the step (PowerShell 5.1 turns stderr into errors under 'Stop').
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $global:LASTEXITCODE = 0
     try {
-        & $body 2>&1 | Tee-Object -FilePath $log -Append | Out-Host
+        & $body 2>&1 | ForEach-Object { Log "$_" }
         if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
-        "[$(Get-Date -Format s)] OK $name ($([int]((Get-Date) - $t0).TotalSeconds)s)" | Tee-Object -FilePath $log -Append | Write-Host
+        Log "[$(Get-Date -Format s)] OK $name ($([int]((Get-Date) - $t0).TotalSeconds)s)"
     } catch {
         $script:failed += $name
-        "[$(Get-Date -Format s)] FAILED $name : $_" | Tee-Object -FilePath $log -Append | Write-Host -ForegroundColor Red
+        Log "[$(Get-Date -Format s)] FAILED $name : $_"
+    } finally {
+        $ErrorActionPreference = $prev
     }
 }
 
@@ -80,13 +88,13 @@ Step '2 unit tests' {
     }
 }
 
-$mw = if ($Full) { 20 } else { 3 }
-$tw = if ($Full) { 10 } else { 2 }
+$mw = if ($Full) { 20 } else { 1 }
+$tw = if ($Full) { 10 } else { 1 }
 $prereg = 'e6dbb4ccd5e9c93414dd6f528d49aa4ef472d8d4'
 
 Step "3 minimization comparison ($mw workflows + canonical)" {
     & $py scripts/run_minimization_comparison.py --out "storage/research/reproduce_keyfree/minimization_$stamp" --workflows $mw --prereg-commit $prereg
-    if ($LASTEXITCODE -eq 0) { & $py scripts/summarize_minimization_comparison.py --dir "storage/research/reproduce_keyfree/minimization_$stamp" | Select-Object -First 12 }
+    if ($LASTEXITCODE -eq 0) { $sum = & $py scripts/summarize_minimization_comparison.py --dir "storage/research/reproduce_keyfree/minimization_$stamp"; $sum | Select-Object -First 12 }
 }
 
 Step "4 TaskBoard pipeline ($tw workloads per bug)" {
@@ -99,6 +107,6 @@ Step '5 results report (from stored result files)' {
     & $py scripts/build_results_report.py --out "storage/research/reproduce_keyfree/report_$stamp"
 }
 
-"" | Tee-Object -FilePath $log -Append | Out-Null
-if ($failed.Count -eq 0) { "REPRODUCE: all steps passed. Log: $log" | Tee-Object -FilePath $log -Append | Write-Host -ForegroundColor Green; exit 0 }
-else { "REPRODUCE: FAILED steps: $($failed -join '; '). Log: $log" | Tee-Object -FilePath $log -Append | Write-Host -ForegroundColor Red; exit 1 }
+Log ""
+if ($failed.Count -eq 0) { Log "REPRODUCE: all steps passed. Log: $log"; exit 0 }
+else { Log "REPRODUCE: FAILED steps: $($failed -join '; '). Log: $log"; exit 1 }

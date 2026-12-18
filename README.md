@@ -113,6 +113,43 @@ The Necessity Map moves beyond black-box reduction by providing a causal taxonom
 
 ---
 
+## 6a. Research status at a glance (updated 2026-12-19, branch `research-completion`)
+
+Honest summary: the replay, minimization, synthesis, validation and budget machinery are built and tested; the **model-repair experiment has not been run** (no Gemini key, billing undecided), and several central claims came out **negative** in the key-free evaluation.
+Section 7 below is the original implementation checklist and predates these evaluations; where it says "supporting Google Gemini" it means code that exists, not results that exist.
+
+| Component | Status | Where / headline |
+|---|---|---|
+| HAR ingestion, deterministic replay + fingerprints | DONE | 3 DemoShop bugs and 30 TaskBoard workloads reproduce; the detector only sees HTTP status >= 400 |
+| ReplayDD | DONE; claim **not supported** vs baselines | fewer dependency-violating candidates than ddmin (N = 21, p = 0.0005) but **not** fewer evaluations and larger final workflows (`storage/research/minimization_comparison/analysis.md`) |
+| Baselines (ddmin, ProbDD, dependency-aware `cdd_lite`) | DONE (re-implementations, not the published tools) | `engine/minimization/baselines/`, pre-registered comparison |
+| Necessity Map | PARTIAL (negative) | identifies **no trigger** on any bug; separates noise from setup |
+| Regression-test synthesis | PARTIAL | discriminates on 3 DemoShop bugs and TB-003; fails on TB-001/TB-002 (generator limit) |
+| Fault localization | PARTIAL | large tie groups; reported as intervals; opt-in control-dependence flag helps two wrong-guard defects and slightly worsens three cases |
+| Evidence packages C0/C1/C2 + leak scan | DONE | `evidence_contains_defect` recorded as a covariate; C2 is diagnostic only |
+| Budget proxy, ledger, price verification | DONE (mock upstream) | no real provider call has ever been made |
+| Aider sandbox | PARTIAL | host virtual environment with proxy-only egress; weaker than Docker |
+| ValidationEngine + held-out tests | DONE (DemoShop) | wrong patches that pass everything visible are caught only by held-out tests |
+| Repair orchestrator, experiment runner | DONE (mock rehearsal) | real use **BLOCKED-ON-KEY** |
+| Second application (TaskBoard) | DONE | replay and ReplayDD transfer; Necessity and localization do not (`docs/research/TASKBOARD_GENERALIZATION.md`) |
+| PR adapter, CI template, `real_pr_demo.ps1` | DONE locally | never run against GitHub; real run **needs your repository and token** |
+| Results/figures tooling, paper scaffold | DONE / PARTIAL | `storage/research/report/`, `paper/` (no citations written; claims map in `paper/CLAIMS_TO_EVIDENCE.md`) |
+| Real model repair (the C0 vs C1 vs C2 ablation) | **BLOCKED-ON-KEY** | pre-registered and frozen by hash (`docs/research/REPAIR_ABLATION_PROTOCOL.md`) |
+
+Run the key-free pieces (no network, no model, never reads `GEMINI_API_KEY`; Windows PowerShell):
+
+```powershell
+# one command: hash checks, fast unit tests, reduced minimization comparison, reduced TaskBoard run, report build (reduced runs never overwrite stored results)
+.\scripts\reproduce_keyfree.ps1
+# the full pre-registered scale (hours)
+.\scripts\reproduce_keyfree.ps1 -Full
+# rebuild tables and figures from the stored results
+python scripts\build_results_report.py --copy-to-paper
+python scripts\build_claims_to_evidence.py
+```
+
+---
+
 ## 7. Current Implementation Status
 
 ReplaySmith has completed **Phase 8: Fault Localization and Evidence-Grounded Multi-Model Automated Program Repair**.
