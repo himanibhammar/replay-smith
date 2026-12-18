@@ -6,7 +6,7 @@ import statistics as st
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RUN = ROOT / "storage/research/taskboard/run"
+RUN = ROOT / "storage/research/taskboard/run_v2"          # the corrected run; storage/research/taskboard/run is superseded (see its INVALID_SYNTHESIS_STAGE.md)
 OUT = ROOT / "storage/research/taskboard"
 
 

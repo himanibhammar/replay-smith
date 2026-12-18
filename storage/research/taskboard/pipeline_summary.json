@@ -1,0 +1,212 @@
+{
+ "per_bug": {
+  "TB-001": {
+   "stages": {
+    "replay": {
+     "ok": 10,
+     "total": 10
+    },
+    "replaydd": {
+     "ok": 10,
+     "total": 10
+    },
+    "synthesis": {
+     "ok": 10,
+     "total": 10
+    }
+   },
+   "replaydd_reduction": "15.3->7.0",
+   "replaydd_exact_essential": 10,
+   "replaydd_1_minimal": 10,
+   "necessity_triggers_found": 0,
+   "necessity_any_trigger_label": 0,
+   "necessity_noise_recall_mean": 1.0,
+   "necessity_setup_recall_mean": 1.0,
+   "synthesis_verification": {
+    "FALSE_FAILURE": 10
+   },
+   "synthesis_discriminating": 0,
+   "localization": {
+    "status": "OK",
+    "top1": "task_board/services.py:13",
+    "top_tie_group": 3,
+    "discrimination": "LOW",
+    "rank_interval": [
+     4,
+     11
+    ],
+    "defect_in_top_tie_group": false,
+    "defect_lines": [
+     54
+    ]
+   },
+   "localization_rank_interval": [
+    4,
+    11
+   ],
+   "specs_built": {
+    "C0": 10,
+    "C1": 10,
+    "C2": 10
+   },
+   "spec_errors": [],
+   "leak_findings": 0,
+   "evidence_contains_defect": {
+    "C1": 0,
+    "C2": 10
+   },
+   "named_file_contains_defect": {
+    "C1": 10,
+    "C2": 10
+   },
+   "c1_has_failing_test_section": 10,
+   "truth_defect": {
+    "file": "src/task_board/services.py",
+    "lines": [
+     54
+    ],
+    "function": "project_summary",
+    "total_executable_statements": 95
+   }
+  },
+  "TB-002": {
+   "stages": {
+    "replay": {
+     "ok": 10,
+     "total": 10
+    },
+    "replaydd": {
+     "ok": 10,
+     "total": 10
+    },
+    "synthesis": {
+     "ok": 10,
+     "total": 10
+    }
+   },
+   "replaydd_reduction": "16.4->8.3",
+   "replaydd_exact_essential": 3,
+   "replaydd_1_minimal": 8,
+   "necessity_triggers_found": 0,
+   "necessity_any_trigger_label": 0,
+   "necessity_noise_recall_mean": 0.773,
+   "necessity_setup_recall_mean": 0.98,
+   "synthesis_verification": {
+    "FALSE_FAILURE": 10
+   },
+   "synthesis_discriminating": 0,
+   "localization": {
+    "status": "OK",
+    "top1": "task_board/api.py:163",
+    "top_tie_group": 12,
+    "discrimination": "LOW",
+    "rank_interval": [
+     13,
+     24
+    ],
+    "defect_in_top_tie_group": false,
+    "defect_lines": [
+     103
+    ]
+   },
+   "localization_rank_interval": [
+    13,
+    24
+   ],
+   "specs_built": {
+    "C0": 10,
+    "C1": 10,
+    "C2": 10
+   },
+   "spec_errors": [],
+   "leak_findings": 0,
+   "evidence_contains_defect": {
+    "C1": 0,
+    "C2": 10
+   },
+   "named_file_contains_defect": {
+    "C1": 0,
+    "C2": 10
+   },
+   "c1_has_failing_test_section": 10,
+   "truth_defect": {
+    "file": "src/task_board/services.py",
+    "lines": [
+     103
+    ],
+    "function": "reassign",
+    "total_executable_statements": 95
+   }
+  },
+  "TB-003": {
+   "stages": {
+    "replay": {
+     "ok": 10,
+     "total": 10
+    },
+    "replaydd": {
+     "ok": 10,
+     "total": 10
+    },
+    "synthesis": {
+     "ok": 10,
+     "total": 10
+    }
+   },
+   "replaydd_reduction": "15.0->6.0",
+   "replaydd_exact_essential": 10,
+   "replaydd_1_minimal": 10,
+   "necessity_triggers_found": 0,
+   "necessity_any_trigger_label": 0,
+   "necessity_noise_recall_mean": 0.888,
+   "necessity_setup_recall_mean": 1.0,
+   "synthesis_verification": {
+    "SUCCESS": 10
+   },
+   "synthesis_discriminating": 10,
+   "localization": {
+    "status": "OK",
+    "top1": "task_board/services.py:9",
+    "top_tie_group": 2,
+    "discrimination": "LOW",
+    "rank_interval": [
+     3,
+     16
+    ],
+    "defect_in_top_tie_group": false,
+    "defect_lines": [
+     73
+    ]
+   },
+   "localization_rank_interval": [
+    3,
+    16
+   ],
+   "specs_built": {
+    "C0": 10,
+    "C1": 10,
+    "C2": 10
+   },
+   "spec_errors": [],
+   "leak_findings": 0,
+   "evidence_contains_defect": {
+    "C1": 0,
+    "C2": 10
+   },
+   "named_file_contains_defect": {
+    "C1": 10,
+    "C2": 10
+   },
+   "c1_has_failing_test_section": 10,
+   "truth_defect": {
+    "file": "src/task_board/services.py",
+    "lines": [
+     73
+    ],
+    "function": "create_task",
+    "total_executable_statements": 95
+   }
+  }
+ },
+ "n_records": 30
+}

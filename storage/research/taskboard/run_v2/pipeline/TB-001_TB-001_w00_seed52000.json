@@ -1,0 +1,325 @@
+{
+ "bug": "TB-001",
+ "workload": "TB-001_w00_seed52000.har",
+ "length": 14,
+ "stages": {
+  "interactions": [
+   "i0: POST /api/v1/auth/login",
+   "i1: GET /api/v1/projects/1",
+   "i2: POST /api/v1/projects/1/tasks",
+   "i3: GET /api/v1/projects/1/tasks",
+   "i4: POST /api/v1/projects/1/tasks",
+   "i5: POST /api/v1/projects/1/tasks",
+   "i6: PATCH /api/v1/tasks/1",
+   "i7: GET /api/v1/projects/1/tasks",
+   "i8: POST /api/v1/tasks/2/archive",
+   "i9: GET /api/v1/projects",
+   "i10: PATCH /api/v1/tasks/3",
+   "i11: GET /api/v1/projects/1/tasks",
+   "i12: GET /api/v1/projects/1",
+   "i13: GET /api/v1/projects/1/summary"
+  ],
+  "reproduction": {
+   "assessment": "REPRODUCED",
+   "exec_status": "FAILED",
+   "category": "APPLICATION_EXCEPTION",
+   "http_status": 500,
+   "failing_step": 13,
+   "failing_path": "/api/v1/projects/{id}/summary",
+   "error_pattern": "Project summary integrity failure: status counts add up to 3 but total is 2.",
+   "structural_hash": "6335a8a381dbcc947f4a5f5ecd205de5e94edc95d0abea2445a4945c177358d8"
+  },
+  "replaydd": {
+   "status": "OK",
+   "seconds": 33.5,
+   "original": 14,
+   "minimized": 6,
+   "kept": [
+    "i0",
+    "i2",
+    "i4",
+    "i5",
+    "i8",
+    "i13"
+   ],
+   "is_1_minimal": true,
+   "evaluations": 24,
+   "oracle_executions": 20,
+   "target_failures": 9,
+   "different_failures": 9,
+   "invalid_avoided": 110,
+   "duration_s": 32.8
+  },
+  "necessity": {
+   "status": "OK",
+   "seconds": 40.8,
+   "roles": {
+    "i0": "SETUP",
+    "i1": "NOISE",
+    "i2": "SETUP",
+    "i3": "NOISE",
+    "i4": "SETUP",
+    "i5": "SETUP",
+    "i6": "NOISE",
+    "i7": "NOISE",
+    "i8": "SETUP",
+    "i9": "NOISE",
+    "i10": "NOISE",
+    "i11": "NOISE",
+    "i12": "NOISE",
+    "i13": "SYMPTOM"
+   },
+   "distribution": {
+    "TRIGGER": 0,
+    "SETUP": 5,
+    "NOISE": 8,
+    "SYMPTOM": 1,
+    "UNCLEAR": 0
+   },
+   "experiments": 16
+  },
+  "synthesis": {
+   "status": "OK",
+   "seconds": 15.8,
+   "steps": 6,
+   "verification": "FALSE_FAILURE",
+   "discriminating": false,
+   "flakiness": 0.5,
+   "buggy_runs_failed": 5,
+   "fixed_runs_passed": 0,
+   "quality": "REJECTED",
+   "quality_reasons": [
+    "LOW: Test lacks domain business invariants, asserting only HTTP status codes.",
+    "REJECTED: Test fails on fixed variant; test specification is incorrect."
+   ],
+   "test_file": "D:\\data\\vs code\\replay-smith\\storage\\research\\taskboard\\run_v2\\work\\TB-001\\TB-001_w00_seed52000\\synthesized_test.py"
+  }
+ },
+ "truth_defect": {
+  "file": "src/task_board/services.py",
+  "lines": [
+   54
+  ],
+  "function": "project_summary",
+  "total_executable_statements": 95
+ },
+ "replaydd_vs_truth": {
+  "kept": [
+   0,
+   2,
+   4,
+   5,
+   8,
+   13
+  ],
+  "essential": [
+   0,
+   2,
+   4,
+   5,
+   8,
+   13
+  ],
+  "exact": true,
+  "missing_essential": [],
+  "extra_kept": []
+ },
+ "necessity_vs_truth": {
+  "rows": [
+   {
+    "i": 0,
+    "key": "login",
+    "truth_role": "login",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 1,
+    "key": "read_r2",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 2,
+    "key": "task0",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 3,
+    "key": "read_r1",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 4,
+    "key": "task1",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 5,
+    "key": "task2",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 6,
+    "key": "patch0",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 7,
+    "key": "read_r5",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 8,
+    "key": "archive",
+    "truth_role": "trigger",
+    "expected": "TRIGGER",
+    "got": "SETUP",
+    "match": false
+   },
+   {
+    "i": 9,
+    "key": "read_r4",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 10,
+    "key": "patch1",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 11,
+    "key": "read_r3",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 12,
+    "key": "read_r0",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 13,
+    "key": "summary",
+    "truth_role": "symptom",
+    "expected": "SYMPTOM",
+    "got": "SYMPTOM",
+    "match": true
+   }
+  ],
+  "trigger_identified": false,
+  "triggers_labelled": 0,
+  "noise_recall": 1.0,
+  "setup_recall": 1.0
+ },
+ "specs": {
+  "C0": {
+   "estimated_tokens": 356,
+   "hash": "3e70f8a4b0e400019b22dc00877d6d6424a0c9eb3109ee382110fd21e4100841",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [],
+   "named_file_contains_defect": false,
+   "evidence_contains_defect": false,
+   "has_failing_test_section": false
+  },
+  "C1": {
+   "estimated_tokens": 774,
+   "hash": "9f24ec63fd2db228a3495bafd0be8e50b9b59a2859e39b36a8d38f76691c809c",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "localization",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [
+    {
+     "file": "task_board/services.py",
+     "line": 13,
+     "score": "n/a",
+     "tied_with": 3
+    }
+   ],
+   "named_file_contains_defect": true,
+   "evidence_contains_defect": false,
+   "has_failing_test_section": true
+  },
+  "C2": {
+   "estimated_tokens": 757,
+   "hash": "b4d8451637541134316c534a7f3257dea845b479b0e399b01911b019ed559fc0",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "localization",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [
+    {
+     "file": "src/task_board/services.py",
+     "line": null,
+     "function": "project_summary",
+     "oracle": true
+    }
+   ],
+   "named_file_contains_defect": true,
+   "evidence_contains_defect": true,
+   "has_failing_test_section": true
+  }
+ },
+ "seconds": 93.7
+}

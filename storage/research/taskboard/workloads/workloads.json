@@ -1,0 +1,4691 @@
+{
+ "workloads": [
+  {
+   "bug": "TB-001",
+   "seed": 52000,
+   "har": "TB-001_w00_seed52000.har",
+   "length": 14,
+   "statuses_ok": true,
+   "failing_step": [
+    13
+   ],
+   "failing_status": 500,
+   "har_sha256": "bf7cae4e65f94dd87e0205a6d48915279d2e7668c75a3426fcfa5b6896b58de2",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "archive",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "task1"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "patch1",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "summary",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-001",
+   "seed": 52001,
+   "har": "TB-001_w01_seed52001.har",
+   "length": 15,
+   "statuses_ok": true,
+   "failing_step": [
+    14
+   ],
+   "failing_status": 500,
+   "har_sha256": "8bbdbe2c4a2cbc9394f188df6fab091ec230df0606a87d35494c61d30efb5dba",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "comment1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "archive",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "task1"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "patch1",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "comment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task3"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "summary",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-001",
+   "seed": 52002,
+   "har": "TB-001_w02_seed52002.har",
+   "length": 18,
+   "statuses_ok": true,
+   "failing_step": [
+    17
+   ],
+   "failing_status": 500,
+   "har_sha256": "e745552f7c620e152a73c14bbae5e598baa6e59351b893286c2875585ac2b847",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r7",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r8",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "comment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "archive",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "task3"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "comment1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 16,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 17,
+     "key": "summary",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-001",
+   "seed": 52003,
+   "har": "TB-001_w03_seed52003.har",
+   "length": 13,
+   "statuses_ok": true,
+   "failing_step": [
+    12
+   ],
+   "failing_status": 500,
+   "har_sha256": "0b55d7bacdd73c3114ac57847da1e22b3ce746926f2b84ee8ab92d92ad94d293",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "comment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "task4",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "archive",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "task3"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "summary",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-001",
+   "seed": 52004,
+   "har": "TB-001_w04_seed52004.har",
+   "length": 15,
+   "statuses_ok": true,
+   "failing_step": [
+    14
+   ],
+   "failing_status": 500,
+   "har_sha256": "245e14663a231e8378d3afbf66f702699bff12985135c9a4627b15e92661bceb",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "comment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "patch1",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "archive",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "summary",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-001",
+   "seed": 52005,
+   "har": "TB-001_w05_seed52005.har",
+   "length": 14,
+   "statuses_ok": true,
+   "failing_step": [
+    13
+   ],
+   "failing_status": 500,
+   "har_sha256": "dbedeac46c0a60abe173e2d9f1a325271dfc3ad677303dc0c65acfc6817dd83c",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "archive",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "comment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task1"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "comment1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "summary",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-001",
+   "seed": 52006,
+   "har": "TB-001_w06_seed52006.har",
+   "length": 15,
+   "statuses_ok": true,
+   "failing_step": [
+    14
+   ],
+   "failing_status": 500,
+   "har_sha256": "429f11ae2fc2cb75e3c485e1db8421e016a3ed2ca02bb3a8c10a9649d16be20a",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task1"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "archive",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "comment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task3"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "summary",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-001",
+   "seed": 52007,
+   "har": "TB-001_w07_seed52007.har",
+   "length": 16,
+   "statuses_ok": true,
+   "failing_step": [
+    15
+   ],
+   "failing_status": 500,
+   "har_sha256": "cdbbcc1fb732aeafe816143ae5eac7f8f88a48321fd3f536bb6e221c75d8c6fa",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "task4",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "patch1",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "archive",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "task3"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task3"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "summary",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-001",
+   "seed": 52008,
+   "har": "TB-001_w08_seed52008.har",
+   "length": 14,
+   "statuses_ok": true,
+   "failing_step": [
+    13
+   ],
+   "failing_status": 500,
+   "har_sha256": "047410953de42cc45ede9d2b4c9236a5274b477c0b9bfca571eb10a1e7236203",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "comment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "archive",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "task1"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "summary",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-001",
+   "seed": 52009,
+   "har": "TB-001_w09_seed52009.har",
+   "length": 19,
+   "statuses_ok": true,
+   "failing_step": [
+    18
+   ],
+   "failing_status": 500,
+   "har_sha256": "01a8775494e8560fea055ab24b3da8bd18999ddcf755dcc662feaacdaee5d8f6",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r7",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "comment1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task1"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "read_r8",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "task4",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 16,
+     "key": "comment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 17,
+     "key": "archive",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 18,
+     "key": "summary",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-002",
+   "seed": 52100,
+   "har": "TB-002_w00_seed52100.har",
+   "length": 13,
+   "statuses_ok": true,
+   "failing_step": [
+    12
+   ],
+   "failing_status": 500,
+   "har_sha256": "25e2c876ee1cf8442b8ce4924affa077dbc8e292988e53faacb45f4c175fc125",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "assign1",
+     "method": "PUT",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "commentA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "delcomment",
+     "method": "DELETE",
+     "role": "essential",
+     "needs": [
+      "login",
+      "commentA"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "other0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "oassign0",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "reassign",
+     "method": "PUT",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "other1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "ocomment1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other1"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "getA",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-002",
+   "seed": 52101,
+   "har": "TB-002_w01_seed52101.har",
+   "length": 14,
+   "statuses_ok": true,
+   "failing_step": [
+    13
+   ],
+   "failing_status": 500,
+   "har_sha256": "129dcd463ec5d34e0138d3b3880096837b5c9140df2dd13c2df83be77a5749bc",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "other0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "ocomment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "assign1",
+     "method": "PUT",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "commentA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "delcomment",
+     "method": "DELETE",
+     "role": "essential",
+     "needs": [
+      "login",
+      "commentA"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "other1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "reassign",
+     "method": "PUT",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "getA",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-002",
+   "seed": 52102,
+   "har": "TB-002_w02_seed52102.har",
+   "length": 15,
+   "statuses_ok": true,
+   "failing_step": [
+    14
+   ],
+   "failing_status": 500,
+   "har_sha256": "6be329399e55fe2e034f974f5316d185b4801d1e1b5124ecc97edf09f295cfbf",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "assign1",
+     "method": "PUT",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "other1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "commentA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "other0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "oassign0",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "delcomment",
+     "method": "DELETE",
+     "role": "essential",
+     "needs": [
+      "login",
+      "commentA"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "reassign",
+     "method": "PUT",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "getA",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-002",
+   "seed": 52103,
+   "har": "TB-002_w03_seed52103.har",
+   "length": 17,
+   "statuses_ok": true,
+   "failing_step": [
+    16
+   ],
+   "failing_status": 500,
+   "har_sha256": "7ddbaa905c7c15cb3fa5572677e07c65c3fb507e94a49afb7686f4759fcc3bd0",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r8",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r7",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "taskA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "other0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "assign1",
+     "method": "PUT",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "commentA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "delcomment",
+     "method": "DELETE",
+     "role": "essential",
+     "needs": [
+      "login",
+      "commentA"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "reassign",
+     "method": "PUT",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 16,
+     "key": "getA",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-002",
+   "seed": 52104,
+   "har": "TB-002_w04_seed52104.har",
+   "length": 21,
+   "statuses_ok": true,
+   "failing_step": [
+    20
+   ],
+   "failing_status": 500,
+   "har_sha256": "6652f58b1f1cf45099146dad64304a9e43f3884ab8cc96d74b7f1843c123e38b",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r7",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "other1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "ocomment1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other1"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "oassign1",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other1"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "assign1",
+     "method": "PUT",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "commentA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "other0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "ocomment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "oassign0",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 16,
+     "key": "delcomment",
+     "method": "DELETE",
+     "role": "essential",
+     "needs": [
+      "login",
+      "commentA"
+     ]
+    },
+    {
+     "i": 17,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 18,
+     "key": "reassign",
+     "method": "PUT",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 19,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 20,
+     "key": "getA",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-002",
+   "seed": 52105,
+   "har": "TB-002_w05_seed52105.har",
+   "length": 19,
+   "statuses_ok": true,
+   "failing_step": [
+    18
+   ],
+   "failing_status": 500,
+   "har_sha256": "e1993ac6e13a406653658637c505a9dc4673913116a7828195ef9e7ae97157d6",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "taskA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "assign1",
+     "method": "PUT",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "commentA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "delcomment",
+     "method": "DELETE",
+     "role": "essential",
+     "needs": [
+      "login",
+      "commentA"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "reassign",
+     "method": "PUT",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "other1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "ocomment1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other1"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "oassign1",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other1"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "other0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 16,
+     "key": "ocomment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 17,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 18,
+     "key": "getA",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-002",
+   "seed": 52106,
+   "har": "TB-002_w06_seed52106.har",
+   "length": 17,
+   "statuses_ok": true,
+   "failing_step": [
+    16
+   ],
+   "failing_status": 500,
+   "har_sha256": "360d7e770453214e1af03db70be8e556267f432d076aa179ebbadc05626d5d53",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "other0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "ocomment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "assign1",
+     "method": "PUT",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "commentA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "delcomment",
+     "method": "DELETE",
+     "role": "essential",
+     "needs": [
+      "login",
+      "commentA"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "other1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "oassign1",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other1"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "reassign",
+     "method": "PUT",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 16,
+     "key": "getA",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-002",
+   "seed": 52107,
+   "har": "TB-002_w07_seed52107.har",
+   "length": 16,
+   "statuses_ok": true,
+   "failing_step": [
+    15
+   ],
+   "failing_status": 500,
+   "har_sha256": "86c65b26a83aa3797debc36777c3d3fe4d77cc252f2bae9b66e8b753f36ea6e5",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "other0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "ocomment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "oassign0",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "taskA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "assign1",
+     "method": "PUT",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "commentA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "delcomment",
+     "method": "DELETE",
+     "role": "essential",
+     "needs": [
+      "login",
+      "commentA"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "reassign",
+     "method": "PUT",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "getA",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-002",
+   "seed": 52108,
+   "har": "TB-002_w08_seed52108.har",
+   "length": 19,
+   "statuses_ok": true,
+   "failing_step": [
+    18
+   ],
+   "failing_status": 500,
+   "har_sha256": "9189b26c433abd70acc9690c6d2dd4a34b2ec5446d453d6a47da1ff85c166e04",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r7",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "other0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "ocomment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "other1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "ocomment1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other1"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "taskA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "assign1",
+     "method": "PUT",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "commentA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 16,
+     "key": "delcomment",
+     "method": "DELETE",
+     "role": "essential",
+     "needs": [
+      "login",
+      "commentA"
+     ]
+    },
+    {
+     "i": 17,
+     "key": "reassign",
+     "method": "PUT",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 18,
+     "key": "getA",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-002",
+   "seed": 52109,
+   "har": "TB-002_w09_seed52109.har",
+   "length": 13,
+   "statuses_ok": true,
+   "failing_step": [
+    12
+   ],
+   "failing_status": 500,
+   "har_sha256": "7cb6239b0b932bb10fc85592a3a2d93815d13d81667235c6fd121ca4a3a5e78f",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "taskA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "assign1",
+     "method": "PUT",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "commentA",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "other0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "ocomment0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "oassign0",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "other0"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "delcomment",
+     "method": "DELETE",
+     "role": "essential",
+     "needs": [
+      "login",
+      "commentA"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "reassign",
+     "method": "PUT",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "getA",
+     "method": "GET",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "taskA"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-003",
+   "seed": 52200,
+   "har": "TB-003_w00_seed52200.har",
+   "length": 12,
+   "statuses_ok": true,
+   "failing_step": [
+    11
+   ],
+   "failing_status": 429,
+   "har_sha256": "caf64fd70fde56b1f935a0b951796055064832cd65e568f0404e3ef06e5ca875",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "patch1",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task3"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "task4",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-003",
+   "seed": 52201,
+   "har": "TB-003_w01_seed52201.har",
+   "length": 16,
+   "statuses_ok": true,
+   "failing_step": [
+    15
+   ],
+   "failing_status": 429,
+   "har_sha256": "bbe52915213a78f9eb352c27aa337e6ae3708127b1702b6357ece97fae681334",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "patch1",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "proj2",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "p2task0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "proj2"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task3"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "task4",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-003",
+   "seed": 52202,
+   "har": "TB-003_w02_seed52202.har",
+   "length": 12,
+   "statuses_ok": true,
+   "failing_step": [
+    11
+   ],
+   "failing_status": 429,
+   "har_sha256": "dfd866884a7ad9caee2b48df29762d00f574e963685558cf53d3d2650a73d7b3",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "proj2",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "p2task0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "proj2"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "p2task1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "proj2"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task1"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "task4",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-003",
+   "seed": 52203,
+   "har": "TB-003_w03_seed52203.har",
+   "length": 14,
+   "statuses_ok": true,
+   "failing_step": [
+    13
+   ],
+   "failing_status": 429,
+   "har_sha256": "fd2c656f7372cb7f3a7399526d399b817a9858ba323ec188e8acb7e69258975b",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r7",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "task4",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-003",
+   "seed": 52204,
+   "har": "TB-003_w04_seed52204.har",
+   "length": 18,
+   "statuses_ok": true,
+   "failing_step": [
+    17
+   ],
+   "failing_status": 429,
+   "har_sha256": "3f818d79aa821fff3deb0b8cf0ee0948afa63f387523ed22485bef57af44e969",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "proj2",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "p2task0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "proj2"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "p2task1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "proj2"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "read_r8",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "read_r7",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 16,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 17,
+     "key": "task4",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-003",
+   "seed": 52205,
+   "har": "TB-003_w05_seed52205.har",
+   "length": 18,
+   "statuses_ok": true,
+   "failing_step": [
+    17
+   ],
+   "failing_status": 429,
+   "har_sha256": "1b0f6a098d2461c57ab0af8d9113e8935581b601d067bf106407e559e3bd38c7",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "proj2",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "p2task0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "proj2"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r7",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "patch1",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task3"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 16,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 17,
+     "key": "task4",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-003",
+   "seed": 52206,
+   "har": "TB-003_w06_seed52206.har",
+   "length": 11,
+   "statuses_ok": true,
+   "failing_step": [
+    10
+   ],
+   "failing_status": 429,
+   "har_sha256": "d5a0b3e751700068179681ef56be0642240d957681d18f24a16d102d2d7bd678",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "proj2",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "p2task0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "proj2"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "task4",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-003",
+   "seed": 52207,
+   "har": "TB-003_w07_seed52207.har",
+   "length": 16,
+   "statuses_ok": true,
+   "failing_step": [
+    15
+   ],
+   "failing_status": 429,
+   "har_sha256": "3006a84c8297db4c5c751b41f11ce822e9d90fe5087d7045de99a6c1cfe8962e",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task1"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "proj2",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "p2task0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "proj2"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "p2task1",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "proj2"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "task4",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-003",
+   "seed": 52208,
+   "har": "TB-003_w08_seed52208.har",
+   "length": 16,
+   "statuses_ok": true,
+   "failing_step": [
+    15
+   ],
+   "failing_status": 429,
+   "har_sha256": "03c56be5148b5b718988725cbb00c3ad70e1b3582fa419360a1b36cf371dee41",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task2"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "proj2",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "p2task0",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "proj2"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "patch1",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task3"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "task4",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "TB-003",
+   "seed": 52209,
+   "har": "TB-003_w09_seed52209.har",
+   "length": 17,
+   "statuses_ok": true,
+   "failing_step": [
+    16
+   ],
+   "failing_status": 429,
+   "har_sha256": "a363892b1ccec661e0e7831b47f94ad2a4d250c38525796c6a33e7c1b450e803",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "task0",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "task1",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "patch1",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r7",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "task2",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "patch0",
+     "method": "PATCH",
+     "role": "noise",
+     "needs": [
+      "login",
+      "task0"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "task3",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "read_r8",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 16,
+     "key": "task4",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login"
+     ]
+    }
+   ]
+  }
+ ]
+}
