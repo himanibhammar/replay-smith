@@ -1,0 +1,32 @@
+{
+ "recorded_at": "2026-12-18T20:48:35",
+ "branch": "research-completion",
+ "base_branch": "experiment-runner (latest line of work: policy v4, orchestrator, runner)",
+ "head_at_start": "2f35560bf6252d552f0b6510cc85c0205978cfcf",
+ "canonical_hashes_at_start": {
+  "bug001_source": {
+   "path": "demo-shop/src/demo_shop/services/checkout_service.py",
+   "sha256": "8c32eda938ae1f2c1588d351a2b4e2042267c6f93ee09e06726031e7b04c76ee",
+   "expected": "8c32eda938ae1f2c1588d351a2b4e2042267c6f93ee09e06726031e7b04c76ee",
+   "matches_expected": true
+  },
+  "canonical_regression_test": {
+   "path": "storage/benchmarks/synthesis/test_regression_4e25e5bb_1d4e_4295_8915_ba4aa8d0edda_synth_a19f00f2eb.py",
+   "sha256": "f0a0cd6c808aa839604edb394ca9096bfd90d6970dfd6d090a1c133984776f67",
+   "expected": "f0a0cd6c808aa839604edb394ca9096bfd90d6970dfd6d090a1c133984776f67",
+   "matches_expected": true
+  },
+  "localization_report": {
+   "path": "storage/benchmarks/localization/loc_demoshop_bug001_report.json",
+   "sha256": "fb592fa7ae7e255d206a8f18a01b5ce2dd62745a6d8118311d8a699be4253a2a",
+   "expected": null,
+   "matches_expected": "recorded (no expected value given)"
+  }
+ },
+ "tests_at_start": {
+  "backend": "646 passed, 2 skipped, 0 failed (648 collected; Docker Desktop running; 30m42s)",
+  "demoshop": "42 passed",
+  "taskboard": "n/a (does not exist yet)",
+  "run_on": "commit 7c6c76c..dd66ab5 tree (identical code to HEAD 2f35560; only a documentation file changed afterwards)"
+ }
+}
