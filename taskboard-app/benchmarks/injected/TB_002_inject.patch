@@ -1,0 +1,11 @@
+--- a/src/task_board/services.py
++++ b/src/task_board/services.py
+@@ -100,7 +100,7 @@
+     t = task_for_member(tid, uid)
+     if not q1("SELECT 1 FROM members WHERE project_id=? AND user_id=?", (t["project_id"], new_user)):
+         _err(422, "Assignee must be a project member.")
+-    hist = history(t) + [new_user]
++    hist = ([] if t["comments_emptied"] else history(t)) + [new_user]
+     x("UPDATE tasks SET assignee_id=?, assignee_history=?, reassign_count=reassign_count+1 WHERE id=?", (new_user, ",".join(map(str, hist)), tid))
+ 
+ 

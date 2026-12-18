@@ -1,0 +1,11 @@
+--- a/src/task_board/services.py
++++ b/src/task_board/services.py
+@@ -70,7 +70,7 @@
+ def create_task(pid: int, uid: int, title: str):
+     project_for_member(pid, uid)
+     created = q1("SELECT COUNT(*) n FROM tasks WHERE project_id=? AND created_by=?", (pid, uid))["n"]
+-    if created >= config.TASK_QUOTA_PER_USER_PER_PROJECT:
++    if created + 1 >= config.TASK_QUOTA_PER_USER_PER_PROJECT:
+         _err(429, f"Task quota exceeded: at most {config.TASK_QUOTA_PER_USER_PER_PROJECT} tasks per user per project.")
+     return x("INSERT INTO tasks(project_id,title,created_by) VALUES(?,?,?)", (pid, title, uid))
+ 

@@ -1,0 +1,38 @@
+{
+ "note": "Evaluator-only ground truth lives untracked under storage/benchmarks/ground_truth_taskboard/; only hashes and defect locations are tracked here.",
+ "defects": {
+  "TB-001": {
+   "file": "src/task_board/services.py",
+   "function": "project_summary",
+   "class": "logic/integrity (silent wrong value, surfaces as 500 integrity check)"
+  },
+  "TB-002": {
+   "file": "src/task_board/services.py",
+   "function": "reassign",
+   "class": "state-dependent (needs comment-delete before reassign)"
+  },
+  "TB-003": {
+   "file": "src/task_board/services.py",
+   "function": "create_task",
+   "class": "HTTP-class (quota off-by-one, 429 on the 5th valid creation)"
+  }
+ },
+ "sha256": {
+  "TB-001/fix.patch": "74a603f7170080aaf643d1c939fd383c5338d98ed961fca6357914e39a394f0a",
+  "TB-001/heldout/test_heldout_tb001.py": "cfb4a57aee99b459bed2fba5b211f481946344f0166688b473b263733ad64bb2",
+  "TB-001/patches/correct_fix.patch": "74a603f7170080aaf643d1c939fd383c5338d98ed961fca6357914e39a394f0a",
+  "TB-001/patches/wrong_hide_archived_everywhere.patch": "ab4ffefde3bb8d46e9707fbe0d8b8d43555351d97016f7d5c756f589c9881eb6",
+  "TB-001/patches/wrong_remove_integrity_check.patch": "589609d5c965876cd45942c9b247b96e9117ee6148388803abe38cc922492eec",
+  "TB-002/fix.patch": "ceb715c67e445e37ce0927fc9649302097ae8daa3de6218ff305fe96f1516edf",
+  "TB-002/heldout/test_heldout_tb002.py": "3311b47b41c10665004627d2fc59674e267a9eaca6e3f3c33983bdf646350db0",
+  "TB-002/patches/correct_fix.patch": "ceb715c67e445e37ce0927fc9649302097ae8daa3de6218ff305fe96f1516edf",
+  "TB-002/patches/wrong_count_from_history.patch": "a977f7e09fc6a8913581e0c03dc15b92f069ab0a1c0c93abb54a63d1a24c9283",
+  "TB-002/patches/wrong_remove_integrity_check.patch": "a89ff32e89af7df26ae838e98a14eeb8a3087328271fd2302c186a101453ae68",
+  "TB-003/fix.patch": "2008cee2e5d30c4ab4090be6140f7014a5b51d2c8fa6e47d7a2d0072eb48defe",
+  "TB-003/heldout/test_heldout_tb003.py": "a3f6de02fea0d83e0f9aadf1017df3b8a20dc7d8c4e6ef9fe2a017d8a0ab8071",
+  "TB-003/patches/correct_fix.patch": "2008cee2e5d30c4ab4090be6140f7014a5b51d2c8fa6e47d7a2d0072eb48defe",
+  "TB-003/patches/wrong_allow_sixth.patch": "0e95a824209c43028b5377c7f4f5bab03fff6711b4f772bcda5fbebc45c2189a",
+  "TB-003/patches/wrong_quota_nine.patch": "8b7207928919bb399a27ba282423e92f5f557e9d1d41fa4d80ccdaa4d9402bf3",
+  "TB-003/patches/wrong_remove_quota.patch": "c679e8a5345b73ae0426fac173a170263d0e24233a4445fce2a02d3f204e7d6d"
+ }
+}

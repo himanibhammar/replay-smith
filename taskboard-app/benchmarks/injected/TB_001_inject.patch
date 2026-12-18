@@ -1,0 +1,11 @@
+--- a/src/task_board/services.py
++++ b/src/task_board/services.py
+@@ -51,7 +51,7 @@
+ def project_summary(pid: int, uid: int):
+     project_for_member(pid, uid)
+     by_status = {r["status"]: r["n"] for r in q("SELECT status, COUNT(*) n FROM tasks WHERE project_id=? GROUP BY status", (pid,))}
+-    total = q1("SELECT COUNT(*) n FROM tasks WHERE project_id=?", (pid,))["n"]
++    total = q1("SELECT COUNT(*) n FROM tasks WHERE project_id=? AND status != 'archived'", (pid,))["n"]
+     if sum(by_status.values()) != total:
+         _integrity("PROJECT_SUMMARY_INCONSISTENT", f"Project summary integrity failure: status counts add up to {sum(by_status.values())} but total is {total}.",
+                    status_counts=by_status, total=total)
