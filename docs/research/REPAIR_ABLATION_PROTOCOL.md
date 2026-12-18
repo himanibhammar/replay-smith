@@ -143,3 +143,37 @@ Changed versus the 2026-12-05 freeze: `aider.max_iterations` 1 -> 3, `aider.max_
 
 ### G. Cost consequence (estimates from the Prompt 28 analysis; not measured)
 The earlier "K = 5 fits INR 140" used one request per attempt. At up to 3 requests per attempt the worst case is about 3 x INR 2.37 = INR 7.1 per attempt, so INR 140 covers at most about 19 attempts at worst case: **K = 2 (18 attempts) fits (about INR 128 worst case); K = 3 (27) does not at worst case** and will be governed by the runner's budget stop. Typical cost is lower because attempts stop as soon as the visible checks pass and input grows only by the short feedback. The recommended K must be re-decided with the owner before approval.
+
+
+---
+
+## Addendum v4 (2026-12-18, Prompt 30B): single-shot primary study, exploratory iterative secondary study. Appended; everything above, including Addendum v3, is unchanged
+
+Status: still PRE-REGISTERED, NOT RUN. No model request has ever been made, no key has been read, nothing has been spent. v4 therefore changes the plan legitimately (section 10); v1-v4 data are never pooled.
+
+### A. Why v3 is superseded
+v3 gave every arm up to three iterations with redacted agent-visible feedback. That **confounds C0 vs C1**: from iteration 2 on, a C0 agent receives failing assertions, output tails and replay results from its own checks, which overlaps with the evidence C1 supplies up front. The feedback loop therefore shrinks and blurs the very effect the primary question is about ("does ReplaySmith evidence help a repair agent?") and turns the study into "evidence plus a feedback loop". The owner decided the headline question is the first one. v3 was never run: its freeze file and addendum stay as history (the v3 freeze file is preserved byte for byte).
+
+### B. Primary study (the pre-registered headline study)
+- Label `primary` / "primary (single-shot)": `max_iterations = 1` (exactly one model request per attempt, **no feedback of any kind**), arms C0, C1, C2, bugs BUG-001/002/003, **K = 5 attempts per (bug, arm) = 45 attempts**, run order from the frozen seed, purpose tag `ablation`.
+- After the single attempt the agent-visible checks and the evaluator-side scoring still run exactly as before, but only to classify the outcome (for example OVERFIT versus WRONG_LOGIC); nothing is fed back. Held-out suites run once, for scoring only. Failure categories, record contents, no automatic rerun (manual rerun only with `--allow-rerun RUN_ID --reason`), runner stop conditions and billing modes are exactly as in v3.
+- The only difference between arms is the task package (C2 remains a non-deployable diagnostic arm); inferential language is allowed only here, and with the small-n caveats of section 3.
+
+### C. Secondary study (exploratory, descriptive only)
+- Label `secondary` / "iterative, exploratory": `max_iterations = 3` with the redacted agent-visible feedback loop of v3, arm **C1 only**, **1 attempt per bug = 3 attempts**, purpose tag `ablation_secondary`.
+- It runs only if (a) a complete primary result set exists (or the owner passes `--allow-secondary-without-primary` explicitly) and (b) the budget remaining after the primary study covers the secondary worst case plus the safety margin. Both are enforced by the runner and the preflight.
+- Its results are **never pooled with, and never compared inferentially against, the primary study**. The reporter refuses a results directory that mixes the two, labels the secondary report "iterative, exploratory", shows no intervals or strata for it (n = 1 per bug), and keeps it in its own table; the combined document has two separate sections and no comparison.
+
+### D. Plan lock
+`study`, `study_label`, `max_iterations`, `feedback_enabled`, `arms`, `k`, `purpose_tag`, model id and billing mode are explicit fields of the hashed `plan.lock`. A run cannot start under the wrong study (the runner's study must equal the frozen configuration's study, and a different plan in the same directory is refused). A real (non-rehearsal) run must use the frozen K of its study.
+
+### E. Worst-case cost (verified price: input USD 0.75 / output USD 3.75 per 1M tokens, valid through 2026-12-31; USD/INR 93.0431; per request 16,000 input + 4,096 output + 1,024 thinking-reserve tokens; estimates, not measurements)
+| Study | Attempts | Max requests per attempt | Worst case per attempt | Worst case for the plan | Allocation | Fits |
+|---|---|---|---|---|---|---|
+| primary | 45 | 1 | INR 2.90 | **INR 130.63** | `ablation` INR 140 | yes |
+| secondary | 3 | 3 | INR 8.71 | INR 26.13 | `ablation_secondary` INR 30 | yes |
+| both | 48 | | | INR 156.76 | cap INR 200 less margin INR 20 = 180 | yes |
+Allocations (sum = the INR 200 cap): `ablation` 140, `ablation_secondary` 30, `smoke` 10, `reserve` 20. The runner computes and prints this table from the verified price entry at start, stops if the primary plan does not fit its allocation, and refuses the secondary study if the remaining budget cannot cover its worst case plus margin. The primary K = 5 now fits (it did not at three iterations).
+
+### F. Refreeze (2026-12-18-v4)
+New freeze file `docs/research/ablation_freeze_2026-12-18_v4.json` (policy v4 with both studies, policy hash, sealed hashes of ten orchestrator/runner/reporter/policy source files including the preserved `policy_history.py`). Unchanged and re-verified: nine spec hashes, three held-out suite hashes, engine policy and source hashes, adapter and spec-builder sources, run-order seed, Aider version and flags. The v2 and v3 freeze files are preserved and checked by test; the v3 policy object is kept in `policy_history.py` so its hash remains recomputable. Still not frozen (needs approval): model name, temperature, billing mode, and the exact run date relative to the price expiry on 2026-12-31.
