@@ -1,0 +1,3 @@
+# Repositories this research project may open demo pull requests against, one per line as owner/name.
+# Edit THIS file yourself (it is empty on purpose). Lines starting with # are ignored.
+# Only ever list a throwaway repository you created for this demo, never this research repository.
