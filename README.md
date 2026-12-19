@@ -121,10 +121,10 @@ Section 7 below is the original implementation checklist and predates these eval
 | Component | Status | Where / headline |
 |---|---|---|
 | HAR ingestion, deterministic replay + fingerprints | DONE | 3 DemoShop bugs and 30 TaskBoard workloads reproduce; the detector only sees HTTP status >= 400 |
-| ReplayDD | DONE; claim **not supported** vs baselines | fewer dependency-violating candidates than ddmin (N = 21, p = 0.0005) but **not** fewer evaluations and larger final workflows (`storage/research/minimization_comparison/analysis.md`) |
-| Baselines (ddmin, ProbDD, dependency-aware `cdd_lite`) | DONE (re-implementations, not the published tools) | `engine/minimization/baselines/`, pre-registered comparison |
-| Necessity Map | PARTIAL (negative) | identifies **no trigger** on any bug; separates noise from setup |
-| Regression-test synthesis | PARTIAL | discriminates on 3 DemoShop bugs and TB-003; fails on TB-001/TB-002 (generator limit) |
+| ReplayDD | DONE; **claim not supported vs baselines** | v1: fewer dependency-violating candidates than ddmin but not fewer evaluations and larger results. Opt-in structural id-flow graph (v2): far fewer evaluations and 0 dependency-violating candidates, but larger and less often 1-minimal results; pre-registered adoption rule **not met** on development and frozen final data (`docs/research/FINAL_EVALUATION.md`). cdd_lite with the same graph is better |
+| Baselines (ddmin, ProbDD, dependency-aware `cdd_lite`) | DONE (re-implementations, not the published tools) | `engine/minimization/baselines/`; pre-registered dev comparison (7 variants) and one-shot final evaluation (`docs/research/FLOW_V2_DEV_RESULTS.md`, `FINAL_EVALUATION.md`) |
+| Necessity Map | PARTIAL (TRIGGER claim retired) | TRIGGER is unreachable by construction and never emitted; essential-vs-noise labels work (`docs/research/NECESSITY_TRIGGER_DECISION.md`) |
+| Regression-test synthesis | PARTIAL | opt-in `null_safe` fixes the TaskBoard wrong-null assertion (final set, sequential ids: 10/10 per bug vs 0/10); not for opaque ids or with the v2 graph; BUG-001 5/10 |
 | Fault localization | PARTIAL | large tie groups; reported as intervals; opt-in control-dependence flag helps two wrong-guard defects and slightly worsens three cases |
 | Evidence packages C0/C1/C2 + leak scan | DONE | `evidence_contains_defect` recorded as a covariate; C2 is diagnostic only |
 | Budget proxy, ledger, price verification | DONE (mock upstream) | no real provider call has ever been made |
