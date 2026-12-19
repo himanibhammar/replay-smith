@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from replaysmith.workspace_api import budget, config, har, replay_view, repo, research, stored
+from replaysmith.workspace_api import budget, config, har, replay_view, repo, research, stored, workflow_view
 from replaysmith.workspace_api.runner import BLOCKED_AT_CREATION, Runner
 from replaysmith.workspace_api.runs import RunError, RunStore, TERMINAL
 from replaysmith.workspace_api.stages import STAGES
@@ -162,6 +162,10 @@ def create_app(runs_dir: Optional[Path] = None, github_fetch=None) -> FastAPI:
     @app.get("/api/ui/analyses/{run_id}/replay")
     async def get_replay(run_id: str):
         return replay_view.build(store, run_id)
+
+    @app.get("/api/ui/analyses/{run_id}/workflow")
+    async def get_workflow(run_id: str):
+        return workflow_view.build(store, run_id)
 
     @app.get("/api/ui/analyses/{run_id}/events")
     async def get_events(run_id: str, after: int = 0, limit: int = 1000):

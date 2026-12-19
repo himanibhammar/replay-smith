@@ -333,3 +333,45 @@ def test_live_replay_runs_the_real_engine_against_the_local_app(tmp_path):
     blob = json.dumps(v) + "".join(p.read_text(errors="ignore") for p in (Path(c.app.state.store.base) / rid).glob("*.json*"))
     assert "AlicePassword123!" not in blob
     assert replay_job.port_free()                                   # the target process was stopped
+
+
+# ---- Phase 4: workflow graph
+def _live_run(c):
+    u = upload(c)
+    rid = c.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE, "config": NOREPLAY}).json()["id"]
+    assert wait(c, rid)["overall_status"] == "completed"
+    return rid
+
+
+def test_workflow_view_live_run_has_nodes_sequence_and_engine_edges(tmp_path):
+    c = TestClient(create_app(tmp_path / "runs"))
+    w = c.get(f"/api/ui/analyses/{_live_run(c)}/workflow").json()
+    assert w["available"] and w["source"] == "live" and w["flow_mode"] == "v1"
+    assert [n["index"] for n in w["nodes"]] == list(range(9)) and w["nodes"][8]["path"].endswith("/checkout") and w["nodes"][8]["status"] == 500
+    k = w["edge_counts"]
+    assert k["sequence"] == 8 and k["credential"] == 9 and k["data"] == 1 and k["ambiguous"] == 2
+    assert k["credential"] + k["data"] + k["ambiguous"] == w["statistics"]["total_dependencies"]
+    data = next(e for e in w["edges"] if e["kind"] == "data")
+    assert (data["from"], data["to"]) == (6, 7) and data["confirmed"] is False and data["value_preview"] == "FLAT200" and data["evidence"]
+    cred = [e for e in w["edges"] if e["kind"] == "credential"]
+    assert all(e["value_preview"].startswith("[hidden") for e in cred) and any(e["self_edge"] for e in cred)
+    blob = json.dumps(w)
+    assert "PSEUDO_TOKEN" not in blob and "AlicePassword" not in blob and "PSEUDO_PASSWORD" not in blob
+    assert len(w["unresolved"]) > 0 and all(u["value_preview"] == "[hidden]" for u in w["unresolved"] if u["location"] == "REQUEST_HEADER")
+
+
+def test_workflow_view_stored_analysis_is_computed_now_and_labelled(client):
+    client.post("/api/ui/analyses/stored/BUG-001")
+    w = client.get("/api/ui/analyses/ST-BUG001/workflow").json()
+    assert w["available"] and w["source"] == "computed_now" and "stored benchmark artifacts do not include" in w["source_note"]
+    assert len(w["nodes"]) == 9 and w["edge_counts"]["sequence"] == 8
+    again = client.get("/api/ui/analyses/ST-BUG001/workflow").json()
+    assert again["workflow_id"] == w["workflow_id"]                      # cached, not recomputed
+    assert again["source"] == "computed_now" and again["source_note"] == w["source_note"]     # label survives the cache
+
+
+def test_workflow_view_unknown_run_404_and_no_ground_truth(client):
+    assert client.get("/api/ui/analyses/RS-9999/workflow").status_code == 404
+    client.post("/api/ui/analyses/stored/BUG-002")
+    blob = json.dumps(client.get("/api/ui/analyses/ST-BUG002/workflow").json()).lower()
+    assert "known_defect" not in blob and "ground_truth" not in blob and "held_out" not in blob

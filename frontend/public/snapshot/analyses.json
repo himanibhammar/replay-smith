@@ -2,8 +2,8 @@
  "analyses": [
   {
    "id": "ST-BUG003",
-   "created_at": "2026-12-19T16:22:54.928+00:00",
-   "updated_at": "2026-12-19T16:22:54.964+00:00",
+   "created_at": "2026-12-19T18:15:49.823+00:00",
+   "updated_at": "2026-12-19T18:15:49.884+00:00",
    "mode": "stored",
    "scope": "stored_analysis",
    "overall_status": "completed",
@@ -16,8 +16,8 @@
   },
   {
    "id": "ST-BUG002",
-   "created_at": "2026-12-19T16:22:54.877+00:00",
-   "updated_at": "2026-12-19T16:22:54.914+00:00",
+   "created_at": "2026-12-19T18:15:49.658+00:00",
+   "updated_at": "2026-12-19T18:15:49.746+00:00",
    "mode": "stored",
    "scope": "stored_analysis",
    "overall_status": "completed",
@@ -30,8 +30,8 @@
   },
   {
    "id": "ST-BUG001",
-   "created_at": "2026-12-19T16:22:54.827+00:00",
-   "updated_at": "2026-12-19T16:22:54.857+00:00",
+   "created_at": "2026-12-19T18:15:49.233+00:00",
+   "updated_at": "2026-12-19T18:15:49.357+00:00",
    "mode": "stored",
    "scope": "stored_analysis",
    "overall_status": "completed",

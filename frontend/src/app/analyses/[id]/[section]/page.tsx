@@ -8,7 +8,6 @@ import { api } from "@/lib/api/client";
 import { useAsync } from "@/hooks/useAsync";
 
 const NOTES: Record<string, { title: string; body: string }> = {
-  workflow: { title: "Workflow and dependency graph", body: "Workflow reconstruction, the interactive dependency graph and value-flow evidence are built in phase 4." },
   algorithms: { title: "Algorithm Lab", body: "Step-by-step minimization playback needs per-candidate traces; the stored experiments keep only counts. Phase 5 adds an additive recorder and shows 'trace not recorded' wherever none exists." },
   tests: { title: "Regression tests", body: "The test workspace (source, assertions, discrimination on buggy versus fixed code) is built in phase 6." },
   localization: { title: "Fault localization", body: "The source investigation workspace is built in phase 6." },

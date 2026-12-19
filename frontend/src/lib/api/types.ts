@@ -65,3 +65,15 @@ export interface ReplayView {
   replays: ReplayResult[]; stored_fingerprint: { summary: Record<string, any>; artifacts: any[]; source: string } | null;
   replay_stage: { status: string; note: string; source: string }; not_captured: string[];
 }
+
+export type EdgeKind = "sequence" | "credential" | "data" | "ambiguous";
+export interface WfNode { index: number; method: string; path: string; status: number | null; placeholders: string[]; replay: Record<string, string | undefined> }
+export interface WfEdge {
+  id: string; kind: EdgeKind; from: number; to: number; classification?: string; confirmed?: boolean; confidence?: number; method?: string; evidence?: string[];
+  producer?: { location: string; path: string }; consumer?: { location: string; path: string }; placeholder?: string | null; value_preview?: string | null; self_edge?: boolean;
+}
+export interface WorkflowView {
+  run_id: string; available: boolean; reason?: string; workflow_id?: string; flow_mode?: string; source?: "live" | "computed_now"; source_note?: string;
+  nodes: WfNode[]; edges: WfEdge[]; edge_counts?: Record<EdgeKind, number>; unresolved: { step: number; location: string; path: string; value_preview: string | null }[];
+  statistics?: Record<string, number>; diagnostics?: string[]; legend?: Record<EdgeKind, string>;
+}

@@ -1,0 +1,614 @@
+{
+ "run_id": "ST-BUG001",
+ "available": true,
+ "workflow_id": "69f93d2f-90c3-4845-a4bc-778dfd0859f3",
+ "flow_mode": "v1",
+ "source": "computed_now",
+ "source_note": "Computed now from the repository fixture HAR with the engine's v1 value analyzer; the stored benchmark artifacts do not include a dependency graph.",
+ "nodes": [
+  {
+   "index": 0,
+   "method": "POST",
+   "path": "/api/v1/auth/login",
+   "status": 200,
+   "placeholders": [
+    "{{secret.password}}"
+   ],
+   "replay": {}
+  },
+  {
+   "index": 1,
+   "method": "GET",
+   "path": "/api/v1/products",
+   "status": 200,
+   "placeholders": [
+    "{{secret.access_token}}"
+   ],
+   "replay": {}
+  },
+  {
+   "index": 2,
+   "method": "POST",
+   "path": "/api/v1/cart",
+   "status": 200,
+   "placeholders": [
+    "{{secret.access_token}}"
+   ],
+   "replay": {}
+  },
+  {
+   "index": 3,
+   "method": "POST",
+   "path": "/api/v1/cart/items",
+   "status": 200,
+   "placeholders": [
+    "{{secret.access_token}}"
+   ],
+   "replay": {}
+  },
+  {
+   "index": 4,
+   "method": "POST",
+   "path": "/api/v1/cart/items",
+   "status": 200,
+   "placeholders": [
+    "{{secret.access_token}}"
+   ],
+   "replay": {}
+  },
+  {
+   "index": 5,
+   "method": "GET",
+   "path": "/api/v1/cart",
+   "status": 200,
+   "placeholders": [
+    "{{secret.access_token}}"
+   ],
+   "replay": {}
+  },
+  {
+   "index": 6,
+   "method": "POST",
+   "path": "/api/v1/coupons/validate",
+   "status": 200,
+   "placeholders": [
+    "{{secret.access_token}}"
+   ],
+   "replay": {}
+  },
+  {
+   "index": 7,
+   "method": "POST",
+   "path": "/api/v1/cart/apply-coupon",
+   "status": 200,
+   "placeholders": [
+    "{{secret.access_token}}"
+   ],
+   "replay": {}
+  },
+  {
+   "index": 8,
+   "method": "POST",
+   "path": "/api/v1/checkout",
+   "status": 500,
+   "placeholders": [
+    "{{secret.access_token}}"
+   ],
+   "replay": {}
+  }
+ ],
+ "edges": [
+  {
+   "id": "seq-0",
+   "kind": "sequence",
+   "from": 0,
+   "to": 1
+  },
+  {
+   "id": "seq-1",
+   "kind": "sequence",
+   "from": 1,
+   "to": 2
+  },
+  {
+   "id": "seq-2",
+   "kind": "sequence",
+   "from": 2,
+   "to": 3
+  },
+  {
+   "id": "seq-3",
+   "kind": "sequence",
+   "from": 3,
+   "to": 4
+  },
+  {
+   "id": "seq-4",
+   "kind": "sequence",
+   "from": 4,
+   "to": 5
+  },
+  {
+   "id": "seq-5",
+   "kind": "sequence",
+   "from": 5,
+   "to": 6
+  },
+  {
+   "id": "seq-6",
+   "kind": "sequence",
+   "from": 6,
+   "to": 7
+  },
+  {
+   "id": "seq-7",
+   "kind": "sequence",
+   "from": 7,
+   "to": 8
+  },
+  {
+   "id": "298417a1-9d9f-46dd-9f46-308d8cf4470d",
+   "kind": "credential",
+   "classification": "PROTECTED_CREDENTIAL",
+   "from": 0,
+   "to": 0,
+   "confirmed": true,
+   "confidence": 1.0,
+   "method": "secret_provider",
+   "evidence": [
+    "External credential input mapped to secret placeholder"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/password"
+   },
+   "consumer": {
+    "location": "JSON_POINTER",
+    "path": "#/password"
+   },
+   "placeholder": "{{secret.password}}",
+   "value_preview": "[hidden: credential]",
+   "self_edge": true
+  },
+  {
+   "id": "0c619802-0043-4d3a-b3af-542f8a5b3ded",
+   "kind": "credential",
+   "classification": "PROTECTED_CREDENTIAL",
+   "from": 0,
+   "to": 1,
+   "confirmed": true,
+   "confidence": 0.95,
+   "method": "exact_pseudonym_match",
+   "evidence": [
+    "Matched pseudonymized secret / credential token"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/data/access_token"
+   },
+   "consumer": {
+    "location": "REQUEST_HEADER",
+    "path": "Authorization"
+   },
+   "placeholder": "{{secret.access_token}}",
+   "value_preview": "[hidden: credential]",
+   "self_edge": false
+  },
+  {
+   "id": "a6122572-3022-449a-9eb6-ee79b0fc0dc7",
+   "kind": "credential",
+   "classification": "PROTECTED_CREDENTIAL",
+   "from": 0,
+   "to": 2,
+   "confirmed": true,
+   "confidence": 0.95,
+   "method": "exact_pseudonym_match",
+   "evidence": [
+    "Matched pseudonymized secret / credential token"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/data/access_token"
+   },
+   "consumer": {
+    "location": "REQUEST_HEADER",
+    "path": "Authorization"
+   },
+   "placeholder": "{{secret.access_token}}",
+   "value_preview": "[hidden: credential]",
+   "self_edge": false
+  },
+  {
+   "id": "194b2111-8317-4f17-b91e-3b808455aeca",
+   "kind": "credential",
+   "classification": "PROTECTED_CREDENTIAL",
+   "from": 0,
+   "to": 3,
+   "confirmed": true,
+   "confidence": 0.95,
+   "method": "exact_pseudonym_match",
+   "evidence": [
+    "Matched pseudonymized secret / credential token"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/data/access_token"
+   },
+   "consumer": {
+    "location": "REQUEST_HEADER",
+    "path": "Authorization"
+   },
+   "placeholder": "{{secret.access_token}}",
+   "value_preview": "[hidden: credential]",
+   "self_edge": false
+  },
+  {
+   "id": "2945d7ba-49c0-45d3-b90b-5ed560820a99",
+   "kind": "credential",
+   "classification": "PROTECTED_CREDENTIAL",
+   "from": 0,
+   "to": 4,
+   "confirmed": true,
+   "confidence": 0.95,
+   "method": "exact_pseudonym_match",
+   "evidence": [
+    "Matched pseudonymized secret / credential token"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/data/access_token"
+   },
+   "consumer": {
+    "location": "REQUEST_HEADER",
+    "path": "Authorization"
+   },
+   "placeholder": "{{secret.access_token}}",
+   "value_preview": "[hidden: credential]",
+   "self_edge": false
+  },
+  {
+   "id": "79bf75d3-4208-43e9-bb2d-f88b75ad6674",
+   "kind": "credential",
+   "classification": "PROTECTED_CREDENTIAL",
+   "from": 0,
+   "to": 5,
+   "confirmed": true,
+   "confidence": 0.95,
+   "method": "exact_pseudonym_match",
+   "evidence": [
+    "Matched pseudonymized secret / credential token"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/data/access_token"
+   },
+   "consumer": {
+    "location": "REQUEST_HEADER",
+    "path": "Authorization"
+   },
+   "placeholder": "{{secret.access_token}}",
+   "value_preview": "[hidden: credential]",
+   "self_edge": false
+  },
+  {
+   "id": "034bf6ff-84ce-4bc3-81c6-c5d09fb2015b",
+   "kind": "credential",
+   "classification": "PROTECTED_CREDENTIAL",
+   "from": 0,
+   "to": 6,
+   "confirmed": true,
+   "confidence": 0.95,
+   "method": "exact_pseudonym_match",
+   "evidence": [
+    "Matched pseudonymized secret / credential token"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/data/access_token"
+   },
+   "consumer": {
+    "location": "REQUEST_HEADER",
+    "path": "Authorization"
+   },
+   "placeholder": "{{secret.access_token}}",
+   "value_preview": "[hidden: credential]",
+   "self_edge": false
+  },
+  {
+   "id": "95fe6068-c4b7-4ff5-823e-99ff4abee0f5",
+   "kind": "ambiguous",
+   "classification": "AMBIGUOUS_CANDIDATE",
+   "from": 4,
+   "to": 6,
+   "confirmed": false,
+   "confidence": 0.45,
+   "method": "json_pointer_to_json_pointer",
+   "evidence": [
+    "Ambiguity detected: 2 candidate producers emitted the identical value"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/data/subtotal"
+   },
+   "consumer": {
+    "location": "JSON_POINTER",
+    "path": "#/subtotal"
+   },
+   "placeholder": "{{value.3cd2643c-3e01-4a63-b9bf-caf179d90d5c.response.body#/data/subtotal}}",
+   "value_preview": "1200.00",
+   "self_edge": false
+  },
+  {
+   "id": "2af1e1b9-4ba7-4566-a03f-daeea28fa487",
+   "kind": "ambiguous",
+   "classification": "AMBIGUOUS_CANDIDATE",
+   "from": 5,
+   "to": 6,
+   "confirmed": false,
+   "confidence": 0.45,
+   "method": "json_pointer_to_json_pointer",
+   "evidence": [
+    "Ambiguity detected: 2 candidate producers emitted the identical value"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/data/subtotal"
+   },
+   "consumer": {
+    "location": "JSON_POINTER",
+    "path": "#/subtotal"
+   },
+   "placeholder": "{{value.e1decbef-084a-4523-81fa-05e96ad21a9f.response.body#/data/subtotal}}",
+   "value_preview": "1200.00",
+   "self_edge": false
+  },
+  {
+   "id": "2b01c69b-9c75-4b13-8026-36098afc7926",
+   "kind": "credential",
+   "classification": "PROTECTED_CREDENTIAL",
+   "from": 0,
+   "to": 7,
+   "confirmed": true,
+   "confidence": 0.95,
+   "method": "exact_pseudonym_match",
+   "evidence": [
+    "Matched pseudonymized secret / credential token"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/data/access_token"
+   },
+   "consumer": {
+    "location": "REQUEST_HEADER",
+    "path": "Authorization"
+   },
+   "placeholder": "{{secret.access_token}}",
+   "value_preview": "[hidden: credential]",
+   "self_edge": false
+  },
+  {
+   "id": "5bd76404-59f3-4a69-af3a-3cc8f41578ba",
+   "kind": "data",
+   "classification": "HIGH_CONFIDENCE_INFERRED",
+   "from": 6,
+   "to": 7,
+   "confirmed": false,
+   "confidence": 0.67,
+   "method": "json_pointer_to_json_pointer",
+   "evidence": [
+    "Short scalar match: 'FLAT200'",
+    "Immediately consecutive interactions (temporal proximity)"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/data/code"
+   },
+   "consumer": {
+    "location": "JSON_POINTER",
+    "path": "#/code"
+   },
+   "placeholder": "{{value.eae15347-7efe-4686-9df7-eef16b68437e.response.body#/data/code}}",
+   "value_preview": "FLAT200",
+   "self_edge": false
+  },
+  {
+   "id": "28a38577-3d27-43f1-8e2e-81ca1341ee7c",
+   "kind": "credential",
+   "classification": "PROTECTED_CREDENTIAL",
+   "from": 0,
+   "to": 8,
+   "confirmed": true,
+   "confidence": 0.95,
+   "method": "exact_pseudonym_match",
+   "evidence": [
+    "Matched pseudonymized secret / credential token"
+   ],
+   "producer": {
+    "location": "JSON_POINTER",
+    "path": "#/data/access_token"
+   },
+   "consumer": {
+    "location": "REQUEST_HEADER",
+    "path": "Authorization"
+   },
+   "placeholder": "{{secret.access_token}}",
+   "value_preview": "[hidden: credential]",
+   "self_edge": false
+  }
+ ],
+ "edge_counts": {
+  "sequence": 8,
+  "credential": 9,
+  "data": 1,
+  "ambiguous": 2
+ },
+ "unresolved": [
+  {
+   "step": 0,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/0",
+   "value_preview": "api"
+  },
+  {
+   "step": 0,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/2",
+   "value_preview": "auth"
+  },
+  {
+   "step": 0,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/3",
+   "value_preview": "login"
+  },
+  {
+   "step": 1,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/0",
+   "value_preview": "api"
+  },
+  {
+   "step": 1,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/2",
+   "value_preview": "products"
+  },
+  {
+   "step": 2,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/0",
+   "value_preview": "api"
+  },
+  {
+   "step": 2,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/2",
+   "value_preview": "cart"
+  },
+  {
+   "step": 3,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/0",
+   "value_preview": "api"
+  },
+  {
+   "step": 3,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/2",
+   "value_preview": "cart"
+  },
+  {
+   "step": 3,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/3",
+   "value_preview": "items"
+  },
+  {
+   "step": 4,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/0",
+   "value_preview": "api"
+  },
+  {
+   "step": 4,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/2",
+   "value_preview": "cart"
+  },
+  {
+   "step": 4,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/3",
+   "value_preview": "items"
+  },
+  {
+   "step": 5,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/0",
+   "value_preview": "api"
+  },
+  {
+   "step": 5,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/2",
+   "value_preview": "cart"
+  },
+  {
+   "step": 6,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/0",
+   "value_preview": "api"
+  },
+  {
+   "step": 6,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/2",
+   "value_preview": "coupons"
+  },
+  {
+   "step": 6,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/3",
+   "value_preview": "validate"
+  },
+  {
+   "step": 7,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/0",
+   "value_preview": "api"
+  },
+  {
+   "step": 7,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/2",
+   "value_preview": "cart"
+  },
+  {
+   "step": 7,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/3",
+   "value_preview": "apply-coupon"
+  },
+  {
+   "step": 8,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/0",
+   "value_preview": "api"
+  },
+  {
+   "step": 8,
+   "location": "URL_PATH_SEGMENT",
+   "path": "/path/2",
+   "value_preview": "checkout"
+  },
+  {
+   "step": 8,
+   "location": "JSON_POINTER",
+   "path": "#/payment_method",
+   "value_preview": "credit_card"
+  }
+ ],
+ "statistics": {
+  "total_extracted_values": 187,
+  "produced_values_count": 136,
+  "consumed_values_count": 51,
+  "total_dependencies": 12,
+  "confirmed_dependencies": 9,
+  "ambiguous_candidates": 2,
+  "protected_credentials": 9,
+  "unresolved_consumers": 24
+ },
+ "diagnostics": [
+  "Extracted 136 response values and 51 request values.",
+  "Discovered 12 dependency relationships (9 confirmed).",
+  "Flagged 2 ambiguous dependencies requiring disambiguation.",
+  "Mapped 9 protected/pseudonymized credentials to {secret.*} placeholders.",
+  "Recorded 24 consumed dynamic values with no prior workflow producer."
+ ],
+ "legend": {
+  "sequence": "recorded order only",
+  "credential": "a secret value (token or password) reused; value hidden",
+  "data": "a value from an earlier response found in a later request; inferred, not confirmed by replay",
+  "ambiguous": "more than one possible producer; not resolved"
+ }
+}

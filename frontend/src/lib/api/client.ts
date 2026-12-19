@@ -1,4 +1,4 @@
-import type { ReplayView, Capabilities, CreateAnalysisInput, HarReport, Run, RunEvent, RunSummary, RunnerState, RepoReport, ResearchStatus, Settings, Stats } from "./types";
+import type { WorkflowView, ReplayView, Capabilities, CreateAnalysisInput, HarReport, Run, RunEvent, RunSummary, RunnerState, RepoReport, ResearchStatus, Settings, Stats } from "./types";
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://127.0.0.1:8100";
 export const DATA_MODE: "live" | "snapshot" = process.env.NEXT_PUBLIC_DATA_MODE === "snapshot" ? "snapshot" : "live";
@@ -43,6 +43,7 @@ export interface Api {
   settings(): Promise<Settings>;
   budget(): Promise<Record<string, any>>;
   replayView(id: string): Promise<ReplayView>;
+  workflowView(id: string): Promise<WorkflowView>;
   listAnalyses(): Promise<{ analyses: RunSummary[]; stats: Stats; runner: RunnerState }>;
   getAnalysis(id: string): Promise<Run>;
   events(id: string, after?: number): Promise<{ events: RunEvent[]; last_seq: number; terminal: boolean }>;
@@ -61,6 +62,7 @@ const liveApi: Api = {
   settings: () => get("/api/ui/settings"),
   budget: () => get("/api/ui/budget"),
   replayView: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}/replay`),
+  workflowView: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}/workflow`),
   listAnalyses: () => get("/api/ui/analyses"),
   getAnalysis: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}`),
   events: (id, after = 0) => get(`/api/ui/analyses/${encodeURIComponent(id)}/events?after=${after}`),
@@ -80,6 +82,7 @@ const snapshotApi: Api = {
   settings: () => snap("settings.json"),
   budget: () => snap("budget.json"),
   replayView: (id) => snap(`replay-${id}.json`),
+  workflowView: (id) => snap(`workflow-${id}.json`),
   listAnalyses: () => snap("analyses.json"),
   getAnalysis: (id) => snap(`run-${id}.json`),
   events: async (id) => { const e = await snap<RunEvent[]>(`events-${id}.json`); return { events: e, last_seq: e.length ? e[e.length - 1].seq : 0, terminal: true }; },

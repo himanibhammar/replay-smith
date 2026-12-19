@@ -32,6 +32,7 @@ def main() -> int:
         for bug in ("BUG-001", "BUG-002", "BUG-003"):
             run = c.post(f"/api/ui/analyses/stored/{bug}").json()
             w(f"run-{run['id']}.json", run)
+            w(f"workflow-{run['id']}.json", c.get(f"/api/ui/analyses/{run['id']}/workflow").json())
             w(f"replay-{run['id']}.json", c.get(f"/api/ui/analyses/{run['id']}/replay").json())
             w(f"events-{run['id']}.json", c.get(f"/api/ui/analyses/{run['id']}/events").json()["events"])
         listing = c.get("/api/ui/analyses").json()

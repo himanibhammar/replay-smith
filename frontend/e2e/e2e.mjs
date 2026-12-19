@@ -82,11 +82,29 @@ try {
   await shot("phase_2", "01_workspace_live_run");
   await ev("location.reload()"); await sleep(2500);
   check("after refresh the full event log is reconstructed", (await ev("document.querySelectorAll('[data-testid=event-list] li').length")) >= 10);
-  for (const [slug, expect] of [["workflow", "phase 4"], ["algorithms", "trace not recorded"], ["tests", "phase 6"], ["localization", "phase 6"], ["repair", "weaker isolation"], ["delivery", "DRY-RUN"], ["report", "phase 8"]]) {
+  for (const [slug, expect] of [["algorithms", "trace not recorded"], ["tests", "phase 6"], ["localization", "phase 6"], ["repair", "weaker isolation"], ["delivery", "DRY-RUN"], ["report", "phase 8"]]) {
     await go(`/analyses/${runId}/${slug}`, 1800);
     check(`section ${slug} renders honestly`, (await text()).includes(expect), expect);
     if (slug === "repair") await shot("phase_2", "03_section_repair_deferred");
   }
+  console.log("Phase 4: workflow graph");
+  await go(`/analyses/${runId}/workflow`, 2500);
+  t = await text();
+  check("graph shows 9 nodes", (await ev("document.querySelectorAll('[data-testid=wf-graph] [data-node]').length")) === 9);
+  check("graph draws inferred data and ambiguous edges; credential reuse is off by default", (await ev("[...new Set([...document.querySelectorAll('[data-testid=wf-graph] [data-kind]')].map(e=>e.dataset.kind))].sort().join()")) === "ambiguous,data");
+  await click("Credential reuse"); await ev("[...document.querySelectorAll('input[type=checkbox]')].find(x=>x.parentElement.textContent.includes('Credential reuse'))?.click()"); await sleep(300);
+  check("enabling credential reuse draws 9 credential edges", (await ev("document.querySelectorAll('[data-testid=wf-graph] [data-kind=credential]').length")) === 9);
+  check("live workflow is badged LIVE RUN and credential values are hidden", t.includes("LIVE RUN") && !t.includes("PSEUDO_TOKEN") && !t.includes("PSEUDO_PASSWORD"));
+  await ev("document.querySelector('[data-testid=wf-graph] [data-kind=data] [role=button]').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); await sleep(400);
+  t = await text();
+  check("selecting the data edge explains it from engine fields", t.includes("FLAT200") && t.includes("inferred, not confirmed") && t.includes("Matching evidence") && t.includes("Rebinding operation"));
+  await shot("phase_4", "01_workflow_edge_selected");
+  await ev("document.querySelector('[data-testid=wf-graph] [data-node=\"8\"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); await sleep(400);
+  check("selecting the checkout node shows consumed values and the replay outcome", (await ev("document.querySelector('[data-testid=node-detail]')?.innerText || ''")).includes("consumes from earlier steps") && (await text()).includes("buggy app failed"));
+  await click("Dependencies ("); await sleep(300);
+  check("dependency table lists 12 edges", (await ev("document.querySelectorAll('[role=tabpanel],table tbody tr').length")) > 12);
+  await shot("phase_4", "02_workflow_dependencies_table");
+  await forbidden("workflow");
   console.log("Phase 3: request replay viewer");
   await go(`/analyses/${runId}/replay`, 2500);
   t = await text();
@@ -143,6 +161,9 @@ try {
   await go("/analyses/ST-BUG001/replay", 2500); t = await text();
   check("stored replay view shows the recorded session and the stored fingerprint, no live replay", (await ev("document.querySelectorAll('[data-testid=timeline] li').length")) === 9 && t.includes("STORED RESULT") && t.includes("REPRODUCED") && !t.includes("Replay: buggy app"));
   await shot("phase_3", "03_replay_viewer_stored");
+  await go("/analyses/ST-BUG001/workflow", 3000); t = await text();
+  check("stored analysis workflow is computed now and says so, not STORED RESULT", t.includes("COMPUTED NOW (FIXTURE HAR)") && t.includes("stored benchmark artifacts do not include a dependency graph") && (await ev("document.querySelectorAll('[data-testid=wf-graph] [data-node]').length")) === 9);
+  await shot("phase_4", "03_workflow_stored_bug001");
 
   console.log("Settings, research, lab");
   await go("/settings", 2500); t = await text();

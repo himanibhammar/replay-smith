@@ -37,6 +37,8 @@ try {
   check("pipeline renders from the snapshot", (await ev("document.querySelectorAll('[data-stage]').length")) === 12);
   await send("Page.navigate", { url: base + "/analyses/ST-BUG001/replay" }); await sleep(2000);
   { const t = await text(); check("snapshot replay viewer shows the recorded session and stored fingerprint, no backend", (await ev("document.querySelectorAll('[data-testid=timeline] li').length")) === 9 && t.includes("REPRODUCED") && t.includes("STORED RESULT")); }
+  await send("Page.navigate", { url: base + "/analyses/ST-BUG001/workflow" }); await sleep(3500);
+  { const t = await text(); check("snapshot workflow graph renders from the file, no backend", (await ev("document.querySelectorAll('[data-testid=wf-graph] [data-node]').length")) === 9 && t.includes("COMPUTED NOW")); }
   await send("Page.navigate", { url: base + "/analyses/ST-BUG001" }); await sleep(1500);
   check("stored analysis opens with stage rows and artifact hashes", await waitText("REPRODUCED") && /sha256 [0-9a-f]{12}/.test(await text()));
   check("no live badge in the stored analysis content", !(await ev("document.querySelector('#main').innerText")).includes("LIVE RUN"));
