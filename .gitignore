@@ -174,3 +174,11 @@ Thumbs.db
 *~
 *.bak
 storage/research/reproduce_keyfree/
+
+# UI snapshot build output (Prompt 33)
+.next-snapshot/
+*.tsbuildinfo
+!frontend/src/lib/
+!frontend/src/lib/**
+frontend/src/lib/pages.ts
+frontend/src/lib/snapshot.tsx

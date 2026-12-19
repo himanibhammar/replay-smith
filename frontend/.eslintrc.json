@@ -1,0 +1,1 @@
+{ "extends": "next/core-web-vitals", "ignorePatterns": ["src/lib/pages.ts", "src/lib/snapshot.tsx"] }
