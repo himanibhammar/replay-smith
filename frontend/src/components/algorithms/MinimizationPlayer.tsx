@@ -32,13 +32,13 @@ export function MinimizationPlayer({ trace, label }: { trace: Trace; label: stri
           <label className="text-sm">Speed <select aria-label="Speed" className={`${inputCls} inline-block w-auto`} value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>{SPEEDS.map((x) => <option key={x} value={x}>{x}x</option>)}</select></label>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          <div><h4 className="mb-1 text-sm font-semibold">Original workflow ({trace.length} requests)</h4>
+          <div><h3 className="mb-1 text-sm font-semibold">Original workflow ({trace.length} requests)</h3>
             <ol className="flex flex-wrap gap-1.5" aria-label="Original workflow" data-testid="original">{all.map((k) => {
               const kept = s.retained.includes(k), inBest = f.best.includes(k);
               return <li key={k} data-step={k} data-kept={kept} data-best={inBest} className={`rounded-md border px-2.5 py-1.5 text-xs ${kept ? "border-primary-strong bg-primary-light font-semibold" : "border-line text-muted line-through"} ${inBest ? "ring-2 ring-sage" : ""}`} title={kept ? "kept in this candidate" : "removed in this candidate"}>{k}</li>;
             })}</ol>
             <p className="mt-2 text-xs text-muted">Blue: kept in the candidate being tested. Struck through: removed. Green ring: part of the smallest failing workflow found so far.</p></div>
-          <div data-testid="decision"><h4 className="mb-1 text-sm font-semibold">This candidate</h4>
+          <div data-testid="decision"><h3 className="mb-1 text-sm font-semibold">This candidate</h3>
             <dl className="text-sm"><div className="flex justify-between border-b border-line/60 py-1"><dt className="text-muted">Replay result</dt><dd className={outcomeClass(s) === "ok" ? "text-ok" : outcomeClass(s) === "err" ? "text-err" : ""}>{outcomeLabel(s)}</dd></div>
               <div className="flex justify-between border-b border-line/60 py-1"><dt className="text-muted">Target failure persisted</dt><dd>{s.failure_preserved ? "yes" : "no"}</dd></div>
               <div className="flex justify-between border-b border-line/60 py-1"><dt className="text-muted">Dependencies valid</dt><dd>{s.dependencies_valid ? "yes" : "no"}</dd></div>

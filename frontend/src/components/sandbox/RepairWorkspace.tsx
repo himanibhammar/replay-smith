@@ -21,10 +21,10 @@ export function RepairWorkspace({ view }: { view: RepairView }) {
       </div>
       <Card title="Where code runs" subtitle="Host, Docker sandbox and Aider's environment are different, and not equally isolated" right={<SourceBadge source="stored" label="FROM ENGINE CONFIGURATION" />}>
         <div className="grid gap-4 md:grid-cols-2" data-testid="isolation">
-          <div className="rounded-lg border border-line p-3"><h4 className="mb-1 flex items-center gap-2 text-sm font-semibold"><Lock className="h-4 w-4" aria-hidden />ValidationEngine: {view.sandbox.validation_engine.mode}</h4><p className="text-sm">{view.sandbox.validation_engine.details}</p></div>
-          <div className="rounded-lg border border-warn/40 bg-warn-bg/40 p-3"><h4 className="mb-1 text-sm font-semibold">Aider: {view.sandbox.aider_runtime.mode}</h4><p className="text-sm">{view.sandbox.aider_runtime.details}</p></div>
+          <div className="rounded-lg border border-line p-3"><h3 className="mb-1 flex items-center gap-2 text-sm font-semibold"><Lock className="h-4 w-4" aria-hidden />ValidationEngine: {view.sandbox.validation_engine.mode}</h3><p className="text-sm">{view.sandbox.validation_engine.details}</p></div>
+          <div className="rounded-lg border border-warn/40 bg-warn-bg/40 p-3"><h3 className="mb-1 text-sm font-semibold">Aider: {view.sandbox.aider_runtime.mode}</h3><p className="text-sm">{view.sandbox.aider_runtime.details}</p></div>
         </div>
-        <h4 className="mb-1 mt-4 text-sm font-semibold">Sandbox monitoring</h4>
+        <h3 className="mb-1 mt-4 text-sm font-semibold">Sandbox monitoring</h3>
         <dl>{Object.entries(view.sandbox.monitoring).filter(([k]) => k !== "reason").map(([k, v]) => <KV key={k} k={k.replace(/_/g, " ")} v={v} />)}</dl>
         <p className="mt-1 text-xs text-muted">{view.sandbox.monitoring.reason} The UI offers no terminal and no file access to the host or the sandbox.</p>
       </Card>

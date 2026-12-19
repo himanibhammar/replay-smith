@@ -19,7 +19,7 @@ export function EventTimeline({ events }: { events: RunEvent[] }) {
         <span className="self-center text-xs text-muted" data-testid="event-count">{shown.length} of {events.length}</span>
       </div>
       {events.length === 0 ? <p className="text-sm text-muted">No events recorded yet.</p> : (
-        <ol className="max-h-96 space-y-1.5 overflow-auto rounded-lg border border-line bg-cream/50 p-3 font-mono text-xs" aria-live="polite" data-testid="event-list">
+        <ol tabIndex={0} aria-label="Execution events (scrollable)" className="max-h-96 space-y-1.5 overflow-auto rounded-lg border border-line bg-cream/50 p-3 font-mono text-xs" aria-live="polite" data-testid="event-list">
           {shown.map((e) => (
             <li key={e.seq} className="flex flex-wrap items-baseline gap-x-3">
               <span className="w-8 text-right text-muted">{e.seq}</span>

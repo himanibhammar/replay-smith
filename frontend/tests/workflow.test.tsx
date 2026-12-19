@@ -44,7 +44,7 @@ test("explorer: credential edges never show a value; selecting a node lists prod
   await userEvent.click(screen.getByLabelText(/Credential reuse \(2\)/));
   await userEvent.click(screen.getByRole("button", { name: /Credential reuse from step 0 to step 1/ }));
   expect(screen.getByTestId("edge-detail")).toHaveTextContent("[hidden: credential]");
-  await userEvent.click(screen.getByRole("button", { name: "Step 2: GET /api/2" }));
+  await userEvent.click(document.querySelector('[data-node="2"]') as Element);
   const n = screen.getByTestId("node-detail");
   expect(n).toHaveTextContent("Values this step consumes from earlier steps (2)"); expect(n).toHaveTextContent("Replay outcome: buggy app failed");
   await userEvent.click(within(n).getAllByRole("button", { name: /step 0/ })[0]);

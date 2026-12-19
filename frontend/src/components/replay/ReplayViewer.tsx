@@ -79,7 +79,7 @@ export function ReplayViewer({ view, events }: { view: ReplayView; events: RunEv
             <Card title="Network" right={<span className="text-xs text-muted">{rows.length} of {n}</span>}>
               <div className="mb-3 flex flex-wrap gap-3"><input aria-label="Filter requests" className={`${inputCls} max-w-[14rem]`} placeholder="Filter by path or status" value={q} onChange={(e) => setQ(e.target.value)} />
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyFail} onChange={(e) => setOnlyFail(e.target.checked)} /> Failures only</label></div>
-              <div className="max-h-80 overflow-auto rounded-lg border border-line">
+              <div tabIndex={0} role="region" aria-label="Request table (scrollable)" className="max-h-80 overflow-auto rounded-lg border border-line">
                 <table className="w-full text-left text-xs"><thead className="sticky top-0 bg-cream text-muted"><tr><th className="px-2 py-1.5">#</th><th>Method</th><th>Path</th><th>Status</th><th>ms</th></tr></thead>
                   <tbody>{rows.map((s) => { const i = src.steps.indexOf(s); return (
                     <tr key={s.index} onClick={() => { setPlaying(false); setCursor(i); }} className={`cursor-pointer border-t border-line/60 hover:bg-primary-soft ${i === cursor ? "bg-primary-light/60" : ""} ${s.failed ? "text-err" : ""}`}>
@@ -95,7 +95,7 @@ export function ReplayViewer({ view, events }: { view: ReplayView; events: RunEv
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Replay log" subtitle="Events recorded by the run" right={<SourceBadge source={log.length ? "live" : "deferred"} label={log.length ? "LIVE RUN" : "NONE"} />}>
           {log.length === 0 ? <p className="text-sm text-muted">No replay events were recorded for this analysis.</p> : (
-            <ol className="max-h-64 space-y-1 overflow-auto rounded-lg bg-cream/60 p-3 font-mono text-xs" data-testid="replay-log">{log.map((e) => <li key={e.seq}><span className="text-muted">{e.seq}</span> <strong>{e.kind}</strong> {Object.entries(e.payload).map(([k, v]) => `${k}=${String(v)}`).join(" ")}</li>)}</ol>)}
+            <ol tabIndex={0} aria-label="Replay log (scrollable)" className="max-h-64 space-y-1 overflow-auto rounded-lg bg-cream/60 p-3 font-mono text-xs" data-testid="replay-log">{log.map((e) => <li key={e.seq}><span className="text-muted">{e.seq}</span> <strong>{e.kind}</strong> {Object.entries(e.payload).map(([k, v]) => `${k}=${String(v)}`).join(" ")}</li>)}</ol>)}
           {view.replays.flatMap((r) => r.diagnostics.map((d) => <p key={r.mode + d} className="mt-2 text-xs text-muted">[{r.mode}] {d}</p>))}
         </Card>
         <Card title="Console and state" right={<span className="rounded-full bg-cream px-2 py-0.5 text-[11px] font-semibold text-muted ring-1 ring-line">NOT CAPTURED</span>}>

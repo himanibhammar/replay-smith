@@ -31,14 +31,15 @@ export function WorkflowGraph({ view, show, selNode, selEdge, onNode, onEdge }: 
           );
         })}
         {view.nodes.map((n) => {
-          const sel = selNode === n.index; const tone = nodeTone(n);
+          const sel = selNode === n.index; const tone = nodeTone(n); const shown = n.path.length > 19 ? "…" + n.path.slice(-18) : n.path;
           return (
-            <g key={n.index} transform={`translate(${L.x(n.index)},${TOP})`} tabIndex={0} role="button" aria-label={`Step ${n.index}: ${n.method} ${n.path}`} aria-pressed={sel} data-node={n.index}
+            <g key={n.index} transform={`translate(${L.x(n.index)},${TOP})`} tabIndex={0} role="button" aria-describedby={`node-desc-${n.index}`} aria-pressed={sel} data-node={n.index}
                onClick={() => onNode(n.index)} onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNode(n.index); } }} className="cursor-pointer outline-none focus-visible:[&>rect]:stroke-[3]">
+              <desc id={`node-desc-${n.index}`}>{`Step ${n.index}: ${n.method} ${n.path}`}</desc>
               <rect width={NODE_W} height={NODE_H} rx={10} fill={sel ? "var(--color-primary-light)" : tone === "err" ? "var(--color-error-bg)" : "var(--color-surface)"} stroke={sel ? "var(--color-primary-strong)" : tone === "err" ? "var(--color-error)" : "var(--color-border)"} strokeWidth={sel ? 2.5 : 1.5} />
               <text x={10} y={20} fontSize={12} fontWeight={600} fill="var(--color-fg)">{n.index}. {n.method}</text>
               <text x={NODE_W - 10} y={20} fontSize={12} textAnchor="end" fill={tone === "err" ? "var(--color-error)" : "var(--color-muted)"}>{n.status ?? ""}</text>
-              <text x={10} y={40} fontSize={11} fontFamily="JetBrains Mono, monospace" fill="var(--color-fg)">{n.path.length > 19 ? "…" + n.path.slice(-18) : n.path}<title>{n.path}</title></text>
+              <text x={10} y={40} fontSize={11} fontFamily="JetBrains Mono, monospace" fill="var(--color-fg)">{shown}</text>
             </g>
           );
         })}

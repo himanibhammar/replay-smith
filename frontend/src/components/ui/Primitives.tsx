@@ -20,10 +20,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
 
 export function Card({ title, subtitle, right, children, className = "", id }: { title?: ReactNode; subtitle?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={`rounded-card border border-line bg-surface p-5 shadow-soft ${className}`}>
+    <section id={id} className={`min-w-0 rounded-card border border-line bg-surface p-5 shadow-soft ${className}`}>
       {(title || right) && (
         <header className="mb-4 flex items-start justify-between gap-3">
-          <div>{title && <h2 className="text-base font-semibold">{title}</h2>}{subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}</div>
+          <div className="min-w-0 [overflow-wrap:anywhere]">{title && <h2 className="text-base font-semibold">{title}</h2>}{subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}</div>
           {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
         </header>
       )}
@@ -78,5 +78,5 @@ export function Mono({ children, className = "" }: { children: ReactNode; classN
   return <code className={`rounded bg-cream px-1.5 py-0.5 font-mono text-[12px] ${className}`}>{children}</code>;
 }
 export function KV({ k, v }: { k: string; v: ReactNode }) {
-  return <div className="flex justify-between gap-4 border-b border-line/60 py-1.5 text-sm last:border-0"><dt className="text-muted">{k}</dt><dd className="text-right font-medium">{v}</dd></div>;
+  return <div className="flex justify-between gap-4 border-b border-line/60 py-1.5 text-sm last:border-0"><dt className="text-muted">{k}</dt><dd className="min-w-0 text-right font-medium [overflow-wrap:anywhere]">{v}</dd></div>;
 }

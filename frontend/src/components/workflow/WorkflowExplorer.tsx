@@ -64,7 +64,7 @@ export function WorkflowExplorer({ view, replay }: { view: WorkflowView; replay:
 
       <Card title="Unresolved references" subtitle="Request values the engine could not trace to an earlier response" right={<span className="text-xs text-muted">{view.unresolved.length}</span>}>
         {view.unresolved.length === 0 ? <p className="text-sm text-muted">None.</p> : (
-          <div className="max-h-64 overflow-auto"><table className="w-full text-left text-xs"><thead className="sticky top-0 bg-cream text-muted"><tr><th className="px-2 py-1.5">Step</th><th>Location</th><th>Path</th><th>Value</th></tr></thead><tbody data-testid="unresolved">
+          <div tabIndex={0} role="region" aria-label="Request table (scrollable)" className="max-h-64 overflow-auto"><table className="w-full text-left text-xs"><thead className="sticky top-0 bg-cream text-muted"><tr><th className="px-2 py-1.5">Step</th><th>Location</th><th>Path</th><th>Value</th></tr></thead><tbody data-testid="unresolved">
             {view.unresolved.map((u, i) => <tr key={i} className="border-t border-line/60"><td className="px-2 py-1">{u.step}</td><td>{u.location}</td><td className="font-mono">{u.path}</td><td className="font-mono">{u.value_preview}</td></tr>)}</tbody></table></div>
         )}
         <p className="mt-2 text-xs text-muted">Most of these are ordinary constants (path words, fixed fields), not missing data. They are listed so nothing is hidden.</p>

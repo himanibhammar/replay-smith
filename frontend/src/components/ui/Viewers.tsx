@@ -9,7 +9,7 @@ export function CodeBlock({ code, label }: { code: string; label?: string }) {
       <div className="flex items-center justify-between border-b border-line px-3 py-1.5 text-xs text-muted"><span>{label}</span>
         <button type="button" className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-surface" onClick={() => { void navigator.clipboard?.writeText(code); setDone(true); setTimeout(() => setDone(false), 1500); }}>
           {done ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{done ? "Copied" : "Copy"}</button></div>
-      <pre className="max-h-80 overflow-auto p-3 font-mono text-[12px] leading-relaxed">{code}</pre>
+      <pre tabIndex={0} aria-label={label ? `${label} (scrollable)` : "Code (scrollable)"} className="max-h-80 overflow-auto p-3 font-mono text-[12px] leading-relaxed">{code}</pre>
     </div>
   );
 }
