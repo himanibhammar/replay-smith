@@ -1,0 +1,333 @@
+{
+ "recorded": true,
+ "meta": {
+  "label": "ProbDD",
+  "status": "baseline",
+  "note": "Our own re-implementation of probabilistic delta debugging, not the reference implementation.",
+  "id": "probdd"
+ },
+ "source": {
+  "path": "storage/research/lab_traces/canonical/probdd.json",
+  "mtime": "2026-12-19T19:09:18+00:00",
+  "sha256_short": "eca7b0465aed"
+ },
+ "trace": {
+  "algorithm": "probdd",
+  "workflow": "canonical",
+  "length": 9,
+  "target_failure_hash": "d5e46f99564ba92a5c9325a26c898e04fb060a68c4ec6fac9db21c1f661f9ab3",
+  "budget": 300,
+  "budget_exhausted": false,
+  "evaluations": 14,
+  "invalid_by_outcome": 9,
+  "dependency_violating": 4,
+  "verification_evaluations": 4,
+  "final_retained": [
+   0,
+   3,
+   4,
+   7,
+   8
+  ],
+  "is_1_minimal": true,
+  "steps": [
+   {
+    "n": 1,
+    "phase": "search",
+    "retained": [
+     6
+    ],
+    "size": 1,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 555.8,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 2,
+    "phase": "search",
+    "retained": [
+     0,
+     1,
+     5,
+     8
+    ],
+    "size": 4,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 769.9,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 3,
+    "phase": "search",
+    "retained": [
+     2,
+     3,
+     4,
+     7
+    ],
+    "size": 4,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 567.7,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 4,
+    "phase": "search",
+    "retained": [
+     0,
+     2,
+     3,
+     4,
+     7,
+     8
+    ],
+    "size": 6,
+    "outcome": "TARGET_FAILURE_PRESERVED",
+    "failure_preserved": true,
+    "dependencies_valid": true,
+    "duration_ms": 820.4,
+    "new_smallest_preserving": true
+   },
+   {
+    "n": 5,
+    "phase": "search",
+    "retained": [
+     3,
+     4,
+     7
+    ],
+    "size": 3,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 622.6,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 6,
+    "phase": "search",
+    "retained": [
+     0,
+     2,
+     8
+    ],
+    "size": 3,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 665.8,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 7,
+    "phase": "search",
+    "retained": [
+     0,
+     2,
+     4,
+     8
+    ],
+    "size": 4,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 794.1,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 8,
+    "phase": "search",
+    "retained": [
+     0,
+     3,
+     7,
+     8
+    ],
+    "size": 4,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 701.3,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 9,
+    "phase": "search",
+    "retained": [
+     0,
+     2,
+     3,
+     4,
+     7
+    ],
+    "size": 5,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 700.7,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 10,
+    "phase": "search",
+    "retained": [
+     2,
+     3,
+     4,
+     7,
+     8
+    ],
+    "size": 5,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 596.2,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 11,
+    "phase": "search",
+    "retained": [
+     0,
+     2,
+     3,
+     7,
+     8
+    ],
+    "size": 5,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 825.8,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 12,
+    "phase": "search",
+    "retained": [
+     0,
+     2,
+     3,
+     4,
+     8
+    ],
+    "size": 5,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 685.4,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 13,
+    "phase": "search",
+    "retained": [
+     0,
+     2,
+     4,
+     7,
+     8
+    ],
+    "size": 5,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 719.2,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 14,
+    "phase": "search",
+    "retained": [
+     0,
+     3,
+     4,
+     7,
+     8
+    ],
+    "size": 5,
+    "outcome": "TARGET_FAILURE_PRESERVED",
+    "failure_preserved": true,
+    "dependencies_valid": true,
+    "duration_ms": 1080.7,
+    "new_smallest_preserving": true
+   },
+   {
+    "n": 15,
+    "phase": "verification",
+    "retained": [
+     3,
+     4,
+     7,
+     8
+    ],
+    "size": 4,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 549.8,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 16,
+    "phase": "verification",
+    "retained": [
+     0,
+     4,
+     7,
+     8
+    ],
+    "size": 4,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 650.0,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 17,
+    "phase": "verification",
+    "retained": [
+     0,
+     3,
+     4,
+     8
+    ],
+    "size": 4,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 731.3,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 18,
+    "phase": "verification",
+    "retained": [
+     0,
+     3,
+     4,
+     7
+    ],
+    "size": 4,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 860.6,
+    "new_smallest_preserving": false
+   }
+  ],
+  "provenance": {
+   "harness": "scripts/run_minimization_comparison.py (CountingOracle, Meter)",
+   "oracle": "live replay against the local DemoShop app, seeded bug on",
+   "probdd_seed": 1000,
+   "recorded": "2026-12-20T00:39:18"
+  }
+ }
+}

@@ -1,4 +1,4 @@
-import type { WorkflowView, ReplayView, Capabilities, CreateAnalysisInput, HarReport, Run, RunEvent, RunSummary, RunnerState, RepoReport, ResearchStatus, Settings, Stats } from "./types";
+import type { LabIndex, LabTrace, AlgorithmsView, TestsView, LocView, RepairView, DeliveryView, ReportView, WorkflowView, ReplayView, Capabilities, CreateAnalysisInput, HarReport, Run, RunEvent, RunSummary, RunnerState, RepoReport, ResearchStatus, Settings, Stats } from "./types";
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://127.0.0.1:8100";
 export const DATA_MODE: "live" | "snapshot" = process.env.NEXT_PUBLIC_DATA_MODE === "snapshot" ? "snapshot" : "live";
@@ -44,6 +44,10 @@ export interface Api {
   budget(): Promise<Record<string, any>>;
   replayView(id: string): Promise<ReplayView>;
   workflowView(id: string): Promise<WorkflowView>;
+  labIndex(): Promise<LabIndex>; labTrace(alg: string): Promise<LabTrace>;
+  algorithmsView(id: string): Promise<AlgorithmsView>; testsView(id: string): Promise<TestsView>; locView(id: string): Promise<LocView>;
+  repairView(id: string): Promise<RepairView>; deliveryView(id: string): Promise<DeliveryView>; reportView(id: string): Promise<ReportView>;
+  reportDownloadUrl(id: string): string | null;
   listAnalyses(): Promise<{ analyses: RunSummary[]; stats: Stats; runner: RunnerState }>;
   getAnalysis(id: string): Promise<Run>;
   events(id: string, after?: number): Promise<{ events: RunEvent[]; last_seq: number; terminal: boolean }>;
@@ -63,6 +67,11 @@ const liveApi: Api = {
   budget: () => get("/api/ui/budget"),
   replayView: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}/replay`),
   workflowView: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}/workflow`),
+  labIndex: () => get("/api/ui/lab/minimization"), labTrace: (a) => get(`/api/ui/lab/trace/${encodeURIComponent(a)}`),
+  algorithmsView: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}/algorithms`), testsView: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}/tests`),
+  locView: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}/localization`), repairView: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}/repair`),
+  deliveryView: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}/delivery`), reportView: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}/report`),
+  reportDownloadUrl: (id) => `${API_BASE}/api/ui/analyses/${encodeURIComponent(id)}/report?format=md`,
   listAnalyses: () => get("/api/ui/analyses"),
   getAnalysis: (id) => get(`/api/ui/analyses/${encodeURIComponent(id)}`),
   events: (id, after = 0) => get(`/api/ui/analyses/${encodeURIComponent(id)}/events?after=${after}`),
@@ -83,6 +92,9 @@ const snapshotApi: Api = {
   budget: () => snap("budget.json"),
   replayView: (id) => snap(`replay-${id}.json`),
   workflowView: (id) => snap(`workflow-${id}.json`),
+  labIndex: () => snap("lab-index.json"), labTrace: (a) => snap(`lab-trace-${a}.json`),
+  algorithmsView: (id) => snap(`algorithms-${id}.json`), testsView: (id) => snap(`tests-${id}.json`), locView: (id) => snap(`localization-${id}.json`),
+  repairView: (id) => snap(`repair-${id}.json`), deliveryView: (id) => snap(`delivery-${id}.json`), reportView: (id) => snap(`report-${id}.json`), reportDownloadUrl: () => null,
   listAnalyses: () => snap("analyses.json"),
   getAnalysis: (id) => snap(`run-${id}.json`),
   events: async (id) => { const e = await snap<RunEvent[]>(`events-${id}.json`); return { events: e, last_seq: e.length ? e[e.length - 1].seq : 0, terminal: true }; },

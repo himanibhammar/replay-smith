@@ -1,0 +1,41 @@
+{
+ "run_id": "ST-BUG003",
+ "caveats": [
+  {
+   "claim": "C7",
+   "status": "PARTIAL",
+   "wording": "With the opt-in null-safe synthesis, TB-001/002/003 discriminate in 10/10 sequential-id workloads each on the frozen final set (0/10 without it); DemoShop BUG-001 5/10 (0/10 without). Not for opaque ids (0/10 everywhere: the unmodified pipeline cannot rebind them) and not with the v2 value graph (unresolved placeholders). The BUG-001 canonical test is circular by construction: it encodes the failure it was synthesized from and cannot show that a patch is right. Null-safe is off by default and not part of the frozen v4 evidence.",
+   "source": "paper/CLAIMS_TO_EVIDENCE.md"
+  }
+ ],
+ "graph_note": "Regression-test synthesis is evaluated with the v1 value graph only. The v2 graph leaves unresolved {{value...}} placeholders in request URLs and is not compatible.",
+ "available": true,
+ "tests": [
+  {
+   "file": null,
+   "verification": "SUCCESS",
+   "discriminating": true,
+   "quality": "MEDIUM",
+   "quality_reasons": [
+    "LOW: Test lacks domain business invariants, asserting only HTTP status codes.",
+    "CONFIRMED: Buggy variant cleanly fails on invariant; Fixed variant passes 100%."
+   ],
+   "steps": 4,
+   "buggy_runs_failed": 5,
+   "fixed_runs_passed": 5,
+   "flakiness": 0.0,
+   "source": {
+    "path": "storage/benchmarks/ground_truth/BUG-003/pipeline_results_27d.json",
+    "mtime": "2026-12-05T10:06:44+00:00",
+    "sha256_short": "7dfb1fcf0cba"
+   },
+   "validated": true,
+   "source_code": null,
+   "source_note": "The generated test file of this stored run was written to a temporary folder and is not kept, so its source cannot be shown. Only the stored result is available."
+  }
+ ],
+ "execution": {
+  "offered": false,
+  "reason": "Running tests from the UI is not offered: it would start the reference app and the test runner. The stored discrimination result is shown instead."
+ }
+}

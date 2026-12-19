@@ -28,10 +28,15 @@ def main() -> int:
         w("capabilities.json", c.get("/api/ui/capabilities").json())
         w("research-status.json", c.get("/api/ui/research-status").json())
         w("budget.json", c.get("/api/ui/budget").json())
+        w("lab-index.json", c.get("/api/ui/lab/minimization").json())
+        for a in ("replaydd", "ddmin", "probdd", "cdd_lite"):
+            w(f"lab-trace-{a}.json", c.get(f"/api/ui/lab/trace/{a}").json())
         w("settings.json", {"github_token_present": None, "github_read_enabled": False, "gemini_key": "never inspected by this UI", "model_calls": "none: repair is deferred", "bind": "snapshot (no backend)"})
         for bug in ("BUG-001", "BUG-002", "BUG-003"):
             run = c.post(f"/api/ui/analyses/stored/{bug}").json()
             w(f"run-{run['id']}.json", run)
+            for ep, fn in (("algorithms", "algorithms"), ("tests", "tests"), ("localization", "localization"), ("repair", "repair"), ("delivery", "delivery"), ("report", "report")):
+                w(f"{fn}-{run['id']}.json", c.get(f"/api/ui/analyses/{run['id']}/{ep}").json())
             w(f"workflow-{run['id']}.json", c.get(f"/api/ui/analyses/{run['id']}/workflow").json())
             w(f"replay-{run['id']}.json", c.get(f"/api/ui/analyses/{run['id']}/replay").json())
             w(f"events-{run['id']}.json", c.get(f"/api/ui/analyses/{run['id']}/events").json()["events"])

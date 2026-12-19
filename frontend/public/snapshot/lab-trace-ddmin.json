@@ -1,0 +1,527 @@
+{
+ "recorded": true,
+ "meta": {
+  "label": "ddmin",
+  "status": "baseline",
+  "note": "Classic delta debugging baseline.",
+  "id": "ddmin"
+ },
+ "source": {
+  "path": "storage/research/lab_traces/canonical/ddmin.json",
+  "mtime": "2026-12-19T19:09:05+00:00",
+  "sha256_short": "b64d8d70f8e9"
+ },
+ "trace": {
+  "algorithm": "ddmin",
+  "workflow": "canonical",
+  "length": 9,
+  "target_failure_hash": "d5e46f99564ba92a5c9325a26c898e04fb060a68c4ec6fac9db21c1f661f9ab3",
+  "budget": 300,
+  "budget_exhausted": false,
+  "evaluations": 31,
+  "invalid_by_outcome": 20,
+  "dependency_violating": 14,
+  "verification_evaluations": 0,
+  "final_retained": [
+   0,
+   3,
+   4,
+   7,
+   8
+  ],
+  "is_1_minimal": true,
+  "steps": [
+   {
+    "n": 1,
+    "phase": "search",
+    "retained": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "size": 5,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 647.5,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 2,
+    "phase": "search",
+    "retained": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "size": 4,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 590.7,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 3,
+    "phase": "search",
+    "retained": [
+     0,
+     1,
+     2
+    ],
+    "size": 3,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 705.1,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 4,
+    "phase": "search",
+    "retained": [
+     3,
+     4
+    ],
+    "size": 2,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 597.4,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 5,
+    "phase": "search",
+    "retained": [
+     5,
+     6
+    ],
+    "size": 2,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 697.1,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 6,
+    "phase": "search",
+    "retained": [
+     7,
+     8
+    ],
+    "size": 2,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 655.8,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 7,
+    "phase": "search",
+    "retained": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "size": 6,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 930.6,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 8,
+    "phase": "search",
+    "retained": [
+     0,
+     1,
+     2,
+     5,
+     6,
+     7,
+     8
+    ],
+    "size": 7,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 634.3,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 9,
+    "phase": "search",
+    "retained": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     7,
+     8
+    ],
+    "size": 7,
+    "outcome": "TARGET_FAILURE_PRESERVED",
+    "failure_preserved": true,
+    "dependencies_valid": true,
+    "duration_ms": 745.1,
+    "new_smallest_preserving": true
+   },
+   {
+    "n": 10,
+    "phase": "search",
+    "retained": [
+     3,
+     4,
+     7,
+     8
+    ],
+    "size": 4,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 648.3,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 11,
+    "phase": "search",
+    "retained": [
+     0,
+     1,
+     2,
+     7,
+     8
+    ],
+    "size": 5,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 847.6,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 12,
+    "phase": "search",
+    "retained": [
+     0,
+     1
+    ],
+    "size": 2,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 636.1,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 13,
+    "phase": "search",
+    "retained": [
+     2
+    ],
+    "size": 1,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 688.3,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 14,
+    "phase": "search",
+    "retained": [
+     3
+    ],
+    "size": 1,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 682.9,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 15,
+    "phase": "search",
+    "retained": [
+     4
+    ],
+    "size": 1,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 692.5,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 16,
+    "phase": "search",
+    "retained": [
+     7
+    ],
+    "size": 1,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 730.5,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 17,
+    "phase": "search",
+    "retained": [
+     8
+    ],
+    "size": 1,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 650.5,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 18,
+    "phase": "search",
+    "retained": [
+     2,
+     3,
+     4,
+     7,
+     8
+    ],
+    "size": 5,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 554.8,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 19,
+    "phase": "search",
+    "retained": [
+     0,
+     1,
+     3,
+     4,
+     7,
+     8
+    ],
+    "size": 6,
+    "outcome": "TARGET_FAILURE_PRESERVED",
+    "failure_preserved": true,
+    "dependencies_valid": true,
+    "duration_ms": 812.4,
+    "new_smallest_preserving": true
+   },
+   {
+    "n": 20,
+    "phase": "search",
+    "retained": [
+     0,
+     1,
+     4,
+     7,
+     8
+    ],
+    "size": 5,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 725.9,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 21,
+    "phase": "search",
+    "retained": [
+     0,
+     1,
+     3,
+     7,
+     8
+    ],
+    "size": 5,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 802.6,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 22,
+    "phase": "search",
+    "retained": [
+     0,
+     1,
+     3,
+     4,
+     8
+    ],
+    "size": 5,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 649.2,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 23,
+    "phase": "search",
+    "retained": [
+     0,
+     1,
+     3,
+     4,
+     7
+    ],
+    "size": 5,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 1014.4,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 24,
+    "phase": "search",
+    "retained": [
+     0
+    ],
+    "size": 1,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 550.0,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 25,
+    "phase": "search",
+    "retained": [
+     1
+    ],
+    "size": 1,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 536.5,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 26,
+    "phase": "search",
+    "retained": [
+     1,
+     3,
+     4,
+     7,
+     8
+    ],
+    "size": 5,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": false,
+    "duration_ms": 533.5,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 27,
+    "phase": "search",
+    "retained": [
+     0,
+     3,
+     4,
+     7,
+     8
+    ],
+    "size": 5,
+    "outcome": "TARGET_FAILURE_PRESERVED",
+    "failure_preserved": true,
+    "dependencies_valid": true,
+    "duration_ms": 729.1,
+    "new_smallest_preserving": true
+   },
+   {
+    "n": 28,
+    "phase": "search",
+    "retained": [
+     0,
+     4,
+     7,
+     8
+    ],
+    "size": 4,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 733.2,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 29,
+    "phase": "search",
+    "retained": [
+     0,
+     3,
+     7,
+     8
+    ],
+    "size": 4,
+    "outcome": "DIFFERENT_FAILURE",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 601.5,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 30,
+    "phase": "search",
+    "retained": [
+     0,
+     3,
+     4,
+     8
+    ],
+    "size": 4,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 702.8,
+    "new_smallest_preserving": false
+   },
+   {
+    "n": 31,
+    "phase": "search",
+    "retained": [
+     0,
+     3,
+     4,
+     7
+    ],
+    "size": 4,
+    "outcome": "SUCCESS",
+    "failure_preserved": false,
+    "dependencies_valid": true,
+    "duration_ms": 993.3,
+    "new_smallest_preserving": false
+   }
+  ],
+  "provenance": {
+   "harness": "scripts/run_minimization_comparison.py (CountingOracle, Meter)",
+   "oracle": "live replay against the local DemoShop app, seeded bug on",
+   "probdd_seed": null,
+   "recorded": "2026-12-20T00:39:05"
+  }
+ }
+}

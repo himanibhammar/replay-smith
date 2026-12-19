@@ -1,0 +1,341 @@
+{
+ "algorithms": [
+  {
+   "id": "replaydd",
+   "label": "ReplayDD (v1 graph)",
+   "status": "default",
+   "note": "The project's own algorithm. ReplayDD v2 failed its pre-registered adoption rule and is not adopted.",
+   "trace_recorded": true,
+   "stats": {
+    "evaluations": {
+     "median": 78.0,
+     "q1": 44.0,
+     "q3": 140.0,
+     "n": 21
+    },
+    "dependency_violating": {
+     "median": 25.0,
+     "q1": 11.0,
+     "q3": 47.0,
+     "n": 21
+    },
+    "invalid_by_outcome": {
+     "median": 62.0,
+     "q1": 25.0,
+     "q3": 106.0,
+     "n": 21
+    },
+    "final_length": {
+     "median": 10.0,
+     "q1": 8.0,
+     "q3": 14.0,
+     "n": 21
+    }
+   },
+   "minimality": {
+    "workflows_verified_1_minimal": 20,
+    "workflows_not_minimal": 0,
+    "workflows_unknown": 1,
+    "of": 21
+   }
+  },
+  {
+   "id": "ddmin",
+   "label": "ddmin",
+   "status": "baseline",
+   "note": "Classic delta debugging baseline.",
+   "trace_recorded": true,
+   "stats": {
+    "evaluations": {
+     "median": 96.0,
+     "q1": 66.0,
+     "q3": 118.0,
+     "n": 21
+    },
+    "dependency_violating": {
+     "median": 63.0,
+     "q1": 40.0,
+     "q3": 76.0,
+     "n": 21
+    },
+    "invalid_by_outcome": {
+     "median": 75.0,
+     "q1": 45.0,
+     "q3": 95.0,
+     "n": 21
+    },
+    "final_length": {
+     "median": 7.0,
+     "q1": 6.0,
+     "q3": 9.0,
+     "n": 21
+    }
+   },
+   "minimality": {
+    "workflows_verified_1_minimal": 20,
+    "workflows_not_minimal": 1,
+    "workflows_unknown": 0,
+    "of": 21
+   }
+  },
+  {
+   "id": "probdd",
+   "label": "ProbDD",
+   "status": "baseline",
+   "note": "Our own re-implementation of probabilistic delta debugging, not the reference implementation.",
+   "trace_recorded": true,
+   "stats": {
+    "evaluations": {
+     "median": 53.0,
+     "q1": 37.0,
+     "q3": 63.0,
+     "n": 21
+    },
+    "dependency_violating": {
+     "median": 27.0,
+     "q1": 19.0,
+     "q3": 40.0,
+     "n": 21
+    },
+    "invalid_by_outcome": {
+     "median": 36.0,
+     "q1": 23.0,
+     "q3": 43.0,
+     "n": 21
+    },
+    "final_length": {
+     "median": 10.0,
+     "q1": 9.0,
+     "q3": 14.0,
+     "n": 21
+    }
+   },
+   "minimality": {
+    "workflows_verified_1_minimal": 8,
+    "workflows_not_minimal": 13,
+    "workflows_unknown": 0,
+    "of": 21
+   }
+  },
+  {
+   "id": "cdd_lite",
+   "label": "cdd_lite",
+   "status": "experimental",
+   "note": "Our own re-implementation inspired by dependency-guided reduction, not the published CDD tool. Experimental and opt-in.",
+   "trace_recorded": true,
+   "stats": {
+    "evaluations": {
+     "median": 72.0,
+     "q1": 31.0,
+     "q3": 91.0,
+     "n": 21
+    },
+    "dependency_violating": {
+     "median": 16.0,
+     "q1": 7.0,
+     "q3": 24.0,
+     "n": 21
+    },
+    "invalid_by_outcome": {
+     "median": 40.0,
+     "q1": 16.0,
+     "q3": 54.0,
+     "n": 21
+    },
+    "final_length": {
+     "median": 6.0,
+     "q1": 5.0,
+     "q3": 8.0,
+     "n": 21
+    }
+   },
+   "minimality": {
+    "workflows_verified_1_minimal": 21,
+    "workflows_not_minimal": 0,
+    "workflows_unknown": 0,
+    "of": 21
+   }
+  }
+ ],
+ "comparison": {
+  "n_workflows": 21,
+  "source": {
+   "path": "storage/research/minimization_comparison/summary.json",
+   "mtime": "2026-12-18T18:34:49+00:00",
+   "sha256_short": "604a5237178b"
+  },
+  "results_sha256_short": "bc5f4b12ac5e",
+  "meta": {
+   "code_commit_tested": "e6dbb4ccd5e9c93414dd6f528d49aa4ef472d8d4",
+   "prereg_commit": "e6dbb4ccd5e9c93414dd6f528d49aa4ef472d8d4",
+   "max_evaluations": 300,
+   "max_seconds": 1500.0,
+   "reps": {
+    "replaydd": 1,
+    "ddmin": 1,
+    "probdd": 3,
+    "cdd_lite": 1
+   },
+   "seed_base": 31000,
+   "started": "2026-12-18T21:53:50",
+   "python": "3.13.11"
+  },
+  "paired": {
+   "ddmin": {
+    "evaluations": {
+     "n_pairs": 21,
+     "n_ties": 0,
+     "median_diff": -3.0,
+     "mean_diff": 4.238095238095238,
+     "replaydd_lower": 13,
+     "replaydd_higher": 8,
+     "wilcoxon_p": 0.5780697648877229,
+     "wilcoxon_stat": 99.5,
+     "rank_biserial": -0.13852813852813853
+    },
+    "dependency_violating": {
+     "n_pairs": 21,
+     "n_ties": 0,
+     "median_diff": -32.0,
+     "mean_diff": -33.142857142857146,
+     "replaydd_lower": 20,
+     "replaydd_higher": 1,
+     "wilcoxon_p": 0.0004768979815603991,
+     "wilcoxon_stat": 15.0,
+     "rank_biserial": -0.8701298701298701
+    },
+    "invalid_by_outcome": {
+     "n_pairs": 21,
+     "n_ties": 1,
+     "median_diff": 0.0,
+     "mean_diff": 1.9047619047619047,
+     "replaydd_lower": 10,
+     "replaydd_higher": 10,
+     "wilcoxon_p": 0.4665050148585742,
+     "wilcoxon_stat": 85.5,
+     "rank_biserial": -0.18571428571428572
+    },
+    "final_length": {
+     "n_pairs": 21,
+     "n_ties": 5,
+     "median_diff": 2.0,
+     "mean_diff": 4.619047619047619,
+     "replaydd_lower": 0,
+     "replaydd_higher": 16,
+     "wilcoxon_p": 0.0003947910290143537,
+     "wilcoxon_stat": 0.0,
+     "rank_biserial": 1.0
+    }
+   },
+   "probdd": {
+    "evaluations": {
+     "n_pairs": 21,
+     "n_ties": 1,
+     "median_diff": 18.0,
+     "mean_diff": 44.80952380952381,
+     "replaydd_lower": 3,
+     "replaydd_higher": 17,
+     "wilcoxon_p": 0.0003142866905284359,
+     "wilcoxon_stat": 8.5,
+     "rank_biserial": 0.919047619047619
+    },
+    "dependency_violating": {
+     "n_pairs": 21,
+     "n_ties": 1,
+     "median_diff": -3.0,
+     "mean_diff": 0.42857142857142855,
+     "replaydd_lower": 14,
+     "replaydd_higher": 6,
+     "wilcoxon_p": 0.3130833971740671,
+     "wilcoxon_stat": 78.0,
+     "rank_biserial": -0.2571428571428571
+    },
+    "invalid_by_outcome": {
+     "n_pairs": 21,
+     "n_ties": 2,
+     "median_diff": 16.0,
+     "mean_diff": 38.523809523809526,
+     "replaydd_lower": 5,
+     "replaydd_higher": 14,
+     "wilcoxon_p": 0.0014722518849738645,
+     "wilcoxon_stat": 16.0,
+     "rank_biserial": 0.8315789473684211
+    },
+    "final_length": {
+     "n_pairs": 21,
+     "n_ties": 15,
+     "median_diff": 0.0,
+     "mean_diff": 0.0,
+     "replaydd_lower": 4,
+     "replaydd_higher": 2,
+     "wilcoxon_p": 0.9138785990313087,
+     "wilcoxon_stat": 10.0,
+     "rank_biserial": 0.047619047619047616
+    }
+   },
+   "cdd_lite": {
+    "evaluations": {
+     "n_pairs": 21,
+     "n_ties": 0,
+     "median_diff": 13.0,
+     "mean_diff": 32.714285714285715,
+     "replaydd_lower": 8,
+     "replaydd_higher": 13,
+     "wilcoxon_p": 0.04557376125510949,
+     "wilcoxon_stat": 58.0,
+     "rank_biserial": 0.49783549783549785
+    },
+    "dependency_violating": {
+     "n_pairs": 21,
+     "n_ties": 1,
+     "median_diff": 9.0,
+     "mean_diff": 14.047619047619047,
+     "replaydd_lower": 3,
+     "replaydd_higher": 17,
+     "wilcoxon_p": 0.012986557575743823,
+     "wilcoxon_stat": 38.5,
+     "rank_biserial": 0.6333333333333333
+    },
+    "invalid_by_outcome": {
+     "n_pairs": 21,
+     "n_ties": 1,
+     "median_diff": 16.0,
+     "mean_diff": 35.714285714285715,
+     "replaydd_lower": 5,
+     "replaydd_higher": 15,
+     "wilcoxon_p": 0.0018068585866551292,
+     "wilcoxon_stat": 21.5,
+     "rank_biserial": 0.7952380952380952
+    },
+    "final_length": {
+     "n_pairs": 21,
+     "n_ties": 2,
+     "median_diff": 4.0,
+     "mean_diff": 5.714285714285714,
+     "replaydd_lower": 0,
+     "replaydd_higher": 19,
+     "wilcoxon_p": 0.00012023347748070321,
+     "wilcoxon_stat": 0.0,
+     "rank_biserial": 1.0
+    }
+   }
+  },
+  "notes": [
+   "ReplayDD v2 failed its pre-registered adoption rule on development and final data; it is not adopted.",
+   "cdd_lite is our own re-implementation and is experimental and opt-in; it is not the published CDD tool.",
+   "N is small (21 synthetic DemoShop workflows, generator-built); results are descriptive, not general performance.",
+   "ReplayDD pins the failing request and the baselines do not: a confound declared in the pre-registration."
+  ],
+  "doc": "storage/research/minimization_comparison/summary.md"
+ },
+ "traces": {
+  "workflow": "canonical 9-request DemoShop workflow",
+  "index": {
+   "path": "storage/research/lab_traces/canonical/index.json",
+   "mtime": "2026-12-19T19:09:32+00:00",
+   "sha256_short": "28fd5e0f0cb4"
+  },
+  "code_commit": "0fa15a8875a66782ab172f5ffe036e95bd64713c",
+  "har_sha256_short": "851a82691ae6"
+ }
+}

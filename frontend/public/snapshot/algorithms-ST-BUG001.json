@@ -1,0 +1,158 @@
+{
+ "run_id": "ST-BUG001",
+ "minimization": {
+  "available": true,
+  "workflow": "canonical 9-request DemoShop workflow",
+  "same_workflow": true,
+  "algorithms": [
+   {
+    "id": "replaydd",
+    "label": "ReplayDD (v1 graph)",
+    "status": "default",
+    "note": "The project's own algorithm. ReplayDD v2 failed its pre-registered adoption rule and is not adopted.",
+    "recorded": true
+   },
+   {
+    "id": "ddmin",
+    "label": "ddmin",
+    "status": "baseline",
+    "note": "Classic delta debugging baseline.",
+    "recorded": true
+   },
+   {
+    "id": "probdd",
+    "label": "ProbDD",
+    "status": "baseline",
+    "note": "Our own re-implementation of probabilistic delta debugging, not the reference implementation.",
+    "recorded": true
+   },
+   {
+    "id": "cdd_lite",
+    "label": "cdd_lite",
+    "status": "experimental",
+    "note": "Our own re-implementation inspired by dependency-guided reduction, not the published CDD tool. Experimental and opt-in.",
+    "recorded": true
+   }
+  ]
+ },
+ "necessity": {
+  "available": true,
+  "rows": [
+   {
+    "index": 0,
+    "interaction": "i0: POST /api/v1/auth/login",
+    "engine_label": "SETUP",
+    "class": "Essential"
+   },
+   {
+    "index": 1,
+    "interaction": "i1: GET /api/v1/products",
+    "engine_label": "NOISE",
+    "class": "Noise"
+   },
+   {
+    "index": 2,
+    "interaction": "i2: POST /api/v1/cart",
+    "engine_label": "NOISE",
+    "class": "Noise"
+   },
+   {
+    "index": 3,
+    "interaction": "i3: POST /api/v1/cart/items",
+    "engine_label": "SETUP",
+    "class": "Essential"
+   },
+   {
+    "index": 4,
+    "interaction": "i4: POST /api/v1/cart/items",
+    "engine_label": "SETUP",
+    "class": "Essential"
+   },
+   {
+    "index": 5,
+    "interaction": "i5: GET /api/v1/cart",
+    "engine_label": "NOISE",
+    "class": "Noise"
+   },
+   {
+    "index": 6,
+    "interaction": "i6: POST /api/v1/coupons/validate",
+    "engine_label": "NOISE",
+    "class": "Noise"
+   },
+   {
+    "index": 7,
+    "interaction": "i7: POST /api/v1/cart/apply-coupon",
+    "engine_label": "SETUP",
+    "class": "Essential"
+   },
+   {
+    "index": 8,
+    "interaction": "i8: POST /api/v1/checkout",
+    "engine_label": "UNCLEAR",
+    "class": "Unclear"
+   }
+  ],
+  "experiments": 11,
+  "source": {
+   "path": "storage/benchmarks/ground_truth/BUG-001/pipeline_results.json",
+   "mtime": "2026-12-05T07:50:00+00:00",
+   "sha256_short": "919a736c7a5f"
+  },
+  "note": "TRIGGER is retired and is never shown. The engine's SETUP label is shown as Essential. Per-experiment records (candidate workflow and replay result) were not stored, so only the label and the number of experiments are available. Deleting a step and seeing the failure persist or vanish is not proof of cause."
+ },
+ "dependency": null,
+ "caveats": {
+  "minimization": [
+   {
+    "claim": "C3",
+    "status": "NOT SUPPORTED (v1); v2 fewer evaluations but fails the adoption rule",
+    "wording": "NOT SUPPORTED for the original ReplayDD (v1): versus ddmin the development median difference is -3 evaluations (p = 0.58); ProbDD and cdd_lite need fewer. With the structural id-flow graph (v2) ReplayDD needs far fewer evaluations than every baseline, including on the frozen final set (N = 8 per id regime, p = 0.008 vs v1 and vs ddmin), but the pre-registered adoption rule fails because its results are larger and less often 1-minimal; and cdd_lite with the same graph is better still. Do not claim a ReplayDD search advantage.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   },
+   {
+    "claim": "C5",
+    "status": "UNSUPPORTED",
+    "wording": "Reversed, and replicated on the frozen final set: ReplayDD v2 leaves a median 15.5 (sequential) / 14 (opaque) steps against 6 / 7 for ddmin and 4 / 5 for cdd_lite v2 (N = 8 per regime; larger in 8/8 workloads vs cdd_lite v2). Post-hoc: its dependency partitioning splits leaves from non-leaves rather than using connected components, so net-zero pairs are not removed as units (not tested by an experiment).",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   },
+   {
+    "claim": "C19",
+    "status": "SUPPORTED for cdd_lite v2; NOT SUPPORTED for ReplayDD v2",
+    "wording": "cdd_lite v2 vs v1, final set: evaluations 40 vs 85 (sequential) and 49 vs 62 (opaque), 0 dependency-violating, 1-minimal 8/8, N = 8 per regime. ReplayDD v2 fewer evaluations but larger and less often 1-minimal results; the adoption rule fails in both regimes.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ],
+  "necessity": [
+   {
+    "claim": "C6",
+    "status": "NOT SUPPORTED (claim retired); ESSENTIAL-vs-NOISE PARTIAL",
+    "wording": "Retired. TRIGGER is unreachable by construction (it needs caller-supplied input mutations the pipeline never passes) and was never emitted on 3 DemoShop bugs, 30 development or 24 final TaskBoard workloads. Claim only that the Necessity Map separates essential from noise interactions (essential recall 0.99-1.00, precision 0.77-1.00 on development TaskBoard), see NECESSITY_TRIGGER_DECISION.md.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ],
+  "synthesis": [
+   {
+    "claim": "C7",
+    "status": "PARTIAL",
+    "wording": "With the opt-in null-safe synthesis, TB-001/002/003 discriminate in 10/10 sequential-id workloads each on the frozen final set (0/10 without it); DemoShop BUG-001 5/10 (0/10 without). Not for opaque ids (0/10 everywhere: the unmodified pipeline cannot rebind them) and not with the v2 value graph (unresolved placeholders). The BUG-001 canonical test is circular by construction: it encodes the failure it was synthesized from and cannot show that a patch is right. Null-safe is off by default and not part of the frozen v4 evidence.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ]
+ },
+ "minimization_summary": {
+  "original": 9,
+  "minimized": 5,
+  "evaluations": 13,
+  "oracle_executions": 10,
+  "is_1_minimal": true,
+  "target_failures": 5,
+  "different_failures": 4,
+  "invalid_avoided": 51,
+  "source": {
+   "path": "storage/benchmarks/ground_truth/BUG-001/pipeline_results.json",
+   "mtime": "2026-12-05T07:50:00+00:00",
+   "sha256_short": "919a736c7a5f"
+  }
+ }
+}

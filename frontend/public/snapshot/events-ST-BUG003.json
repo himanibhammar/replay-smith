@@ -2,7 +2,7 @@
  {
   "run_id": "ST-BUG003",
   "seq": 1,
-  "ts": "2026-12-19T18:15:49.826+00:00",
+  "ts": "2026-12-19T19:33:42.568+00:00",
   "stage": null,
   "kind": "run_created",
   "source": "stored",
@@ -14,7 +14,7 @@
  {
   "run_id": "ST-BUG003",
   "seq": 2,
-  "ts": "2026-12-19T18:15:49.841+00:00",
+  "ts": "2026-12-19T19:33:42.576+00:00",
   "stage": "har_ingestion",
   "kind": "stored_import",
   "source": "stored",
@@ -30,7 +30,7 @@
  {
   "run_id": "ST-BUG003",
   "seq": 3,
-  "ts": "2026-12-19T18:15:49.846+00:00",
+  "ts": "2026-12-19T19:33:42.579+00:00",
   "stage": "workflow",
   "kind": "stage_completed",
   "source": "stored",
@@ -45,7 +45,7 @@
  {
   "run_id": "ST-BUG003",
   "seq": 4,
-  "ts": "2026-12-19T18:15:49.851+00:00",
+  "ts": "2026-12-19T19:33:42.582+00:00",
   "stage": "dependency_inference",
   "kind": "stage_status",
   "source": "stored",
@@ -58,7 +58,7 @@
  {
   "run_id": "ST-BUG003",
   "seq": 5,
-  "ts": "2026-12-19T18:15:49.856+00:00",
+  "ts": "2026-12-19T19:33:42.588+00:00",
   "stage": "replay",
   "kind": "stage_completed",
   "source": "stored",
@@ -79,7 +79,7 @@
  {
   "run_id": "ST-BUG003",
   "seq": 6,
-  "ts": "2026-12-19T18:15:49.862+00:00",
+  "ts": "2026-12-19T19:33:42.591+00:00",
   "stage": "minimization",
   "kind": "stage_completed",
   "source": "stored",
@@ -107,7 +107,7 @@
  {
   "run_id": "ST-BUG003",
   "seq": 7,
-  "ts": "2026-12-19T18:15:49.867+00:00",
+  "ts": "2026-12-19T19:33:42.597+00:00",
   "stage": "necessity",
   "kind": "stage_completed",
   "source": "stored",
@@ -138,7 +138,7 @@
  {
   "run_id": "ST-BUG003",
   "seq": 8,
-  "ts": "2026-12-19T18:15:49.873+00:00",
+  "ts": "2026-12-19T19:33:42.603+00:00",
   "stage": "synthesis",
   "kind": "stage_completed",
   "source": "stored",
@@ -160,7 +160,7 @@
  {
   "run_id": "ST-BUG003",
   "seq": 9,
-  "ts": "2026-12-19T18:15:49.879+00:00",
+  "ts": "2026-12-19T19:33:42.606+00:00",
   "stage": "localization",
   "kind": "stage_completed",
   "source": "stored",
@@ -179,7 +179,7 @@
  {
   "run_id": "ST-BUG003",
   "seq": 10,
-  "ts": "2026-12-19T18:15:49.881+00:00",
+  "ts": "2026-12-19T19:33:42.608+00:00",
   "stage": null,
   "kind": "run_completed",
   "source": "stored",

@@ -1,0 +1,2266 @@
+{
+ "run_id": "ST-BUG001",
+ "caveats": [
+  {
+   "claim": "C8",
+   "status": "UNSUPPORTED (as a general claim)",
+   "wording": "Honest wording: the defect is in the top tie group for BUG-001 (tie of 15 lines) and not in it for BUG-002, BUG-003 or any TaskBoard bug. Ties are reported as intervals, not as a rank.",
+   "source": "paper/CLAIMS_TO_EVIDENCE.md"
+  }
+ ],
+ "rankings": [
+  {
+   "rank": 1,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 134,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 129,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 130,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 131,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 132,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 133,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 134,
+     "text": "                discount_amount = (subtotal * coupon.discount_value) / Decimal(\"100.00\")",
+     "target": true
+    },
+    {
+     "line": 135,
+     "text": "                if discount_amount > subtotal:",
+     "target": false
+    },
+    {
+     "line": 136,
+     "text": "                    logger.error(",
+     "target": false
+    },
+    {
+     "line": 137,
+     "text": "                        # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 138,
+     "text": "                        discount_amount,",
+     "target": false
+    },
+    {
+     "line": 139,
+     "text": "                        subtotal,",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 135,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 130,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 131,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 132,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 133,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 134,
+     "text": "                discount_amount = (subtotal * coupon.discount_value) / Decimal(\"100.00\")",
+     "target": false
+    },
+    {
+     "line": 135,
+     "text": "                if discount_amount > subtotal:",
+     "target": true
+    },
+    {
+     "line": 136,
+     "text": "                    logger.error(",
+     "target": false
+    },
+    {
+     "line": 137,
+     "text": "                        # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 138,
+     "text": "                        discount_amount,",
+     "target": false
+    },
+    {
+     "line": 139,
+     "text": "                        subtotal,",
+     "target": false
+    },
+    {
+     "line": 140,
+     "text": "                    )",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 136,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 131,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 132,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 133,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 134,
+     "text": "                discount_amount = (subtotal * coupon.discount_value) / Decimal(\"100.00\")",
+     "target": false
+    },
+    {
+     "line": 135,
+     "text": "                if discount_amount > subtotal:",
+     "target": false
+    },
+    {
+     "line": 136,
+     "text": "                    logger.error(",
+     "target": true
+    },
+    {
+     "line": 137,
+     "text": "                        # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 138,
+     "text": "                        discount_amount,",
+     "target": false
+    },
+    {
+     "line": 139,
+     "text": "                        subtotal,",
+     "target": false
+    },
+    {
+     "line": 140,
+     "text": "                    )",
+     "target": false
+    },
+    {
+     "line": 141,
+     "text": "                    raise HTTPException(",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 137,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 132,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 133,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 134,
+     "text": "                discount_amount = (subtotal * coupon.discount_value) / Decimal(\"100.00\")",
+     "target": false
+    },
+    {
+     "line": 135,
+     "text": "                if discount_amount > subtotal:",
+     "target": false
+    },
+    {
+     "line": 136,
+     "text": "                    logger.error(",
+     "target": false
+    },
+    {
+     "line": 137,
+     "text": "                        # [seeded-bug annotation hidden by the UI]",
+     "target": true
+    },
+    {
+     "line": 138,
+     "text": "                        discount_amount,",
+     "target": false
+    },
+    {
+     "line": 139,
+     "text": "                        subtotal,",
+     "target": false
+    },
+    {
+     "line": 140,
+     "text": "                    )",
+     "target": false
+    },
+    {
+     "line": 141,
+     "text": "                    raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 142,
+     "text": "                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 138,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 133,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 134,
+     "text": "                discount_amount = (subtotal * coupon.discount_value) / Decimal(\"100.00\")",
+     "target": false
+    },
+    {
+     "line": 135,
+     "text": "                if discount_amount > subtotal:",
+     "target": false
+    },
+    {
+     "line": 136,
+     "text": "                    logger.error(",
+     "target": false
+    },
+    {
+     "line": 137,
+     "text": "                        # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 138,
+     "text": "                        discount_amount,",
+     "target": true
+    },
+    {
+     "line": 139,
+     "text": "                        subtotal,",
+     "target": false
+    },
+    {
+     "line": 140,
+     "text": "                    )",
+     "target": false
+    },
+    {
+     "line": 141,
+     "text": "                    raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 142,
+     "text": "                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,",
+     "target": false
+    },
+    {
+     "line": 143,
+     "text": "                        detail={",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 139,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 134,
+     "text": "                discount_amount = (subtotal * coupon.discount_value) / Decimal(\"100.00\")",
+     "target": false
+    },
+    {
+     "line": 135,
+     "text": "                if discount_amount > subtotal:",
+     "target": false
+    },
+    {
+     "line": 136,
+     "text": "                    logger.error(",
+     "target": false
+    },
+    {
+     "line": 137,
+     "text": "                        # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 138,
+     "text": "                        discount_amount,",
+     "target": false
+    },
+    {
+     "line": 139,
+     "text": "                        subtotal,",
+     "target": true
+    },
+    {
+     "line": 140,
+     "text": "                    )",
+     "target": false
+    },
+    {
+     "line": 141,
+     "text": "                    raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 142,
+     "text": "                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,",
+     "target": false
+    },
+    {
+     "line": 143,
+     "text": "                        detail={",
+     "target": false
+    },
+    {
+     "line": 144,
+     "text": "                            \"error_code\": \"INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL\",",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 141,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 136,
+     "text": "                    logger.error(",
+     "target": false
+    },
+    {
+     "line": 137,
+     "text": "                        # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 138,
+     "text": "                        discount_amount,",
+     "target": false
+    },
+    {
+     "line": 139,
+     "text": "                        subtotal,",
+     "target": false
+    },
+    {
+     "line": 140,
+     "text": "                    )",
+     "target": false
+    },
+    {
+     "line": 141,
+     "text": "                    raise HTTPException(",
+     "target": true
+    },
+    {
+     "line": 142,
+     "text": "                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,",
+     "target": false
+    },
+    {
+     "line": 143,
+     "text": "                        detail={",
+     "target": false
+    },
+    {
+     "line": 144,
+     "text": "                            \"error_code\": \"INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL\",",
+     "target": false
+    },
+    {
+     "line": 145,
+     "text": "                            \"message\": (",
+     "target": false
+    },
+    {
+     "line": 146,
+     "text": "                                f\"Internal invoice calculation failure: computed discount {discount_amount} \"",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 142,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 137,
+     "text": "                        # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 138,
+     "text": "                        discount_amount,",
+     "target": false
+    },
+    {
+     "line": 139,
+     "text": "                        subtotal,",
+     "target": false
+    },
+    {
+     "line": 140,
+     "text": "                    )",
+     "target": false
+    },
+    {
+     "line": 141,
+     "text": "                    raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 142,
+     "text": "                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,",
+     "target": true
+    },
+    {
+     "line": 143,
+     "text": "                        detail={",
+     "target": false
+    },
+    {
+     "line": 144,
+     "text": "                            \"error_code\": \"INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL\",",
+     "target": false
+    },
+    {
+     "line": 145,
+     "text": "                            \"message\": (",
+     "target": false
+    },
+    {
+     "line": 146,
+     "text": "                                f\"Internal invoice calculation failure: computed discount {discount_amount} \"",
+     "target": false
+    },
+    {
+     "line": 147,
+     "text": "                                f\"exceeds cart subtotal {subtotal}. Financial ledger integrity violated.\"",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 143,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 138,
+     "text": "                        discount_amount,",
+     "target": false
+    },
+    {
+     "line": 139,
+     "text": "                        subtotal,",
+     "target": false
+    },
+    {
+     "line": 140,
+     "text": "                    )",
+     "target": false
+    },
+    {
+     "line": 141,
+     "text": "                    raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 142,
+     "text": "                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,",
+     "target": false
+    },
+    {
+     "line": 143,
+     "text": "                        detail={",
+     "target": true
+    },
+    {
+     "line": 144,
+     "text": "                            \"error_code\": \"INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL\",",
+     "target": false
+    },
+    {
+     "line": 145,
+     "text": "                            \"message\": (",
+     "target": false
+    },
+    {
+     "line": 146,
+     "text": "                                f\"Internal invoice calculation failure: computed discount {discount_amount} \"",
+     "target": false
+    },
+    {
+     "line": 147,
+     "text": "                                f\"exceeds cart subtotal {subtotal}. Financial ledger integrity violated.\"",
+     "target": false
+    },
+    {
+     "line": 148,
+     "text": "                            ),",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 144,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 139,
+     "text": "                        subtotal,",
+     "target": false
+    },
+    {
+     "line": 140,
+     "text": "                    )",
+     "target": false
+    },
+    {
+     "line": 141,
+     "text": "                    raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 142,
+     "text": "                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,",
+     "target": false
+    },
+    {
+     "line": 143,
+     "text": "                        detail={",
+     "target": false
+    },
+    {
+     "line": 144,
+     "text": "                            \"error_code\": \"INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL\",",
+     "target": true
+    },
+    {
+     "line": 145,
+     "text": "                            \"message\": (",
+     "target": false
+    },
+    {
+     "line": 146,
+     "text": "                                f\"Internal invoice calculation failure: computed discount {discount_amount} \"",
+     "target": false
+    },
+    {
+     "line": 147,
+     "text": "                                f\"exceeds cart subtotal {subtotal}. Financial ledger integrity violated.\"",
+     "target": false
+    },
+    {
+     "line": 148,
+     "text": "                            ),",
+     "target": false
+    },
+    {
+     "line": 149,
+     "text": "                            \"discount_amount\": str(discount_amount),",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 146,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 141,
+     "text": "                    raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 142,
+     "text": "                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,",
+     "target": false
+    },
+    {
+     "line": 143,
+     "text": "                        detail={",
+     "target": false
+    },
+    {
+     "line": 144,
+     "text": "                            \"error_code\": \"INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL\",",
+     "target": false
+    },
+    {
+     "line": 145,
+     "text": "                            \"message\": (",
+     "target": false
+    },
+    {
+     "line": 146,
+     "text": "                                f\"Internal invoice calculation failure: computed discount {discount_amount} \"",
+     "target": true
+    },
+    {
+     "line": 147,
+     "text": "                                f\"exceeds cart subtotal {subtotal}. Financial ledger integrity violated.\"",
+     "target": false
+    },
+    {
+     "line": 148,
+     "text": "                            ),",
+     "target": false
+    },
+    {
+     "line": 149,
+     "text": "                            \"discount_amount\": str(discount_amount),",
+     "target": false
+    },
+    {
+     "line": 150,
+     "text": "                            \"subtotal\": str(subtotal),",
+     "target": false
+    },
+    {
+     "line": 151,
+     "text": "                            \"violated_invariant\": \"discount_amount <= subtotal\",",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 147,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 142,
+     "text": "                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,",
+     "target": false
+    },
+    {
+     "line": 143,
+     "text": "                        detail={",
+     "target": false
+    },
+    {
+     "line": 144,
+     "text": "                            \"error_code\": \"INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL\",",
+     "target": false
+    },
+    {
+     "line": 145,
+     "text": "                            \"message\": (",
+     "target": false
+    },
+    {
+     "line": 146,
+     "text": "                                f\"Internal invoice calculation failure: computed discount {discount_amount} \"",
+     "target": false
+    },
+    {
+     "line": 147,
+     "text": "                                f\"exceeds cart subtotal {subtotal}. Financial ledger integrity violated.\"",
+     "target": true
+    },
+    {
+     "line": 148,
+     "text": "                            ),",
+     "target": false
+    },
+    {
+     "line": 149,
+     "text": "                            \"discount_amount\": str(discount_amount),",
+     "target": false
+    },
+    {
+     "line": 150,
+     "text": "                            \"subtotal\": str(subtotal),",
+     "target": false
+    },
+    {
+     "line": 151,
+     "text": "                            \"violated_invariant\": \"discount_amount <= subtotal\",",
+     "target": false
+    },
+    {
+     "line": 152,
+     "text": "                        },",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 149,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 144,
+     "text": "                            \"error_code\": \"INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL\",",
+     "target": false
+    },
+    {
+     "line": 145,
+     "text": "                            \"message\": (",
+     "target": false
+    },
+    {
+     "line": 146,
+     "text": "                                f\"Internal invoice calculation failure: computed discount {discount_amount} \"",
+     "target": false
+    },
+    {
+     "line": 147,
+     "text": "                                f\"exceeds cart subtotal {subtotal}. Financial ledger integrity violated.\"",
+     "target": false
+    },
+    {
+     "line": 148,
+     "text": "                            ),",
+     "target": false
+    },
+    {
+     "line": 149,
+     "text": "                            \"discount_amount\": str(discount_amount),",
+     "target": true
+    },
+    {
+     "line": 150,
+     "text": "                            \"subtotal\": str(subtotal),",
+     "target": false
+    },
+    {
+     "line": 151,
+     "text": "                            \"violated_invariant\": \"discount_amount <= subtotal\",",
+     "target": false
+    },
+    {
+     "line": 152,
+     "text": "                        },",
+     "target": false
+    },
+    {
+     "line": 153,
+     "text": "                    )",
+     "target": false
+    },
+    {
+     "line": 154,
+     "text": "            else:",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 150,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 145,
+     "text": "                            \"message\": (",
+     "target": false
+    },
+    {
+     "line": 146,
+     "text": "                                f\"Internal invoice calculation failure: computed discount {discount_amount} \"",
+     "target": false
+    },
+    {
+     "line": 147,
+     "text": "                                f\"exceeds cart subtotal {subtotal}. Financial ledger integrity violated.\"",
+     "target": false
+    },
+    {
+     "line": 148,
+     "text": "                            ),",
+     "target": false
+    },
+    {
+     "line": 149,
+     "text": "                            \"discount_amount\": str(discount_amount),",
+     "target": false
+    },
+    {
+     "line": 150,
+     "text": "                            \"subtotal\": str(subtotal),",
+     "target": true
+    },
+    {
+     "line": 151,
+     "text": "                            \"violated_invariant\": \"discount_amount <= subtotal\",",
+     "target": false
+    },
+    {
+     "line": 152,
+     "text": "                        },",
+     "target": false
+    },
+    {
+     "line": 153,
+     "text": "                    )",
+     "target": false
+    },
+    {
+     "line": 154,
+     "text": "            else:",
+     "target": false
+    },
+    {
+     "line": 155,
+     "text": "                # FIXED / CLEAN VARIANT:",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 151,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0,
+   "nf": 0,
+   "np": 5,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [],
+   "explanation": "Statement executed exclusively in failing executions (2/2 failing, 0/5 passing). Ochiai suspiciousness score: 1.0000.",
+   "context": [
+    {
+     "line": 146,
+     "text": "                                f\"Internal invoice calculation failure: computed discount {discount_amount} \"",
+     "target": false
+    },
+    {
+     "line": 147,
+     "text": "                                f\"exceeds cart subtotal {subtotal}. Financial ledger integrity violated.\"",
+     "target": false
+    },
+    {
+     "line": 148,
+     "text": "                            ),",
+     "target": false
+    },
+    {
+     "line": 149,
+     "text": "                            \"discount_amount\": str(discount_amount),",
+     "target": false
+    },
+    {
+     "line": 150,
+     "text": "                            \"subtotal\": str(subtotal),",
+     "target": false
+    },
+    {
+     "line": 151,
+     "text": "                            \"violated_invariant\": \"discount_amount <= subtotal\",",
+     "target": true
+    },
+    {
+     "line": 152,
+     "text": "                        },",
+     "target": false
+    },
+    {
+     "line": 153,
+     "text": "                    )",
+     "target": false
+    },
+    {
+     "line": 154,
+     "text": "            else:",
+     "target": false
+    },
+    {
+     "line": 155,
+     "text": "                # FIXED / CLEAN VARIANT:",
+     "target": false
+    },
+    {
+     "line": 156,
+     "text": "                # Mathematically correct discount calculation bounded by subtotal.",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 16,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 120,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 115,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 116,
+     "text": "        # 4. Evaluate Coupon Discount",
+     "target": false
+    },
+    {
+     "line": 117,
+     "text": "        discount_amount = Decimal(\"0.00\")",
+     "target": false
+    },
+    {
+     "line": 118,
+     "text": "        coupon_code: Optional[str] = None",
+     "target": false
+    },
+    {
+     "line": 119,
+     "text": "        if cart.applied_coupon_code:",
+     "target": false
+    },
+    {
+     "line": 120,
+     "text": "            coupon = await self.coupon_service.get_and_validate_coupon(",
+     "target": true
+    },
+    {
+     "line": 121,
+     "text": "                cart.applied_coupon_code, subtotal",
+     "target": false
+    },
+    {
+     "line": 122,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 123,
+     "text": "            coupon_code = coupon.code",
+     "target": false
+    },
+    {
+     "line": 124,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 125,
+     "text": "            # ------------------------------------------------------------------",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 17,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 121,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 116,
+     "text": "        # 4. Evaluate Coupon Discount",
+     "target": false
+    },
+    {
+     "line": 117,
+     "text": "        discount_amount = Decimal(\"0.00\")",
+     "target": false
+    },
+    {
+     "line": 118,
+     "text": "        coupon_code: Optional[str] = None",
+     "target": false
+    },
+    {
+     "line": 119,
+     "text": "        if cart.applied_coupon_code:",
+     "target": false
+    },
+    {
+     "line": 120,
+     "text": "            coupon = await self.coupon_service.get_and_validate_coupon(",
+     "target": false
+    },
+    {
+     "line": 121,
+     "text": "                cart.applied_coupon_code, subtotal",
+     "target": true
+    },
+    {
+     "line": 122,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 123,
+     "text": "            coupon_code = coupon.code",
+     "target": false
+    },
+    {
+     "line": 124,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 125,
+     "text": "            # ------------------------------------------------------------------",
+     "target": false
+    },
+    {
+     "line": 126,
+     "text": "            # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 18,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 123,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 118,
+     "text": "        coupon_code: Optional[str] = None",
+     "target": false
+    },
+    {
+     "line": 119,
+     "text": "        if cart.applied_coupon_code:",
+     "target": false
+    },
+    {
+     "line": 120,
+     "text": "            coupon = await self.coupon_service.get_and_validate_coupon(",
+     "target": false
+    },
+    {
+     "line": 121,
+     "text": "                cart.applied_coupon_code, subtotal",
+     "target": false
+    },
+    {
+     "line": 122,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 123,
+     "text": "            coupon_code = coupon.code",
+     "target": true
+    },
+    {
+     "line": 124,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 125,
+     "text": "            # ------------------------------------------------------------------",
+     "target": false
+    },
+    {
+     "line": 126,
+     "text": "            # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 127,
+     "text": "            # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 128,
+     "text": "            if settings.bug_mode and coupon.discount_type == \"fixed_amount\":",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 19,
+   "file": "demo_shop/services/checkout_service.py",
+   "line": 128,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 123,
+     "text": "            coupon_code = coupon.code",
+     "target": false
+    },
+    {
+     "line": 124,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 125,
+     "text": "            # ------------------------------------------------------------------",
+     "target": false
+    },
+    {
+     "line": 126,
+     "text": "            # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 127,
+     "text": "            # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 128,
+     "text": "            if settings.bug_mode and coupon.discount_type == \"fixed_amount\":",
+     "target": true
+    },
+    {
+     "line": 129,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 130,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 131,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 132,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    },
+    {
+     "line": 133,
+     "text": "                # [seeded-bug annotation hidden by the UI]",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "file": "demo_shop/services/coupon_service.py",
+   "line": 30,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 25,
+     "text": "        coupons = await self.coupon_repo.list_active()",
+     "target": false
+    },
+    {
+     "line": 26,
+     "text": "        return [CouponResponse.model_validate(c) for c in coupons]",
+     "target": false
+    },
+    {
+     "line": 27,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 28,
+     "text": "    async def get_and_validate_coupon(self, code: str, subtotal: Decimal) -> Coupon:",
+     "target": false
+    },
+    {
+     "line": 29,
+     "text": "        \"\"\"Fetch coupon by code and validate validity and minimum purchase threshold.\"\"\"",
+     "target": false
+    },
+    {
+     "line": 30,
+     "text": "        coupon = await self.coupon_repo.get_by_code(code)",
+     "target": true
+    },
+    {
+     "line": 31,
+     "text": "        if not coupon:",
+     "target": false
+    },
+    {
+     "line": 32,
+     "text": "            raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 33,
+     "text": "                status_code=status.HTTP_404_NOT_FOUND,",
+     "target": false
+    },
+    {
+     "line": 34,
+     "text": "                detail=f\"Coupon code '{code}' does not exist.\",",
+     "target": false
+    },
+    {
+     "line": 35,
+     "text": "            )",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 21,
+   "file": "demo_shop/services/coupon_service.py",
+   "line": 31,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 26,
+     "text": "        return [CouponResponse.model_validate(c) for c in coupons]",
+     "target": false
+    },
+    {
+     "line": 27,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 28,
+     "text": "    async def get_and_validate_coupon(self, code: str, subtotal: Decimal) -> Coupon:",
+     "target": false
+    },
+    {
+     "line": 29,
+     "text": "        \"\"\"Fetch coupon by code and validate validity and minimum purchase threshold.\"\"\"",
+     "target": false
+    },
+    {
+     "line": 30,
+     "text": "        coupon = await self.coupon_repo.get_by_code(code)",
+     "target": false
+    },
+    {
+     "line": 31,
+     "text": "        if not coupon:",
+     "target": true
+    },
+    {
+     "line": 32,
+     "text": "            raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 33,
+     "text": "                status_code=status.HTTP_404_NOT_FOUND,",
+     "target": false
+    },
+    {
+     "line": 34,
+     "text": "                detail=f\"Coupon code '{code}' does not exist.\",",
+     "target": false
+    },
+    {
+     "line": 35,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 36,
+     "text": "",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 22,
+   "file": "demo_shop/services/coupon_service.py",
+   "line": 37,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 32,
+     "text": "            raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 33,
+     "text": "                status_code=status.HTTP_404_NOT_FOUND,",
+     "target": false
+    },
+    {
+     "line": 34,
+     "text": "                detail=f\"Coupon code '{code}' does not exist.\",",
+     "target": false
+    },
+    {
+     "line": 35,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 36,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 37,
+     "text": "        if not coupon.is_currently_valid():",
+     "target": true
+    },
+    {
+     "line": 38,
+     "text": "            raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 39,
+     "text": "                status_code=status.HTTP_400_BAD_REQUEST,",
+     "target": false
+    },
+    {
+     "line": 40,
+     "text": "                detail=f\"Coupon code '{code}' is inactive or has expired.\",",
+     "target": false
+    },
+    {
+     "line": 41,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 42,
+     "text": "",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 23,
+   "file": "demo_shop/services/coupon_service.py",
+   "line": 43,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 38,
+     "text": "            raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 39,
+     "text": "                status_code=status.HTTP_400_BAD_REQUEST,",
+     "target": false
+    },
+    {
+     "line": 40,
+     "text": "                detail=f\"Coupon code '{code}' is inactive or has expired.\",",
+     "target": false
+    },
+    {
+     "line": 41,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 42,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 43,
+     "text": "        if subtotal < coupon.min_purchase_amount:",
+     "target": true
+    },
+    {
+     "line": 44,
+     "text": "            raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 45,
+     "text": "                status_code=status.HTTP_400_BAD_REQUEST,",
+     "target": false
+    },
+    {
+     "line": 46,
+     "text": "                detail=(",
+     "target": false
+    },
+    {
+     "line": 47,
+     "text": "                    f\"Order subtotal {subtotal} is below the minimum required \"",
+     "target": false
+    },
+    {
+     "line": 48,
+     "text": "                    f\"amount of {coupon.min_purchase_amount} for coupon '{code}'.\"",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 24,
+   "file": "demo_shop/services/coupon_service.py",
+   "line": 52,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 47,
+     "text": "                    f\"Order subtotal {subtotal} is below the minimum required \"",
+     "target": false
+    },
+    {
+     "line": 48,
+     "text": "                    f\"amount of {coupon.min_purchase_amount} for coupon '{code}'.\"",
+     "target": false
+    },
+    {
+     "line": 49,
+     "text": "                ),",
+     "target": false
+    },
+    {
+     "line": 50,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 51,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 52,
+     "text": "        return coupon",
+     "target": true
+    },
+    {
+     "line": 53,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 54,
+     "text": "    def calculate_discount(self, coupon: Coupon, subtotal: Decimal) -> Decimal:",
+     "target": false
+    },
+    {
+     "line": 55,
+     "text": "        \"\"\"Calculate discount amount based on coupon rules.\"\"\"",
+     "target": false
+    },
+    {
+     "line": 56,
+     "text": "        if subtotal <= Decimal(\"0.00\"):",
+     "target": false
+    },
+    {
+     "line": 57,
+     "text": "            return Decimal(\"0.00\")",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 25,
+   "file": "demo_shop/services/coupon_service.py",
+   "line": 98,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 93,
+     "text": "                message=str(exc.detail),",
+     "target": false
+    },
+    {
+     "line": 94,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 95,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 96,
+     "text": "    async def apply_coupon_to_cart(self, user_id: int, code: str) -> CartResponse:",
+     "target": false
+    },
+    {
+     "line": 97,
+     "text": "        \"\"\"Validate coupon and bind it to the current user's active cart.\"\"\"",
+     "target": false
+    },
+    {
+     "line": 98,
+     "text": "        cart_service = CartService(self.session)",
+     "target": true
+    },
+    {
+     "line": 99,
+     "text": "        cart = await cart_service.get_or_create_active_cart(user_id)",
+     "target": false
+    },
+    {
+     "line": 100,
+     "text": "        if not cart.items:",
+     "target": false
+    },
+    {
+     "line": 101,
+     "text": "            raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 102,
+     "text": "                status_code=status.HTTP_400_BAD_REQUEST,",
+     "target": false
+    },
+    {
+     "line": 103,
+     "text": "                detail=\"Cannot apply coupon to an empty cart.\",",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 26,
+   "file": "demo_shop/services/coupon_service.py",
+   "line": 99,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 94,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 95,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 96,
+     "text": "    async def apply_coupon_to_cart(self, user_id: int, code: str) -> CartResponse:",
+     "target": false
+    },
+    {
+     "line": 97,
+     "text": "        \"\"\"Validate coupon and bind it to the current user's active cart.\"\"\"",
+     "target": false
+    },
+    {
+     "line": 98,
+     "text": "        cart_service = CartService(self.session)",
+     "target": false
+    },
+    {
+     "line": 99,
+     "text": "        cart = await cart_service.get_or_create_active_cart(user_id)",
+     "target": true
+    },
+    {
+     "line": 100,
+     "text": "        if not cart.items:",
+     "target": false
+    },
+    {
+     "line": 101,
+     "text": "            raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 102,
+     "text": "                status_code=status.HTTP_400_BAD_REQUEST,",
+     "target": false
+    },
+    {
+     "line": 103,
+     "text": "                detail=\"Cannot apply coupon to an empty cart.\",",
+     "target": false
+    },
+    {
+     "line": 104,
+     "text": "            )",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 27,
+   "file": "demo_shop/services/coupon_service.py",
+   "line": 100,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 95,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 96,
+     "text": "    async def apply_coupon_to_cart(self, user_id: int, code: str) -> CartResponse:",
+     "target": false
+    },
+    {
+     "line": 97,
+     "text": "        \"\"\"Validate coupon and bind it to the current user's active cart.\"\"\"",
+     "target": false
+    },
+    {
+     "line": 98,
+     "text": "        cart_service = CartService(self.session)",
+     "target": false
+    },
+    {
+     "line": 99,
+     "text": "        cart = await cart_service.get_or_create_active_cart(user_id)",
+     "target": false
+    },
+    {
+     "line": 100,
+     "text": "        if not cart.items:",
+     "target": true
+    },
+    {
+     "line": 101,
+     "text": "            raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 102,
+     "text": "                status_code=status.HTTP_400_BAD_REQUEST,",
+     "target": false
+    },
+    {
+     "line": 103,
+     "text": "                detail=\"Cannot apply coupon to an empty cart.\",",
+     "target": false
+    },
+    {
+     "line": 104,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 105,
+     "text": "",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 28,
+   "file": "demo_shop/services/coupon_service.py",
+   "line": 106,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 101,
+     "text": "            raise HTTPException(",
+     "target": false
+    },
+    {
+     "line": 102,
+     "text": "                status_code=status.HTTP_400_BAD_REQUEST,",
+     "target": false
+    },
+    {
+     "line": 103,
+     "text": "                detail=\"Cannot apply coupon to an empty cart.\",",
+     "target": false
+    },
+    {
+     "line": 104,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 105,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 106,
+     "text": "        subtotal = sum(",
+     "target": true
+    },
+    {
+     "line": 107,
+     "text": "            (item.unit_price * item.quantity).quantize(Decimal(\"0.01\"))",
+     "target": false
+    },
+    {
+     "line": 108,
+     "text": "            for item in cart.items",
+     "target": false
+    },
+    {
+     "line": 109,
+     "text": "        )",
+     "target": false
+    },
+    {
+     "line": 110,
+     "text": "        coupon = await self.get_and_validate_coupon(code, subtotal)",
+     "target": false
+    },
+    {
+     "line": 111,
+     "text": "",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 29,
+   "file": "demo_shop/services/coupon_service.py",
+   "line": 107,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 102,
+     "text": "                status_code=status.HTTP_400_BAD_REQUEST,",
+     "target": false
+    },
+    {
+     "line": 103,
+     "text": "                detail=\"Cannot apply coupon to an empty cart.\",",
+     "target": false
+    },
+    {
+     "line": 104,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 105,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 106,
+     "text": "        subtotal = sum(",
+     "target": false
+    },
+    {
+     "line": 107,
+     "text": "            (item.unit_price * item.quantity).quantize(Decimal(\"0.01\"))",
+     "target": true
+    },
+    {
+     "line": 108,
+     "text": "            for item in cart.items",
+     "target": false
+    },
+    {
+     "line": 109,
+     "text": "        )",
+     "target": false
+    },
+    {
+     "line": 110,
+     "text": "        coupon = await self.get_and_validate_coupon(code, subtotal)",
+     "target": false
+    },
+    {
+     "line": 111,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 112,
+     "text": "        await self.cart_repo.update_coupon(cart, coupon.code)",
+     "target": false
+    }
+   ]
+  },
+  {
+   "rank": 30,
+   "file": "demo_shop/services/coupon_service.py",
+   "line": 108,
+   "score": 0.816497,
+   "ef": 2,
+   "ep": 1,
+   "nf": 0,
+   "np": 4,
+   "failing_executions": [
+    "exec_demoshop_bug001_fail_cart_a",
+    "exec_demoshop_bug001_fail_cart_b"
+   ],
+   "passing_executions": [
+    "exec_pass_checkout_percent_coupon"
+   ],
+   "explanation": "Statement executed in all failing executions (2/2) and 1/5 passing executions. Ochiai suspiciousness score: 0.8165.",
+   "context": [
+    {
+     "line": 103,
+     "text": "                detail=\"Cannot apply coupon to an empty cart.\",",
+     "target": false
+    },
+    {
+     "line": 104,
+     "text": "            )",
+     "target": false
+    },
+    {
+     "line": 105,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 106,
+     "text": "        subtotal = sum(",
+     "target": false
+    },
+    {
+     "line": 107,
+     "text": "            (item.unit_price * item.quantity).quantize(Decimal(\"0.01\"))",
+     "target": false
+    },
+    {
+     "line": 108,
+     "text": "            for item in cart.items",
+     "target": true
+    },
+    {
+     "line": 109,
+     "text": "        )",
+     "target": false
+    },
+    {
+     "line": 110,
+     "text": "        coupon = await self.get_and_validate_coupon(code, subtotal)",
+     "target": false
+    },
+    {
+     "line": 111,
+     "text": "",
+     "target": false
+    },
+    {
+     "line": 112,
+     "text": "        await self.cart_repo.update_coupon(cart, coupon.code)",
+     "target": false
+    },
+    {
+     "line": 113,
+     "text": "        updated_cart = await self.cart_repo.get_active_cart_for_user(user_id)",
+     "target": false
+    }
+   ]
+  }
+ ],
+ "sources": {
+  "demo_shop/services/checkout_service.py": {
+   "text": "\"\"\"Transactional checkout and order processing service.\"\"\"\n\nimport logging\nfrom decimal import Decimal\nfrom typing import List, Optional\nfrom fastapi import HTTPException, status\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom demo_shop.config import DemoShopSettings, get_settings\nfrom demo_shop.models.cart import Cart\nfrom demo_shop.models.order import Order\nfrom demo_shop.repositories.cart_repo import CartRepository\nfrom demo_shop.repositories.coupon_repo import CouponRepository\nfrom demo_shop.repositories.order_repo import OrderRepository\nfrom demo_shop.repositories.product_repo import ProductRepository\nfrom demo_shop.schemas.order import OrderItemResponse, OrderResponse\nfrom demo_shop.services.coupon_service import CouponService\n\nlogger = logging.getLogger(\"demo_shop.checkout\")\n\n\nclass CheckoutService:\n    \"\"\"Coordinates atomic inventory locking, invoice calculation, and order generation.\"\"\"\n\n    def __init__(\n        self, session: AsyncSession, settings: Optional[\"DemoShopSettings\"] = None\n    ) -> None:\n        self.session = session\n        self.settings = settings or get_settings()\n        self.cart_repo = CartRepository(session)\n        self.product_repo = ProductRepository(session)\n        self.coupon_repo = CouponRepository(session)\n        self.order_repo = OrderRepository(session)\n        self.coupon_service = CouponService(session)\n\n    def format_order_response(self, order: Order) -> OrderResponse:\n        \"\"\"Convert Order model into structured invoice response.\"\"\"\n        items_dto = [\n            OrderItemResponse(\n                id=item.id,\n                product_id=item.product_id,\n                product_name=item.product.name if item.product else f\"Product #{item.product_id}\",\n                quantity=item.quantity,\n                unit_price=item.unit_price,\n                total_price=item.total_price,\n            )\n            for item in order.items\n        ]\n        return OrderResponse(\n            id=order.id,\n            user_id=order.user_id,\n            order_status=order.order_status,\n            subtotal=order.subtotal,\n            discount_amount=order.discount_amount,\n            tax_amount=order.tax_amount,\n            total_amount=order.total_amount,\n            coupon_code=order.coupon_code,\n            items=items_dto,\n            created_at=order.created_at,\n        )\n\n    async def list_user_orders(self, user_id: int) -> List[OrderResponse]:\n        \"\"\"Retrieve order history for user.\"\"\"\n        orders = await self.order_repo.list_by_user(user_id)\n        return [self.format_order_response(o) for o in orders]\n\n    async def get_user_order(self, user_id: int, order_id: int, is_admin: bool = False) -> OrderResponse:\n        \"\"\"Retrieve specific order details ensuring user ownership.\"\"\"\n        order = await self.order_repo.get_by_id(order_id)\n        if not order:\n            raise HTTPException(\n                status_code=status.HTTP_404_NOT_FOUND,\n                detail=f\"Order with ID {order_id} not found.\",\n            )\n        if not is_admin and order.user_id != user_id:\n            raise HTTPException(\n                status_code=status.HTTP_403_FORBIDDEN,\n                detail=\"Access denied to requested order.\",\n            )\n        return self.format_order_response(order)\n\n    async def process_checkout(self, user_id: int) -> OrderResponse:\n        \"\"\"Execute transactional checkout.\"\"\"\n        settings = self.settings\n\n        # 1. Fetch and validate active cart\n        cart = await self.cart_repo.get_active_cart_for_user(user_id)\n        if not cart or not cart.items:\n            raise HTTPException(\n                status_code=status.HTTP_400_BAD_REQUEST,\n                detail=\"Cannot checkout: active cart is empty.\",\n            )\n\n        # 2. Verify stock inventory for all items\n        for item in cart.items:\n            product = await self.product_repo.get_by_id(item.product_id)\n            if not product or not product.is_active:\n                raise HTTPException(\n                    status_code=status.HTTP_400_BAD_REQUEST,\n                    detail=f\"Product '{item.product.name if item.product else item.product_id}' is no longer available.\",\n                )\n            if item.quantity > product.stock_quantity:\n                raise HTTPException(\n                    status_code=status.HTTP_400_BAD_REQUEST,\n                    detail=(\n                        f\"Insufficient inventory for '{product.name}'. \"\n                        f\"Requested {item.quantity}, available {product.stock_quantity}.\"\n                    ),\n                )\n\n        # 3. Compute Subtotal\n        subtotal = sum(\n            (item.unit_price * item.quantity).quantize(Decimal(\"0.01\"))\n            for item in cart.items\n        )\n\n        # 4. Evaluate Coupon Discount\n        discount_amount = Decimal(\"0.00\")\n        coupon_code: Optional[str] = None\n        if cart.applied_coupon_code:\n            coupon = await self.coupon_service.get_and_validate_coupon(\n                cart.applied_coupon_code, subtotal\n            )\n            coupon_code = coupon.code\n\n            # ------------------------------------------------------------------\n            # [seeded-bug annotation hidden by the UI]\n            # [seeded-bug annotation hidden by the UI]\n            if settings.bug_mode and coupon.discount_type == \"fixed_amount\":\n                # [seeded-bug annotation hidden by the UI]\n                # [seeded-bug annotation hidden by the UI]\n                # [seeded-bug annotation hidden by the UI]\n                # [seeded-bug annotation hidden by the UI]\n                # [seeded-bug annotation hidden by the UI]\n                discount_amount = (subtotal * coupon.discount_value) / Decimal(\"100.00\")\n                if discount_amount > subtotal:\n                    logger.error(\n                        # [seeded-bug annotation hidden by the UI]\n                        discount_amount,\n                        subtotal,\n                    )\n                    raise HTTPException(\n                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,\n                        detail={\n                            \"error_code\": \"INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL\",\n                            \"message\": (\n                                f\"Internal invoice calculation failure: computed discount {discount_amount} \"\n                                f\"exceeds cart subtotal {subtotal}. Financial ledger integrity violated.\"\n                            ),\n                            \"discount_amount\": str(discount_amount),\n                            \"subtotal\": str(subtotal),\n                            \"violated_invariant\": \"discount_amount <= subtotal\",\n                        },\n                    )\n            else:\n                # FIXED / CLEAN VARIANT:\n                # Mathematically correct discount calculation bounded by subtotal.\n                discount_amount = self.coupon_service.calculate_discount(coupon, subtotal)\n\n        # 5. Compute Tax & Final Total\n        taxable_base = max(Decimal(\"0.00\"), subtotal - discount_amount)\n        tax_amount = (taxable_base * settings.tax_rate).quantize(Decimal(\"0.01\"))\n        total_amount = (taxable_base + tax_amount).quantize(Decimal(\"0.01\"))\n\n        # 6. Create Order and OrderItems\n        order = await self.order_repo.create_order(\n            user_id=user_id,\n            cart_id=cart.id,\n            subtotal=subtotal,\n            discount_amount=discount_amount,\n            tax_amount=tax_amount,\n            total_amount=total_amount,\n            coupon_code=coupon_code,\n            order_status=\"completed\",\n        )\n\n        for item in cart.items:\n            line_total = (item.unit_price * item.quantity).quantize(Decimal(\"0.01\"))\n            await self.order_repo.add_order_item(\n                order_id=order.id,\n                product_id=item.product_id,\n                quantity=item.quantity,\n                unit_price=item.unit_price,\n                total_price=line_total,\n            )\n            # Deduct inventory stock\n            product = await self.product_repo.get_by_id(item.product_id)\n            if product:\n                product.stock_quantity -= item.quantity\n                await self.session.flush()\n\n        # 7. Mark cart as checked out\n        cart.status = \"checked_out\"\n        await self.session.flush()\n\n        # Invalidate session cache for order items to reload line items\n        order_id = order.id\n        self.session.expire(order, [\"items\"])\n\n        # Fetch finalized order with all relationships loaded\n        final_order = await self.order_repo.get_by_id(order_id)\n        if not final_order:\n            raise HTTPException(\n                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,\n                detail=\"Failed to finalize order.\",\n            )\n\n        return self.format_order_response(final_order)",
+   "lines": 207
+  },
+  "demo_shop/services/coupon_service.py": {
+   "text": "\"\"\"Coupon validation and discount calculation business logic.\"\"\"\n\nfrom decimal import Decimal\nfrom typing import List, Optional\nfrom fastapi import HTTPException, status\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom demo_shop.models.coupon import Coupon\nfrom demo_shop.repositories.cart_repo import CartRepository\nfrom demo_shop.repositories.coupon_repo import CouponRepository\nfrom demo_shop.schemas.cart import CartResponse\nfrom demo_shop.schemas.coupon import CouponResponse, CouponValidationResponse\nfrom demo_shop.services.cart_service import CartService\n\n\nclass CouponService:\n    \"\"\"Orchestrates coupon validation, discount computation, and cart application.\"\"\"\n\n    def __init__(self, session: AsyncSession) -> None:\n        self.session = session\n        self.coupon_repo = CouponRepository(session)\n        self.cart_repo = CartRepository(session)\n\n    async def list_active_coupons(self) -> List[CouponResponse]:\n        \"\"\"List currently active promotional coupons.\"\"\"\n        coupons = await self.coupon_repo.list_active()\n        return [CouponResponse.model_validate(c) for c in coupons]\n\n    async def get_and_validate_coupon(self, code: str, subtotal: Decimal) -> Coupon:\n        \"\"\"Fetch coupon by code and validate validity and minimum purchase threshold.\"\"\"\n        coupon = await self.coupon_repo.get_by_code(code)\n        if not coupon:\n            raise HTTPException(\n                status_code=status.HTTP_404_NOT_FOUND,\n                detail=f\"Coupon code '{code}' does not exist.\",\n            )\n\n        if not coupon.is_currently_valid():\n            raise HTTPException(\n                status_code=status.HTTP_400_BAD_REQUEST,\n                detail=f\"Coupon code '{code}' is inactive or has expired.\",\n            )\n\n        if subtotal < coupon.min_purchase_amount:\n            raise HTTPException(\n                status_code=status.HTTP_400_BAD_REQUEST,\n                detail=(\n                    f\"Order subtotal {subtotal} is below the minimum required \"\n                    f\"amount of {coupon.min_purchase_amount} for coupon '{code}'.\"\n                ),\n            )\n\n        return coupon\n\n    def calculate_discount(self, coupon: Coupon, subtotal: Decimal) -> Decimal:\n        \"\"\"Calculate discount amount based on coupon rules.\"\"\"\n        if subtotal <= Decimal(\"0.00\"):\n            return Decimal(\"0.00\")\n\n        if coupon.discount_type == \"percentage\":\n            discount = (subtotal * coupon.discount_value) / Decimal(\"100.00\")\n            if coupon.max_discount_amount and discount > coupon.max_discount_amount:\n                discount = coupon.max_discount_amount\n        elif coupon.discount_type == \"fixed_amount\":\n            discount = min(subtotal, coupon.discount_value)\n        else:\n            raise HTTPException(\n                status_code=status.HTTP_400_BAD_REQUEST,\n                detail=f\"Unsupported coupon discount type: {coupon.discount_type}\",\n            )\n\n        return discount.quantize(Decimal(\"0.01\"))\n\n    async def validate_coupon(self, code: str, subtotal: Decimal) -> CouponValidationResponse:\n        \"\"\"Perform validation and return calculated discount summary.\"\"\"\n        try:\n            coupon = await self.get_and_validate_coupon(code, subtotal)\n            discount = self.calculate_discount(coupon, subtotal)\n            return CouponValidationResponse(\n                valid=True,\n                code=coupon.code,\n                discount_type=coupon.discount_type,\n                discount_value=coupon.discount_value,\n                discount_amount=discount,\n                message=f\"Coupon '{coupon.code}' is valid for discount {discount}.\",\n            )\n        except HTTPException as exc:\n            return CouponValidationResponse(\n                valid=False,\n                code=code.upper().strip(),\n                discount_type=\"unknown\",\n                discount_value=Decimal(\"0.00\"),\n                discount_amount=Decimal(\"0.00\"),\n                message=str(exc.detail),\n            )\n\n    async def apply_coupon_to_cart(self, user_id: int, code: str) -> CartResponse:\n        \"\"\"Validate coupon and bind it to the current user's active cart.\"\"\"\n        cart_service = CartService(self.session)\n        cart = await cart_service.get_or_create_active_cart(user_id)\n        if not cart.items:\n            raise HTTPException(\n                status_code=status.HTTP_400_BAD_REQUEST,\n                detail=\"Cannot apply coupon to an empty cart.\",\n            )\n\n        subtotal = sum(\n            (item.unit_price * item.quantity).quantize(Decimal(\"0.01\"))\n            for item in cart.items\n        )\n        coupon = await self.get_and_validate_coupon(code, subtotal)\n\n        await self.cart_repo.update_coupon(cart, coupon.code)\n        updated_cart = await self.cart_repo.get_active_cart_for_user(user_id)\n        return cart_service.format_cart_response(updated_cart)",
+   "lines": 114
+  }
+ },
+ "available": true,
+ "kind": "full",
+ "source": {
+  "path": "storage/benchmarks/localization/loc_demoshop_bug001_report.json",
+  "mtime": "2026-11-11T05:13:35+00:00",
+  "sha256_short": "fb592fa7ae7e"
+ },
+ "formula": "Ochiai",
+ "evidence": {
+  "adequacy": "HIGH",
+  "failing": 2,
+  "passing": 5,
+  "reasons": [
+   "HIGH: Multiple distinct failing scenarios (2 distinct failing tests) and robust passing contrast (5 passing tests) on single revision 'demo-shop-bug001'."
+  ]
+ },
+ "discrimination": {
+  "grade": "LIMITED",
+  "top_tie_group_size": 15,
+  "unique_scores": 2
+ },
+ "note": "Ranks are statement scores. Many statements share the top score (ties); the rank order inside a tie is arbitrary and is not evidence that the first statement is the defect.",
+ "hidden_note": "Comments and log strings that annotate the seeded benchmark bug are replaced by a placeholder in this view."
+}

@@ -51,6 +51,17 @@ try {
   check("settings do not claim anything about the environment", await waitText("not inspected (snapshot)"));
   await send("Page.navigate", { url: base + "/research" }); await sleep(1500);
   check("research status present", await waitText("paper/CLAIMS_TO_EVIDENCE.md"));
+  for (const [slug, needle, name] of [["algorithms", "Necessity Map", "algorithms"], ["tests", "Generation is not validation", "tests"], ["localization", "Ties are not answers", "localization"], ["repair", "Repair is deferred", "repair"], ["delivery", "DRY-RUN / MOCK", "delivery"], ["report", "Evidence references", "report"]]) {
+    await send("Page.navigate", { url: base + `/analyses/ST-BUG001/${slug}` }); await sleep(3000);
+    check(`snapshot ${name} screen renders from files, no backend`, (await text()).includes(needle));
+  }
+  await send("Page.navigate", { url: base + "/analyses/ST-BUG001/algorithms" }); await sleep(3500);
+  check("snapshot algorithms embeds the recorded trace player", (await ev("!!document.querySelector('[data-testid=player]')")));
+  await send("Page.navigate", { url: base + "/lab" }); await sleep(3500);
+  check("snapshot lab shows the comparison and a playable trace", (await text()).includes("Algorithm comparison") && (await ev("!!document.querySelector('[data-testid=player]')")));
+  await ev("[...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')==='Step forward').click()"); await sleep(300);
+  check("snapshot trace steps without a backend", (await text()).includes("candidate 2 of 12"));
+  check("snapshot has no download link to a missing API", !(await ev("!!document.querySelector('a[href*=\"127.0.0.1:8100\"]')")));
 } catch (e) { failed++; console.error(e); }
 ws.close(); proc.kill(); srv.close();
 console.log(failed ? `${failed} failed` : "snapshot checks passed"); process.exit(failed ? 1 : 0);

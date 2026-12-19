@@ -77,3 +77,32 @@ export interface WorkflowView {
   nodes: WfNode[]; edges: WfEdge[]; edge_counts?: Record<EdgeKind, number>; unresolved: { step: number; location: string; path: string; value_preview: string | null }[];
   statistics?: Record<string, number>; diagnostics?: string[]; legend?: Record<EdgeKind, string>;
 }
+
+// ---- phases 5 to 8
+export interface Caveat { claim: string; status: string; wording: string; source: string }
+export interface SrcRef { path: string; mtime: string; sha256_short: string }
+export interface AlgStats { median: number; q1: number; q3: number; n: number }
+export interface LabAlg { id: string; label: string; status: "default" | "baseline" | "experimental"; note: string; trace_recorded: boolean;
+  stats: { evaluations: AlgStats; dependency_violating: AlgStats; invalid_by_outcome: AlgStats; final_length: AlgStats } | null; minimality: Record<string, number> | null }
+export interface LabIndex { algorithms: LabAlg[]; comparison: { n_workflows: number; source: SrcRef; results_sha256_short: string; meta: Record<string, any>; notes: string[]; doc: string } | null;
+  traces: { workflow: string; index: SrcRef; code_commit: string; har_sha256_short: string } | null }
+export interface TraceStep { n: number; phase: "search" | "verification"; retained: number[]; size: number; outcome: string; failure_preserved: boolean; dependencies_valid: boolean; duration_ms: number; new_smallest_preserving: boolean }
+export interface Trace { algorithm: string; workflow: string; length: number; budget: number; budget_exhausted: boolean; evaluations: number; invalid_by_outcome: number; dependency_violating: number;
+  verification_evaluations: number; final_retained: number[]; is_1_minimal: boolean | null; steps: TraceStep[]; provenance: Record<string, any> }
+export interface LabTrace { recorded: boolean; reason?: string; meta?: { id: string; label: string; status: string; note: string }; source?: SrcRef; trace?: Trace }
+export interface NecRow { index: number; interaction: string; engine_label: string; class: "Essential" | "Noise" | "Unclear" }
+export interface AlgorithmsView { run_id: string; minimization: { available: boolean; reason?: string; workflow?: string; same_workflow?: boolean | string; algorithms?: { id: string; label: string; status: string; note: string; recorded: boolean }[] };
+  necessity: { available: boolean; reason?: string; rows?: NecRow[]; experiments?: number; source?: SrcRef; note?: string }; dependency: Record<string, any> | null;
+  minimization_summary?: Record<string, any>; caveats: Record<string, Caveat[]> }
+export interface TestItem { file: string | null; sha256?: string; verification: string; discriminating: boolean; quality: string; quality_reasons?: string[]; steps: number; buggy_runs_failed?: number; fixed_runs_passed?: number;
+  flakiness?: number; source: SrcRef; validated: boolean; source_code: string | null; source_lines?: number; placeholders?: string[]; source_note: string }
+export interface TestsView { run_id: string; available: boolean; reason?: string; graph_note: string; caveats: Caveat[]; tests?: TestItem[]; execution?: { offered: boolean; reason: string } }
+export interface LocRow { rank: number; file: string; line: number; score: number; ef: number; ep: number; nf: number; np: number; failing_executions: string[]; passing_executions: string[]; explanation: string; context: { line: number; text: string; target: boolean }[] }
+export interface LocView { run_id: string; available: boolean; reason?: string; kind?: "full" | "summary"; caveats: Caveat[]; source?: SrcRef; formula?: string; evidence?: { adequacy: string; failing: number; passing: number; reasons: string[] };
+  discrimination?: { grade: string; top_tie_group_size: number; unique_scores: number }; summary?: Record<string, any>; note?: string; hidden_note?: string; rankings: LocRow[]; sources: Record<string, { text: string; lines: number }> }
+export interface RepairView { run_id: string; status: string; reason: string; agent: { status: string; provider: string; model: string; attempts: any[]; aider: Record<string, any> };
+  sandbox: { validation_engine: { mode: string; details: string }; aider_runtime: { mode: string; details: string }; monitoring: Record<string, string> }; patch: { available: boolean; reason: string };
+  verification_steps: string[]; verification_note: string; budget: Record<string, any> }
+export interface DeliveryView { run_id: string; label: string; real_pr: boolean; explanation: string; branch: { source: string; repair: string }; pull_request: { exists: boolean; title_would_be: string; url: string | null; status: string };
+  ci: { template: string | null; steps: string[]; runs: any[]; note: string }; approval: { required: boolean; policy: string }; adapters: { name: string; kind: string }[] }
+export interface ReportView { run_id: string; mode_note: string; classes: string[]; sections: { title: string; class: string; lines: string[] }[]; evidence: { path: string; sha256_short: string }[] }

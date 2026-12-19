@@ -2,8 +2,8 @@
  "analyses": [
   {
    "id": "ST-BUG003",
-   "created_at": "2026-12-19T18:15:49.823+00:00",
-   "updated_at": "2026-12-19T18:15:49.884+00:00",
+   "created_at": "2026-12-19T19:33:42.566+00:00",
+   "updated_at": "2026-12-19T19:33:42.610+00:00",
    "mode": "stored",
    "scope": "stored_analysis",
    "overall_status": "completed",
@@ -16,8 +16,8 @@
   },
   {
    "id": "ST-BUG002",
-   "created_at": "2026-12-19T18:15:49.658+00:00",
-   "updated_at": "2026-12-19T18:15:49.746+00:00",
+   "created_at": "2026-12-19T19:33:42.374+00:00",
+   "updated_at": "2026-12-19T19:33:42.421+00:00",
    "mode": "stored",
    "scope": "stored_analysis",
    "overall_status": "completed",
@@ -30,8 +30,8 @@
   },
   {
    "id": "ST-BUG001",
-   "created_at": "2026-12-19T18:15:49.233+00:00",
-   "updated_at": "2026-12-19T18:15:49.357+00:00",
+   "created_at": "2026-12-19T19:33:42.046+00:00",
+   "updated_at": "2026-12-19T19:33:42.109+00:00",
    "mode": "stored",
    "scope": "stored_analysis",
    "overall_status": "completed",
@@ -40,7 +40,7 @@
    "title": "Checkout returns a server error after a fixed coupon is applied",
    "repository": "DemoShop (reference application)",
    "target": "demoshop",
-   "last_completed_stage": "synthesis"
+   "last_completed_stage": "localization"
   }
  ],
  "stats": {

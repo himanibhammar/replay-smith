@@ -1,0 +1,45 @@
+{
+ "run_id": "ST-BUG003",
+ "label": "DRY-RUN / MOCK",
+ "real_pr": false,
+ "explanation": "No pull request or CI run exists for this analysis. The delivery code only supports a dry run, a local bare remote and a mocked GitHub API; no real GitHub write is ever made from here.",
+ "branch": {
+  "source": "main",
+  "repair": "not created (no patch)"
+ },
+ "pull_request": {
+  "exists": false,
+  "title_would_be": "Fix: Product shows out of stock after a single purchase",
+  "url": null,
+  "status": "none"
+ },
+ "ci": {
+  "template": "demo-shop/.github/workflows/ci.yml",
+  "steps": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "Install",
+   "Test"
+  ],
+  "runs": [],
+  "note": "The CI template is real. No run has happened, so no check results are shown."
+ },
+ "approval": {
+  "required": true,
+  "policy": "Human review is required. Nothing is merged or pushed to main automatically; branch protection is never bypassed."
+ },
+ "adapters": [
+  {
+   "name": "GitHubPRAdapter dry-run",
+   "kind": "DRY-RUN"
+  },
+  {
+   "name": "local bare remote flow",
+   "kind": "LOCAL REMOTE"
+  },
+  {
+   "name": "MockGitHubAPI / MockCIClient",
+   "kind": "MOCK"
+  }
+ ]
+}

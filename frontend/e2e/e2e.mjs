@@ -82,9 +82,9 @@ try {
   await shot("phase_2", "01_workspace_live_run");
   await ev("location.reload()"); await sleep(2500);
   check("after refresh the full event log is reconstructed", (await ev("document.querySelectorAll('[data-testid=event-list] li').length")) >= 10);
-  for (const [slug, expect] of [["algorithms", "trace not recorded"], ["tests", "phase 6"], ["localization", "phase 6"], ["repair", "weaker isolation"], ["delivery", "DRY-RUN"], ["report", "phase 8"]]) {
-    await go(`/analyses/${runId}/${slug}`, 1800);
-    check(`section ${slug} renders honestly`, (await text()).includes(expect), expect);
+  for (const [slug, expect] of [["algorithms", "Candidate trace of the canonical"], ["tests", "not run for this analysis"], ["localization", "not run for this analysis"], ["repair", "weaker isolation"], ["delivery", "DRY-RUN"], ["report", "Evidence references"]]) {
+    await go(`/analyses/${runId}/${slug}`, 800);
+    check(`section ${slug} renders honestly`, await waitText(expect, 8000) || (await text()).toLowerCase().includes(expect.toLowerCase()), expect);
     if (slug === "repair") await shot("phase_2", "03_section_repair_deferred");
   }
   console.log("Phase 4: workflow graph");
@@ -130,7 +130,7 @@ try {
   check("no password or token in the replay view", !(await text()).includes("AlicePassword") && !/eyJ[A-Za-z0-9_-]{20,}/.test(await text()));
   await shot("phase_3", "01_replay_viewer_live");
   await go(`/analyses/${runId}`);
-  check("tab navigation keeps the run context", await click("Regression Tests") && await waitText("built in phase 6") && (await text()).includes(runId));
+  check("tab navigation keeps the run context", await click("Regression Tests") && await waitText("Regression-test synthesis was not run") && (await text()).includes(runId));
 
   console.log("Unsupported target");
   const other = join(tmpdir(), "rs_other.har");
@@ -165,6 +165,39 @@ try {
   check("stored analysis workflow is computed now and says so, not STORED RESULT", t.includes("COMPUTED NOW (FIXTURE HAR)") && t.includes("stored benchmark artifacts do not include a dependency graph") && (await ev("document.querySelectorAll('[data-testid=wf-graph] [data-node]').length")) === 9);
   await shot("phase_4", "03_workflow_stored_bug001");
 
+  console.log("Phases 5-8: stored BUG-001 screens");
+  await ev("fetch('http://127.0.0.1:8100/api/ui/analyses/stored/BUG-002',{method:'POST'}).then(r=>r.status)");
+  await go("/analyses/ST-BUG001/algorithms", 3000); t = await text();
+  check("algorithms: necessity shows only Essential/Noise/Unclear, 11 experiments, TRIGGER retired", t.includes("Essential") && t.includes("Noise") && t.includes("11 counterfactual experiments") && !/\bSYMPTOM\b/.test(t) && (await ev("document.querySelectorAll('[data-testid=necessity] tbody tr').length")) === 9);
+  check("algorithms: stored ReplayDD summary 9 to 5", t.includes("9 → 5 steps") && t.includes("RECORDED TRACE"));
+  await shot("phase_5", "04_analysis_algorithms_bug001");
+  await go("/analyses/ST-BUG002/algorithms", 2500); t = await text();
+  check("algorithms: BUG-002 says trace not recorded", t.includes("Trace not recorded"));
+  await go("/analyses/ST-BUG001/tests", 2500); t = await text();
+  check("tests: validated, hash f0a0cd6c, v2 placeholder caveat, download offered", t.includes("validated") && t.includes("f0a0cd6c") && t.includes("{{value") && t.includes("Download") && (await ev("document.querySelector('[data-testid=test-source]').textContent.includes('def test')")));
+  await shot("phase_6", "01_tests_bug001");
+  await go("/analyses/ST-BUG002/tests", 2500); t = await text();
+  check("tests: BUG-002 has no source, says so", t.includes("No source to show") && t.includes("not kept"));
+  await go("/analyses/ST-BUG001/localization", 3500); t = await text();
+  check("localization: ranking, Ochiai evidence, tie warning, seeded annotations hidden", t.includes("Ties are not answers") && t.includes("Ochiai") && t.includes("seeded-bug annotation hidden") && !/BUGGY VARIANT|erroneously|known_defect|tie_aware/.test(t));
+  await ev("document.querySelectorAll('[data-testid=loc-ranking] button')[4].click()"); await sleep(400);
+  check("localization: selecting another rank updates the evidence and highlights its line", (await text()).includes("Rank 5") && (await ev("document.querySelectorAll('[data-selected]').length")) === 1);
+  await shot("phase_6", "02_localization_bug001");
+  await go("/analyses/ST-BUG002/localization", 2500);
+  check("localization: BUG-002 summary only, no source view", (await text()).includes("Only the summary of this localization was stored") && (await ev("!document.querySelector('[data-testid=loc-source]')")));
+  await go("/analyses/ST-BUG001/repair", 3000); t = await text();
+  check("repair: deferred, no model, no patch, Aider weaker isolation, resources not collected, budget plans", t.includes("Repair is deferred") && t.includes("No candidate patch") && t.includes("Aider is not containerized") && t.includes("not collected") && t.includes("INR 130.63") && !/AIza|GEMINI_API_KEY=/.test(t));
+  await shot("phase_7", "01_repair_sandbox_deferred");
+  await go("/analyses/ST-BUG001/delivery", 2500); t = await text();
+  check("delivery: DRY-RUN / MOCK, no PR, no CI run, human review required", t.includes("DRY-RUN / MOCK") && t.includes("NONE EXISTS") && t.includes("Human review required: yes") && t.includes("no run"));
+  await shot("phase_8", "01_delivery_dry_run");
+  await go("/analyses/ST-BUG001/report", 3000); t = await text();
+  check("report: 14 sections with evidence classes, deferred stages marked, export buttons", (await ev("document.querySelectorAll('[data-testid=report] h2, [data-testid=report] h3').length")) >= 14 && t.includes("Deferred") && t.includes("Markdown") && t.includes("JSON") && !/known_defect|defect_lines|tie_aware|held_out/.test(t));
+  const md = await ev("fetch('http://127.0.0.1:8100/api/ui/analyses/ST-BUG001/report?format=md').then(r=>r.text()).then(x=>x.slice(0,40))");
+  check("report markdown export is served", md.startsWith("# ReplaySmith analysis ST-BUG001"));
+  await shot("phase_8", "02_final_report");
+  await go("/history", 2500); check("history lists the stored and live analyses", (await text()).includes("ST-BUG001"));
+
   console.log("Settings, research, lab");
   await go("/settings", 2500); t = await text();
   check("settings shows env presence only, never a key", t.includes("GITHUB_TOKEN set") && t.includes("never inspected by this UI"));
@@ -174,8 +207,24 @@ try {
   await go("/research", 2500); t = await text();
   check("research status read from claims file", t.includes("paper/CLAIMS_TO_EVIDENCE.md") && /C6/.test(t) && t.includes("NOT SUPPORTED"));
   await shot("phase_1", "08_research_status");
-  await go("/lab", 2000); check("lab states playback is not built and cdd_lite is not the published tool", (await text()).includes("Playback is not built yet") && (await text()).includes("NOT the published CDD tool"));
-  await shot("phase_1", "09_algorithm_lab");
+  await go("/lab", 3000); t = await text();
+  check("lab compares algorithms, labels cdd_lite experimental and not the published tool, declares no best", t.includes("Algorithm comparison") && /cdd_lite/.test(t) && t.includes("not the published CDD tool") && t.includes("no algorithm is declared best") && t.includes("not adopted"));
+  check("comparison draws a bar per algorithm for evaluations", (await ev("document.querySelectorAll('[data-bar^=evaluations-]').length")) === 4);
+  await shot("phase_5", "01_lab_comparison");
+  console.log("Phase 5: minimization playback");
+  check("player starts on candidate 1", (await text()).includes("candidate 1 of 12"));
+  await click("Step forward"); await click("Step forward"); await sleep(200);
+  check("stepping advances and shows replay result, dependency validity, reason", (await text()).includes("candidate 3 of 12") && (await text()).includes("Dependencies valid") && (await ev("document.querySelector('[data-testid=reason]').textContent.length")) > 30);
+  await click("Play"); await sleep(1500); await click("Pause");
+  check("play advances candidates on a timer", !(await text()).includes("candidate 3 of 12"));
+  await ev("[...document.querySelectorAll('[data-testid=cand-timeline] button')].pop().click()"); await sleep(300);
+  check("timeline click seeks; final workflow [0,3,4,7,8] is 1-minimal", (await text()).includes("final workflow [0, 3, 4, 7, 8]") || (await text()).includes("Result: final workflow [0, 3, 4, 7, 8]"));
+  await shot("phase_5", "02_replaydd_playback_final");
+  await click("ddmin"); await sleep(1500);
+  check("switching algorithm loads its own recorded trace (ddmin 31 evaluations)", (await text()).includes("of 31"));
+  await click("cdd_lite"); await sleep(1500);
+  check("cdd_lite trace is flagged experimental", (await text()).includes("experimental"));
+  await shot("phase_5", "03_cdd_lite_trace");
 
   console.log("Responsive and keyboard");
   await send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1000, deviceScaleFactor: 1, mobile: false });

@@ -1,0 +1,152 @@
+{
+ "run_id": "ST-BUG001",
+ "status": "deferred",
+ "reason": "Repair execution needs a model API key and billing, neither of which is configured. No model is called and no patch exists.",
+ "agent": {
+  "status": "not configured",
+  "provider": "none",
+  "model": "none",
+  "attempts": [],
+  "aider": {
+   "version": "0.86.2",
+   "edit_format": "diff"
+  }
+ },
+ "sandbox": {
+  "validation_engine": {
+   "mode": "Docker container (isolated)",
+   "details": "Used by the ValidationEngine to apply a candidate patch and run the visible test, the DemoShop suite and the held-out checks. Network none, dropped capabilities and resource limits are set by the engine."
+  },
+  "aider_runtime": {
+   "mode": "host virtual environment, proxy-only egress",
+   "details": "Weaker isolation than Docker. Aider is not containerized: its only network path is the local budget proxy, shell suggestions are disabled and auto-commit is off."
+  },
+  "monitoring": {
+   "cpu": "not collected",
+   "memory": "not collected",
+   "container_lifecycle": "not collected",
+   "reason": "No sandbox run is active, and the engine does not export live resource metrics."
+  }
+ },
+ "patch": {
+  "available": false,
+  "reason": "No candidate patch exists because no repair has run. A patch is never fabricated."
+ },
+ "verification_steps": [
+  "Apply the candidate patch in an isolated workspace",
+  "Run the original regression test",
+  "Run the existing test suite",
+  "Run additional checks (patch inspection, secret scan)",
+  "Check for regressions",
+  "Generate validation evidence"
+ ],
+ "verification_note": "A repair counts as successful only after independent verification, never because a model produced code.",
+ "budget": {
+  "available": true,
+  "freeze": {
+   "version": "2026-12-18-v4",
+   "supersedes": "2026-12-18-v3",
+   "source": {
+    "path": "docs/research/ablation_freeze_2026-12-18_v4.json",
+    "sha256_short": "5feaa2a3527f",
+    "mtime": "2026-12-18T14:41:45+00:00"
+   },
+   "policy_version": "v4-2026-12-18",
+   "policy_sha256_short": "bbe8215c25a1",
+   "experiment_code_sealed": true,
+   "aider_version": "0.86.2",
+   "edit_format": "diff",
+   "validation_mode": "docker",
+   "spec_packages": 9,
+   "run_order_seed": 270512
+  },
+  "plan_costs": {
+   "rows": [
+    {
+     "study": "primary",
+     "attempts": 45,
+     "max_requests": "1",
+     "per_attempt": "INR 2.90",
+     "worst_case": "INR 130.63",
+     "allocation": "ablation INR 140",
+     "fits": true
+    },
+    {
+     "study": "secondary",
+     "attempts": 3,
+     "max_requests": "3",
+     "per_attempt": "INR 8.71",
+     "worst_case": "INR 26.13",
+     "allocation": "ablation_secondary INR 30",
+     "fits": true
+    },
+    {
+     "study": "both",
+     "attempts": 48,
+     "max_requests": "",
+     "per_attempt": "",
+     "worst_case": "INR 156.76",
+     "allocation": "cap INR 200 less margin INR 20 = 180",
+     "fits": true
+    }
+   ],
+   "source": {
+    "path": "docs/research/REPAIR_ABLATION_PROTOCOL.md",
+    "sha256_short": "fb1929f860ee",
+    "mtime": "2026-12-18T14:41:42+00:00"
+   },
+   "basis": "Estimates from the verified price entry, not measurements. Cap INR 200; allocations 140 / 30 / 10 / 20."
+  },
+  "studies": {
+   "primary": {
+    "label": "primary (single-shot)",
+    "max_iterations": 1,
+    "feedback": false,
+    "arms": [
+     "C0",
+     "C1",
+     "C2"
+    ],
+    "k": 5,
+    "purpose_tag": "ablation",
+    "inferential": true,
+    "requires_primary": false
+   },
+   "secondary": {
+    "label": "iterative, exploratory",
+    "max_iterations": 3,
+    "feedback": true,
+    "arms": [
+     "C1"
+    ],
+    "k": 1,
+    "purpose_tag": "ablation_secondary",
+    "inferential": false,
+    "requires_primary": true
+   }
+  },
+  "preflight": {
+   "verdict": "NO-GO expected until GEMINI_API_KEY is set and billing is decided",
+   "how_to_refresh": "powershell -File scripts\\preflight_real_run.ps1",
+   "note": "The UI does not run the preflight and never inspects the key."
+  },
+  "rehearsal": {
+   "label": "mock rehearsal, plumbing only",
+   "plumbing_only": true,
+   "experiment": "rh1",
+   "n_runs": 18,
+   "source": {
+    "path": "storage/rehearsal/rh1/driver_summary.json",
+    "sha256_short": "22b75d6e2df8",
+    "mtime": "2026-12-18T14:01:29+00:00"
+   }
+  },
+  "ledger": {
+   "path": "storage/budget/ledger",
+   "entries": 0,
+   "note": "The real project ledger has no spend: no paid request has been made."
+  },
+  "no_key_displayed": true,
+  "model_calls_made": 0
+ }
+}

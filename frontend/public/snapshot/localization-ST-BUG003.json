@@ -1,0 +1,29 @@
+{
+ "run_id": "ST-BUG003",
+ "caveats": [
+  {
+   "claim": "C8",
+   "status": "UNSUPPORTED (as a general claim)",
+   "wording": "Honest wording: the defect is in the top tie group for BUG-001 (tie of 15 lines) and not in it for BUG-002, BUG-003 or any TaskBoard bug. Ties are reported as intervals, not as a rank.",
+   "source": "paper/CLAIMS_TO_EVIDENCE.md"
+  }
+ ],
+ "rankings": [],
+ "sources": {},
+ "available": true,
+ "kind": "summary",
+ "source": {
+  "path": "storage/benchmarks/ground_truth/BUG-003/pipeline_results.json",
+  "mtime": "2026-12-04T20:47:38+00:00",
+  "sha256_short": "73df8de5281c"
+ },
+ "summary": {
+  "failing": 2,
+  "passing": 6,
+  "adequacy": "HIGH",
+  "top1": "demo_shop/services/cart_service.py:79",
+  "top_tie_group": 4,
+  "discrimination": "INSUFFICIENT"
+ },
+ "note": "Only the summary of this localization was stored: the top-ranked location, its tie-group size and the spectrum adequacy. The per-line ranking and coverage were not kept, so no source view is offered."
+}
