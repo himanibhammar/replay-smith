@@ -262,3 +262,23 @@ def test_endpoints_are_loopback_get_post_only(client):
     assert config.HOST == "127.0.0.1" and all("127.0.0.1" in o or "localhost" in o for o in config.FRONTEND_ORIGINS)
     methods = {m for r in client.app.routes for m in (getattr(r, "methods", None) or set())}
     assert methods <= {"GET", "POST", "HEAD", "OPTIONS"}
+
+
+def test_budget_panel_reads_frozen_plan_and_labels_mock_rehearsal(client):
+    j = client.get("/api/ui/budget").json()
+    assert j["available"] and j["freeze"]["version"] == "2026-12-18-v4" and j["model_calls_made"] == 0 and j["no_key_displayed"] is True
+    rows = {r["study"]: r for r in j["plan_costs"]["rows"]}
+    assert rows["primary"]["attempts"] == 45 and rows["primary"]["worst_case"] == "INR 130.63" and rows["secondary"]["worst_case"] == "INR 26.13"
+    assert all(r["fits"] for r in rows.values())
+    assert j["studies"]["primary"]["max_iterations"] == 1 and j["studies"]["secondary"]["requires_primary"] is True
+    assert j["rehearsal"]["plumbing_only"] is True and "plumbing only" in j["rehearsal"]["label"]
+    blob = json.dumps(j)
+    for forbidden in ("heldout", "known_defect", "GEMINI_API_KEY="):
+        assert forbidden not in blob
+
+
+def test_api_never_imports_ground_truth_readers_or_model_clients():
+    src = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "apps/backend/src/replaysmith/workspace_api").glob("*.py"))
+    for forbidden in ("known_defect\"]", "GEMINI_API_KEY\"]", "os.environ[\"GEMINI", "google.genai", "openai", "heldout_file", "ground_truth import"):
+        assert forbidden not in src, forbidden
+    assert "getenv(\"GEMINI" not in src and "environ.get(\"GEMINI" not in src

@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from replaysmith.workspace_api import config, har, repo, research, stored
+from replaysmith.workspace_api import budget, config, har, repo, research, stored
 from replaysmith.workspace_api.runner import BLOCKED_AT_CREATION, Runner
 from replaysmith.workspace_api.runs import RunError, RunStore, TERMINAL
 from replaysmith.workspace_api.stages import STAGES
@@ -81,6 +81,10 @@ def create_app(runs_dir: Optional[Path] = None, github_fetch=None) -> FastAPI:
         return {"github_token_present": "GITHUB_TOKEN" in os.environ, "github_read_enabled": repo.github_read_enabled(),
                 "gemini_key": "not inspected by the UI backend (read only by the budget proxy process; see scripts/preflight_real_run.ps1)",
                 "model_calls": "none: repair is deferred", "bind": f"{config.HOST}:{config.PORT}"}
+
+    @app.get("/api/ui/budget")
+    async def budget_panel():
+        return budget.panel()
 
     # ---- input validation
     @app.post("/api/ui/har/validate")
