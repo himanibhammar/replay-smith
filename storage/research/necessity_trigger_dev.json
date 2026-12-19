@@ -1,0 +1,29 @@
+{
+ "note": "development data only; TaskBoard run_v2; N = workloads with a completed Necessity stage",
+ "per_bug": {
+  "TB-001": {
+   "n": 10,
+   "essential_recall": 1.0,
+   "essential_precision": 1.0,
+   "labelled_TRIGGER_total": 0,
+   "naive_position_hits_without_labels": "3/10",
+   "position_heuristic_hits": "10/10"
+  },
+  "TB-002": {
+   "n": 10,
+   "essential_recall": 0.9857142857142858,
+   "essential_precision": 0.7666666666666667,
+   "labelled_TRIGGER_total": 0,
+   "naive_position_hits_without_labels": "8/10",
+   "position_heuristic_hits": "8/10"
+  },
+  "TB-003": {
+   "n": 10,
+   "essential_recall": 1.0,
+   "essential_precision": 0.8571428571428571,
+   "labelled_TRIGGER_total": 0,
+   "naive_position_hits_without_labels": null,
+   "position_heuristic_hits": "no declared trigger (TB-003: the defect is a quota, the symptom is itself a creation)"
+  }
+ }
+}
