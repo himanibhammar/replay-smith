@@ -8,7 +8,6 @@ FRONTEND_ORIGINS = ["http://127.0.0.1:3100", "http://localhost:3100"]
 ROOT = Path(__file__).resolve().parents[5]
 RUNS_DIR = ROOT / "storage" / "ui_runs"
 GROUND_TRUTH_DIR = (ROOT / "storage" / "benchmarks" / "ground_truth").resolve()
-FINAL_TEST_SET_DIR = (ROOT / "storage" / "research" / "final_test_set").resolve()
 
 MAX_HAR_BYTES = 50 * 1024 * 1024
 MAX_HAR_ENTRIES = 20_000
