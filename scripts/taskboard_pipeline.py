@@ -68,6 +68,28 @@ class TBEnv(replay_check.WorkspaceProcessEnvironment):
                 return False
 
 
+FLAGS_ON = False
+
+
+def install_flags():
+    """Opt-in flags for the evidence-quality comparison (Prompt 32, Task E): glue only, no engine file is edited."""
+    global FLAGS_ON
+    FLAGS_ON = True
+    import flow_eval_lib as FL
+
+    async def ingest_v2(har_path, store_dir, name):
+        return FL.ingest_mode(har_path, store_dir, name, "v2")
+    pipeline_runner.ingest_har = ingest_v2
+    import replaysmith.engine.synthesis.models.synthesis_report as sr
+    Orig = sr.SynthesisConfiguration
+
+    class NullSafeCfg(Orig):
+        def __init__(self, **kw):
+            kw["null_safe"] = True
+            super().__init__(**kw)
+    sr.SynthesisConfiguration = NullSafeCfg
+
+
 def install_glue():
     replay_check.WorkspaceProcessEnvironment = TBEnv
     pipeline_runner.WorkspaceProcessEnvironment = TBEnv
@@ -174,7 +196,7 @@ async def localize(bug: str, buggy_ws: Path, known: dict, work: Path) -> dict:
         await env.stop()
     svc = FaultLocalizationService(artifact_store=store, source_roots=[buggy_ws / "src"])
     cfg = LocalizationConfiguration(include_source_context=True, context_window_size=5, max_rankings=30, min_ochiai_threshold=0.0,
-                                    source_root_filter="task_board/", strict_single_revision=True)
+                                    source_root_filter="task_board/", strict_single_revision=True, control_dependence_propagation=FLAGS_ON)
     rep = svc.analyze_executions(executions=execs, configuration=cfg, workflow_id="wf_taskboard", known_defect_info=known)
     te = rep.tie_aware_evaluation or {}
     top = rep.top_1_location
@@ -220,7 +242,7 @@ def build_specs(bug: str, wl: dict, pipe: dict, loc: dict, buggy_ws: Path, work:
     pr = {"reproduction": pipe.get("reproduction", {}), "replaydd": pipe.get("replaydd", {}), "necessity": pipe.get("necessity", {}),
           "localization": {"top1": loc.get("top1"), "top_tie_group": loc.get("top_tie_group")} if loc.get("top1") else {}}
     test_file = Path(pipe["synthesis"]["test_file"]) if pipe.get("synthesis", {}).get("test_file") and Path(pipe["synthesis"]["test_file"]).exists() else None
-    har = ROOT / "storage/research/taskboard/workloads" / wl["har"]
+    har = Path(wl["har_path"]) if "har_path" in wl else ROOT / "storage/research/taskboard/workloads" / wl["har"]
     ev = bundle_from_artifacts(har, pr, test_file, pool, TITLES[bug], None)
     ev.oracle_location = {"file": t["file"], "function": t["function"]}
     src = (buggy_ws / t["file"]).read_text(encoding="utf-8")
@@ -271,7 +293,12 @@ async def amain(a):
     install_glue()
     out = ROOT / a.out
     (out / "pipeline").mkdir(parents=True, exist_ok=True)
-    wls = json.loads((out.parent / "workloads" / "workloads.json").read_text())["workloads"]
+    if a.workloads_json:
+        import final_guard
+        wls = json.loads(Path(a.workloads_json).read_text())
+        final_guard.check_paths([w["har_path"] for w in wls])
+    else:
+        wls = json.loads((out.parent / "workloads" / "workloads.json").read_text())["workloads"]
     fixed_ws = tv.workspace()
     for bug in a.bugs:
         buggy_ws = tv.workspace()
@@ -298,7 +325,7 @@ async def amain(a):
             work = out / "work" / bug / w["har"][:-4]
             shutil.rmtree(work, ignore_errors=True)
             t0 = time.monotonic()
-            pipe = await pipeline_runner.run_pipeline(ROOT / "storage/research/taskboard/workloads" / w["har"], buggy_ws, fixed_ws, work, None, None, buggy_bug_mode=False)
+            pipe = await pipeline_runner.run_pipeline(Path(w["har_path"]) if "har_path" in w else ROOT / "storage/research/taskboard/workloads" / w["har"], buggy_ws, fixed_ws, work, None, None, buggy_bug_mode=False)
             rec = {"bug": bug, "workload": w["har"], "length": w["length"], "stages": pipe, "truth_defect": known}
             if pipe.get("reproduction", {}).get("assessment") == "REPRODUCED":
                 rec["replaydd_vs_truth"] = replaydd_vs_truth(w, pipe)
@@ -322,7 +349,12 @@ def main():
     ap.add_argument("--per-bug", type=int, default=10)
     ap.add_argument("--bugs", nargs="+", default=tv.BUGS)
     ap.add_argument("--out", default="storage/research/taskboard/run")
+    ap.add_argument("--workloads-json", default=None, help="explicit list [{bug, har_path, regime, length, steps}] (guarded final evaluation)")
+    ap.add_argument("--flags", choices=["off", "on"], default="off",
+                    help="on = the Prompt 32 opt-in flags: value-flow v2 templates/graph, null-safe synthesis, and (Prompt 31) control-dependence localization")
     a = ap.parse_args()
+    if a.flags == "on":
+        install_flags()
     asyncio.run(amain(a))
 
 

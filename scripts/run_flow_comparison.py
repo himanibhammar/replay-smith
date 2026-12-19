@@ -50,8 +50,8 @@ def load_workloads(which: str, regime: str | None, limit: int | None):
         out = []
         for g in man["groups"]:
             if g["app"] == "demoshop" and (regime is None or g["regime"] == regime):
-                out += [dict(w, har_path=FINAL_DIR / "demoshop" / g["regime"] / w["har"], regime=g["regime"]) for w in g["workloads"]]
-    return out[:limit] if limit else out
+                out += [dict(w, har_path=FINAL_DIR / "demoshop" / g["regime"] / w["har"], regime=g["regime"]) for w in (g["workloads"][:limit] if limit else g["workloads"])]
+    return out[:limit] if (limit and which == "dev") else out
 
 
 async def run_one(env, client, work: Path, meta: dict, variant: str, rep: int, git: str, target_hash: str, parts) -> dict:
@@ -117,7 +117,7 @@ async def main():
     ap.add_argument("--set", choices=["dev", "final"], required=True)
     ap.add_argument("--final", action="store_true"); ap.add_argument("--out", required=True)
     ap.add_argument("--prereg-commit", default=None); ap.add_argument("--regime", choices=["sequential", "opaque"], default=None)
-    ap.add_argument("--limit", type=int, default=None); ap.add_argument("--variants", default=",".join(VARIANTS))
+    ap.add_argument("--limit", type=int, default=None, help="dev: first N workflows; final: first N per regime"); ap.add_argument("--variants", default=",".join(VARIANTS))
     ap.add_argument("--allow-dirty", action="store_true", help="development smoke tests only; refused with --set final")
     a = ap.parse_args()
     if a.set == "final":

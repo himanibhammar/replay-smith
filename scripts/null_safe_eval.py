@@ -21,6 +21,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--app", choices=["taskboard", "demoshop"], required=True)
 ap.add_argument("--per-bug", type=int, default=10); ap.add_argument("--limit", type=int, default=6)
 ap.add_argument("--out", default="storage/research/null_safe_dev")
+ap.add_argument("--flow-mode", choices=["v1", "v2"], default="v1", help="value-flow mode used to ingest (v2 is needed to rebind opaque ids at all)")
+ap.add_argument("--workloads-json", default=None, help="explicit list [{bug, har_path, regime}] (used by the guarded final evaluation)")
 A = ap.parse_args()
 os.environ["DEMOSHOP_PASSWORD"] = "AlicePass123!" if A.app == "taskboard" else "AlicePassword123!"
 os.environ["TEST_PASSWORD"] = os.environ["DEMOSHOP_PASSWORD"]
@@ -58,7 +60,14 @@ async def main():
     resf = out / f"{A.app}.jsonl"
     done = {json.loads(l)["workload"] for l in resf.read_text().splitlines()} if resf.exists() else set()
     git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    if A.app == "taskboard":
+    regimes = {}
+    if A.workloads_json:
+        import final_guard
+        items = json.loads(Path(A.workloads_json).read_text())
+        final_guard.check_paths([i["har_path"] for i in items])
+        jobs = [(i["bug"], Path(i["har_path"])) for i in items]
+        regimes = {Path(i["har_path"]).name: i.get("regime") for i in items}
+    elif A.app == "taskboard":
         wls = json.loads((ROOT / "storage/research/taskboard/workloads/workloads.json").read_text())["workloads"]
         jobs = [(w["bug"], ROOT / "storage/research/taskboard/workloads" / w["har"]) for bug in tv.BUGS for w in [x for x in wls if x["bug"] == bug][: A.per_bug]]
     else:
@@ -79,9 +88,10 @@ async def main():
             buggy_ws, mode = ROOT / "demo-shop", True
         work = out / "work" / har.stem; shutil.rmtree(work, ignore_errors=True)
         t0 = time.monotonic()
-        store, tmpl = await replay_check.ingest_har(har, work / "store", har.stem[:30])
+        import flow_eval_lib as FL
+        store, tmpl = FL.ingest_mode(har, work / "store", har.stem[:30], A.flow_mode)
         rep = await replay_check.replay_once(store, tmpl, buggy_ws, mode, "nsafe")
-        rec = {"app": A.app, "bug": bug, "workload": har.name, "code_commit": git, "reproduced": bool(rep.reproduced)}
+        rec = {"app": A.app, "bug": bug, "workload": har.name, "regime": regimes.get(har.name, "sequential"), "flow_mode": A.flow_mode, "code_commit": git, "reproduced": bool(rep.reproduced)}
         if rep.reproduced:
             for label, flag in (("off", False), ("on", True)):
                 try:
