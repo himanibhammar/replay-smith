@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from replaysmith.workspace_api import budget, config, har, replay_view, repo, research, stored, workflow_view
+from replaysmith.workspace_api import budget, config, har, lab_views, replay_view, repo, research, stored, workflow_view
 from replaysmith.workspace_api.runner import BLOCKED_AT_CREATION, Runner
 from replaysmith.workspace_api.runs import RunError, RunStore, TERMINAL
 from replaysmith.workspace_api.stages import STAGES
@@ -166,6 +166,44 @@ def create_app(runs_dir: Optional[Path] = None, github_fetch=None) -> FastAPI:
     @app.get("/api/ui/analyses/{run_id}/workflow")
     async def get_workflow(run_id: str):
         return workflow_view.build(store, run_id)
+
+    @app.get("/api/ui/lab/minimization")
+    async def lab_minimization():
+        return lab_views.lab_index()
+
+    @app.get("/api/ui/lab/trace/{alg}")
+    async def lab_trace(alg: str):
+        try:
+            return lab_views.lab_trace(alg)
+        except KeyError:
+            raise HTTPException(404, "unknown algorithm")
+
+    @app.get("/api/ui/analyses/{run_id}/algorithms")
+    async def get_algorithms(run_id: str):
+        return lab_views.algorithms(store, run_id)
+
+    @app.get("/api/ui/analyses/{run_id}/tests")
+    async def get_tests(run_id: str):
+        return lab_views.tests_view(store, run_id)
+
+    @app.get("/api/ui/analyses/{run_id}/localization")
+    async def get_localization(run_id: str):
+        return lab_views.localization_view(store, run_id)
+
+    @app.get("/api/ui/analyses/{run_id}/repair")
+    async def get_repair(run_id: str):
+        return lab_views.repair_view(store, run_id)
+
+    @app.get("/api/ui/analyses/{run_id}/delivery")
+    async def get_delivery(run_id: str):
+        return lab_views.delivery_view(store, run_id)
+
+    @app.get("/api/ui/analyses/{run_id}/report")
+    async def get_report(run_id: str, format: str = "json"):
+        if format == "md":
+            from fastapi.responses import PlainTextResponse
+            return PlainTextResponse(lab_views.report_view(store, run_id, markdown=True), media_type="text/markdown", headers={"Content-Disposition": f'attachment; filename="{run_id}-report.md"'})
+        return lab_views.report_view(store, run_id)
 
     @app.get("/api/ui/analyses/{run_id}/events")
     async def get_events(run_id: str, after: int = 0, limit: int = 1000):

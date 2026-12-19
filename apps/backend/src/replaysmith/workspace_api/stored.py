@@ -81,6 +81,16 @@ def open_stored(store: RunStore, bug: str) -> dict:
     for stage, (key, status) in mapping.items():
         src = pr27 if key == "synthesis" and pr27.get(key) else pr
         d = src.get(key)
+        if not d and key == "localization" and bug == "BUG-001":
+            lp = ROOT / "storage/benchmarks/localization/loc_demoshop_bug001_report.json"
+            if lp.is_file():
+                rep = json.loads(lp.read_text(encoding="utf-8"))
+                t0 = rep["rankings"][0]
+                store.set_stage(rid, stage, status, source="stored", artifacts=[_ref(lp)],
+                                summary={"failing": rep["evidence_summary"]["failing_executions_count"], "passing": rep["evidence_summary"]["passing_executions_count"], "spectrum_adequacy": rep["evidence_summary"]["spectrum_adequacy"],
+                                         "top1": f"{t0['file_path']}:{t0['line_number']}", "top_tie_group": rep["discrimination_summary"]["highest_scoring_tie_group_size"]},
+                                note="Canonical localization report. Many statements tie for the top score.")
+                continue
         if not d:
             store.set_stage(rid, stage, "unavailable", source="stored", note=f"No stored {key} result for this bug.")
             continue

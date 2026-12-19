@@ -375,3 +375,134 @@ def test_workflow_view_unknown_run_404_and_no_ground_truth(client):
     client.post("/api/ui/analyses/stored/BUG-002")
     blob = json.dumps(client.get("/api/ui/analyses/ST-BUG002/workflow").json()).lower()
     assert "known_defect" not in blob and "ground_truth" not in blob and "held_out" not in blob
+
+
+# ---- Phases 5 to 8: lab, tests, localization, repair, delivery, report
+def _open_all(c):
+    for b in ("BUG-001", "BUG-002", "BUG-003"):
+        c.post(f"/api/ui/analyses/stored/{b}")
+
+
+def test_lab_index_reports_stored_comparison_with_honest_labels(client):
+    j = client.get("/api/ui/lab/minimization").json()
+    assert [a["id"] for a in j["algorithms"]] == ["replaydd", "ddmin", "probdd", "cdd_lite"]
+    st = {a["id"]: a for a in j["algorithms"]}
+    assert st["cdd_lite"]["status"] == "experimental" and "not the published CDD tool" in st["cdd_lite"]["note"] and "not adopted" in st["replaydd"]["note"]
+    assert j["comparison"]["n_workflows"] == 21 and all(st[a]["stats"]["evaluations"]["n"] == 21 for a in st)
+    assert any("v2 failed its pre-registered adoption rule" in n for n in j["comparison"]["notes"])
+    assert not any("best" in a["note"].lower() for a in j["algorithms"])                  # no algorithm is declared best
+
+
+def test_lab_traces_are_recorded_real_and_consistent_with_the_stored_comparison(client):
+    for alg in ("replaydd", "ddmin", "probdd", "cdd_lite"):
+        j = client.get(f"/api/ui/lab/trace/{alg}").json()
+        assert j["recorded"] and j["source"]["sha256_short"]
+        t = j["trace"]
+        assert t["length"] == 9 and t["final_retained"] == [0, 3, 4, 7, 8] and t["is_1_minimal"] is True
+        steps = t["steps"]
+        assert [s["n"] for s in steps] == list(range(1, len(steps) + 1))
+        assert sum(s["phase"] == "search" for s in steps) == t["evaluations"] and sum(s["phase"] == "verification" for s in steps) == t["verification_evaluations"]
+        sizes = [s["size"] for s in steps if s["new_smallest_preserving"]]
+        assert sizes == sorted(sizes, reverse=True) and min(sizes) == 5
+        assert all(s["failure_preserved"] == (s["outcome"] == "TARGET_FAILURE_PRESERVED") for s in steps)
+    assert client.get("/api/ui/lab/trace/nonsense").status_code == 404
+    comp = {json.loads(l)["algorithm"]: json.loads(l) for l in (Path(__file__).resolve().parents[3] / "storage/research/minimization_comparison/results.jsonl").read_text().splitlines() if json.loads(l)["workflow"] == "canonical" and json.loads(l)["rep"] == 0}
+    for alg in ("replaydd", "ddmin", "cdd_lite"):
+        assert client.get(f"/api/ui/lab/trace/{alg}").json()["trace"]["evaluations"] == comp[alg]["evaluations"]
+
+
+def test_algorithms_view_stored_bug001_and_unavailable_trace_elsewhere(client):
+    _open_all(client)
+    a = client.get("/api/ui/analyses/ST-BUG001/algorithms").json()
+    assert a["minimization"]["available"] and a["minimization_summary"]["minimized"] == 5
+    rows = a["necessity"]["rows"]
+    assert {r["class"] for r in rows} <= {"Essential", "Noise", "Unclear"} and "TRIGGER" not in json.dumps(a["necessity"]).replace("TRIGGER is retired", "")
+    assert [r["engine_label"] for r in rows][:3] == ["SETUP", "NOISE", "NOISE"] and a["necessity"]["experiments"] == 11
+    b = client.get("/api/ui/analyses/ST-BUG002/algorithms").json()
+    assert b["minimization"]["available"] is False and "trace not recorded" in b["minimization"]["reason"]
+    assert client.get("/api/ui/analyses/RS-9999/algorithms").status_code == 404
+
+
+def test_tests_view_discrimination_and_unavailable_source(client):
+    _open_all(client)
+    t = client.get("/api/ui/analyses/ST-BUG001/tests").json()
+    assert t["available"] and t["tests"][0]["validated"] is True and t["tests"][0]["sha256"].startswith("f0a0cd6c") and "def test" in t["tests"][0]["source_code"]
+    assert "unresolved {{value" in t["graph_note"] and t["execution"]["offered"] is False
+    for bug in ("ST-BUG002", "ST-BUG003"):
+        x = client.get(f"/api/ui/analyses/{bug}/tests").json()["tests"][0]
+        assert x["source_code"] is None and "not kept" in x["source_note"]
+        assert x["validated"] == (x["discriminating"] and x["verification"] == "SUCCESS")
+
+
+def test_localization_view_full_for_bug001_hides_seeded_annotations_and_ground_truth(client):
+    _open_all(client)
+    j = client.get("/api/ui/analyses/ST-BUG001/localization").json()
+    assert j["kind"] == "full" and j["rankings"][0]["rank"] == 1 and j["discrimination"]["top_tie_group_size"] == 15
+    blob = json.dumps(j)
+    for bad in ("BUGGY VARIANT", "erroneously", "BUG-001 TRIGGERED", "known_defect", "defect_lines", "tie_aware", "deterministic_display_rank"):
+        assert bad not in blob, bad
+    assert "[seeded-bug annotation hidden by the UI]" in blob and set(j["sources"]) >= {"demo_shop/services/checkout_service.py"}
+    s2 = client.get("/api/ui/analyses/ST-BUG002/localization").json()
+    assert s2["kind"] == "summary" and s2["rankings"] == [] and "defect" not in json.dumps(s2["summary"]).lower()
+    assert "defect_lines" not in json.dumps(s2) and "tie_aware" not in json.dumps(s2)
+
+
+def test_localization_source_reader_is_confined_to_the_reference_app_services():
+    from replaysmith.workspace_api import lab_views
+    assert lab_views._src_file("../../../etc/passwd") is None and lab_views._src_file("demo_shop/main.py") is None and lab_views._src_file("demo_shop/services/checkout_service.py") is not None
+
+
+def test_live_run_has_no_fabricated_stored_views(tmp_path):
+    c = TestClient(create_app(tmp_path / "runs"))
+    rid = _live_run(c)
+    assert c.get(f"/api/ui/analyses/{rid}/tests").json()["available"] is False
+    assert c.get(f"/api/ui/analyses/{rid}/localization").json()["available"] is False
+    a = c.get(f"/api/ui/analyses/{rid}/algorithms").json()
+    assert a["necessity"]["available"] is False
+    assert a["minimization"]["available"] is True and a["minimization"]["same_workflow"] == "same HAR hash as the canonical workflow"
+    rep = c.get(f"/api/ui/analyses/{rid}/report").json()
+    classes = {s["title"][:2]: s["class"] for s in rep["sections"]}
+    assert classes["6."].startswith("Deferred") and classes["7."].startswith("Deferred") and classes["10"] == "Deferred"
+
+
+def test_repair_and_delivery_are_deferred_and_never_show_secrets_or_patches(client):
+    _open_all(client)
+    r = client.get("/api/ui/analyses/ST-BUG001/repair").json()
+    assert r["status"] == "deferred" and r["agent"]["provider"] == "none" and r["agent"]["attempts"] == [] and r["patch"]["available"] is False
+    assert "Aider is not containerized" in r["sandbox"]["aider_runtime"]["details"] and "weaker" in r["sandbox"]["aider_runtime"]["details"].lower() and r["sandbox"]["monitoring"]["cpu"] == "not collected"
+    assert r["budget"]["model_calls_made"] == 0 and r["budget"]["no_key_displayed"] is True
+    rows = {x["study"]: x for x in r["budget"]["plan_costs"]["rows"]}
+    assert rows["primary"]["worst_case"] == "INR 130.63" and rows["secondary"]["worst_case"] == "INR 26.13"
+    d = client.get("/api/ui/analyses/ST-BUG001/delivery").json()
+    assert d["real_pr"] is False and d["label"] == "DRY-RUN / MOCK" and d["pull_request"]["exists"] is False and d["approval"]["required"] is True and d["ci"]["runs"] == []
+    assert "Test" in d["ci"]["steps"] and "Install" in d["ci"]["steps"]
+    blob = json.dumps([r, d])
+    assert "AIza" not in blob and "ghp_" not in blob and "GEMINI_API_KEY=" not in blob
+
+
+def test_report_sections_classes_markdown_export_and_no_ground_truth(client):
+    _open_all(client)
+    j = client.get("/api/ui/analyses/ST-BUG001/report").json()
+    assert len(j["sections"]) == 14 and j["sections"][-1]["title"].startswith("14.")
+    assert j["sections"][9]["class"] == "Deferred" and "Experimental" in j["sections"][5]["class"]
+    md = client.get("/api/ui/analyses/ST-BUG001/report?format=md")
+    assert md.status_code == 200 and md.text.startswith("# ReplaySmith analysis ST-BUG001") and "attachment" in md.headers["content-disposition"]
+    blob = (json.dumps(j) + md.text)
+    for bad in ("known_defect", "defect_lines", "held_out", "heldout", "tie_aware", "BUGGY VARIANT"):
+        assert bad not in blob
+    assert any(e["path"].endswith("pipeline_results.json") or e["path"].endswith(".har") for e in j["evidence"])
+
+
+def test_multi_line_seeded_annotation_is_hidden_as_a_block():
+    from replaysmith.workspace_api import lab_views
+    out = lab_views.hide_seeded_lines(["x = 1", "    # BUGGY VARIANT: first line", "    # rate (e.g., 200% instead of a flat 200", "    # This causes the discount to blow up", "    y = 2", "    # an ordinary comment"])
+    assert out[0] == "x = 1" and out[4] == "    y = 2" and out[5] == "    # an ordinary comment"
+    assert all("seeded-bug annotation hidden" in l for l in out[1:4]) and "200%" not in "\n".join(out)
+
+
+def test_localization_view_hides_every_line_of_the_annotation_blocks(client):
+    client.post("/api/ui/analyses/stored/BUG-001")
+    j = client.get("/api/ui/analyses/ST-BUG001/localization").json()
+    blob = json.dumps(j)
+    for bad in ("instead of a flat", "blow up", "triggering an internal 500", "BUG-001 TRIGGERED"):
+        assert bad not in blob, bad
