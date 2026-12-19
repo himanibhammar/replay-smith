@@ -1,0 +1,264 @@
+"""Workspace API (Prompt 33, phases 1-2): HAR validation/redaction, repository validation, run lifecycle, persisted events, SSE, queue, stored analyses."""
+import json
+import threading
+import time
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from replaysmith.workspace_api import har, repo, runner as runner_mod, stored
+from replaysmith.workspace_api.app import create_app
+from replaysmith.workspace_api.config import MAX_HAR_BYTES, ROOT
+from replaysmith.workspace_api.runs import RunError, RunStore
+
+FIX = ROOT / "apps/backend/tests/fixtures/har"
+CANON = (FIX / "demoshop_coupon_benchmark.har").read_bytes()
+ISSUE = "A fixed 200 coupon on a cart worth 1200 breaks checkout."
+
+
+@pytest.fixture()
+def client(tmp_path):
+    return TestClient(create_app(tmp_path / "runs"))
+
+
+def upload(client, raw=CANON, name="a.har"):
+    r = client.post(f"/api/ui/har/validate?filename={name}", content=raw)
+    assert r.status_code == 200
+    return r.json()
+
+
+def wait(client, rid, states=("completed", "failed", "cancelled", "not_analysable"), timeout=90):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        s = client.get(f"/api/ui/analyses/{rid}").json()
+        if s["overall_status"] in states:
+            return s
+        time.sleep(0.2)
+    raise AssertionError("run did not finish")
+
+
+# ---- HAR
+def test_har_report_for_real_fixture(client):
+    r = upload(client)
+    assert r["valid"] and r["entries"] == 9 and r["failing_entries"] == 1 and r["first_failure_index"] == 8
+    assert r["target"]["target"] == "demoshop" and r["upload_id"] and r["redactions"] > 0
+
+
+@pytest.mark.parametrize("raw,msg", [(b"", "empty"), (b"not json", "not valid JSON"), (b'{"a":1}', "log"), (b'{"log":{"entries":[]}}', "no entries"),
+                                       (b'{"log":{"entries":[{"request":{}}]}}', "lacks"), (b"\xff\xfe\x00bad", "UTF-8")])
+def test_har_rejects_malformed(client, raw, msg):
+    r = upload(client, raw)
+    assert r["valid"] is False and msg in r["errors"][0] and r["upload_id"] is None
+
+
+def test_har_depth_and_size_limits(client):
+    deep = '{"log":{"entries":[{"request":{"method":"GET","url":"http://x/a"},"response":{"status":200,"x":' + "[" * 100 + "]" * 100 + "}}]}}"
+    assert "deeper" in upload(client, deep.encode())["errors"][0] or "too deeply" in upload(client, deep.encode())["errors"][0]
+    r = client.post("/api/ui/har/validate", content=b"x" * (MAX_HAR_BYTES + 1))
+    assert r.status_code == 413
+
+
+def test_redaction_removes_secrets_and_keeps_equality():
+    doc = har.parse(CANON)
+    red, n = har.redact(doc, "salt")
+    s = json.dumps(red)
+    assert n > 0 and "AlicePassword123!" not in s
+    for e in red["log"]["entries"]:
+        for h in e["request"]["headers"]:
+            if h["name"].lower() == "authorization":
+                assert h["value"].startswith("[REDACTED:") or h["value"].startswith("Bearer [REDACTED")
+    tok = json.loads(doc["log"]["entries"][0]["response"]["content"]["text"])["data"]["access_token"]
+    assert tok not in s
+    assert json.dumps(doc) != s and "AlicePassword123!" in json.dumps(doc)         # input untouched
+    assert har.Redactor("k").pseudo("a") == har.Redactor("k").pseudo("a") != har.Redactor("k").pseudo("b")
+
+
+def test_redaction_of_query_form_and_text():
+    r = har.Redactor("s")
+    assert "secretvalue" not in r.url("http://h/p?api_key=secretvalue&x=1") and "x=1" in r.url("http://h/p?api_key=secretvalue&x=1")
+    assert "pw1" not in r.body("user=a&password=pw1", "application/x-www-form-urlencoded")
+    assert "abcdefghijk" not in r.text("Authorization: Bearer abcdefghijk1234")
+    assert har.Redactor("s").walk({"token_type": "bearer", "access_token": "zzz"}) == {"token_type": "bearer", "access_token": r.pseudo("zzz").replace(r.pseudo("zzz"), har.Redactor("s").pseudo("zzz"))}
+
+
+def test_target_compat_unsupported(client):
+    other = json.dumps({"log": {"entries": [{"request": {"method": "GET", "url": "http://shop.example/home", "headers": []}, "response": {"status": 200, "headers": [], "content": {}}}]}})
+    r = upload(client, other.encode())
+    assert r["valid"] and r["target"]["supported"] is False and "not analysable" in r["target"]["reason"]
+
+
+# ---- repository
+def test_repo_validation_offline_and_local(monkeypatch):
+    monkeypatch.delenv("REPLAYSMITH_UI_GITHUB_READ", raising=False)
+    v = repo.validate("https://github.com/owner/repository")
+    assert v["valid"] and v["access_status"] == "unchecked_offline" and v["analysable"] is False and v["default_branch"] is None
+    assert repo.validate("local:demoshop")["analysable"] is True
+    for bad in ("https://user:pw@github.com/o/r", "git@github.com:o/r.git", "http://github.com/o/r", "https://gitlab.com/o/r", "https://github.com/o", ""):
+        assert repo.validate(bad)["valid"] is False
+
+
+def test_repo_check_is_opt_in_and_sends_no_token(monkeypatch):
+    calls = []
+    monkeypatch.setenv("GITHUB_TOKEN", "ghp_FAKE0123456789")
+    monkeypatch.delenv("REPLAYSMITH_UI_GITHUB_READ", raising=False)
+    repo.validate("https://github.com/o/r", lambda o, n: calls.append((o, n)))
+    assert calls == []
+    monkeypatch.setenv("REPLAYSMITH_UI_GITHUB_READ", "1")
+    v = repo.validate("https://github.com/o/r", lambda o, n: {"default_branch": "trunk", "private": False})
+    assert v["access_status"] == "public" and v["default_branch"] == "trunk"
+    assert repo.validate("https://github.com/o/r", lambda o, n: None)["access_status"] == "not_found_or_private"
+    def boom(o, n): raise TimeoutError("x")
+    assert repo.validate("https://github.com/o/r", boom)["access_status"] == "check_failed"
+
+
+# ---- lifecycle, events
+def test_live_run_end_to_end_with_real_engine(client):
+    u = upload(client)
+    r = client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE})
+    assert r.status_code == 201 and r.json()["analysable"]
+    rid = r.json()["id"]
+    run = wait(client, rid)
+    assert run["overall_status"] == "completed" and run["scope"] == "ingestion_only"
+    st = {k: v["status"] for k, v in run["stages"].items()}
+    assert st["har_ingestion"] == st["workflow"] == st["dependency_inference"] == "completed"
+    assert st["replay"] == st["minimization"] == "not_started" and st["repair"] == "deferred" and st["sandbox"] == st["github_pr"] == st["ci"] == "blocked"
+    assert run["stages"]["workflow"]["summary"]["interactions"] == 9 and run["stages"]["dependency_inference"]["summary"]["edges_total"] == 12
+    evs = client.get(f"/api/ui/analyses/{rid}/events").json()
+    seqs = [e["seq"] for e in evs["events"]]
+    assert seqs == list(range(1, len(seqs) + 1)) and evs["terminal"] and evs["events"][-1]["kind"] == "run_completed"
+    assert client.get(f"/api/ui/analyses/{rid}/events?after=5").json()["events"][0]["seq"] == 6
+    # the raw secret never reached the run folder
+    blob = "".join(p.read_text(errors="ignore") for p in (Path(client.app.state.store.base) / rid).rglob("*") if p.is_file() and p.suffix in (".json", ".jsonl"))
+    assert "AlicePassword123!" not in blob
+
+
+def test_sse_stream_resumes_and_ends(client):
+    u = upload(client)
+    rid = client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE}).json()["id"]
+    wait(client, rid)
+    with client.stream("GET", f"/api/ui/analyses/{rid}/stream") as s:
+        full = s.read().decode()
+    ids = [int(l[4:]) for l in full.splitlines() if l.startswith("id: ")]
+    assert ids == sorted(set(ids)) and full.rstrip().endswith("data: {}") and "event: end" in full
+    with client.stream("GET", f"/api/ui/analyses/{rid}/stream", headers={"Last-Event-ID": str(ids[-2])}) as s:
+        part = s.read().decode()
+    assert [int(l[4:]) for l in part.splitlines() if l.startswith("id: ")] == [ids[-1]]
+
+
+def test_unsupported_target_creates_no_pretend_run(client):
+    other = json.dumps({"log": {"entries": [{"request": {"method": "GET", "url": "http://shop.example/home", "headers": []}, "response": {"status": 500, "headers": [], "content": {}}}]}})
+    u = upload(client, other.encode())
+    r = client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "https://github.com/o/r", "issue": ISSUE})
+    j = r.json()
+    assert r.status_code == 201 and j["analysable"] is False and j["overall_status"] == "not_analysable" and j["scope"] == "validated_only"
+    assert all(s["status"] == "unavailable" for s in j["stages"].values())
+    assert client.app.state.runner.state() == {"busy": False, "current": None, "queue": []}
+
+
+def test_input_validation(client):
+    u = upload(client)
+    assert client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": "short"}).status_code == 422
+    assert client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "ftp://x", "issue": ISSUE}).status_code == 422
+    assert client.post("/api/ui/analyses", json={"upload_id": "0" * 16, "repository": "local:demoshop", "issue": ISSUE}).status_code == 404
+    assert client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE, "config": {"timeout_seconds": 5}}).status_code == 422
+    assert client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE, "config": {"flow_mode": "v9"}}).status_code == 422
+
+
+def test_run_id_traversal_is_rejected(client):
+    for bad in ("..", "RS-0001/../../x", "%2e%2e", "RS-../x"):
+        assert client.get(f"/api/ui/analyses/{bad}").status_code in (400, 404, 422)
+    with pytest.raises(RunError):
+        client.app.state.store._dir("../etc")
+
+
+def test_runner_is_sequential_with_visible_queue_and_cancel(tmp_path, monkeypatch):
+    gate = threading.Event()
+    seen = []
+
+    def slow(store, rid, har_doc, flow_mode, cancelled):
+        seen.append(rid)
+        store.set_stage(rid, "har_ingestion", "running")
+        gate.wait(10)
+        store.set_stage(rid, "har_ingestion", "completed")
+    monkeypatch.setattr(runner_mod, "ingest_stages", slow)
+    c = TestClient(create_app(tmp_path / "runs"))
+    u = upload(c)
+    ids = [c.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE}).json()["id"] for _ in range(3)]
+    t0 = time.time()
+    while not seen and time.time() - t0 < 5:
+        time.sleep(0.05)
+    st = c.get("/api/ui/runner").json()
+    assert st["busy"] and st["current"] == ids[0] and st["queue"] == ids[1:]
+    assert c.get(f"/api/ui/analyses/{ids[2]}").json()["queue_position"] == 2
+    assert c.post(f"/api/ui/analyses/{ids[2]}/cancel").json()["overall_status"] == "cancelled"
+    assert c.get("/api/ui/runner").json()["queue"] == [ids[1]]
+    gate.set()
+    assert wait(c, ids[0])["overall_status"] == "completed" and wait(c, ids[1])["overall_status"] == "completed"
+    assert seen == ids[:2]                                     # never concurrent, cancelled run never executed
+
+
+def test_failed_run_is_recorded_with_scrubbed_error(tmp_path, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError(f"cannot open {ROOT}/secret/place")
+    monkeypatch.setattr(runner_mod, "ingest_stages", boom)
+    c = TestClient(create_app(tmp_path / "runs"))
+    u = upload(c)
+    rid = c.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE}).json()["id"]
+    run = wait(c, rid)
+    assert run["overall_status"] == "failed" and str(ROOT) not in json.dumps(run) and "<repo>" in run["error"]["message"]
+    evs = c.get(f"/api/ui/analyses/{rid}/events").json()["events"]
+    assert evs[-1]["kind"] == "run_failed"
+
+
+# ---- stored analyses, truth labels, secrets
+def test_stored_analysis_has_no_ground_truth(client):
+    r = client.post("/api/ui/analyses/stored/BUG-002")
+    assert r.status_code == 200
+    run = r.json()
+    blob = json.dumps(run) + json.dumps(client.get("/api/ui/analyses/ST-BUG002/events").json())
+    for forbidden in ("known_defect", "tie_aware", "defect_lines", "defect_distinguishable", "held", "fix_patch"):
+        assert forbidden not in blob
+    assert run["mode"] == "stored" and run["stages"]["replay"]["source"] == "stored" and run["stages"]["repair"]["status"] == "deferred"
+    assert run["stages"]["necessity"]["summary"]["distribution"]["TRIGGER"] == 0
+    assert all(a["sha256_short"] for s in run["stages"].values() for a in s["artifacts"] if isinstance(a, dict))
+    assert client.post("/api/ui/analyses/stored/BUG-002").json()["created_at"] == run["created_at"]       # idempotent
+    assert client.post("/api/ui/analyses/stored/BUG-999").status_code == 404
+
+
+def test_research_status_is_read_from_the_claims_file(client):
+    j = client.get("/api/ui/research-status").json()
+    assert j["available"] and {c["id"] for c in j["claims"]} >= {"C3", "C6", "C13"}
+    assert next(c for c in j["claims"] if c["id"] == "C6")["status"].startswith("NOT SUPPORTED")
+    caveats = client.get("/api/ui/capabilities").json()["caveats"]
+    assert caveats["necessity"][0]["claim"] == "C6"
+
+
+def test_capabilities_state_the_browser_gap_and_deferred_repair(client):
+    j = client.get("/api/ui/capabilities").json()
+    assert j["browser_capture"]["available"] is False
+    cap = {s["id"]: s["capability"] for s in j["stages"]}
+    assert cap["repair"] == "deferred" and cap["github_pr"] == "dry_run"
+
+
+def test_no_secret_or_env_leaks_in_any_response(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "FAKE-GEMINI-SECRET-0123456789")
+    monkeypatch.setenv("GITHUB_TOKEN", "ghp_FAKE_SECRET_0123456789")
+    c = TestClient(create_app(tmp_path / "runs"))
+    u = upload(c)
+    rid = c.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE}).json()["id"]
+    wait(c, rid)
+    c.post("/api/ui/analyses/stored/BUG-001")
+    blob = ""
+    for path in ("/api/ui/health", "/api/ui/settings", "/api/ui/capabilities", "/api/ui/research-status", "/api/ui/analyses", f"/api/ui/analyses/{rid}", f"/api/ui/analyses/{rid}/events", "/api/ui/analyses/ST-BUG001"):
+        blob += c.get(path).text
+    assert "FAKE-GEMINI-SECRET" not in blob and "ghp_FAKE_SECRET" not in blob
+    s = c.get("/api/ui/settings").json()
+    assert s["github_token_present"] is True and "gemini_key" in s and isinstance(s["gemini_key"], str)
+
+
+def test_endpoints_are_loopback_get_post_only(client):
+    from replaysmith.workspace_api import config
+    assert config.HOST == "127.0.0.1" and all("127.0.0.1" in o or "localhost" in o for o in config.FRONTEND_ORIGINS)
+    methods = {m for r in client.app.routes for m in (getattr(r, "methods", None) or set())}
+    assert methods <= {"GET", "POST", "HEAD", "OPTIONS"}
