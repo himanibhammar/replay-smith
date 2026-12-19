@@ -1,7 +1,7 @@
 """One-job-at-a-time runner (fixed ports and the DemoShop cart race forbid concurrency). Visible FIFO queue, cooperative cancel.
 
 Phase 2 executes the ingestion stages for real (HAR -> workflow -> value graph). Later stages are NOT executed here: they stay `not_started`
-(or `deferred`/`blocked`) and the run's `scope` says `ingestion_only`. The runner starts no subprocess, so cancel only has to stop its own thread."""
+(or `deferred`/`blocked`) and the run's `scope` says `ingestion_only`. The runner itself starts no subprocess; the replay stage starts (and always stops, in a finally) one local DemoShop process through the engine's environment helper, and only if port 8001 is free. Cancel is cooperative: it flags the run and the runner stops at the next step boundary. Nothing here kills a process by name or id."""
 from __future__ import annotations
 
 import collections

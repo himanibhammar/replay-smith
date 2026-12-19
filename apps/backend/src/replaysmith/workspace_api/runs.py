@@ -46,9 +46,17 @@ class RunStore:
         return self.base / run_id
 
     def _write_json(self, path: Path, obj: Any) -> None:
-        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp = path.with_suffix(f"{path.suffix}.{os.getpid()}.{threading.get_ident()}.tmp")           # unique per writer, so two threads never share a temp file
         tmp.write_text(json.dumps(obj, indent=1), encoding="utf-8")
-        os.replace(tmp, path)
+        for attempt in range(40):                                                                      # Windows refuses the rename while a reader (or a scanner) holds the target open
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:
+                if attempt == 39:
+                    tmp.unlink(missing_ok=True)
+                    raise
+                time.sleep(0.025)
 
     # ---- uploads (already redacted HAR + its validation report)
     def save_upload(self, upload_id: str, redacted_har: dict, report: dict) -> None:

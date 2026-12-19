@@ -66,6 +66,21 @@ def hide_seeded(line: str) -> str:
     return hide_seeded_lines([line])[0]
 
 
+CRED_LINE = re.compile(r"pass(word|wd)|secret|token|api_?key", re.I)
+QUOTED = re.compile(r"(['\"])([^'\"\s]{6,})\1")
+
+
+def redact_credential_literals(src: str) -> str:
+    """Served copies of test sources never show credential literals (the demo accounts' passwords are the reference app's test credentials, but the UI shows no password). Environment variable names
+    (ALL_CAPS) are kept. The file on disk is not changed, so its hash still identifies it."""
+    out = []
+    for line in src.splitlines():
+        if CRED_LINE.search(line):
+            line = QUOTED.sub(lambda m: m.group(0) if re.fullmatch(r"[A-Z0-9_]+", m.group(2)) or not re.search(r"[A-Za-z]", m.group(2)) or not (re.search(r"\d", m.group(2)) or "!" in m.group(2)) else f"{m.group(1)}[credential redacted]{m.group(1)}", line)
+        out.append(line)
+    return "\n".join(out) + ("\n" if src.endswith("\n") else "")
+
+
 def _run_bug(run: dict):
     bug = run["inputs"].get("bug_id")
     return bug if bug in stored.BUGS else None
@@ -165,8 +180,8 @@ def tests_view(store: RunStore, run_id: str) -> dict:
          "validated": bool(s["discriminating"]) and s["verification"] == "SUCCESS", "source_code": None, "source_note": ""}
     if bug == "BUG-001" and CANON_TEST.is_file():
         src = CANON_TEST.read_text(encoding="utf-8")
-        t.update(file=CANON_TEST.name, sha256=_sha(CANON_TEST), source_code=src[:MAX_SRC], source_lines=src.count("\n") + 1, placeholders=sorted(set(re.findall(r"\{\{[^}]*\}\}", src)))[:20],
-                 source_note="The canonical regression test (sha256 begins f0a0cd6c). Its hash is the project's frozen reference; the discrimination result above comes from the stored 27D pipeline run.")
+        t.update(file=CANON_TEST.name, sha256=_sha(CANON_TEST), source_code=redact_credential_literals(src)[:MAX_SRC], source_lines=src.count("\n") + 1, placeholders=sorted(set(re.findall(r"\{\{[^}]*\}\}", src)))[:20],
+                 source_note="The canonical regression test (sha256 begins f0a0cd6c, computed on the file on disk). Credential literals are redacted in this displayed copy only. The discrimination result above comes from the stored 27D pipeline run.")
     else:
         t["source_note"] = "The generated test file of this stored run was written to a temporary folder and is not kept, so its source cannot be shown. Only the stored result is available."
     return {**base, "available": True, "tests": [t], "execution": {"offered": False, "reason": "Running tests from the UI is not offered: it would start the reference app and the test runner. The stored discrimination result is shown instead."}}

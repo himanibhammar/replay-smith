@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
@@ -61,6 +62,11 @@ def create_app(runs_dir: Optional[Path] = None, github_fetch=None) -> FastAPI:
     @app.exception_handler(RunError)
     async def _run_err(_, exc: RunError):
         return JSONResponse({"error": str(exc)}, status_code=404 if "unknown" in str(exc) else 400)
+
+    @app.exception_handler(RequestValidationError)
+    async def _validation_err(_, exc: RequestValidationError):
+        # FastAPI's default body echoes the submitted input; a token or key posted by mistake must never come back, so only the location and message are returned.
+        return JSONResponse({"detail": [{"loc": [str(x) for x in e.get("loc", [])], "msg": str(e.get("msg", "invalid")), "type": str(e.get("type", ""))} for e in exc.errors()]}, status_code=422)
 
     @app.get("/api/ui/health")
     async def health():

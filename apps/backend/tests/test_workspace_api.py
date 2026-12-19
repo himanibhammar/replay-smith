@@ -506,3 +506,23 @@ def test_localization_view_hides_every_line_of_the_annotation_blocks(client):
     blob = json.dumps(j)
     for bad in ("instead of a flat", "blow up", "triggering an internal 500", "BUG-001 TRIGGERED"):
         assert bad not in blob, bad
+
+
+def test_write_json_retries_when_windows_denies_the_rename_and_cleans_up(tmp_path, monkeypatch):
+    import os as _os
+    store = RunStore(tmp_path / "runs")
+    target = tmp_path / "x.json"
+    real, calls = _os.replace, {"n": 0}
+
+    def flaky(a, b):
+        calls["n"] += 1
+        if calls["n"] < 4:
+            raise PermissionError("denied")
+        return real(a, b)
+    monkeypatch.setattr("replaysmith.workspace_api.runs.os.replace", flaky)
+    store._write_json(target, {"a": 1})
+    assert json.loads(target.read_text()) == {"a": 1} and calls["n"] == 4 and not list(tmp_path.glob("*.tmp"))
+    monkeypatch.setattr("replaysmith.workspace_api.runs.os.replace", lambda a, b: (_ for _ in ()).throw(PermissionError("always")))
+    with pytest.raises(PermissionError):
+        store._write_json(target, {"a": 2})
+    assert not list(tmp_path.glob("*.tmp"))
