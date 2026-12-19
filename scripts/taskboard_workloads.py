@@ -125,9 +125,12 @@ def record(steps, base_url: str, out: Path):
     return statuses
 
 
-def serve(ws: Path, port: int):
+def serve(ws: Path, port: int, regime: str = "sequential"):
     env = {**os.environ, "PYTHONPATH": str(ws / "src"), "TASKBOARD_DB": ":memory:", "ENVIRONMENT": "testing"}
-    p = subprocess.Popen([sys.executable, "-m", "uvicorn", "task_board.main:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"], env=env, cwd=ws)
+    target = "task_board.main:app"
+    if regime == "opaque":                                  # optional recording-time wrapper (no app edit); see scripts/opaque_asgi.py
+        env["PYTHONPATH"] = str(ws / "src") + os.pathsep + str(ROOT / "scripts"); env["RS_APP"] = "taskboard"; target = "opaque_asgi:app"
+    p = subprocess.Popen([sys.executable, "-m", "uvicorn", target, "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"], env=env, cwd=ws)
     for _ in range(80):
         try:
             if httpx.get(f"http://127.0.0.1:{port}/health", timeout=1).status_code == 200:
@@ -144,6 +147,8 @@ def main():
     ap.add_argument("--per-bug", type=int, default=10)
     ap.add_argument("--port", type=int, default=8011)
     ap.add_argument("--seed-base", type=int, default=52000)
+    ap.add_argument("--id-regime", choices=["sequential", "opaque"], default="sequential",
+                    help="sequential = the app's small autoincrement ids (default, unchanged); opaque = large non-colliding ids (recording only)")
     a = ap.parse_args()
     out = ROOT / a.out; out.mkdir(parents=True, exist_ok=True)
     manifest = []
@@ -152,7 +157,7 @@ def main():
             seed = a.seed_base + bi * 100 + i
             steps = build(bug, seed)
             ws = tv.workspace(); tv.apply(ws, tv.APP / "benchmarks" / "injected" / BUG_FILES[bug])
-            proc = serve(ws, a.port)
+            proc = serve(ws, a.port, a.id_regime)
             try:
                 har = out / f"{bug}_w{i:02d}_seed{seed}.har"
                 st = record(steps, f"http://127.0.0.1:{a.port}", har)
@@ -161,7 +166,7 @@ def main():
                 import shutil; shutil.rmtree(ws, ignore_errors=True)
             fail_idx = [k for k, s in enumerate(st) if s >= 400]
             ok = fail_idx == [len(steps) - 1] and steps[-1]["role"] == "symptom"
-            manifest.append({"bug": bug, "seed": seed, "har": har.name, "length": len(steps), "statuses_ok": ok, "failing_step": fail_idx,
+            manifest.append({"bug": bug, "seed": seed, "id_regime": a.id_regime, "har": har.name, "length": len(steps), "statuses_ok": ok, "failing_step": fail_idx,
                              "failing_status": st[fail_idx[0]] if fail_idx else None, "har_sha256": hashlib.sha256(har.read_bytes()).hexdigest(),
                              "steps": [{"i": k, "key": s["key"], "method": s["method"], "role": s["role"], "needs": s["needs"]} for k, s in enumerate(steps)]})
             print(f"{bug} seed {seed} len {len(steps):>2} statuses fail at {fail_idx} ({st[fail_idx[0]] if fail_idx else '-'}) {'OK' if ok else 'BAD'}", flush=True)
