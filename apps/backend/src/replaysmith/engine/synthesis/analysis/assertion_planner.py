@@ -57,6 +57,7 @@ class AssertionPlanner:
                 role_map[c.interaction_id] = c.primary_role
 
         # 1. Extract behavior contracts across steps
+        self.contract_extractor.null_safe = bool(cfg.null_safe)
         contracts = self.contract_extractor.extract_contracts(
             template=template,
             retained_interaction_ids=active_ids,
@@ -145,6 +146,7 @@ class AssertionPlanner:
 
         return SynthesizedTestCase(
             name=test_name,
+            null_safe=bool(cfg.null_safe),
             description=narrative,
             workflow_id=template.workflow_id,
             target_failure_hash=target_failure_hash,

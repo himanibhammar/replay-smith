@@ -72,6 +72,7 @@ def _require_credential(var_name: str, fallback_var: str | None = None) -> str:
             steps=test_case.steps,
             assertions=test_case.assertions,
             indent="    ",
+            protect_literals=test_case.null_safe,
         )
 
         test_func = f"""

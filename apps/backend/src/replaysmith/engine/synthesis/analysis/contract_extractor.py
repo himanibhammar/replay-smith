@@ -39,6 +39,7 @@ class ContractExtractor:
 
     def __init__(self, domain_contracts: Optional[List[Dict[str, Any]]] = None) -> None:
         self.domain_contracts = domain_contracts or []
+        self.null_safe = False                                # set per call by AssertionPlanner from SynthesisConfiguration.null_safe
 
     def extract_contracts(
         self,
@@ -154,6 +155,8 @@ class ContractExtractor:
                     if isinstance(inner, dict):
                         for k in inner.keys():
                             if isinstance(k, str) and not k.startswith("_"):
+                                if self.null_safe and inner[k] is None:
+                                    continue                  # a field recorded as null is not required to be present as a value
                                 required_fields.append(k)
 
         obs_status: Optional[int] = None

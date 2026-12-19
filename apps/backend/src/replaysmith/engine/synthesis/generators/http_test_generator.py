@@ -15,6 +15,7 @@ class HttpTestGenerator:
         steps: List[SynthesizedTestStep],
         assertions: List[SynthesizedAssertion],
         indent: str = "    ",
+        protect_literals: bool = False,
     ) -> str:
         """Generate code statements for all test steps and associated assertions.
 
@@ -122,7 +123,10 @@ class HttpTestGenerator:
                     if not a.expression or not a.expression.strip():
                         continue
                     expr = re.sub(r'\bresponse\b', f'resp_{idx}', a.expression.strip())
-                    expr = re.sub(r'\bdata\b', f'data_{idx}', expr)
+                    if protect_literals:                       # opt-in: do not rewrite the word inside quoted strings (e.g. the field name 'data')
+                        expr = "".join(p if p[:1] in "'\"" else re.sub(r'\bdata\b', f'data_{idx}', p) for p in re.split(r"""('[^']*'|"[^"]*")""", expr))
+                    else:
+                        expr = re.sub(r'\bdata\b', f'data_{idx}', expr)
                     desc = a.description.replace('"', '\\"')
                     lines.append(
                         f"{indent}assert {expr}, (\n"

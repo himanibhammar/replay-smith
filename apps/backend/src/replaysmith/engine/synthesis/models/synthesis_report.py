@@ -33,6 +33,11 @@ class SynthesisConfiguration(BaseModel):
         default_factory=list,
         description="Optional user-provided invariant rules (e.g. {'step': 4, 'expr': 'discount <= subtotal'}).",
     )
+    null_safe: bool = Field(
+        default=False,
+        description="Opt-in (Prompt 32): never require presence of a response field whose recorded value was null, and do not let the "
+                    "generator rewrite quoted field names that happen to equal the variable name 'data'. Default False keeps output byte-identical.",
+    )
     secret_bindings: Dict[str, str] = Field(
         default_factory=dict,
         description="Bindings for redaction placeholders (not written to test file).",

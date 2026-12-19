@@ -19,6 +19,7 @@ class SynthesizedTestCase(BaseModel):
         description="Unique test case identifier.",
     )
     name: str = Field(..., description="Name of the test function or class.")
+    null_safe: bool = Field(default=False, description="Generated under the opt-in null-safe mode (Prompt 32).")
     description: str = Field(default="", description="Detailed narrative description of the regression scenario.")
     workflow_id: str = Field(..., description="ID of source workflow.")
     target_failure_hash: str = Field(..., description="Target structural failure fingerprint.")
