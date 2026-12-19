@@ -1,0 +1,307 @@
+{
+ "algorithm": "cdd_lite",
+ "workflow": "canonical",
+ "length": 9,
+ "target_failure_hash": "d5e46f99564ba92a5c9325a26c898e04fb060a68c4ec6fac9db21c1f661f9ab3",
+ "budget": 300,
+ "budget_exhausted": false,
+ "evaluations": 17,
+ "invalid_by_outcome": 6,
+ "dependency_violating": 0,
+ "verification_evaluations": 1,
+ "final_retained": [
+  0,
+  3,
+  4,
+  7,
+  8
+ ],
+ "is_1_minimal": true,
+ "steps": [
+  {
+   "n": 1,
+   "phase": "search",
+   "retained": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "size": 5,
+   "outcome": "SUCCESS",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 625.1,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 2,
+   "phase": "search",
+   "retained": [
+    0,
+    5,
+    6,
+    7,
+    8
+   ],
+   "size": 5,
+   "outcome": "DIFFERENT_FAILURE",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 641.1,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 3,
+   "phase": "search",
+   "retained": [
+    0,
+    1,
+    2
+   ],
+   "size": 3,
+   "outcome": "SUCCESS",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 976.3,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 4,
+   "phase": "search",
+   "retained": [
+    0,
+    3,
+    4
+   ],
+   "size": 3,
+   "outcome": "SUCCESS",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 652.6,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 5,
+   "phase": "search",
+   "retained": [
+    0,
+    5,
+    6
+   ],
+   "size": 3,
+   "outcome": "SUCCESS",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 779.2,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 6,
+   "phase": "search",
+   "retained": [
+    0,
+    7,
+    8
+   ],
+   "size": 3,
+   "outcome": "DIFFERENT_FAILURE",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 870.3,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 7,
+   "phase": "search",
+   "retained": [
+    0,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "size": 7,
+   "outcome": "TARGET_FAILURE_PRESERVED",
+   "failure_preserved": true,
+   "dependencies_valid": true,
+   "duration_ms": 940.0,
+   "new_smallest_preserving": true
+  },
+  {
+   "n": 8,
+   "phase": "search",
+   "retained": [
+    0,
+    3,
+    4,
+    7,
+    8
+   ],
+   "size": 5,
+   "outcome": "TARGET_FAILURE_PRESERVED",
+   "failure_preserved": true,
+   "dependencies_valid": true,
+   "duration_ms": 886.9,
+   "new_smallest_preserving": true
+  },
+  {
+   "n": 9,
+   "phase": "search",
+   "retained": [
+    0,
+    3
+   ],
+   "size": 2,
+   "outcome": "SUCCESS",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 731.6,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 10,
+   "phase": "search",
+   "retained": [
+    0,
+    4
+   ],
+   "size": 2,
+   "outcome": "SUCCESS",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 769.8,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 11,
+   "phase": "search",
+   "retained": [
+    0,
+    7
+   ],
+   "size": 2,
+   "outcome": "DIFFERENT_FAILURE",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 842.9,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 12,
+   "phase": "search",
+   "retained": [
+    0,
+    8
+   ],
+   "size": 2,
+   "outcome": "DIFFERENT_FAILURE",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 742.4,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 13,
+   "phase": "search",
+   "retained": [
+    0,
+    4,
+    7,
+    8
+   ],
+   "size": 4,
+   "outcome": "DIFFERENT_FAILURE",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 779.3,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 14,
+   "phase": "search",
+   "retained": [
+    0,
+    3,
+    7,
+    8
+   ],
+   "size": 4,
+   "outcome": "DIFFERENT_FAILURE",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 769.0,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 15,
+   "phase": "search",
+   "retained": [
+    0,
+    3,
+    4,
+    8
+   ],
+   "size": 4,
+   "outcome": "SUCCESS",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 858.9,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 16,
+   "phase": "search",
+   "retained": [
+    0,
+    3,
+    4,
+    7
+   ],
+   "size": 4,
+   "outcome": "SUCCESS",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 1044.7,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 17,
+   "phase": "search",
+   "retained": [
+    0
+   ],
+   "size": 1,
+   "outcome": "SUCCESS",
+   "failure_preserved": false,
+   "dependencies_valid": true,
+   "duration_ms": 716.6,
+   "new_smallest_preserving": false
+  },
+  {
+   "n": 18,
+   "phase": "verification",
+   "retained": [
+    3,
+    4,
+    7,
+    8
+   ],
+   "size": 4,
+   "outcome": "DIFFERENT_FAILURE",
+   "failure_preserved": false,
+   "dependencies_valid": false,
+   "duration_ms": 682.8,
+   "new_smallest_preserving": false
+  }
+ ],
+ "provenance": {
+  "harness": "scripts/run_minimization_comparison.py (CountingOracle, Meter)",
+  "oracle": "live replay against the local DemoShop app, seeded bug on",
+  "probdd_seed": null,
+  "recorded": "2026-12-20T00:39:32"
+ }
+}

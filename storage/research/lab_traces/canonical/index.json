@@ -1,0 +1,58 @@
+{
+ "code_commit": "0fa15a8875a66782ab172f5ffe036e95bd64713c",
+ "har_sha256": "851a82691ae6ecc5b7e34494e14f6eabfecce8fb02be8cd379d9afbbb8936249",
+ "algorithms": {
+  "replaydd": {
+   "file": "replaydd.json",
+   "sha256": "54458a388ea06462df41008837a7602e9fc0e73d828648744328c20de0429196",
+   "evaluations": 10,
+   "final": [
+    0,
+    3,
+    4,
+    7,
+    8
+   ],
+   "is_1_minimal": true
+  },
+  "ddmin": {
+   "file": "ddmin.json",
+   "sha256": "b64d8d70f8e97ae2b6d77006371cdc9147e395ee9628554edf1e08b273dd2444",
+   "evaluations": 31,
+   "final": [
+    0,
+    3,
+    4,
+    7,
+    8
+   ],
+   "is_1_minimal": true
+  },
+  "probdd": {
+   "file": "probdd.json",
+   "sha256": "eca7b0465aed44fd0e96dd9e0935e3b6e44cb5a6a81bffd0608b7ee0c3c3367c",
+   "evaluations": 14,
+   "final": [
+    0,
+    3,
+    4,
+    7,
+    8
+   ],
+   "is_1_minimal": true
+  },
+  "cdd_lite": {
+   "file": "cdd_lite.json",
+   "sha256": "b234ba5330f0218e2a2996bf91da4060fd7808c9f84f5b54eb8b6681fe4d2048",
+   "evaluations": 17,
+   "final": [
+    0,
+    3,
+    4,
+    7,
+    8
+   ],
+   "is_1_minimal": true
+  }
+ }
+}
