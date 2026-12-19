@@ -24,3 +24,21 @@ Decision recorded in `docs/research/NECESSITY_TRIGGER_DECISION.md` after reading
 
 ## What will be reported if hypotheses fail
 Everything, with N, including regressions and anything that only held on development data.
+
+---
+
+# Addendum 2026-12-19 (b): final evaluation (Task F), written before any final-set run
+
+Development outcomes already known when this is written: ReplayDD v2 did NOT meet the adoption rule (`docs/research/FLOW_V2_DEV_RESULTS.md`); null-safe synthesis lifted TaskBoard development workflows 0/30 -> 30/30 and DemoShop BUG-001 0/6 -> 3/6; the TRIGGER claim is retired (`NECESSITY_TRIGGER_DECISION.md`). A development-time finding changes how synthesis is evaluated: **synthesis is run with the v1 ingest only**, because with the v2 value graph the synthesizer emits unresolved `{{value.<id>.response.body#/data/id}}` placeholders in request URLs (seen in a generated TB-001 test; 9 of 9 v2-ingested TB-001 development workloads were FALSE_FAILURE with null-safe on). That is a pipeline gap, reported as such and listed under needs-approval; it was found on development data.
+
+**Method commit:** the HEAD at run time with a clean tree, written into every output by `scripts/final_evaluation.py`. **Pre-registration commit:** the commit containing this addendum.
+
+**Compute decision (made now, not after seeing results):** DemoShop minimization uses the first 8 workloads per regime (seven variants; development took 3.7 h for 21), i.e. 16 workloads; synthesis uses 10 DemoShop workloads per regime and all 60 TaskBoard workloads; stage table uses the first 4 workloads per bug and regime (24 per flag setting).
+
+**Final analyses (each once; descriptive; no multiplicity correction):**
+1. *Minimization*, per id regime, the seven variants and the same metrics, summaries and paired tests as development (`scripts/summarize_flow_comparison.py`). **Replication check:** the development adoption rule is evaluated per regime on the final data and reported (holds / does not hold) without changing the development decision. A workflow whose full recording does not reproduce under the oracle is `not_evaluable` and counted in the denominator as such, never dropped.
+2. *Synthesis:* fraction of workloads whose synthesized visible test discriminates buggy from fixed, null-safe off vs on, per bug and regime (v1 ingest). In the **opaque** regime the v1 ingest cannot rebind recorded ids, so a low rate there is expected and is reported as the measured behaviour of the unmodified pipeline, not as a null-safe failure.
+3. *Flow recall/precision:* TaskBoard final workloads (60) v1 vs v2 against declared flows; DemoShop from the minimization step.
+4. *Stage table:* the existing pipeline stages on 4 TaskBoard workloads per bug and regime, flags off vs `nullsafe` (null-safe synthesis + control-dependence localization, v1 ingest): reproduction, ReplayDD, Necessity, synthesis (discriminating), C1 `evidence_contains_defect`, leak scan. The control-dependence flag is NOT retuned; its development regression on BUG-001 stays on record.
+
+**If a hypothesis fails:** reported as failed, with N, next to the development value. No second run. A defect in the evaluation *code* found afterwards is reported, the first run kept and marked invalid, then rerun.

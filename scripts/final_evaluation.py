@@ -66,8 +66,8 @@ def main():
         run([PY, "scripts/run_flow_comparison.py", "--set", "final", "--final", "--out", f"{a.out}/minimization", "--prereg-commit", a.prereg_commit, "--limit", a.ds_per_regime], log)
     if "2" not in skip:
         (out / "synth_tb.json").write_text(json.dumps(items(tb, 10), indent=1)); (out / "synth_ds.json").write_text(json.dumps(items(ds, a.synth_ds_per_regime), indent=1))
-        run([PY, "scripts/null_safe_eval.py", "--app", "taskboard", "--flow-mode", "v2", "--workloads-json", out / "synth_tb.json", "--out", f"{a.out}/synthesis_tb"], log)
-        run([PY, "scripts/null_safe_eval.py", "--app", "demoshop", "--flow-mode", "v2", "--workloads-json", out / "synth_ds.json", "--out", f"{a.out}/synthesis_ds"], log)
+        run([PY, "scripts/null_safe_eval.py", "--app", "taskboard", "--flow-mode", "v1", "--workloads-json", out / "synth_tb.json", "--out", f"{a.out}/synthesis_tb"], log)
+        run([PY, "scripts/null_safe_eval.py", "--app", "demoshop", "--flow-mode", "v1", "--workloads-json", out / "synth_ds.json", "--out", f"{a.out}/synthesis_ds"], log)
     if "3" not in skip:
         import flow_eval_lib as F
         import tempfile, shutil
@@ -84,7 +84,7 @@ def main():
     if "4" not in skip:
         st = items(tb, a.stage_per_bug_regime)
         (out / "stage_items.json").write_text(json.dumps(st, indent=1))
-        for flag in ("off", "on"):
+        for flag in ("off", "nullsafe"):
             run([PY, "scripts/taskboard_pipeline.py", "--workloads-json", out / "stage_items.json", "--flags", flag, "--out", f"{a.out}/stage_{flag}", "--per-bug", "100"], log)
     (out / "run_meta.json").write_text(json.dumps({**json.loads((out / "run_meta.json").read_text()), "finished": time.strftime("%Y-%m-%dT%H:%M:%S")}, indent=1))
     print("[final] done; summarise with scripts/final_report.py")

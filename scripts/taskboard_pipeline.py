@@ -71,7 +71,7 @@ class TBEnv(replay_check.WorkspaceProcessEnvironment):
 FLAGS_ON = False
 
 
-def install_flags():
+def install_flags(v2_flows=True):
     """Opt-in flags for the evidence-quality comparison (Prompt 32, Task E): glue only, no engine file is edited."""
     global FLAGS_ON
     FLAGS_ON = True
@@ -79,7 +79,8 @@ def install_flags():
 
     async def ingest_v2(har_path, store_dir, name):
         return FL.ingest_mode(har_path, store_dir, name, "v2")
-    pipeline_runner.ingest_har = ingest_v2
+    if v2_flows:                      # NOTE (Prompt 32): with v2 templates the synthesizer emits unresolved {{value...}} placeholders in URLs, so synthesis fails
+        pipeline_runner.ingest_har = ingest_v2
     import replaysmith.engine.synthesis.models.synthesis_report as sr
     Orig = sr.SynthesisConfiguration
 
@@ -350,11 +351,11 @@ def main():
     ap.add_argument("--bugs", nargs="+", default=tv.BUGS)
     ap.add_argument("--out", default="storage/research/taskboard/run")
     ap.add_argument("--workloads-json", default=None, help="explicit list [{bug, har_path, regime, length, steps}] (guarded final evaluation)")
-    ap.add_argument("--flags", choices=["off", "on"], default="off",
-                    help="on = the Prompt 32 opt-in flags: value-flow v2 templates/graph, null-safe synthesis, and (Prompt 31) control-dependence localization")
+    ap.add_argument("--flags", choices=["off", "on", "nullsafe"], default="off",
+                    help="nullsafe = null-safe synthesis + control-dependence localization, v1 ingest; on = the Prompt 32 opt-in flags: value-flow v2 templates/graph, null-safe synthesis, and (Prompt 31) control-dependence localization")
     a = ap.parse_args()
-    if a.flags == "on":
-        install_flags()
+    if a.flags in ("on", "nullsafe"):
+        install_flags(v2_flows=(a.flags == "on"))
     asyncio.run(amain(a))
 
 

@@ -1,0 +1,292 @@
+{
+ "taskboard_flags_off": {
+  "TB-001": {
+   "n": 3,
+   "c0_tokens": [
+    356,
+    368,
+    402
+   ],
+   "c1_tokens": [
+    774,
+    810,
+    855
+   ],
+   "c1_evidence_contains_defect": "0/3",
+   "c1_named_file_contains_defect": "3/3",
+   "c1_has_failing_test_section": "3/3",
+   "synthesis_discriminating": "0/3",
+   "leaks": 0,
+   "defect_rank_interval": [
+    4,
+    11
+   ],
+   "tie_group_size": 8,
+   "defect_in_top_tie_group": false
+  },
+  "TB-002": {
+   "n": 3,
+   "c0_tokens": [
+    351,
+    360,
+    367
+   ],
+   "c1_tokens": [
+    818,
+    893,
+    842
+   ],
+   "c1_evidence_contains_defect": "0/3",
+   "c1_named_file_contains_defect": "0/3",
+   "c1_has_failing_test_section": "3/3",
+   "synthesis_discriminating": "0/3",
+   "leaks": 0,
+   "defect_rank_interval": [
+    13,
+    24
+   ],
+   "tie_group_size": 12,
+   "defect_in_top_tie_group": false
+  },
+  "TB-003": {
+   "n": 3,
+   "c0_tokens": [
+    320,
+    362,
+    321
+   ],
+   "c1_tokens": [
+    718,
+    775,
+    719
+   ],
+   "c1_evidence_contains_defect": "0/3",
+   "c1_named_file_contains_defect": "3/3",
+   "c1_has_failing_test_section": "3/3",
+   "synthesis_discriminating": "3/3",
+   "leaks": 0,
+   "defect_rank_interval": [
+    3,
+    16
+   ],
+   "tie_group_size": 14,
+   "defect_in_top_tie_group": false
+  }
+ },
+ "taskboard_flags_on": {
+  "TB-001": {
+   "n": 3,
+   "c0_tokens": [
+    356,
+    368,
+    402
+   ],
+   "c1_tokens": [
+    797,
+    833,
+    878
+   ],
+   "c1_evidence_contains_defect": "0/3",
+   "c1_named_file_contains_defect": "3/3",
+   "c1_has_failing_test_section": "3/3",
+   "synthesis_discriminating": "0/3",
+   "leaks": 0,
+   "defect_rank_interval": [
+    5,
+    12
+   ],
+   "tie_group_size": 8,
+   "defect_in_top_tie_group": false
+  },
+  "TB-002": {
+   "n": 3,
+   "c0_tokens": [
+    351,
+    360,
+    367
+   ],
+   "c1_tokens": [
+    909,
+    922,
+    933
+   ],
+   "c1_evidence_contains_defect": "0/3",
+   "c1_named_file_contains_defect": "0/3",
+   "c1_has_failing_test_section": "3/3",
+   "synthesis_discriminating": "0/3",
+   "leaks": 0,
+   "defect_rank_interval": [
+    14,
+    24
+   ],
+   "tie_group_size": 11,
+   "defect_in_top_tie_group": false
+  },
+  "TB-003": {
+   "n": 3,
+   "c0_tokens": [
+    320,
+    362,
+    321
+   ],
+   "c1_tokens": [
+    718,
+    775,
+    719
+   ],
+   "c1_evidence_contains_defect": "0/3",
+   "c1_named_file_contains_defect": "3/3",
+   "c1_has_failing_test_section": "3/3",
+   "synthesis_discriminating": "3/3",
+   "leaks": 0,
+   "defect_rank_interval": [
+    1,
+    3
+   ],
+   "tie_group_size": 3,
+   "defect_in_top_tie_group": true
+  }
+ },
+ "taskboard_nullsafe": {
+  "TB-001": {
+   "n": 3,
+   "c0_tokens": [
+    356,
+    368,
+    402
+   ],
+   "c1_tokens": [
+    774,
+    810,
+    855
+   ],
+   "c1_evidence_contains_defect": "0/3",
+   "c1_named_file_contains_defect": "3/3",
+   "c1_has_failing_test_section": "3/3",
+   "synthesis_discriminating": "3/3",
+   "leaks": 0,
+   "defect_rank_interval": [
+    5,
+    12
+   ],
+   "tie_group_size": 8,
+   "defect_in_top_tie_group": false
+  },
+  "TB-002": {
+   "n": 3,
+   "c0_tokens": [
+    351,
+    360,
+    367
+   ],
+   "c1_tokens": [
+    818,
+    893,
+    842
+   ],
+   "c1_evidence_contains_defect": "0/3",
+   "c1_named_file_contains_defect": "0/3",
+   "c1_has_failing_test_section": "3/3",
+   "synthesis_discriminating": "3/3",
+   "leaks": 0,
+   "defect_rank_interval": [
+    14,
+    24
+   ],
+   "tie_group_size": 11,
+   "defect_in_top_tie_group": false
+  },
+  "TB-003": {
+   "n": 3,
+   "c0_tokens": [
+    320,
+    362,
+    321
+   ],
+   "c1_tokens": [
+    718,
+    775,
+    719
+   ],
+   "c1_evidence_contains_defect": "0/3",
+   "c1_named_file_contains_defect": "3/3",
+   "c1_has_failing_test_section": "3/3",
+   "synthesis_discriminating": "3/3",
+   "leaks": 0,
+   "defect_rank_interval": [
+    1,
+    3
+   ],
+   "tie_group_size": 3,
+   "defect_in_top_tie_group": true
+  }
+ },
+ "demoshop_27d_frozen": {
+  "BUG-001": {
+   "c0_tokens": 319,
+   "c1_tokens": 861,
+   "c1_evidence_contains_defect": true,
+   "c1_named_file_contains_defect": true,
+   "c1_has_failing_test_section": true,
+   "visible_test_discriminates": true,
+   "defect_rank_interval_off": [
+    1,
+    15
+   ],
+   "tie_group_off": 15,
+   "control_dependence_flag": [
+    {
+     "rank_interval": [
+      1,
+      17
+     ],
+     "tie_group": 17,
+     "in_top_tie_group": true
+    }
+   ]
+  },
+  "BUG-002": {
+   "c0_tokens": 239,
+   "c1_tokens": 515,
+   "c1_evidence_contains_defect": true,
+   "c1_named_file_contains_defect": true,
+   "c1_has_failing_test_section": true,
+   "visible_test_discriminates": true,
+   "defect_rank_interval_off": [
+    5,
+    17
+   ],
+   "tie_group_off": 13,
+   "control_dependence_flag": [
+    {
+     "rank_interval": [
+      1,
+      5
+     ],
+     "tie_group": 5,
+     "in_top_tie_group": true
+    }
+   ]
+  },
+  "BUG-003": {
+   "c0_tokens": 258,
+   "c1_tokens": 637,
+   "c1_evidence_contains_defect": false,
+   "c1_named_file_contains_defect": false,
+   "c1_has_failing_test_section": true,
+   "visible_test_discriminates": true,
+   "defect_rank_interval_off": [],
+   "tie_group_off": 0,
+   "control_dependence_flag": [
+    {
+     "rank_interval": [
+      6,
+      79
+     ],
+     "tie_group": 74,
+     "in_top_tie_group": false
+    }
+   ]
+  }
+ }
+}

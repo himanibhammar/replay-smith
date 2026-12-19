@@ -1,0 +1,104 @@
+{
+ "failing": 2,
+ "passing": 6,
+ "spectrum_adequacy": "HIGH",
+ "top1": "task_board/services.py:9",
+ "discrimination": "MEDIUM",
+ "top_tie_group": 3,
+ "defect_distinguishable": false,
+ "tie_aware": {
+  "defect_file": "task_board/services.py",
+  "defect_lines": [
+   73
+  ],
+  "total_executable_statements": 95,
+  "deterministic_display_rank": 2,
+  "deterministic_mrr": 0.5,
+  "deterministic_exam_score": 2.1053,
+  "score_dense_rank": 1,
+  "is_tied": true,
+  "in_top_tie_group": true,
+  "tie_group_size": 3,
+  "rank_interval": [
+   1,
+   3
+  ],
+  "optimistic_rank": 1,
+  "expected_rank": 2.0,
+  "conservative_rank": 3
+ },
+ "top10": [
+  {
+   "file": "task_board/services.py",
+   "line": 9,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0
+  },
+  {
+   "file": "task_board/services.py",
+   "line": 73,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0
+  },
+  {
+   "file": "task_board/services.py",
+   "line": 74,
+   "score": 1.0,
+   "ef": 2,
+   "ep": 0
+  },
+  {
+   "file": "task_board/api.py",
+   "line": 114,
+   "score": 0.534522,
+   "ef": 2,
+   "ep": 5
+  },
+  {
+   "file": "task_board/api.py",
+   "line": 115,
+   "score": 0.534522,
+   "ef": 2,
+   "ep": 5
+  },
+  {
+   "file": "task_board/db.py",
+   "line": 64,
+   "score": 0.534522,
+   "ef": 2,
+   "ep": 5
+  },
+  {
+   "file": "task_board/db.py",
+   "line": 65,
+   "score": 0.534522,
+   "ef": 2,
+   "ep": 5
+  },
+  {
+   "file": "task_board/db.py",
+   "line": 66,
+   "score": 0.534522,
+   "ef": 2,
+   "ep": 5
+  },
+  {
+   "file": "task_board/db.py",
+   "line": 67,
+   "score": 0.534522,
+   "ef": 2,
+   "ep": 5
+  },
+  {
+   "file": "task_board/services.py",
+   "line": 18,
+   "score": 0.534522,
+   "ef": 2,
+   "ep": 5
+  }
+ ],
+ "status": "OK",
+ "seconds": 7.6
+}
