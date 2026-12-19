@@ -1,0 +1,7 @@
+{
+ "github_token_present": null,
+ "github_read_enabled": false,
+ "gemini_key": "never inspected by this UI",
+ "model_calls": "none: repair is deferred",
+ "bind": "snapshot (no backend)"
+}

@@ -1,0 +1,196 @@
+{
+ "stages": [
+  {
+   "id": "har_ingestion",
+   "label": "HAR ingestion",
+   "capability": "implemented",
+   "what": "Parses the recorded session, redacts secrets and builds the workflow of ordered requests.",
+   "note": ""
+  },
+  {
+   "id": "replay",
+   "label": "Request replay",
+   "capability": "partial",
+   "what": "Replays the recorded HTTP requests against a running copy of the application and matches the failure fingerprint.",
+   "note": "HTTP-level replay only. There is no browser capture (no screenshots, DOM or video): the reference apps are API-only."
+  },
+  {
+   "id": "workflow",
+   "label": "Workflow reconstruction",
+   "capability": "implemented",
+   "what": "Turns the recording into an executable template with ordered steps.",
+   "note": ""
+  },
+  {
+   "id": "dependency_inference",
+   "label": "Dependency inference",
+   "capability": "implemented",
+   "what": "Finds values produced by one response and consumed by a later request.",
+   "note": "Value-flow v1 is the default. v2 (structural) is experimental, opt-in, and cannot be used for test synthesis."
+  },
+  {
+   "id": "minimization",
+   "label": "Workflow minimization",
+   "capability": "implemented",
+   "what": "Searches for the smallest subset of the workflow that still reproduces the failure.",
+   "note": "ReplayDD v2 did not meet its pre-registered adoption rule; cdd_lite is our own opt-in re-implementation."
+  },
+  {
+   "id": "necessity",
+   "label": "Necessity analysis",
+   "capability": "partial",
+   "what": "Counterfactual replays label each step as setup, noise, symptom or unclear.",
+   "note": "The TRIGGER label is retired (it can never be emitted). Only the emitted labels are shown."
+  },
+  {
+   "id": "synthesis",
+   "label": "Regression test synthesis",
+   "capability": "partial",
+   "what": "Generates a regression test from the minimized workflow.",
+   "note": "Null-safe mode is opt-in; the v2 value graph leaves unresolved placeholders, so synthesis uses the v1 ingest."
+  },
+  {
+   "id": "localization",
+   "label": "Fault localization",
+   "capability": "partial",
+   "what": "Ranks source lines by coverage of failing versus passing runs (Ochiai).",
+   "note": "Large tie groups are common; ranks are intervals."
+  },
+  {
+   "id": "repair",
+   "label": "Repair",
+   "capability": "deferred",
+   "what": "An agent proposes a patch from the evidence package.",
+   "note": "Deferred: no model access or billing yet. No model has been called."
+  },
+  {
+   "id": "sandbox",
+   "label": "Sandbox verification",
+   "capability": "partial",
+   "what": "Applies a candidate patch in an isolated workspace and runs the visible and held-out checks.",
+   "note": "The validation engine can run in Docker; Aider itself runs in a host virtual environment with proxy-only egress (weaker isolation)."
+  },
+  {
+   "id": "github_pr",
+   "label": "GitHub PR",
+   "capability": "dry_run",
+   "what": "Prepares a branch and pull request for human review.",
+   "note": "Dry-run, local bare remote and mocked API only. Never merges."
+  },
+  {
+   "id": "ci",
+   "label": "CI verification",
+   "capability": "dry_run",
+   "what": "Reads CI check results for the pull request.",
+   "note": "The workflow has never run on GitHub."
+  }
+ ],
+ "caveats": {
+  "dependency_inference": [
+   {
+    "claim": "C18",
+    "status": "SUPPORTED (generator-declared flows, same-team)",
+    "wording": "Final set, sequential ids: v1 recall 0/68 (DemoShop) and 0/127 (TaskBoard), v2 68/68 and 127/127; opaque ids: v1 51/64 and 106/137, v2 64/64 and 137/137; precision 0.96-1.00 (a lower bound). The flows are those the generators declare; the rule was designed after seeing development traces.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ],
+  "minimization": [
+   {
+    "claim": "C3",
+    "status": "NOT SUPPORTED (v1); v2 fewer evaluations but fails the adoption rule",
+    "wording": "NOT SUPPORTED for the original ReplayDD (v1): versus ddmin the development median difference is -3 evaluations (p = 0.58); ProbDD and cdd_lite need fewer. With the structural id-flow graph (v2) ReplayDD needs far fewer evaluations than every baseline, including on the frozen final set (N = 8 per id regime, p = 0.008 vs v1 and vs ddmin), but the pre-registered adoption rule fails because its results are larger and less often 1-minimal; and cdd_lite with the same graph is better still. Do not claim a ReplayDD search advantage.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   },
+   {
+    "claim": "C5",
+    "status": "UNSUPPORTED",
+    "wording": "Reversed, and replicated on the frozen final set: ReplayDD v2 leaves a median 15.5 (sequential) / 14 (opaque) steps against 6 / 7 for ddmin and 4 / 5 for cdd_lite v2 (N = 8 per regime; larger in 8/8 workloads vs cdd_lite v2). Post-hoc: its dependency partitioning splits leaves from non-leaves rather than using connected components, so net-zero pairs are not removed as units (not tested by an experiment).",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   },
+   {
+    "claim": "C19",
+    "status": "SUPPORTED for cdd_lite v2; NOT SUPPORTED for ReplayDD v2",
+    "wording": "cdd_lite v2 vs v1, final set: evaluations 40 vs 85 (sequential) and 49 vs 62 (opaque), 0 dependency-violating, 1-minimal 8/8, N = 8 per regime. ReplayDD v2 fewer evaluations but larger and less often 1-minimal results; the adoption rule fails in both regimes.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ],
+  "necessity": [
+   {
+    "claim": "C6",
+    "status": "NOT SUPPORTED (claim retired); ESSENTIAL-vs-NOISE PARTIAL",
+    "wording": "Retired. TRIGGER is unreachable by construction (it needs caller-supplied input mutations the pipeline never passes) and was never emitted on 3 DemoShop bugs, 30 development or 24 final TaskBoard workloads. Claim only that the Necessity Map separates essential from noise interactions (essential recall 0.99-1.00, precision 0.77-1.00 on development TaskBoard), see NECESSITY_TRIGGER_DECISION.md.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ],
+  "synthesis": [
+   {
+    "claim": "C7",
+    "status": "PARTIAL",
+    "wording": "With the opt-in null-safe synthesis, TB-001/002/003 discriminate in 10/10 sequential-id workloads each on the frozen final set (0/10 without it); DemoShop BUG-001 5/10 (0/10 without). Not for opaque ids (0/10 everywhere: the unmodified pipeline cannot rebind them) and not with the v2 value graph (unresolved placeholders). The BUG-001 canonical test is circular by construction: it encodes the failure it was synthesized from and cannot show that a patch is right. Null-safe is off by default and not part of the frozen v4 evidence.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ],
+  "localization": [
+   {
+    "claim": "C8",
+    "status": "UNSUPPORTED (as a general claim)",
+    "wording": "Honest wording: the defect is in the top tie group for BUG-001 (tie of 15 lines) and not in it for BUG-002, BUG-003 or any TaskBoard bug. Ties are reported as intervals, not as a rank.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ],
+  "repair": [
+   {
+    "claim": "C13",
+    "status": "PENDING-KEY",
+    "wording": "No model repair has been run. The pre-registered primary study (C0/C1/C2, K = 5, single shot) is frozen by hash. Do not state any effect.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ],
+  "sandbox": [
+   {
+    "claim": "C12",
+    "status": "PARTIAL",
+    "wording": "Aider runs in a host virtual environment with only the proxy as egress; validation can run in Docker. Host-venv isolation is weaker than a container and must be described as such.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ],
+  "github_pr": [
+   {
+    "claim": "C16",
+    "status": "PENDING-GITHUB",
+    "wording": "Verified only against a local bare remote and a mocked API. The CI workflow has never run on GitHub.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ],
+  "ci": [
+   {
+    "claim": "C16",
+    "status": "PENDING-GITHUB",
+    "wording": "Verified only against a local bare remote and a mocked API. The CI workflow has never run on GitHub.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ],
+  "replay": [
+   {
+    "claim": "C1",
+    "status": "SUPPORTED (own bugs only)",
+    "wording": "On 3 DemoShop bugs and 30 TaskBoard workloads the failure fingerprint reproduced in every replay (30/30 TaskBoard). The detector only recognises HTTP status >= 400, so silent wrong-value bugs are not detected unless they surface as an error.",
+    "source": "paper/CLAIMS_TO_EVIDENCE.md"
+   }
+  ]
+ },
+ "browser_capture": {
+  "available": false,
+  "reason": "ReplaySmith replays HTTP requests. The reference applications are API-only and no browser capture (screenshots, DOM, video) exists in this checkout."
+ },
+ "supported_targets": [
+  {
+   "id": "local:demoshop",
+   "name": "DemoShop (reference application)"
+  },
+  {
+   "id": "local:taskboard",
+   "name": "TaskBoard (reference application)"
+  }
+ ]
+}

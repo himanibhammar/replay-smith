@@ -1,0 +1,62 @@
+{
+ "analyses": [
+  {
+   "id": "ST-BUG003",
+   "created_at": "2026-12-19T13:33:10.665+00:00",
+   "updated_at": "2026-12-19T13:33:10.708+00:00",
+   "mode": "stored",
+   "scope": "stored_analysis",
+   "overall_status": "completed",
+   "current_stage": null,
+   "queue_position": null,
+   "title": "Product shows out of stock after a single purchase",
+   "repository": "DemoShop (reference application)",
+   "target": "demoshop",
+   "last_completed_stage": "localization"
+  },
+  {
+   "id": "ST-BUG002",
+   "created_at": "2026-12-19T13:33:10.590+00:00",
+   "updated_at": "2026-12-19T13:33:10.647+00:00",
+   "mode": "stored",
+   "scope": "stored_analysis",
+   "overall_status": "completed",
+   "current_stage": null,
+   "queue_position": null,
+   "title": "Cannot add the last available unit of a product to the cart",
+   "repository": "DemoShop (reference application)",
+   "target": "demoshop",
+   "last_completed_stage": "localization"
+  },
+  {
+   "id": "ST-BUG001",
+   "created_at": "2026-12-19T13:33:10.370+00:00",
+   "updated_at": "2026-12-19T13:33:10.462+00:00",
+   "mode": "stored",
+   "scope": "stored_analysis",
+   "overall_status": "completed",
+   "current_stage": null,
+   "queue_position": null,
+   "title": "Checkout returns a server error after a fixed coupon is applied",
+   "repository": "DemoShop (reference application)",
+   "target": "demoshop",
+   "last_completed_stage": "synthesis"
+  }
+ ],
+ "stats": {
+  "total": 3,
+  "live": 0,
+  "stored": 3,
+  "completed": 3,
+  "failed": 0,
+  "running_or_queued": 0,
+  "generated_regression_tests": 3,
+  "validated_repairs": 0,
+  "open_pull_requests": 0
+ },
+ "runner": {
+  "busy": false,
+  "current": null,
+  "queue": []
+ }
+}

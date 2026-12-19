@@ -1,0 +1,380 @@
+{
+ "source": "paper/CLAIMS_TO_EVIDENCE.md",
+ "available": true,
+ "sha256_short": "74ca757ca953",
+ "mtime": "2026-12-19T11:26:29+00:00",
+ "claims": [
+  {
+   "id": "C1",
+   "claim": "ReplaySmith reproduces seeded failures deterministically from a recorded workflow.",
+   "status": "SUPPORTED (own bugs only)",
+   "artifacts": [
+    {
+     "path": "storage/benchmarks/ground_truth/BUG-002/pipeline_results_27d.json",
+     "sha16": "ea8da52388b25996"
+    },
+    {
+     "path": "storage/benchmarks/ground_truth/BUG-003/pipeline_results_27d.json",
+     "sha16": "7dfb1fcf0cbae7aa"
+    },
+    {
+     "path": "storage/research/taskboard/pipeline_summary.json",
+     "sha16": "62ce55afa8dc569b"
+    }
+   ],
+   "wording": "On 3 DemoShop bugs and 30 TaskBoard workloads the failure fingerprint reproduced in every replay (30/30 TaskBoard). The detector only recognises HTTP status >= 400, so silent wrong-value bugs are not detected unless they surface as an error."
+  },
+  {
+   "id": "C2",
+   "claim": "ReplayDD shrinks failing workflows substantially.",
+   "status": "SUPPORTED",
+   "artifacts": [
+    {
+     "path": "storage/research/minimization_comparison/summary.json",
+     "sha16": "604a5237178bc6c3"
+    },
+    {
+     "path": "storage/research/taskboard/pipeline_summary.json",
+     "sha16": "62ce55afa8dc569b"
+    }
+   ],
+   "wording": "Median final length 10 from 15-60 steps on DemoShop workloads; 15.3 -> 7.0 (TB-001), 16.4 -> 8.3 (TB-002), 15.0 -> 6.0 (TB-003) on TaskBoard."
+  },
+  {
+   "id": "C3",
+   "claim": "ReplayDD needs fewer oracle evaluations than generic delta debugging.",
+   "status": "NOT SUPPORTED (v1); v2 fewer evaluations but fails the adoption rule",
+   "artifacts": [
+    {
+     "path": "storage/research/minimization_comparison/summary.json",
+     "sha16": "604a5237178bc6c3"
+    },
+    {
+     "path": "storage/research/minimization_comparison/analysis.md",
+     "sha16": "6d8485673ae8228e"
+    },
+    {
+     "path": "storage/research/flow_comparison_dev/summary.json",
+     "sha16": "b8b5542430e59a28"
+    },
+    {
+     "path": "storage/research/final_evaluation/minimization/summary.json",
+     "sha16": "39204d87189c6f74"
+    }
+   ],
+   "wording": "NOT SUPPORTED for the original ReplayDD (v1): versus ddmin the development median difference is -3 evaluations (p = 0.58); ProbDD and cdd_lite need fewer. With the structural id-flow graph (v2) ReplayDD needs far fewer evaluations than every baseline, including on the frozen final set (N = 8 per id regime, p = 0.008 vs v1 and vs ddmin), but the pre-registered adoption rule fails because its results are larger and less often 1-minimal; and cdd_lite with the same graph is better still. Do not claim a ReplayDD search advantage."
+  },
+  {
+   "id": "C4",
+   "claim": "ReplayDD avoids dependency-violating candidates that a generic search executes.",
+   "status": "SUPPORTED (graph-driven; not specific to ReplayDD)",
+   "artifacts": [
+    {
+     "path": "storage/research/minimization_comparison/summary.json",
+     "sha16": "604a5237178bc6c3"
+    },
+    {
+     "path": "storage/research/final_evaluation/minimization/summary.json",
+     "sha16": "39204d87189c6f74"
+    }
+   ],
+   "wording": "Development, v1 vs ddmin: lower in 20 of 21 workflows (median -32, p = 0.0005). With sequential ids the v1 graph recovers 0 of 192 true flows; v2 recovers 184/192 (dev) and 68/68 (final). On the final set ReplayDD v2 and cdd_lite v2 execute 0 dependency-violating candidates in both regimes, ddmin 60-66. The reduction comes from the graph; cdd_lite, a simple dependency-aware baseline, achieves it too."
+  },
+  {
+   "id": "C5",
+   "claim": "ReplayDD produces smaller final workflows than baselines.",
+   "status": "UNSUPPORTED",
+   "artifacts": [
+    {
+     "path": "storage/research/minimization_comparison/summary.json",
+     "sha16": "604a5237178bc6c3"
+    },
+    {
+     "path": "storage/research/minimization_comparison/trace_analysis.json",
+     "sha16": "c56f4dce0591c7b8"
+    }
+   ],
+   "wording": "Reversed, and replicated on the frozen final set: ReplayDD v2 leaves a median 15.5 (sequential) / 14 (opaque) steps against 6 / 7 for ddmin and 4 / 5 for cdd_lite v2 (N = 8 per regime; larger in 8/8 workloads vs cdd_lite v2). Post-hoc: its dependency partitioning splits leaves from non-leaves rather than using connected components, so net-zero pairs are not removed as units (not tested by an experiment)."
+  },
+  {
+   "id": "C6",
+   "claim": "The Necessity Map identifies the trigger interaction.",
+   "status": "NOT SUPPORTED (claim retired); ESSENTIAL-vs-NOISE PARTIAL",
+   "artifacts": [
+    {
+     "path": "storage/research/taskboard/pipeline_summary.json",
+     "sha16": "62ce55afa8dc569b"
+    },
+    {
+     "path": "docs/research/HTTP_CLASS_DIAGNOSIS.md",
+     "sha16": "12b19aad406f6ec8"
+    },
+    {
+     "path": "docs/research/NECESSITY_TRIGGER_DECISION.md",
+     "sha16": "05c8a06ab12530b2"
+    },
+    {
+     "path": "storage/research/necessity_trigger_dev.json",
+     "sha16": "de2e3f7806d041c4"
+    }
+   ],
+   "wording": "Retired. TRIGGER is unreachable by construction (it needs caller-supplied input mutations the pipeline never passes) and was never emitted on 3 DemoShop bugs, 30 development or 24 final TaskBoard workloads. Claim only that the Necessity Map separates essential from noise interactions (essential recall 0.99-1.00, precision 0.77-1.00 on development TaskBoard), see NECESSITY_TRIGGER_DECISION.md."
+  },
+  {
+   "id": "C7",
+   "claim": "Synthesized visible regression tests discriminate buggy from fixed code.",
+   "status": "PARTIAL",
+   "artifacts": [
+    {
+     "path": "docs/research/evidence_validity_v2.json",
+     "sha16": "3faa2ff379380cbc"
+    },
+    {
+     "path": "storage/research/taskboard/pipeline_summary.json",
+     "sha16": "62ce55afa8dc569b"
+    },
+    {
+     "path": "storage/research/final_evaluation/final_tables.json",
+     "sha16": "b181b10755e68e37"
+    },
+    {
+     "path": "storage/research/null_safe_dev/taskboard.jsonl",
+     "sha16": "4f4b7a7f859966d3"
+    }
+   ],
+   "wording": "With the opt-in null-safe synthesis, TB-001/002/003 discriminate in 10/10 sequential-id workloads each on the frozen final set (0/10 without it); DemoShop BUG-001 5/10 (0/10 without). Not for opaque ids (0/10 everywhere: the unmodified pipeline cannot rebind them) and not with the v2 value graph (unresolved placeholders). The BUG-001 canonical test is circular by construction: it encodes the failure it was synthesized from and cannot show that a patch is right. Null-safe is off by default and not part of the frozen v4 evidence."
+  },
+  {
+   "id": "C8",
+   "claim": "Spectrum-based localization isolates the defect.",
+   "status": "UNSUPPORTED (as a general claim)",
+   "artifacts": [
+    {
+     "path": "docs/research/evidence_validity_v2.json",
+     "sha16": "3faa2ff379380cbc"
+    },
+    {
+     "path": "storage/research/taskboard/pipeline_summary.json",
+     "sha16": "62ce55afa8dc569b"
+    },
+    {
+     "path": "storage/research/http_class_improvement/loc_rows.json",
+     "sha16": "eca8834e99f9a339"
+    }
+   ],
+   "wording": "Honest wording: the defect is in the top tie group for BUG-001 (tie of 15 lines) and not in it for BUG-002, BUG-003 or any TaskBoard bug. Ties are reported as intervals, not as a rank."
+  },
+  {
+   "id": "C9",
+   "claim": "The C1 evidence package contains the defect location.",
+   "status": "PARTIAL",
+   "artifacts": [
+    {
+     "path": "docs/research/evidence_validity_v2.json",
+     "sha16": "3faa2ff379380cbc"
+    },
+    {
+     "path": "storage/research/taskboard/pipeline_summary.json",
+     "sha16": "62ce55afa8dc569b"
+    },
+    {
+     "path": "docs/research/EVIDENCE_QUALITY_SIX_BUGS.md",
+     "sha16": "aabfe69fbefa2444"
+    },
+    {
+     "path": "storage/research/final_evaluation/final_tables.json",
+     "sha16": "b181b10755e68e37"
+    }
+   ],
+   "wording": "evidence_contains_defect is true for C1 on BUG-001 and BUG-002, false on BUG-003, and 0/30 (development) and 0/24 (final, both flag sets) on TaskBoard, even where C1 names the right file. This is why the protocol records the covariate and has the C2 (oracle-localized) arm; the pooled C1 effect will mostly measure localization quality."
+  },
+  {
+   "id": "C10",
+   "claim": "Independent held-out validation catches wrong patches that pass everything an agent can see.",
+   "status": "SUPPORTED (same-team tests)",
+   "artifacts": [
+    {
+     "path": "storage/benchmarks/ground_truth/engine_results.json",
+     "sha16": "08e156085f8dd0c3"
+    },
+    {
+     "path": "docs/research/PROMPT27B_INDEPENDENT_VALIDATION.md",
+     "sha16": "d911b119db347304"
+    },
+    {
+     "path": "docs/research/taskboard_ground_truth_manifest.json",
+     "sha16": "309876c699439ec5"
+    }
+   ],
+   "wording": "DemoShop: 3 correct fixes are accepted and all 8 wrong patches are rejected by the held-out suite; only 3 of the 8 (BUG-001 wrong_a, wrong_b, wrong_d) pass the visible test AND the existing DemoShop suite, so only those 3 are caught by held-out tests alone (the other 5 also fail the DemoShop suite). TaskBoard: all 7 wrong patches pass the visible test and the app suite and fail the held-out suite. The held-out tests were written by the authors; a wrong patch was once missed and the BUG-003 suite was extended afterwards (documented)."
+  },
+  {
+   "id": "C11",
+   "claim": "The budget proxy enforces the spending cap before any upstream call.",
+   "status": "SUPPORTED (mock upstream); PENDING-KEY (real provider)",
+   "artifacts": [
+    {
+     "path": "docs/research/PROMPT27A_BUDGET_PROXY_AND_AIDER.md",
+     "sha16": "aa8ad999631ab182"
+    },
+    {
+     "path": "docs/research/PROMPT30_ORCHESTRATOR_AND_RUNNER.md",
+     "sha16": "a496ace487d6956d"
+    }
+   ],
+   "wording": "Tests and rehearsals show refusals before the upstream, no retries, circuit breaker, unverified-price refusal. No real provider call has ever been made; the real adapter is untested against the live API."
+  },
+  {
+   "id": "C12",
+   "claim": "The repair agent runs in an isolated sandbox.",
+   "status": "PARTIAL",
+   "artifacts": [
+    {
+     "path": "docs/research/PROMPT27A_AIDER_COMPATIBILITY.md",
+     "sha16": "18380f7725a821ff"
+    }
+   ],
+   "wording": "Aider runs in a host virtual environment with only the proxy as egress; validation can run in Docker. Host-venv isolation is weaker than a container and must be described as such."
+  },
+  {
+   "id": "C13",
+   "claim": "Supplying ReplaySmith evidence (C1) improves LLM repair over a plain ticket (C0).",
+   "status": "PENDING-KEY",
+   "artifacts": [
+    {
+     "path": "docs/research/REPAIR_ABLATION_PROTOCOL.md",
+     "sha16": "fb1929f860ee88f5"
+    },
+    {
+     "path": "docs/research/ablation_freeze_2026-12-18_v4.json",
+     "sha16": "5feaa2a3527feaa9"
+    }
+   ],
+   "wording": "No model repair has been run. The pre-registered primary study (C0/C1/C2, K = 5, single shot) is frozen by hash. Do not state any effect."
+  },
+  {
+   "id": "C14",
+   "claim": "C2 (oracle-localized) separates repair ability from localization quality.",
+   "status": "PENDING-KEY; diagnostic only",
+   "artifacts": [
+    {
+     "path": "docs/research/REPAIR_ABLATION_PROTOCOL.md",
+     "sha16": "fb1929f860ee88f5"
+    }
+   ],
+   "wording": "C2 is not a deployable condition. It exists to measure the repair stage when the location is right."
+  },
+  {
+   "id": "C15",
+   "claim": "The HTTP-class improvements (control-dependence localization, neighbour mutations) help.",
+   "status": "see summary",
+   "artifacts": [
+    {
+     "path": "storage/research/http_class_improvement/summary.json",
+     "sha16": "49485925c345cadf"
+    },
+    {
+     "path": "storage/research/http_class_improvement/summary.md",
+     "sha16": "e68a4179067d50c9"
+    },
+    {
+     "path": "docs/research/PREREG_http_class_improvement.md",
+     "sha16": "05ef4213059ecef0"
+    }
+   ],
+   "wording": "Report exactly the pre-registered old-vs-new table, including regressions; no p-values (N = 1 per DemoShop bug)."
+  },
+  {
+   "id": "C16",
+   "claim": "Opening a real pull request and reading CI works end to end.",
+   "status": "PENDING-GITHUB",
+   "artifacts": [
+    {
+     "path": "docs/GITHUB_REAL_RUN_GUIDE.md",
+     "sha16": "93c4e721f36492e9"
+    },
+    {
+     "path": "scripts/real_pr_demo.ps1",
+     "sha16": "c396a8c94f6dbb0c"
+    }
+   ],
+   "wording": "Verified only against a local bare remote and a mocked API. The CI workflow has never run on GitHub."
+  },
+  {
+   "id": "C18",
+   "claim": "A structural id-flow graph recovers the true id dependencies that value equality misses.",
+   "status": "SUPPORTED (generator-declared flows, same-team)",
+   "artifacts": [
+    {
+     "path": "storage/research/flow_v2_dev/flow_scores.json",
+     "sha16": "daed4ae0ba5d1c62"
+    },
+    {
+     "path": "storage/research/flow_comparison_dev/flow_scores.jsonl",
+     "sha16": "d4c66e539783537b"
+    },
+    {
+     "path": "storage/research/final_evaluation/final_tables.json",
+     "sha16": "b181b10755e68e37"
+    },
+    {
+     "path": "storage/research/final_evaluation/minimization/summary.json",
+     "sha16": "39204d87189c6f74"
+    }
+   ],
+   "wording": "Final set, sequential ids: v1 recall 0/68 (DemoShop) and 0/127 (TaskBoard), v2 68/68 and 127/127; opaque ids: v1 51/64 and 106/137, v2 64/64 and 137/137; precision 0.96-1.00 (a lower bound). The flows are those the generators declare; the rule was designed after seeing development traces."
+  },
+  {
+   "id": "C19",
+   "claim": "A minimizer using the structural graph needs fewer evaluations and produces no dependency-violating candidates.",
+   "status": "SUPPORTED for cdd_lite v2; NOT SUPPORTED for ReplayDD v2",
+   "artifacts": [
+    {
+     "path": "storage/research/flow_comparison_dev/summary.json",
+     "sha16": "b8b5542430e59a28"
+    },
+    {
+     "path": "storage/research/final_evaluation/minimization/summary.json",
+     "sha16": "39204d87189c6f74"
+    },
+    {
+     "path": "docs/research/FLOW_V2_DEV_RESULTS.md",
+     "sha16": "028efc3d90a60923"
+    },
+    {
+     "path": "docs/research/FINAL_EVALUATION.md",
+     "sha16": "9a1953d5a998c8a7"
+    }
+   ],
+   "wording": "cdd_lite v2 vs v1, final set: evaluations 40 vs 85 (sequential) and 49 vs 62 (opaque), 0 dependency-violating, 1-minimal 8/8, N = 8 per regime. ReplayDD v2 fewer evaluations but larger and less often 1-minimal results; the adoption rule fails in both regimes."
+  },
+  {
+   "id": "C17",
+   "claim": "The approach generalises beyond one application.",
+   "status": "PARTIAL",
+   "artifacts": [
+    {
+     "path": "docs/research/TASKBOARD_GENERALIZATION.md",
+     "sha16": "43b3b2705443f044"
+    },
+    {
+     "path": "storage/research/taskboard/pipeline_summary.json",
+     "sha16": "62ce55afa8dc569b"
+    }
+   ],
+   "wording": "Two small applications written by the same team, 6 bugs. Replay and ReplayDD transfer; the Necessity Map and localization did not."
+  }
+ ],
+ "weak_points": [
+  "The visible regression test is circular for BUG-001: it encodes the failure it was synthesized from, so it cannot show that a patch is right (C7, C10).",
+  "All original results come from one application (DemoShop); the second application (TaskBoard) was written by the same team and was not independent.",
+  "Aider runs in a host virtual environment (weaker isolation than Docker); egress control is proxy-based, not kernel-level.",
+  "Localization produces large tie groups; every rank must be reported as an interval.",
+  "C2 is a diagnostic arm, not a deployable condition.",
+  "The Necessity Map found no trigger on any bug; the paper must not claim trigger identification.",
+  "ReplayDD's measured advantage is avoided invalid candidates (given a good value graph), not final size or 1-minimality; ReplayDD v2 was not adopted and cdd_lite (our own re-implementation) beats it.",
+  "The frozen final set has 8 DemoShop workloads per regime for minimization and one DemoShop bug; the synthesizer cannot use the v2 graph or opaque ids; C1 contained the defect in 0/24 final TaskBoard workloads.",
+  "Hand-written ticket titles, hand-written localization scenarios and same-team held-out tests are researcher degrees of freedom.",
+  "No model repair, no real GitHub PR and no real CI run exist yet."
+ ]
+}

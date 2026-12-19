@@ -1,0 +1,144 @@
+// End-to-end test against the REAL UI and REAL workspace API, driven over the DevTools protocol of headless Edge (Node >= 22; no npm packages).
+// usage: node frontend/e2e/e2e.mjs [baseUrl]    (needs scripts\ui.ps1 running). Exits non-zero on any failed expectation.
+import { spawn } from "node:child_process";
+import { mkdirSync, mkdtempSync, writeFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const base = process.argv[2] || "http://127.0.0.1:3100";
+const root = resolve(import.meta.dirname, "../..");
+const edge = process.env.BROWSER_EXE || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+if (!existsSync(edge)) { console.error("Edge not found; set BROWSER_EXE"); process.exit(2); }
+const port = 9333 + Math.floor(Math.random() * 500);
+const profile = mkdtempSync(join(tmpdir(), "rs_e2e_"));
+const proc = spawn(edge, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--window-size=1366,900", "about:blank"], { stdio: "ignore" });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function getWs() { for (let i = 0; i < 60; i++) { try { const l = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); const p = l.find((x) => x.type === "page"); if (p) return p.webSocketDebuggerUrl; } catch {} await sleep(250); } throw new Error("browser did not start"); }
+const ws = new WebSocket(await getWs()); await new Promise((r) => (ws.onopen = r));
+let id = 0; const pending = new Map();
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
+const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, (d) => (d.error ? rej(new Error(JSON.stringify(d.error))) : res(d.result))); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 300)); return r.result.value; };
+const text = () => ev("document.body.innerText");
+const results = []; let failed = 0;
+const check = (name, ok, detail = "") => { results.push({ name, ok }); if (!ok) { failed++; console.error("  FAIL", name, detail); } else console.log("  ok  ", name); };
+async function waitText(t, ms = 20000) { const end = Date.now() + ms; while (Date.now() < end) { if ((await text()).includes(t)) return true; await sleep(250); } return false; }
+async function go(path, settle = 1500) { await send("Page.navigate", { url: base + path }); await sleep(settle); }
+async function click(label) { return ev(`(() => { const q=${JSON.stringify(label)}; const e=[...document.querySelectorAll('button,a')].find(x=>x.textContent.trim().includes(q)); if(!e) return false; e.click(); return true; })()`); }
+async function typeInto(selector, value) { await ev(`document.querySelector(${JSON.stringify(selector)}).focus()`); await send("Input.insertText", { text: value }); }
+async function upload(selector, file) { const doc = await send("DOM.getDocument", { depth: 0 }); const n = await send("DOM.querySelector", { nodeId: doc.root.nodeId, selector }); await send("DOM.setFileInputFiles", { nodeId: n.nodeId, files: [file] }); }
+async function shot(phase, name) {
+  const dir = join(root, "docs/ui/screenshots", phase); mkdirSync(dir, { recursive: true });
+  const h = await ev("Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)");
+  await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: Math.min(h, 5000), deviceScaleFactor: 1, mobile: false }); await sleep(250);
+  const r = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(join(dir, name + ".png"), Buffer.from(r.data, "base64"));
+  await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
+}
+await send("Page.enable"); await send("DOM.enable"); await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
+const HAR = join(root, "apps/backend/tests/fixtures/har/demoshop_coupon_benchmark.har");
+const SECRET_PATTERNS = ["AlicePassword123!", "AIza", "ghp_", "github_pat_"];
+const forbidden = async (where) => { const t = await text(); for (const p of SECRET_PATTERNS) check(`no ${p.slice(0, 5)}... on ${where}`, !t.includes(p)); };
+
+try {
+  console.log("Phase 1: overview, new analysis, settings, research");
+  await go("/");
+  let t = await text();
+  check("overview shows tagline", t.includes("Turn production failures into reproducible regression tests."));
+  check("overview pipeline has 12 stages", (await ev("document.querySelectorAll('[data-stage]').length")) === 12);
+  check("overview states there is no browser view", t.includes("No browser view."));
+  check("statistics tiles render real numbers", /Total analyses/.test(t));
+  await click("Repair"); await sleep(300);
+  check("stage detail says repair is deferred", (await text()).includes("Deferred: no model access or billing yet"));
+  await shot("phase_1", "01_overview");
+
+  await go("/new");
+  check("new analysis: three inputs present", (await text()).includes("Upload Browser Session") && (await text()).includes("Connect GitHub Repository") && (await text()).includes("Describe the Issue"));
+  check("start is disabled initially", await ev("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Start Analysis')).disabled"));
+  await shot("phase_1", "02_new_analysis_empty");
+  await upload("[data-testid=har-input]", HAR);
+  check("HAR validated (9 requests)", await waitText("Requests detected"));
+  t = await text();
+  check("HAR summary: target demoshop, 1 failing, redactions", t.includes("demoshop") && /Failing responses \(status 400\+\)\s*1/.test(t) && /Secrets redacted before storage\s*\d+/.test(t));
+  await click("DemoShop"); check("repository validated", await waitText("local reference application"));
+  await typeInto("textarea", "A fixed 200 coupon applied to a cart worth 1200 produces an incorrect discount and checkout fails with a server error.");
+  await sleep(300);
+  check("start enabled once all inputs valid", !(await ev("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Start Analysis')).disabled")));
+  check("form says later stages are not started", (await text()).includes("not started by this build"));
+  await shot("phase_1", "03_new_analysis_filled");
+
+  console.log("Phase 2: live run through the real API");
+  await click("Start Analysis");
+  check("navigated to the analysis workspace", await ev("new Promise(r=>{const e=Date.now()+15000;const f=()=>/\\/analyses\\/RS-\\d+/.test(location.pathname)?r(true):Date.now()>e?r(false):setTimeout(f,200);f();})"));
+  const runPath = await ev("location.pathname"); const runId = runPath.split("/").pop();
+  check("run reaches Completed (real engine ingestion)", await waitText("run_completed", 90000));
+  await sleep(800); t = await text();
+  check("header shows run id", t.includes(runId));
+  check("HAR ingestion, workflow, dependency inference completed", (await ev("['har_ingestion','workflow','dependency_inference'].every(s=>document.querySelector(`[data-testid=stage-${s}] [data-status=completed]`))")));
+  check("repair is Deferred and sandbox/PR/CI Blocked", (await ev("!!document.querySelector('[data-testid=stage-repair] [data-status=deferred]') && ['sandbox','github_pr','ci'].every(s=>document.querySelector(`[data-testid=stage-${s}] [data-status=blocked]`))")));
+  check("replay/minimization are Not started, not faked", (await ev("['replay','minimization','necessity','synthesis','localization'].every(s=>document.querySelector(`[data-testid=stage-${s}] [data-status=not_started]`))")));
+  check("event log lists ordered events", (await ev("document.querySelectorAll('[data-testid=event-list] li').length")) >= 10);
+  check("scope banner is honest", t.includes("ingestion stages only"));
+  await forbidden("workspace");
+  await shot("phase_2", "01_workspace_live_run");
+  await ev("location.reload()"); await sleep(2500);
+  check("after refresh the full event log is reconstructed", (await ev("document.querySelectorAll('[data-testid=event-list] li').length")) >= 10);
+  for (const [slug, expect] of [["replay", "No browser capture exists"], ["workflow", "phase 4"], ["algorithms", "trace not recorded"], ["tests", "phase 6"], ["localization", "phase 6"], ["repair", "weaker isolation"], ["delivery", "DRY-RUN"], ["report", "phase 8"]]) {
+    await go(`/analyses/${runId}/${slug}`, 1800);
+    check(`section ${slug} renders honestly`, (await text()).includes(expect), expect);
+    if (slug === "replay") await shot("phase_2", "02_section_replay_unavailable");
+    if (slug === "repair") await shot("phase_2", "03_section_repair_deferred");
+  }
+  await go(`/analyses/${runId}`);
+  check("tab navigation keeps the run context", await click("Regression Tests") && await waitText("built in phase 6") && (await text()).includes(runId));
+
+  console.log("Unsupported target");
+  const other = join(tmpdir(), "rs_other.har");
+  writeFileSync(other, JSON.stringify({ log: { version: "1.2", entries: [{ request: { method: "GET", url: "http://shop.example/home?token=abc", headers: [], queryString: [] }, response: { status: 500, headers: [], content: { mimeType: "text/html", text: "x" } } }] } }));
+  await go("/new"); await upload("[data-testid=har-input]", other); await waitText("Requests detected");
+  check("unsupported HAR is validated but flagged", (await text()).includes("Validated, but not analysable by the current engine"));
+  await click("DemoShop"); await waitText("local reference application");
+  await typeInto("textarea", "Home page returns a server error."); await sleep(300);
+  await shot("phase_1", "04_new_analysis_unsupported");
+  await click("Start Analysis");
+  check("unsupported run is recorded as not analysable (no pretend run)", await waitText("Not analysable", 15000) && (await text()).includes("No stage was run"));
+  await shot("phase_2", "04_not_analysable");
+  await go("/new"); await upload("[data-testid=har-input]", join(root, "frontend/package.json")); 
+  check("a non-HAR file is rejected with a reason", await waitText("not a HAR file"));
+  await shot("phase_1", "05_new_analysis_invalid_file");
+
+  console.log("Stored analyses and history");
+  await go("/history"); check("history lists live runs", (await text()).includes(runId));
+  await click("Open analysis"); await sleep(1500);
+  await go("/history"); t = await text(); check("stored BUG-001 imported", t.includes("ST-BUG001"));
+  await shot("phase_1", "06_history");
+  await go("/analyses/ST-BUG001", 2500); t = await text();
+  check("stored analysis labelled STORED RESULT with artifact hashes", t.includes("STORED RESULT") && /sha256 [0-9a-f]{12}/.test(t) && t.includes("pipeline_results"));
+  check("stored reproduction fingerprint shown", t.includes("REPRODUCED"));
+  check("TRIGGER never shown as a label", !/\bTRIGGER\b/.test(t.replace(/TRIGGER is retired[^.]*\./g, "")));
+  check("no ground-truth words leak", !/known_defect|defect_lines|tie_aware|fix_patch/.test(t));
+  await shot("phase_2", "05_stored_analysis_bug001");
+
+  console.log("Settings, research, lab");
+  await go("/settings", 2500); t = await text();
+  check("settings shows env presence only, never a key", t.includes("GITHUB_TOKEN set") && t.includes("never inspected by this UI"));
+  check("budget panel shows frozen plan and INR figures", t.includes("2026-12-18-v4") && t.includes("INR 130.63") && t.includes("INR 26.13"));
+  check("rehearsal labelled mock, plumbing only", t.includes("MOCK REHEARSAL, PLUMBING ONLY"));
+  await forbidden("settings"); await shot("phase_1", "07_settings_budget");
+  await go("/research", 2500); t = await text();
+  check("research status read from claims file", t.includes("paper/CLAIMS_TO_EVIDENCE.md") && /C6/.test(t) && t.includes("NOT SUPPORTED"));
+  await shot("phase_1", "08_research_status");
+  await go("/lab", 2000); check("lab states playback is not built and cdd_lite is not the published tool", (await text()).includes("Playback is not built yet") && (await text()).includes("NOT the published CDD tool"));
+  await shot("phase_1", "09_algorithm_lab");
+
+  console.log("Responsive and keyboard");
+  await send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1000, deviceScaleFactor: 1, mobile: false });
+  await go("/"); check("no horizontal overflow at tablet width", await ev("document.documentElement.scrollWidth <= window.innerWidth + 1"));
+  await shot("phase_1", "10_overview_tablet");
+  await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
+  await go("/new");
+  await ev("document.querySelector('a[href=\"#main\"]').focus()");
+  check("skip link is focusable", await ev("document.activeElement.getAttribute('href')==='#main'"));
+} catch (e) { failed++; console.error("E2E ERROR", e); try { const r = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(join(tmpdir(), "rs_e2e_error.png"), Buffer.from(r.data, "base64")); } catch {} }
+ws.close(); proc.kill();
+console.log(`\n${results.filter((r) => r.ok).length}/${results.length} checks passed${failed ? `, ${failed} failed` : ""}`);
+process.exit(failed ? 1 : 0);

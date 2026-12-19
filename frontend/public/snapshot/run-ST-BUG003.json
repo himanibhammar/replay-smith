@@ -1,0 +1,246 @@
+{
+ "id": "ST-BUG003",
+ "created_at": "2026-12-19T13:33:10.665+00:00",
+ "updated_at": "2026-12-19T13:33:10.708+00:00",
+ "mode": "stored",
+ "scope": "stored_analysis",
+ "overall_status": "completed",
+ "current_stage": null,
+ "inputs": {
+  "har": {
+   "filename": "demoshop_bug003_stock_double_deduct.har",
+   "size_bytes": 13598,
+   "sha256": "217d1104749be84bda83365dbf852a0a304cbd2e236ef0e0c28b0ec3adb89d5f",
+   "upload_id": null,
+   "source": "repository fixture"
+  },
+  "repository": {
+   "id": "local:demoshop",
+   "display": "DemoShop (reference application)",
+   "kind": "local_fixture",
+   "branch": "main"
+  },
+  "issue": "After one purchase the product's stock drops by more than the quantity bought.",
+  "title": "Product shows out of stock after a single purchase",
+  "config": {
+   "flow_mode": "v1",
+   "timeout_seconds": 300
+  },
+  "target": "demoshop",
+  "bug_id": "BUG-003"
+ },
+ "stages": {
+  "har_ingestion": {
+   "status": "completed",
+   "source": "stored",
+   "started_at": null,
+   "finished_at": "2026-12-19T13:33:10.672+00:00",
+   "summary": {
+    "entries": 7
+   },
+   "note": "",
+   "artifacts": [
+    {
+     "path": "apps/backend/tests/fixtures/har/demoshop_bug003_stock_double_deduct.har",
+     "mtime": "2026-12-04T20:31:59+00:00",
+     "sha256_short": "217d1104749b"
+    }
+   ]
+  },
+  "replay": {
+   "status": "completed",
+   "source": "stored",
+   "started_at": null,
+   "finished_at": "2026-12-19T13:33:10.686+00:00",
+   "summary": {
+    "assessment": "REPRODUCED",
+    "category": "HTTP_PROTOCOL",
+    "http_status": 400,
+    "failing_step": 6,
+    "failing_path": "/api/v1/cart/items",
+    "error_pattern": "Insufficient stock for 'Ultra-Wide 4K Monitor'. Requested 1, available 0.",
+    "structural_hash": "89e6789ff3aca3bed8667cdc7e935f41f696db7adb4b72c7e60069bcc4d41fe4"
+   },
+   "note": "",
+   "artifacts": [
+    {
+     "path": "storage/benchmarks/ground_truth/BUG-003/pipeline_results.json",
+     "mtime": "2026-12-04T20:47:38+00:00",
+     "sha256_short": "73df8de5281c"
+    }
+   ]
+  },
+  "workflow": {
+   "status": "completed",
+   "source": "stored",
+   "started_at": null,
+   "finished_at": "2026-12-19T13:33:10.677+00:00",
+   "summary": {
+    "interactions": 7
+   },
+   "note": "",
+   "artifacts": [
+    {
+     "path": "storage/benchmarks/ground_truth/BUG-003/pipeline_results.json",
+     "mtime": "2026-12-04T20:47:38+00:00",
+     "sha256_short": "73df8de5281c"
+    }
+   ]
+  },
+  "dependency_inference": {
+   "status": "unavailable",
+   "source": "stored",
+   "started_at": null,
+   "finished_at": null,
+   "summary": {},
+   "note": "The dependency graph was not stored with this result; it will be recomputed from the HAR in a later phase.",
+   "artifacts": []
+  },
+  "minimization": {
+   "status": "completed",
+   "source": "stored",
+   "started_at": null,
+   "finished_at": "2026-12-19T13:33:10.690+00:00",
+   "summary": {
+    "original": 7,
+    "minimized": 4,
+    "kept": [
+     "i0",
+     "i3",
+     "i4",
+     "i6"
+    ],
+    "is_1_minimal": true,
+    "evaluations": 10,
+    "oracle_executions": 8,
+    "target_failures": 4,
+    "different_failures": 2,
+    "invalid_avoided": 37
+   },
+   "note": "",
+   "artifacts": [
+    {
+     "path": "storage/benchmarks/ground_truth/BUG-003/pipeline_results.json",
+     "mtime": "2026-12-04T20:47:38+00:00",
+     "sha256_short": "73df8de5281c"
+    }
+   ]
+  },
+  "necessity": {
+   "status": "completed",
+   "source": "stored",
+   "started_at": null,
+   "finished_at": "2026-12-19T13:33:10.694+00:00",
+   "summary": {
+    "roles": {
+     "i0": "SETUP",
+     "i1": "NOISE",
+     "i2": "NOISE",
+     "i3": "SETUP",
+     "i4": "SETUP",
+     "i5": "NOISE",
+     "i6": "UNCLEAR"
+    },
+    "distribution": {
+     "TRIGGER": 0,
+     "SETUP": 3,
+     "NOISE": 3,
+     "SYMPTOM": 0,
+     "UNCLEAR": 1
+    },
+    "experiments": 9
+   },
+   "note": "TRIGGER is retired and was never emitted; labels shown are the ones the engine emitted.",
+   "artifacts": [
+    {
+     "path": "storage/benchmarks/ground_truth/BUG-003/pipeline_results.json",
+     "mtime": "2026-12-04T20:47:38+00:00",
+     "sha256_short": "73df8de5281c"
+    }
+   ]
+  },
+  "synthesis": {
+   "status": "completed",
+   "source": "stored",
+   "started_at": null,
+   "finished_at": "2026-12-19T13:33:10.699+00:00",
+   "summary": {
+    "steps": 4,
+    "verification": "SUCCESS",
+    "discriminating": true,
+    "quality": "MEDIUM",
+    "quality_reasons": [
+     "LOW: Test lacks domain business invariants, asserting only HTTP status codes.",
+     "CONFIRMED: Buggy variant cleanly fails on invariant; Fixed variant passes 100%."
+    ]
+   },
+   "note": "Visible test quality: MEDIUM; the 27D verifier fix is applied.",
+   "artifacts": [
+    {
+     "path": "storage/benchmarks/ground_truth/BUG-003/pipeline_results_27d.json",
+     "mtime": "2026-12-05T10:06:44+00:00",
+     "sha256_short": "7dfb1fcf0cba"
+    }
+   ]
+  },
+  "localization": {
+   "status": "completed",
+   "source": "stored",
+   "started_at": null,
+   "finished_at": "2026-12-19T13:33:10.703+00:00",
+   "summary": {
+    "failing": 2,
+    "passing": 6,
+    "spectrum_adequacy": "HIGH",
+    "top1": "demo_shop/services/cart_service.py:79",
+    "top_tie_group": 4
+   },
+   "note": "",
+   "artifacts": [
+    {
+     "path": "storage/benchmarks/ground_truth/BUG-003/pipeline_results.json",
+     "mtime": "2026-12-04T20:47:38+00:00",
+     "sha256_short": "73df8de5281c"
+    }
+   ]
+  },
+  "repair": {
+   "status": "deferred",
+   "source": "none",
+   "started_at": null,
+   "finished_at": null,
+   "summary": {},
+   "note": "Deferred: no model access or billing yet. No model has been called.",
+   "artifacts": []
+  },
+  "sandbox": {
+   "status": "blocked",
+   "source": "none",
+   "started_at": null,
+   "finished_at": null,
+   "summary": {},
+   "note": "Blocked: needs a candidate patch, and repair is deferred.",
+   "artifacts": []
+  },
+  "github_pr": {
+   "status": "blocked",
+   "source": "none",
+   "started_at": null,
+   "finished_at": null,
+   "summary": {},
+   "note": "Blocked: needs a validated repair. Dry-run adapter only.",
+   "artifacts": []
+  },
+  "ci": {
+   "status": "blocked",
+   "source": "none",
+   "started_at": null,
+   "finished_at": null,
+   "summary": {},
+   "note": "Blocked: needs a pull request. The workflow has never run on GitHub.",
+   "artifacts": []
+  }
+ },
+ "queue_position": null,
+ "error": null
+}
