@@ -1,7 +1,7 @@
 {
  "id": "ST-BUG002",
- "created_at": "2026-12-19T13:33:10.590+00:00",
- "updated_at": "2026-12-19T13:33:10.647+00:00",
+ "created_at": "2026-12-19T16:22:54.877+00:00",
+ "updated_at": "2026-12-19T16:22:54.914+00:00",
  "mode": "stored",
  "scope": "stored_analysis",
  "overall_status": "completed",
@@ -34,7 +34,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.612+00:00",
+   "finished_at": "2026-12-19T16:22:54.883+00:00",
    "summary": {
     "entries": 5
    },
@@ -51,7 +51,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.625+00:00",
+   "finished_at": "2026-12-19T16:22:54.894+00:00",
    "summary": {
     "assessment": "REPRODUCED",
     "category": "HTTP_PROTOCOL",
@@ -74,7 +74,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.618+00:00",
+   "finished_at": "2026-12-19T16:22:54.887+00:00",
    "summary": {
     "interactions": 5
    },
@@ -100,7 +100,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.630+00:00",
+   "finished_at": "2026-12-19T16:22:54.898+00:00",
    "summary": {
     "original": 5,
     "minimized": 2,
@@ -128,7 +128,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.634+00:00",
+   "finished_at": "2026-12-19T16:22:54.902+00:00",
    "summary": {
     "roles": {
      "i0": "SETUP",
@@ -159,7 +159,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.638+00:00",
+   "finished_at": "2026-12-19T16:22:54.906+00:00",
    "summary": {
     "steps": 2,
     "verification": "SUCCESS",
@@ -183,7 +183,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.642+00:00",
+   "finished_at": "2026-12-19T16:22:54.909+00:00",
    "summary": {
     "failing": 2,
     "passing": 6,

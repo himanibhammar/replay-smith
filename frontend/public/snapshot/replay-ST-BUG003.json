@@ -1,0 +1,234 @@
+{
+ "run_id": "ST-BUG003",
+ "browser_view": {
+  "available": false,
+  "reason": "ReplaySmith replays HTTP requests. The reference applications are API-only and no browser capture (screenshots, DOM, console, video) exists in this checkout."
+ },
+ "recorded": {
+  "label": "recorded session: repository fixture HAR (redacted when shown)",
+  "source": "stored",
+  "entries": [
+   {
+    "index": 0,
+    "method": "POST",
+    "url": "http://localhost:8001/api/v1/auth/login",
+    "path": "/api/v1/auth/login",
+    "host": "localhost:8001",
+    "status": 200,
+    "status_text": "OK",
+    "time_ms": 89,
+    "started": "2026-12-04T20:31:59.308473+00:00",
+    "request_headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "request_body": "{\"email\":\"alice@example.com\",\"password\":\"[REDACTED:822f75d2]\"}",
+    "response_headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "response_body": "{\"status\":\"success\",\"message\":\"Authentication successful.\",\"data\":{\"access_token\":\"[REDACTED:4d6a6158]\",\"token_type\":\"bearer\",\"user\":{\"id\":2,\"name\":\"Alice Customer\",\"email\":\"alice@example.com\",\"is_active\":true,\"is_admin\":false,\"created_at\":\"2026-12-04T20:31:58.289840\"}}}",
+    "mime": "application/json"
+   },
+   {
+    "index": 1,
+    "method": "GET",
+    "url": "http://localhost:8001/api/v1/products",
+    "path": "/api/v1/products",
+    "host": "localhost:8001",
+    "status": 200,
+    "status_text": "OK",
+    "time_ms": 5,
+    "started": "2026-12-04T20:31:59.398401+00:00",
+    "request_headers": [],
+    "request_body": null,
+    "response_headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "response_body": "{\"status\":\"success\",\"message\":\"Products retrieved successfully.\",\"data\":[{\"id\":1,\"name\":\"Mechanical Keyboard\",\"description\":\"High-precision RGB tactile mechanical keyboard with hot-swappable switches.\",\"price\":\"1000.00\",\"stock_quantity\":25,\"is_active\":true,\"created_at\":\"2026-12-04T20:31:58.283629\"},{\"id\":2,\"name\":\"Ergonomic Optical Mouse\",\"description\":\"Wireless ergonomic mouse with adjustable DPI and rechargeable battery.\",\"price\":\"500.00\",\"stock_quantity\":50,\"is_active\":true,\"created_at\":\"2026-12-04T20:31:58.283635\"},{\"id\":3,\"name\":\"Ultra-Wide 4K Monitor\",\"description\":\"34-inch curved ultra-wide IPS display with 144Hz refresh rate.\",\"price\":\"5000.00\",\"stock_quantity\":10,\"is_active\":true,\"created_at\":\"2026-12-04T20:31:58.283636\"},{\"id\":4,\"name\":\"Desk Mat Mousepad\",\"description\":\"Spill-resistant microfiber desk mat (900mm x 400mm).\",\"price\":\"200.00\",\"stock_quantity\":100,\"is_active\":true,\"created_at\":\"2026-12-04T20:31:58.283637\"},{\"id\":5,\"name\":\"Developer Laptop\",\"description\":\"High-performance workstation laptop (limited inventory).\",\"price\":\"20000.00\",\"stock_quantity\":1,\"is_active\":true,\"created_at\":\"2026-12-04T20:31:58.283638\"}]}",
+    "mime": "application/json"
+   },
+   {
+    "index": 2,
+    "method": "POST",
+    "url": "http://localhost:8001/api/v1/cart",
+    "path": "/api/v1/cart",
+    "host": "localhost:8001",
+    "status": 200,
+    "status_text": "OK",
+    "time_ms": 21,
+    "started": "2026-12-04T20:31:59.404250+00:00",
+    "request_headers": [
+     {
+      "name": "Authorization",
+      "value": "Bearer [REDACTED:4d6a6158]"
+     }
+    ],
+    "request_body": null,
+    "response_headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "response_body": "{\"status\":\"success\",\"message\":\"Active cart retrieved.\",\"data\":{\"id\":1,\"user_id\":2,\"status\":\"active\",\"applied_coupon_code\":null,\"items\":[],\"item_count\":0,\"subtotal\":\"0.00\",\"created_at\":\"2026-12-04T20:31:59.415787\",\"updated_at\":\"2026-12-04T20:31:59.415791\"}}",
+    "mime": "application/json"
+   },
+   {
+    "index": 3,
+    "method": "POST",
+    "url": "http://localhost:8001/api/v1/cart/items",
+    "path": "/api/v1/cart/items",
+    "host": "localhost:8001",
+    "status": 200,
+    "status_text": "OK",
+    "time_ms": 49,
+    "started": "2026-12-04T20:31:59.425405+00:00",
+    "request_headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "name": "Authorization",
+      "value": "Bearer [REDACTED:4d6a6158]"
+     }
+    ],
+    "request_body": "{\"product_id\":3,\"quantity\":5}",
+    "response_headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "response_body": "{\"status\":\"success\",\"message\":\"Item added to cart.\",\"data\":{\"id\":1,\"user_id\":2,\"status\":\"active\",\"applied_coupon_code\":null,\"items\":[{\"id\":1,\"product_id\":3,\"product_name\":\"Ultra-Wide 4K Monitor\",\"quantity\":5,\"unit_price\":\"5000.00\",\"total_price\":\"25000.00\"}],\"item_count\":5,\"subtotal\":\"25000.00\",\"created_at\":\"2026-12-04T20:31:59.415787\",\"updated_at\":\"2026-12-04T20:31:59.415791\"}}",
+    "mime": "application/json"
+   },
+   {
+    "index": 4,
+    "method": "POST",
+    "url": "http://localhost:8001/api/v1/checkout",
+    "path": "/api/v1/checkout",
+    "host": "localhost:8001",
+    "status": 201,
+    "status_text": "Created",
+    "time_ms": 105,
+    "started": "2026-12-04T20:31:59.474520+00:00",
+    "request_headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "name": "Authorization",
+      "value": "Bearer [REDACTED:4d6a6158]"
+     }
+    ],
+    "request_body": "{\"shipping_address\":\"123 Tech Lane\",\"payment_method\":\"credit_card\"}",
+    "response_headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "response_body": "{\"status\":\"success\",\"message\":\"Checkout completed and order created successfully.\",\"data\":{\"id\":1,\"user_id\":2,\"order_status\":\"completed\",\"subtotal\":\"25000.00\",\"discount_amount\":\"0.00\",\"tax_amount\":\"1250.00\",\"total_amount\":\"26250.00\",\"coupon_code\":null,\"items\":[{\"id\":1,\"product_id\":3,\"product_name\":\"Ultra-Wide 4K Monitor\",\"quantity\":5,\"unit_price\":\"5000.00\",\"total_price\":\"25000.00\"}],\"created_at\":\"2026-12-04T20:31:59.555936\"}}",
+    "mime": "application/json"
+   },
+   {
+    "index": 5,
+    "method": "POST",
+    "url": "http://localhost:8001/api/v1/cart",
+    "path": "/api/v1/cart",
+    "host": "localhost:8001",
+    "status": 200,
+    "status_text": "OK",
+    "time_ms": 82,
+    "started": "2026-12-04T20:31:59.580275+00:00",
+    "request_headers": [
+     {
+      "name": "Authorization",
+      "value": "Bearer [REDACTED:4d6a6158]"
+     }
+    ],
+    "request_body": null,
+    "response_headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "response_body": "{\"status\":\"success\",\"message\":\"Active cart retrieved.\",\"data\":{\"id\":2,\"user_id\":2,\"status\":\"active\",\"applied_coupon_code\":null,\"items\":[],\"item_count\":0,\"subtotal\":\"0.00\",\"created_at\":\"2026-12-04T20:31:59.657127\",\"updated_at\":\"2026-12-04T20:31:59.657132\"}}",
+    "mime": "application/json"
+   },
+   {
+    "index": 6,
+    "method": "POST",
+    "url": "http://localhost:8001/api/v1/cart/items",
+    "path": "/api/v1/cart/items",
+    "host": "localhost:8001",
+    "status": 400,
+    "status_text": "Bad Request",
+    "time_ms": 20,
+    "started": "2026-12-04T20:31:59.663226+00:00",
+    "request_headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "name": "Authorization",
+      "value": "Bearer [REDACTED:4d6a6158]"
+     }
+    ],
+    "request_body": "{\"product_id\":3,\"quantity\":1}",
+    "response_headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "response_body": "{\"detail\":\"Insufficient stock for 'Ultra-Wide 4K Monitor'. Requested 1, available 0.\"}",
+    "mime": "application/json"
+   }
+  ],
+  "first_failure_index": 6
+ },
+ "replays": [],
+ "stored_fingerprint": {
+  "summary": {
+   "assessment": "REPRODUCED",
+   "category": "HTTP_PROTOCOL",
+   "http_status": 400,
+   "failing_step": 6,
+   "failing_path": "/api/v1/cart/items",
+   "error_pattern": "Insufficient stock for 'Ultra-Wide 4K Monitor'. Requested 1, available 0.",
+   "structural_hash": "89e6789ff3aca3bed8667cdc7e935f41f696db7adb4b72c7e60069bcc4d41fe4"
+  },
+  "artifacts": [
+   {
+    "path": "storage/benchmarks/ground_truth/BUG-003/pipeline_results.json",
+    "mtime": "2026-12-04T20:47:38+00:00",
+    "sha256_short": "73df8de5281c"
+   }
+  ],
+  "source": "stored"
+ },
+ "replay_stage": {
+  "status": "completed",
+  "note": "",
+  "source": "stored"
+ },
+ "not_captured": [
+  "browser screenshots",
+  "DOM snapshots",
+  "browser console messages",
+  "application state snapshots"
+ ]
+}

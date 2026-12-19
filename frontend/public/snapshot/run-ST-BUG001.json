@@ -1,7 +1,7 @@
 {
  "id": "ST-BUG001",
- "created_at": "2026-12-19T13:33:10.370+00:00",
- "updated_at": "2026-12-19T13:33:10.462+00:00",
+ "created_at": "2026-12-19T16:22:54.827+00:00",
+ "updated_at": "2026-12-19T16:22:54.857+00:00",
  "mode": "stored",
  "scope": "stored_analysis",
  "overall_status": "completed",
@@ -34,7 +34,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.428+00:00",
+   "finished_at": "2026-12-19T16:22:54.832+00:00",
    "summary": {
     "entries": 9
    },
@@ -51,7 +51,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.440+00:00",
+   "finished_at": "2026-12-19T16:22:54.841+00:00",
    "summary": {
     "assessment": "REPRODUCED",
     "category": "BUSINESS_INVARIANT",
@@ -74,7 +74,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.431+00:00",
+   "finished_at": "2026-12-19T16:22:54.835+00:00",
    "summary": {
     "interactions": 9
    },
@@ -100,7 +100,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.444+00:00",
+   "finished_at": "2026-12-19T16:22:54.844+00:00",
    "summary": {
     "original": 9,
     "minimized": 5,
@@ -131,7 +131,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.449+00:00",
+   "finished_at": "2026-12-19T16:22:54.847+00:00",
    "summary": {
     "roles": {
      "i0": "SETUP",
@@ -166,7 +166,7 @@
    "status": "completed",
    "source": "stored",
    "started_at": null,
-   "finished_at": "2026-12-19T13:33:10.453+00:00",
+   "finished_at": "2026-12-19T16:22:54.850+00:00",
    "summary": {
     "steps": 5,
     "verification": "SUCCESS",

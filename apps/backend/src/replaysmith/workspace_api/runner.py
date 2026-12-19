@@ -142,11 +142,21 @@ class Runner:
                     fut.result(timeout=int(cfg.get("timeout_seconds", 300)))
                 except concurrent.futures.TimeoutError:
                     raise RuntimeError(f"timed out after {cfg.get('timeout_seconds', 300)} s")
+            if rid not in self._cancel and cfg.get("run_replay", True) and run["inputs"].get("target") == "demoshop":
+                from replaysmith.workspace_api import replay_job
+                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
+                    fut = ex.submit(replay_job.run_replays, st, rid, lambda: rid in self._cancel)
+                    try:
+                        fut.result(timeout=int(cfg.get("timeout_seconds", 300)))
+                    except concurrent.futures.TimeoutError:
+                        raise RuntimeError("replay timed out")
+            elif run["inputs"].get("target") == "taskboard":
+                st.set_stage(rid, "replay", "unavailable", note="Replay of TaskBoard workflows is not wired into the UI runner yet; the engine supports it.")
             if rid in self._cancel:
                 st.append_event(rid, "run_cancelled", None, {"while": "running"})
                 st.update(rid, overall_status="cancelled")
                 return
-            st.append_event(rid, "run_completed", None, {"scope": run["scope"], "note": "Ingestion stages ran. Later stages are not executed by this build."})
+            st.append_event(rid, "run_completed", None, {"scope": run["scope"], "note": "Ingestion and replay ran. Later stages are not executed by this build."})
             st.update(rid, overall_status="completed")       # status flips AFTER the terminal event so a streaming reader can never miss it
         except Exception as e:                                               # noqa: BLE001
             cur = st.get(rid)["current_stage"] or "har_ingestion"

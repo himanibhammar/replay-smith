@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from replaysmith.workspace_api import budget, config, har, repo, research, stored
+from replaysmith.workspace_api import budget, config, har, replay_view, repo, research, stored
 from replaysmith.workspace_api.runner import BLOCKED_AT_CREATION, Runner
 from replaysmith.workspace_api.runs import RunError, RunStore, TERMINAL
 from replaysmith.workspace_api.stages import STAGES
@@ -21,6 +21,7 @@ from replaysmith.workspace_api.stages import STAGES
 
 class AnalysisConfig(BaseModel):
     flow_mode: Literal["v1", "v2"] = "v1"
+    run_replay: bool = True
     timeout_seconds: int = Field(config.DEFAULT_TIMEOUT_S, ge=config.MIN_TIMEOUT_S, le=config.MAX_TIMEOUT_S)
 
 
@@ -149,13 +150,18 @@ def create_app(runs_dir: Optional[Path] = None, github_fetch=None) -> FastAPI:
             store.update(run["id"], overall_status="not_analysable")
             return {**store.get(run["id"]), "analysable": False}
         init = {s: {"status": st, "note": note} for s, (st, note) in BLOCKED_AT_CREATION.items()}
-        run = store.create(inputs=inputs, scope="ingestion_only", mode="live", initial_stages=init)
+        scope = "ingestion_and_replay" if (compat["target"] == "demoshop" and body.config.run_replay) else "ingestion_only"
+        run = store.create(inputs=inputs, scope=scope, mode="live", initial_stages=init)
         store.append_event(run["id"], "har_validated", "har_ingestion", {"entries": rep["entries"], "relevant": rep["relevant_entries"], "target": compat["target"], "redactions": rep.get("redactions", 0)})
         return {**runner.submit(run["id"]), "analysable": True}
 
     @app.get("/api/ui/analyses/{run_id}")
     async def get_analysis(run_id: str):
         return store.get(run_id)
+
+    @app.get("/api/ui/analyses/{run_id}/replay")
+    async def get_replay(run_id: str):
+        return replay_view.build(store, run_id)
 
     @app.get("/api/ui/analyses/{run_id}/events")
     async def get_events(run_id: str, after: int = 0, limit: int = 1000):

@@ -20,7 +20,7 @@ UPLOAD_ID_RE = re.compile(r"^[0-9a-f]{16}$")
 TERMINAL = {"completed", "failed", "cancelled", "not_analysable"}
 OVERALL = ("created", "queued", "running", "completed", "failed", "cancelled", "not_analysable")
 EVENT_KINDS = {"run_created", "run_queued", "run_started", "stage_started", "stage_completed", "stage_failed", "stage_status", "har_validated",
-               "workflow_ingested", "dependencies_inferred", "stored_import", "log", "run_completed", "run_failed", "run_cancelled"}
+               "workflow_ingested", "dependencies_inferred", "stored_import", "replay_started", "replay_step", "replay_finished", "log", "run_completed", "run_failed", "run_cancelled"}
 
 
 def now() -> str:

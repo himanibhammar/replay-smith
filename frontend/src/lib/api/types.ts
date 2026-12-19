@@ -42,4 +42,26 @@ export interface ResearchClaim { id: string; claim: string; status: string; arti
 export interface ResearchStatus { source: string; available: boolean; sha256_short?: string; mtime?: string; claims: ResearchClaim[]; weak_points?: string[] }
 export interface Settings { github_token_present: boolean | null; github_read_enabled: boolean; gemini_key: string; model_calls: string; bind: string }
 export interface RunnerState { busy: boolean; current: string | null; queue: string[] }
-export interface CreateAnalysisInput { upload_id: string; repository: string; branch?: string | null; issue: string; config: { flow_mode: "v1" | "v2"; timeout_seconds: number } }
+export interface CreateAnalysisInput { upload_id: string; repository: string; branch?: string | null; issue: string; config: { flow_mode: "v1" | "v2"; timeout_seconds: number; run_replay?: boolean } }
+
+export interface RecordedEntry {
+  index: number; method: string; url: string; path: string; host: string; status: number; status_text: string; time_ms: number | null; started: string | null;
+  request_headers: { name: string; value: string }[]; request_body: string | null; response_headers: { name: string; value: string }[]; response_body: string | null; mime: string;
+}
+export interface ReplayInteraction {
+  sequence_index: number; status: string; actual_method: string; actual_url: string; actual_status_code: number | null; duration_ms: number | null; expected_status_code: number | null;
+  error_classification: string | null; error_detail: string | null; sanitized_request_headers: Record<string, string>; sanitized_response_headers: Record<string, string>;
+  request_body: { mime_type?: string; size_bytes?: number } | null; response_body: { mime_type?: string; size_bytes?: number; preview?: string } | null; extracted_values: Record<string, string>;
+}
+export interface ReplayResult {
+  mode: "buggy" | "fixed"; label: string; bug_mode: boolean; assessment: string | null; exec_status: string; duration_ms: number | null;
+  attempted: number; successful: number; failed: number; skipped: number;
+  failure: { category: string; http_status: number | null; failing_step: number | null; failing_path: string | null; error_pattern: string | null; structural_hash: string | null } | null;
+  diagnostics: string[]; interactions: ReplayInteraction[];
+}
+export interface ReplayView {
+  run_id: string; browser_view: { available: boolean; reason: string };
+  recorded: { label: string; source: "live" | "stored"; entries: RecordedEntry[]; first_failure_index: number | null };
+  replays: ReplayResult[]; stored_fingerprint: { summary: Record<string, any>; artifacts: any[]; source: string } | null;
+  replay_stage: { status: string; note: string; source: string }; not_captured: string[];
+}

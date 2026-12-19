@@ -1,14 +1,13 @@
 "use client";
-import { Clock, EyeOff } from "lucide-react";
+import { Clock } from "lucide-react";
 import { notFound } from "next/navigation";
 import { SECTIONS, useWorkspace } from "@/components/analysis/WorkspaceContext";
 import { StageTable } from "@/components/analysis/StageList";
-import { Banner, Card, EmptyState } from "@/components/ui/Primitives";
+import { Banner, Card } from "@/components/ui/Primitives";
 import { api } from "@/lib/api/client";
 import { useAsync } from "@/hooks/useAsync";
 
 const NOTES: Record<string, { title: string; body: string }> = {
-  replay: { title: "Request Replay Viewer", body: "The replay engine sends the recorded HTTP requests to a running copy of the application and compares the failure fingerprint. The viewer for that (ordered request timeline, request and response details, fingerprint match, replay logs) is built in phase 3." },
   workflow: { title: "Workflow and dependency graph", body: "Workflow reconstruction, the interactive dependency graph and value-flow evidence are built in phase 4." },
   algorithms: { title: "Algorithm Lab", body: "Step-by-step minimization playback needs per-candidate traces; the stored experiments keep only counts. Phase 5 adds an additive recorder and shows 'trace not recorded' wherever none exists." },
   tests: { title: "Regression tests", body: "The test workspace (source, assertions, discrimination on buggy versus fixed code) is built in phase 6." },
@@ -29,11 +28,6 @@ export default function SectionPage({ params }: { params: { id: string; section:
   return (
     <div className="space-y-5">
       <Banner tone="info" title={`${note.title}: built in phase ${sec.phase}`}>{note.body}</Banner>
-      {sec.slug === "replay" && caps.data && (
-        <Card title="Browser view" right={<span className="rounded-full bg-cream px-2 py-0.5 text-[11px] font-semibold text-muted ring-1 ring-line">UNAVAILABLE</span>}>
-          <EmptyState icon={<EyeOff className="h-8 w-8" />} title="No browser capture exists">{caps.data.browser_capture.reason} Nothing is simulated.</EmptyState>
-        </Card>
-      )}
       {sec.stages.length > 0 && caps.data && run && (
         <Card title="What is recorded for this section so far">
           <StageTable caps={{ ...caps.data, stages: caps.data.stages.filter((s) => sec.stages.includes(s.id)) }} />

@@ -25,6 +25,7 @@ export function NewAnalysisForm() {
   const [open, setOpen] = useState(false);
   const [flow, setFlow] = useState<"v1" | "v2">("v1");
   const [timeout, setTimeoutS] = useState(300);
+  const [replay, setReplay] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const seq = useRef(0);
@@ -53,7 +54,7 @@ export function NewAnalysisForm() {
     if (!ready || !har.report?.upload_id) return;
     setSubmitting(true); setSubmitError(null);
     try {
-      const run = await api.createAnalysis({ upload_id: har.report.upload_id, repository: repo.report!.id!, branch: branch || null, issue: issueTrim, config: { flow_mode: flow, timeout_seconds: timeout } });
+      const run = await api.createAnalysis({ upload_id: har.report.upload_id, repository: repo.report!.id!, branch: branch || null, issue: issueTrim, config: { flow_mode: flow, timeout_seconds: timeout, run_replay: replay } });
       router.push(`/analyses/${run.id}`);
     } catch (e: any) { setSubmitError(e.message); setSubmitting(false); }
   }
@@ -102,6 +103,9 @@ export function NewAnalysisForm() {
               <Field label="Dependency inference mode" hint={flow === "v2" ? "v2 is experimental: it did not meet its pre-registered adoption rule and its graph cannot be used for test synthesis." : "v1 is the default."}>
                 {(id, d) => <select id={id} aria-describedby={d} className={inputCls} value={flow} onChange={(e) => setFlow(e.target.value as "v1" | "v2")}><option value="v1">v1 (default)</option><option value="v2">v2 (experimental, opt-in)</option></select>}
               </Field>
+              <Field label="Request replay" hint="Replays the recorded requests against the local DemoShop app (seeded bug on, then off). Needs port 8001 free; DemoShop only.">
+                {(id, d) => <label className="flex items-center gap-2 text-sm"><input id={id} aria-describedby={d} type="checkbox" checked={replay} onChange={(e) => setReplay(e.target.checked)} /> Replay after ingestion</label>}
+              </Field>
               <Field label="Run timeout (seconds)" hint="30 to 900.">
                 {(id, d) => <input id={id} aria-describedby={d} type="number" min={30} max={900} className={inputCls} value={timeout} onChange={(e) => setTimeoutS(Math.max(30, Math.min(900, Number(e.target.value) || 300)))} />}
               </Field>
@@ -139,7 +143,7 @@ function WhatHappens({ target, repo, harReady, writable }: { target?: HarReport[
   return (
     <div className="space-y-2 text-sm">
       <Banner tone="ok" title={`Supported target: ${target.target}`}>{target.reason}.</Banner>
-      <p>This will run the <strong>real</strong> ingestion stages now: HAR ingestion, workflow reconstruction and dependency inference. The later stages (replay, minimization, necessity, synthesis, localization) are <strong>not started by this build</strong>; open a stored analysis from History to see them on the benchmark bugs. Repair is deferred (no model has been called).</p>
+      <p>This will run the <strong>real</strong> stages now: HAR ingestion, workflow reconstruction, dependency inference and (DemoShop, unless switched off) request replay against the local app. Minimization, necessity, synthesis and localization are <strong>not started by this build</strong>; open a stored analysis from History to see them on the benchmark bugs. Repair is deferred (no model has been called).</p>
       {repo && !repo.analysable && <p className="flex items-start gap-2 text-warn"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> This repository cannot be analysed by the engine, so only the HAR-side stages will run.</p>}
     </div>
   );

@@ -24,7 +24,7 @@ const results = []; let failed = 0;
 const check = (name, ok, detail = "") => { results.push({ name, ok }); if (!ok) { failed++; console.error("  FAIL", name, detail); } else console.log("  ok  ", name); };
 async function waitText(t, ms = 20000) { const end = Date.now() + ms; while (Date.now() < end) { if ((await text()).includes(t)) return true; await sleep(250); } return false; }
 async function go(path, settle = 1500) { await send("Page.navigate", { url: base + path }); await sleep(settle); }
-async function click(label) { return ev(`(() => { const q=${JSON.stringify(label)}; const e=[...document.querySelectorAll('button,a')].find(x=>x.textContent.trim().includes(q)); if(!e) return false; e.click(); return true; })()`); }
+async function click(label) { return ev(`(() => { const q=${JSON.stringify(label)}; const e=[...document.querySelectorAll('button,a')].find(x=>(x.textContent.trim().includes(q) || (x.getAttribute('aria-label')||'')===q)); if(!e) return false; e.click(); return true; })()`); }
 async function typeInto(selector, value) { await ev(`document.querySelector(${JSON.stringify(selector)}).focus()`); await send("Input.insertText", { text: value }); }
 async function upload(selector, file) { const doc = await send("DOM.getDocument", { depth: 0 }); const n = await send("DOM.querySelector", { nodeId: doc.root.nodeId, selector }); await send("DOM.setFileInputFiles", { nodeId: n.nodeId, files: [file] }); }
 async function shot(phase, name) {
@@ -75,19 +75,42 @@ try {
   check("header shows run id", t.includes(runId));
   check("HAR ingestion, workflow, dependency inference completed", (await ev("['har_ingestion','workflow','dependency_inference'].every(s=>document.querySelector(`[data-testid=stage-${s}] [data-status=completed]`))")));
   check("repair is Deferred and sandbox/PR/CI Blocked", (await ev("!!document.querySelector('[data-testid=stage-repair] [data-status=deferred]') && ['sandbox','github_pr','ci'].every(s=>document.querySelector(`[data-testid=stage-${s}] [data-status=blocked]`))")));
-  check("replay/minimization are Not started, not faked", (await ev("['replay','minimization','necessity','synthesis','localization'].every(s=>document.querySelector(`[data-testid=stage-${s}] [data-status=not_started]`))")));
+  check("replay completed as a LIVE RUN; later engine stages Not started, not faked", (await ev("!!document.querySelector('[data-testid=stage-replay] [data-status=completed]') && ['minimization','necessity','synthesis','localization'].every(s=>document.querySelector(`[data-testid=stage-${s}] [data-status=not_started]`))")));
   check("event log lists ordered events", (await ev("document.querySelectorAll('[data-testid=event-list] li').length")) >= 10);
-  check("scope banner is honest", t.includes("ingestion stages only"));
+  check("scope banner is honest", t.includes("ingestion and request replay"));
   await forbidden("workspace");
   await shot("phase_2", "01_workspace_live_run");
   await ev("location.reload()"); await sleep(2500);
   check("after refresh the full event log is reconstructed", (await ev("document.querySelectorAll('[data-testid=event-list] li').length")) >= 10);
-  for (const [slug, expect] of [["replay", "No browser capture exists"], ["workflow", "phase 4"], ["algorithms", "trace not recorded"], ["tests", "phase 6"], ["localization", "phase 6"], ["repair", "weaker isolation"], ["delivery", "DRY-RUN"], ["report", "phase 8"]]) {
+  for (const [slug, expect] of [["workflow", "phase 4"], ["algorithms", "trace not recorded"], ["tests", "phase 6"], ["localization", "phase 6"], ["repair", "weaker isolation"], ["delivery", "DRY-RUN"], ["report", "phase 8"]]) {
     await go(`/analyses/${runId}/${slug}`, 1800);
     check(`section ${slug} renders honestly`, (await text()).includes(expect), expect);
-    if (slug === "replay") await shot("phase_2", "02_section_replay_unavailable");
     if (slug === "repair") await shot("phase_2", "03_section_repair_deferred");
   }
+  console.log("Phase 3: request replay viewer");
+  await go(`/analyses/${runId}/replay`, 2500);
+  t = await text();
+  check("replay timeline lists the 9 replayed steps", (await ev("document.querySelectorAll('[data-testid=timeline] li').length")) === 9);
+  check("default source is the buggy replay", (await ev("document.querySelector('select[aria-label=Source]').selectedOptions[0].text")).includes("buggy"));
+  await click("Jump to failure"); await sleep(400);
+  t = await text();
+  check("jump to failure selects step 8, the checkout 500", t.includes("step 9 of 9") && /Step 8/.test(t) && /status\s*500/.test(t));
+  check("failure detail shows the discount error from the real response", await ev("document.querySelector('[data-testid=step-detail]').innerText.length>0") && (await click("Response"), await sleep(300), (await text()).includes("INVOICE_DISCOUNT_EXCEEDS_SUBTOTAL")));
+  check("counterpart shows the fixed app at the same step", (await ev("document.querySelector('[data-testid=counterpart]')?.innerText || ''")).toLowerCase().includes("fixed app"));
+  check("fingerprint matches the recording", (await ev("!!document.querySelector('[data-testid=match]')")));
+  await click("Restart"); await sleep(300); check("restart returns to step 1", (await text()).includes("step 1 of 9"));
+  await click("Step forward"); await sleep(200); check("step forward moves to step 2", (await text()).includes("step 2 of 9"));
+  await click("Play"); await sleep(3500); check("play advances on its own", !(await text()).includes("step 2 of 9")); await click("Pause");
+  await ev("(()=>{const s=document.querySelector('select[aria-label=Source]');const o=[...s.options].find(x=>x.text.includes('Recorded'));Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,o.value);s.dispatchEvent(new Event('change',{bubbles:true}));})()"); await sleep(500);
+  check("recorded source shows 9 recorded requests", (await ev("document.querySelectorAll('[data-testid=timeline] li').length")) === 9);
+  await click("Browser view"); await sleep(300);
+  check("browser view is UNAVAILABLE with the reason", (await text()).includes("No browser capture exists"));
+  await shot("phase_3", "02_browser_view_unavailable");
+  await click("Request view"); await sleep(300);
+  check("replay log lists replay events", (await ev("document.querySelectorAll('[data-testid=replay-log] li').length")) >= 20);
+  await forbidden("replay");
+  check("no password or token in the replay view", !(await text()).includes("AlicePassword") && !/eyJ[A-Za-z0-9_-]{20,}/.test(await text()));
+  await shot("phase_3", "01_replay_viewer_live");
   await go(`/analyses/${runId}`);
   check("tab navigation keeps the run context", await click("Regression Tests") && await waitText("built in phase 6") && (await text()).includes(runId));
 
@@ -117,6 +140,9 @@ try {
   check("TRIGGER never shown as a label", !/\bTRIGGER\b/.test(t.replace(/TRIGGER is retired[^.]*\./g, "")));
   check("no ground-truth words leak", !/known_defect|defect_lines|tie_aware|fix_patch/.test(t));
   await shot("phase_2", "05_stored_analysis_bug001");
+  await go("/analyses/ST-BUG001/replay", 2500); t = await text();
+  check("stored replay view shows the recorded session and the stored fingerprint, no live replay", (await ev("document.querySelectorAll('[data-testid=timeline] li').length")) === 9 && t.includes("STORED RESULT") && t.includes("REPRODUCED") && !t.includes("Replay: buggy app"));
+  await shot("phase_3", "03_replay_viewer_stored");
 
   console.log("Settings, research, lab");
   await go("/settings", 2500); t = await text();

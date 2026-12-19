@@ -35,6 +35,8 @@ try {
   check("banner says snapshot mode, no backend", await waitText("Snapshot mode: no backend is running"));
   check("overview lists the stored analyses", await waitText("ST-BUG001") && (await text()).includes("STORED RESULT"));
   check("pipeline renders from the snapshot", (await ev("document.querySelectorAll('[data-stage]').length")) === 12);
+  await send("Page.navigate", { url: base + "/analyses/ST-BUG001/replay" }); await sleep(2000);
+  { const t = await text(); check("snapshot replay viewer shows the recorded session and stored fingerprint, no backend", (await ev("document.querySelectorAll('[data-testid=timeline] li').length")) === 9 && t.includes("REPRODUCED") && t.includes("STORED RESULT")); }
   await send("Page.navigate", { url: base + "/analyses/ST-BUG001" }); await sleep(1500);
   check("stored analysis opens with stage rows and artifact hashes", await waitText("REPRODUCED") && /sha256 [0-9a-f]{12}/.test(await text()));
   check("no live badge in the stored analysis content", !(await ev("document.querySelector('#main').innerText")).includes("LIVE RUN"));

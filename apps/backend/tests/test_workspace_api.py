@@ -14,6 +14,7 @@ from replaysmith.workspace_api.runs import RunError, RunStore
 
 FIX = ROOT / "apps/backend/tests/fixtures/har"
 CANON = (FIX / "demoshop_coupon_benchmark.har").read_bytes()
+NOREPLAY = {"run_replay": False}
 ISSUE = "A fixed 200 coupon on a cart worth 1200 breaks checkout."
 
 
@@ -115,7 +116,7 @@ def test_repo_check_is_opt_in_and_sends_no_token(monkeypatch):
 # ---- lifecycle, events
 def test_live_run_end_to_end_with_real_engine(client):
     u = upload(client)
-    r = client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE})
+    r = client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE, "config": NOREPLAY})
     assert r.status_code == 201 and r.json()["analysable"]
     rid = r.json()["id"]
     run = wait(client, rid)
@@ -135,7 +136,7 @@ def test_live_run_end_to_end_with_real_engine(client):
 
 def test_sse_stream_resumes_and_ends(client):
     u = upload(client)
-    rid = client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE}).json()["id"]
+    rid = client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE, "config": NOREPLAY}).json()["id"]
     wait(client, rid)
     with client.stream("GET", f"/api/ui/analyses/{rid}/stream") as s:
         full = s.read().decode()
@@ -149,7 +150,7 @@ def test_sse_stream_resumes_and_ends(client):
 def test_unsupported_target_creates_no_pretend_run(client):
     other = json.dumps({"log": {"entries": [{"request": {"method": "GET", "url": "http://shop.example/home", "headers": []}, "response": {"status": 500, "headers": [], "content": {}}}]}})
     u = upload(client, other.encode())
-    r = client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "https://github.com/o/r", "issue": ISSUE})
+    r = client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "https://github.com/o/r", "issue": ISSUE, "config": NOREPLAY})
     j = r.json()
     assert r.status_code == 201 and j["analysable"] is False and j["overall_status"] == "not_analysable" and j["scope"] == "validated_only"
     assert all(s["status"] == "unavailable" for s in j["stages"].values())
@@ -159,8 +160,8 @@ def test_unsupported_target_creates_no_pretend_run(client):
 def test_input_validation(client):
     u = upload(client)
     assert client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": "short"}).status_code == 422
-    assert client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "ftp://x", "issue": ISSUE}).status_code == 422
-    assert client.post("/api/ui/analyses", json={"upload_id": "0" * 16, "repository": "local:demoshop", "issue": ISSUE}).status_code == 404
+    assert client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "ftp://x", "issue": ISSUE, "config": NOREPLAY}).status_code == 422
+    assert client.post("/api/ui/analyses", json={"upload_id": "0" * 16, "repository": "local:demoshop", "issue": ISSUE, "config": NOREPLAY}).status_code == 404
     assert client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE, "config": {"timeout_seconds": 5}}).status_code == 422
     assert client.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE, "config": {"flow_mode": "v9"}}).status_code == 422
 
@@ -184,7 +185,7 @@ def test_runner_is_sequential_with_visible_queue_and_cancel(tmp_path, monkeypatc
     monkeypatch.setattr(runner_mod, "ingest_stages", slow)
     c = TestClient(create_app(tmp_path / "runs"))
     u = upload(c)
-    ids = [c.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE}).json()["id"] for _ in range(3)]
+    ids = [c.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE, "config": NOREPLAY}).json()["id"] for _ in range(3)]
     t0 = time.time()
     while not seen and time.time() - t0 < 5:
         time.sleep(0.05)
@@ -204,7 +205,7 @@ def test_failed_run_is_recorded_with_scrubbed_error(tmp_path, monkeypatch):
     monkeypatch.setattr(runner_mod, "ingest_stages", boom)
     c = TestClient(create_app(tmp_path / "runs"))
     u = upload(c)
-    rid = c.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE}).json()["id"]
+    rid = c.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE, "config": NOREPLAY}).json()["id"]
     run = wait(c, rid)
     assert run["overall_status"] == "failed" and str(ROOT) not in json.dumps(run) and "<repo>" in run["error"]["message"]
     evs = c.get(f"/api/ui/analyses/{rid}/events").json()["events"]
@@ -246,7 +247,7 @@ def test_no_secret_or_env_leaks_in_any_response(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_TOKEN", "ghp_FAKE_SECRET_0123456789")
     c = TestClient(create_app(tmp_path / "runs"))
     u = upload(c)
-    rid = c.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE}).json()["id"]
+    rid = c.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE, "config": NOREPLAY}).json()["id"]
     wait(c, rid)
     c.post("/api/ui/analyses/stored/BUG-001")
     blob = ""
@@ -282,3 +283,53 @@ def test_api_never_imports_ground_truth_readers_or_model_clients():
     for forbidden in ("known_defect\"]", "GEMINI_API_KEY\"]", "os.environ[\"GEMINI", "google.genai", "openai", "heldout_file", "ground_truth import"):
         assert forbidden not in src, forbidden
     assert "getenv(\"GEMINI" not in src and "environ.get(\"GEMINI" not in src
+
+
+# ---- Phase 3: request replay viewer data
+def test_bearer_token_pseudonym_matches_between_header_and_body():
+    r = har.Redactor("k")
+    hdr = r.headers([{"name": "Authorization", "value": "Bearer abc.def.ghi"}])[0]["value"]
+    body = json.loads(r.body('{"access_token":"abc.def.ghi","token_type":"bearer"}', "application/json"))
+    assert hdr == "Bearer " + body["access_token"] and body["token_type"] == "bearer" and "abc.def" not in hdr
+
+
+def test_replay_view_for_stored_run_uses_fixture_har_and_stored_fingerprint(client):
+    client.post("/api/ui/analyses/stored/BUG-001")
+    j = client.get("/api/ui/analyses/ST-BUG001/replay").json()
+    assert j["browser_view"]["available"] is False and "browser capture" in j["browser_view"]["reason"]
+    rec = j["recorded"]
+    assert len(rec["entries"]) == 9 and rec["first_failure_index"] == 8 and rec["entries"][8]["status"] == 500
+    assert rec["source"] == "stored" and "AlicePassword123!" not in json.dumps(j)
+    assert j["replays"] == [] and j["stored_fingerprint"]["summary"]["assessment"] == "REPRODUCED"
+    assert "browser console messages" in j["not_captured"]
+
+
+def test_replay_view_unknown_run_is_404(client):
+    assert client.get("/api/ui/analyses/RS-9999/replay").status_code == 404
+
+
+def test_live_replay_runs_the_real_engine_against_the_local_app(tmp_path):
+    from replaysmith.workspace_api import replay_job
+    if not replay_job.port_free():
+        pytest.skip("port 8001 is in use")
+    c = TestClient(create_app(tmp_path / "runs"))
+    u = upload(c)
+    r = c.post("/api/ui/analyses", json={"upload_id": u["upload_id"], "repository": "local:demoshop", "issue": ISSUE})
+    rid = r.json()["id"]
+    assert r.json()["scope"] == "ingestion_and_replay"
+    run = wait(c, rid, timeout=180)
+    assert run["overall_status"] == "completed", run["error"]
+    assert run["stages"]["replay"]["status"] == "completed" and run["stages"]["replay"]["source"] == "live"
+    s = run["stages"]["replay"]["summary"]
+    assert s["buggy_assessment"] == "REPRODUCED" and s["buggy_http_status"] == 500 and s["fixed_failed_steps"] == 0
+    v = c.get(f"/api/ui/analyses/{rid}/replay").json()
+    buggy = next(x for x in v["replays"] if x["mode"] == "buggy")
+    fixed = next(x for x in v["replays"] if x["mode"] == "fixed")
+    assert buggy["failure"]["failing_step"] == 8 and buggy["failure"]["failing_path"].endswith("/checkout") and "2400.00" in buggy["failure"]["error_pattern"]
+    assert len(buggy["interactions"]) == 9 and buggy["interactions"][8]["actual_status_code"] == 500
+    assert all(i["status"] == "SUCCESS" for i in fixed["interactions"])
+    kinds = [e["kind"] for e in c.get(f"/api/ui/analyses/{rid}/events").json()["events"]]
+    assert kinds.count("replay_step") == 18 and kinds.count("replay_started") == 2 and kinds[-1] == "run_completed"
+    blob = json.dumps(v) + "".join(p.read_text(errors="ignore") for p in (Path(c.app.state.store.base) / rid).glob("*.json*"))
+    assert "AlicePassword123!" not in blob
+    assert replay_job.port_free()                                   # the target process was stopped

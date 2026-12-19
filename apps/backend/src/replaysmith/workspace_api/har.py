@@ -15,6 +15,7 @@ SENSITIVE_HEADERS = {"cookie", "set-cookie", "authorization", "proxy-authorizati
 STATIC_EXT = (".js", ".css", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".woff", ".woff2", ".ttf", ".map", ".webp")
 BEARER = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{8,}")
 KV_SECRET = re.compile(r"(?i)\b(password|passwd|token|secret|api[_-]?key)(\s*[=:]\s*)([^\s&\"',;]+)")
+SCHEME = re.compile(r"^(Bearer|Token|Basic)\s+(\S.*)$", re.I)
 LOOPBACK = {"localhost", "127.0.0.1", "::1", "[::1]"}
 
 DEMOSHOP_MARKERS = ("/api/v1/cart", "/api/v1/checkout", "/api/v1/products", "/api/v1/coupons")
@@ -70,7 +71,13 @@ class Redactor:
         for h in headers or []:
             if isinstance(h, dict) and "name" in h:
                 n = str(h["name"]).lower()
-                out.append({**h, "value": self.pseudo(h.get("value", "")) if (n in SENSITIVE_HEADERS or _is_sensitive(n)) else h.get("value", "")})
+                v = h.get("value", "")
+                if n in SENSITIVE_HEADERS or _is_sensitive(n):
+                    m = SCHEME.match(str(v))
+                    # keep the scheme and pseudonymise only the token, so the same token in a login response body and in a later
+                    # Authorization header still compares equal (value-flow inference and replay rebinding depend on that)
+                    v = f"{m.group(1)} {self.pseudo(m.group(2))}" if m else self.pseudo(v)
+                out.append({**h, "value": v})
         return out
 
     def url(self, url: str) -> str:

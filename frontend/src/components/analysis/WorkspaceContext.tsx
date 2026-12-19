@@ -9,7 +9,7 @@ export const useWorkspace = () => useContext(WorkspaceContext);
 
 export const SECTIONS = [
   { slug: "", label: "Overview", stages: [] as string[], phase: 2 },
-  { slug: "replay", label: "Live Replay", stages: ["replay"], phase: 3 },
+  { slug: "replay", label: "Request Replay", stages: ["replay"], phase: 3 },
   { slug: "workflow", label: "Workflow", stages: ["workflow", "dependency_inference"], phase: 4 },
   { slug: "algorithms", label: "Algorithm Execution", stages: ["minimization", "necessity"], phase: 5 },
   { slug: "tests", label: "Regression Tests", stages: ["synthesis"], phase: 6 },

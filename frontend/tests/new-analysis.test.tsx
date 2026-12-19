@@ -82,7 +82,7 @@ test("submit sends the upload id, canonical repository and chosen config, then o
   expect(screen.getByText(/did not meet its pre-registered adoption rule/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Start Analysis" }));
   await waitFor(() => expect(push).toHaveBeenCalledWith("/analyses/RS-0007"));
-  expect(mockApi.createAnalysis).toHaveBeenCalledWith({ upload_id: "0123456789abcdef", repository: "local:demoshop", branch: "main", issue: "A fixed coupon breaks checkout.", config: { flow_mode: "v2", timeout_seconds: 300 } });
+  expect(mockApi.createAnalysis).toHaveBeenCalledWith({ upload_id: "0123456789abcdef", repository: "local:demoshop", branch: "main", issue: "A fixed coupon breaks checkout.", config: { flow_mode: "v2", timeout_seconds: 300, run_replay: true } });
 });
 
 test("a backend error on submit is shown and the form stays usable", async () => {

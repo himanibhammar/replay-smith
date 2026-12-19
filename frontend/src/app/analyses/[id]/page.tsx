@@ -10,7 +10,8 @@ import { bytes } from "@/lib/format";
 import { useAsync } from "@/hooks/useAsync";
 
 const SCOPE: Record<string, { tone: "info" | "warn"; title: string; text: string }> = {
-  ingestion_only: { tone: "info", title: "Live analysis: ingestion stages only", text: "The engine ran HAR ingestion, workflow reconstruction and dependency inference on your file. Replay, minimization, necessity, synthesis and localization are not started by this build; the benchmark bugs show them as stored analyses." },
+  ingestion_only: { tone: "info", title: "Live analysis: ingestion stages only", text: "The engine ran HAR ingestion, workflow reconstruction and dependency inference on your file. Replay (switched off or not wired for this target), minimization, necessity, synthesis and localization are not started by this build; the benchmark bugs show them as stored analyses." },
+  ingestion_and_replay: { tone: "info", title: "Live analysis: ingestion and request replay", text: "The engine ingested your HAR, rebuilt the workflow, inferred dependencies and replayed the requests against the local DemoShop app twice (seeded bug switch on, then off as a control). Minimization, necessity, synthesis and localization are not started by this build; the benchmark bugs show them as stored analyses." },
   stored_analysis: { tone: "info", title: "Stored analysis", text: "Imported from result files that already exist. Nothing here was executed just now. Each stage lists the file it came from, with its time and short hash." },
   validated_only: { tone: "warn", title: "Validated, but not analysable by the current engine", text: "The engine can only analyse its two reference applications. No stage was run and no result was invented." },
 };
