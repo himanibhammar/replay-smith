@@ -1,0 +1,305 @@
+{
+ "bug": "TB-002",
+ "workload": "f_tb_TB-002_seq_00_seed71100.har",
+ "length": 11,
+ "stages": {
+  "interactions": [
+   "i0: POST /api/v1/auth/login",
+   "i1: POST /api/v1/projects/1/tasks",
+   "i2: POST /api/v1/projects/1/tasks",
+   "i3: POST /api/v1/tasks/2/comments",
+   "i4: PUT /api/v1/tasks/1/assignee",
+   "i5: POST /api/v1/tasks/1/comments",
+   "i6: GET /api/v1/projects/1/tasks",
+   "i7: DELETE /api/v1/comments/2",
+   "i8: PUT /api/v1/tasks/1/assignee",
+   "i9: GET /api/v1/auth/me",
+   "i10: GET /api/v1/tasks/1"
+  ],
+  "reproduction": {
+   "assessment": "REPRODUCED",
+   "exec_status": "FAILED",
+   "category": "APPLICATION_EXCEPTION",
+   "http_status": 500,
+   "failing_step": 10,
+   "failing_path": "/api/v1/tasks/{id}",
+   "error_pattern": "Task assignee history integrity failure: 2 reassignments recorded but history has 1 entries.",
+   "structural_hash": "f780d5384be13b12e87fb07fd4ddebdccbf3d2048b7d191f2b7ccf6f103165ba"
+  },
+  "replaydd": {
+   "status": "OK",
+   "seconds": 20.1,
+   "original": 11,
+   "minimized": 9,
+   "kept": [
+    "i0",
+    "i1",
+    "i2",
+    "i3",
+    "i4",
+    "i5",
+    "i7",
+    "i8",
+    "i10"
+   ],
+   "is_1_minimal": true,
+   "evaluations": 17,
+   "oracle_executions": 10,
+   "target_failures": 3,
+   "different_failures": 4,
+   "invalid_avoided": 44,
+   "duration_s": 19.4
+  },
+  "necessity": {
+   "status": "OK",
+   "seconds": 26.3,
+   "roles": {
+    "i0": "SETUP",
+    "i1": "SETUP",
+    "i2": "SETUP",
+    "i3": "SETUP",
+    "i4": "SETUP",
+    "i5": "SETUP",
+    "i6": "NOISE",
+    "i7": "SETUP",
+    "i8": "SETUP",
+    "i9": "NOISE",
+    "i10": "SYMPTOM"
+   },
+   "distribution": {
+    "TRIGGER": 0,
+    "SETUP": 8,
+    "NOISE": 2,
+    "SYMPTOM": 1,
+    "UNCLEAR": 0
+   },
+   "experiments": 13
+  },
+  "synthesis": {
+   "status": "OK",
+   "seconds": 14.9,
+   "steps": 9,
+   "verification": "SUCCESS",
+   "discriminating": true,
+   "flakiness": 0.0,
+   "buggy_runs_failed": 5,
+   "fixed_runs_passed": 5,
+   "quality": "MEDIUM",
+   "quality_reasons": [
+    "LOW: Test lacks domain business invariants, asserting only HTTP status codes.",
+    "CONFIRMED: Buggy variant cleanly fails on invariant; Fixed variant passes 100%."
+   ],
+   "test_file": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_evaluation\\stage_nullsafe\\work\\TB-002\\f_tb_TB-002_seq_00_seed71100\\synthesized_test.py"
+  }
+ },
+ "truth_defect": {
+  "file": "src/task_board/services.py",
+  "lines": [
+   103
+  ],
+  "function": "reassign",
+  "total_executable_statements": 95
+ },
+ "replaydd_vs_truth": {
+  "kept": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   7,
+   8,
+   10
+  ],
+  "essential": [
+   0,
+   1,
+   4,
+   5,
+   7,
+   8,
+   10
+  ],
+  "exact": false,
+  "missing_essential": [],
+  "extra_kept": [
+   2,
+   3
+  ]
+ },
+ "necessity_vs_truth": {
+  "rows": [
+   {
+    "i": 0,
+    "key": "login",
+    "truth_role": "login",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 1,
+    "key": "taskA",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 2,
+    "key": "other0",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "SETUP",
+    "match": false
+   },
+   {
+    "i": 3,
+    "key": "ocomment0",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "SETUP",
+    "match": false
+   },
+   {
+    "i": 4,
+    "key": "assign1",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 5,
+    "key": "commentA",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 6,
+    "key": "read_r1",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 7,
+    "key": "delcomment",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 8,
+    "key": "reassign",
+    "truth_role": "trigger",
+    "expected": "TRIGGER",
+    "got": "SETUP",
+    "match": false
+   },
+   {
+    "i": 9,
+    "key": "read_r0",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 10,
+    "key": "getA",
+    "truth_role": "symptom",
+    "expected": "SYMPTOM",
+    "got": "SYMPTOM",
+    "match": true
+   }
+  ],
+  "trigger_identified": false,
+  "triggers_labelled": 0,
+  "noise_recall": 0.5,
+  "setup_recall": 1.0
+ },
+ "specs": {
+  "C0": {
+   "estimated_tokens": 325,
+   "hash": "a1045a547c91caed62fbf35f528ba8b34c49c20b26adac555d20db2520460eb2",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [],
+   "named_file_contains_defect": false,
+   "evidence_contains_defect": false,
+   "has_failing_test_section": false
+  },
+  "C1": {
+   "estimated_tokens": 847,
+   "hash": "ac0079e8931646cf58ef0b1a4e50d3d3499d50941182bee317ea49d653a2c42d",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "localization",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [
+    {
+     "file": "task_board/api.py",
+     "line": 163,
+     "score": "n/a",
+     "tied_with": 13
+    }
+   ],
+   "named_file_contains_defect": false,
+   "evidence_contains_defect": false,
+   "has_failing_test_section": true
+  },
+  "C2": {
+   "estimated_tokens": 829,
+   "hash": "af30921ab0c304408cfc27c7b667c11f781eb0ea3ea212e8cb112b9e909725ce",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "localization",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [
+    {
+     "file": "src/task_board/services.py",
+     "line": null,
+     "function": "reassign",
+     "oracle": true
+    }
+   ],
+   "named_file_contains_defect": true,
+   "evidence_contains_defect": true,
+   "has_failing_test_section": true
+  }
+ },
+ "seconds": 64.2
+}

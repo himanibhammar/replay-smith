@@ -1,0 +1,1322 @@
+[
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "sequential",
+  "workload": "f_tb_TB-001_seq_00_seed71000.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "sequential",
+  "workload": "f_tb_TB-001_seq_01_seed71001.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "sequential",
+  "workload": "f_tb_TB-001_seq_02_seed71002.har",
+  "true": 1,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 1,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 1,
+   "pred": 1,
+   "tp": 1,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "sequential",
+  "workload": "f_tb_TB-001_seq_03_seed71003.har",
+  "true": 2,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 2,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "sequential",
+  "workload": "f_tb_TB-001_seq_04_seed71004.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "sequential",
+  "workload": "f_tb_TB-001_seq_05_seed71005.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "sequential",
+  "workload": "f_tb_TB-001_seq_06_seed71006.har",
+  "true": 1,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 1,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 1,
+   "pred": 1,
+   "tp": 1,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "sequential",
+  "workload": "f_tb_TB-001_seq_07_seed71007.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "sequential",
+  "workload": "f_tb_TB-001_seq_08_seed71008.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "sequential",
+  "workload": "f_tb_TB-001_seq_09_seed71009.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "sequential",
+  "workload": "f_tb_TB-002_seq_00_seed71100.har",
+  "true": 6,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 6,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 6,
+   "pred": 6,
+   "tp": 6,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "sequential",
+  "workload": "f_tb_TB-002_seq_01_seed71101.har",
+  "true": 9,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 9,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 9,
+   "pred": 9,
+   "tp": 9,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "sequential",
+  "workload": "f_tb_TB-002_seq_02_seed71102.har",
+  "true": 7,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "sequential",
+  "workload": "f_tb_TB-002_seq_03_seed71103.har",
+  "true": 9,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 9,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 9,
+   "pred": 9,
+   "tp": 9,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "sequential",
+  "workload": "f_tb_TB-002_seq_04_seed71104.har",
+  "true": 7,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "sequential",
+  "workload": "f_tb_TB-002_seq_05_seed71105.har",
+  "true": 7,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "sequential",
+  "workload": "f_tb_TB-002_seq_06_seed71106.har",
+  "true": 7,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "sequential",
+  "workload": "f_tb_TB-002_seq_07_seed71107.har",
+  "true": 7,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "sequential",
+  "workload": "f_tb_TB-002_seq_08_seed71108.har",
+  "true": 9,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 9,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 9,
+   "pred": 9,
+   "tp": 9,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "sequential",
+  "workload": "f_tb_TB-002_seq_09_seed71109.har",
+  "true": 8,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 8,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 8,
+   "pred": 8,
+   "tp": 8,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "sequential",
+  "workload": "f_tb_TB-003_seq_00_seed71200.har",
+  "true": 2,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 2,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "sequential",
+  "workload": "f_tb_TB-003_seq_01_seed71201.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "sequential",
+  "workload": "f_tb_TB-003_seq_02_seed71202.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "sequential",
+  "workload": "f_tb_TB-003_seq_03_seed71203.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "sequential",
+  "workload": "f_tb_TB-003_seq_04_seed71204.har",
+  "true": 2,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 2,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "sequential",
+  "workload": "f_tb_TB-003_seq_05_seed71205.har",
+  "true": 2,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 2,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "sequential",
+  "workload": "f_tb_TB-003_seq_06_seed71206.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "sequential",
+  "workload": "f_tb_TB-003_seq_07_seed71207.har",
+  "true": 1,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 1,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 1,
+   "pred": 1,
+   "tp": 1,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "sequential",
+  "workload": "f_tb_TB-003_seq_08_seed71208.har",
+  "true": 0,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 0,
+   "pred": 0,
+   "tp": 0,
+   "recall": null,
+   "precision": null
+  },
+  "v2": {
+   "true": 0,
+   "pred": 0,
+   "tp": 0,
+   "recall": null,
+   "precision": null
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "sequential",
+  "workload": "f_tb_TB-003_seq_09_seed71209.har",
+  "true": 2,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 2,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "opaque",
+  "workload": "f_tb_TB-001_opa_00_seed72000.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 2,
+   "tp": 2,
+   "recall": 0.5,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "opaque",
+  "workload": "f_tb_TB-001_opa_01_seed72001.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "opaque",
+  "workload": "f_tb_TB-001_opa_02_seed72002.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "opaque",
+  "workload": "f_tb_TB-001_opa_03_seed72003.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 2,
+   "tp": 2,
+   "recall": 0.6666666666666666,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "opaque",
+  "workload": "f_tb_TB-001_opa_04_seed72004.har",
+  "true": 5,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 5,
+   "pred": 5,
+   "tp": 5,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 5,
+   "pred": 5,
+   "tp": 5,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "opaque",
+  "workload": "f_tb_TB-001_opa_05_seed72005.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "opaque",
+  "workload": "f_tb_TB-001_opa_06_seed72006.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 2,
+   "tp": 2,
+   "recall": 0.5,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "opaque",
+  "workload": "f_tb_TB-001_opa_07_seed72007.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 2,
+   "tp": 2,
+   "recall": 0.5,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "opaque",
+  "workload": "f_tb_TB-001_opa_08_seed72008.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-001",
+  "regime": "opaque",
+  "workload": "f_tb_TB-001_opa_09_seed72009.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "opaque",
+  "workload": "f_tb_TB-002_opa_00_seed72100.har",
+  "true": 9,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 9,
+   "pred": 3,
+   "tp": 3,
+   "recall": 0.3333333333333333,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 9,
+   "pred": 9,
+   "tp": 9,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "opaque",
+  "workload": "f_tb_TB-002_opa_01_seed72101.har",
+  "true": 7,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 7,
+   "pred": 3,
+   "tp": 3,
+   "recall": 0.42857142857142855,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "opaque",
+  "workload": "f_tb_TB-002_opa_02_seed72102.har",
+  "true": 6,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 6,
+   "pred": 6,
+   "tp": 6,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 6,
+   "pred": 6,
+   "tp": 6,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "opaque",
+  "workload": "f_tb_TB-002_opa_03_seed72103.har",
+  "true": 7,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 7,
+   "pred": 3,
+   "tp": 3,
+   "recall": 0.42857142857142855,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "opaque",
+  "workload": "f_tb_TB-002_opa_04_seed72104.har",
+  "true": 7,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "opaque",
+  "workload": "f_tb_TB-002_opa_05_seed72105.har",
+  "true": 10,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 10,
+   "pred": 10,
+   "tp": 10,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 10,
+   "pred": 10,
+   "tp": 10,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "opaque",
+  "workload": "f_tb_TB-002_opa_06_seed72106.har",
+  "true": 6,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 6,
+   "pred": 2,
+   "tp": 2,
+   "recall": 0.3333333333333333,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 6,
+   "pred": 6,
+   "tp": 6,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "opaque",
+  "workload": "f_tb_TB-002_opa_07_seed72107.har",
+  "true": 6,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 6,
+   "pred": 3,
+   "tp": 3,
+   "recall": 0.5,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 6,
+   "pred": 6,
+   "tp": 6,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "opaque",
+  "workload": "f_tb_TB-002_opa_08_seed72108.har",
+  "true": 7,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-002",
+  "regime": "opaque",
+  "workload": "f_tb_TB-002_opa_09_seed72109.har",
+  "true": 9,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 9,
+   "pred": 9,
+   "tp": 9,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 9,
+   "pred": 9,
+   "tp": 9,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "opaque",
+  "workload": "f_tb_TB-003_opa_00_seed72200.har",
+  "true": 2,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "opaque",
+  "workload": "f_tb_TB-003_opa_01_seed72201.har",
+  "true": 1,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 1,
+   "pred": 1,
+   "tp": 1,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 1,
+   "pred": 1,
+   "tp": 1,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "opaque",
+  "workload": "f_tb_TB-003_opa_02_seed72202.har",
+  "true": 4,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "opaque",
+  "workload": "f_tb_TB-003_opa_03_seed72203.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 1,
+   "tp": 1,
+   "recall": 0.3333333333333333,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "opaque",
+  "workload": "f_tb_TB-003_opa_04_seed72204.har",
+  "true": 1,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 1,
+   "pred": 1,
+   "tp": 1,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 1,
+   "pred": 1,
+   "tp": 1,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "opaque",
+  "workload": "f_tb_TB-003_opa_05_seed72205.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 2,
+   "tp": 2,
+   "recall": 0.6666666666666666,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "opaque",
+  "workload": "f_tb_TB-003_opa_06_seed72206.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "opaque",
+  "workload": "f_tb_TB-003_opa_07_seed72207.har",
+  "true": 2,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "opaque",
+  "workload": "f_tb_TB-003_opa_08_seed72208.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "app": "taskboard",
+  "bug": "TB-003",
+  "regime": "opaque",
+  "workload": "f_tb_TB-003_opa_09_seed72209.har",
+  "true": 3,
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "v1": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ }
+]

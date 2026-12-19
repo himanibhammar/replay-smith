@@ -1,0 +1,374 @@
+{
+ "bug": "TB-002",
+ "workload": "f_tb_TB-002_opa_01_seed72101.har",
+ "length": 19,
+ "stages": {
+  "interactions": [
+   "i0: POST /api/v1/auth/login",
+   "i1: GET /api/v1/projects/1/tasks",
+   "i2: GET /api/v1/projects/1",
+   "i3: GET /api/v1/projects",
+   "i4: GET /api/v1/projects/1",
+   "i5: GET /api/v1/projects/1/tasks",
+   "i6: POST /api/v1/projects/1/tasks",
+   "i7: GET /api/v1/projects/1/tasks",
+   "i8: GET /api/v1/users",
+   "i9: PUT /api/v1/tasks/70001/assignee",
+   "i10: POST /api/v1/tasks/70001/comments",
+   "i11: POST /api/v1/projects/1/tasks",
+   "i12: POST /api/v1/tasks/{{value.98a0d303-a885-4c97-ab6b-edefe8df2200.response.body#/data/id}}/comments",
+   "i13: GET /api/v1/projects",
+   "i14: DELETE /api/v1/comments/{{value.c407a828-28e8-47c6-923a-ddc0c92ac210.response.body#/data/id}}",
+   "i15: POST /api/v1/projects/1/tasks",
+   "i16: PUT /api/v1/tasks/{{value.536edb33-b139-4cec-ab24-29422c3245b5.response.body#/data/id}}/assignee",
+   "i17: PUT /api/v1/tasks/70001/assignee",
+   "i18: GET /api/v1/tasks/70001"
+  ],
+  "reproduction": {
+   "assessment": "REPRODUCED",
+   "exec_status": "FAILED",
+   "category": "HTTP_PROTOCOL",
+   "http_status": 404,
+   "failing_step": 9,
+   "failing_path": "/api/v1/tasks/{id}/assignee",
+   "error_pattern": "Task not found.",
+   "structural_hash": "70a8a9a169ec9d52744a39e1d4dd1aa670e0d2d355f8cdca25de6e42ee4c00aa"
+  },
+  "replaydd": {
+   "status": "OK",
+   "seconds": 29.6,
+   "original": 19,
+   "minimized": 2,
+   "kept": [
+    "i0",
+    "i9"
+   ],
+   "is_1_minimal": true,
+   "evaluations": 18,
+   "oracle_executions": 18,
+   "target_failures": 18,
+   "different_failures": 0,
+   "invalid_avoided": 221,
+   "duration_s": 28.9
+  },
+  "necessity": {
+   "status": "OK",
+   "seconds": 49.7,
+   "roles": {
+    "i0": "SETUP",
+    "i1": "NOISE",
+    "i2": "NOISE",
+    "i3": "NOISE",
+    "i4": "NOISE",
+    "i5": "NOISE",
+    "i6": "NOISE",
+    "i7": "NOISE",
+    "i8": "NOISE",
+    "i9": "UNCLEAR",
+    "i10": "NOISE",
+    "i11": "NOISE",
+    "i12": "NOISE",
+    "i13": "NOISE",
+    "i14": "NOISE",
+    "i15": "NOISE",
+    "i16": "NOISE",
+    "i17": "NOISE",
+    "i18": "NOISE"
+   },
+   "distribution": {
+    "TRIGGER": 0,
+    "SETUP": 1,
+    "NOISE": 17,
+    "SYMPTOM": 0,
+    "UNCLEAR": 1
+   },
+   "experiments": 21
+  },
+  "synthesis": {
+   "status": "OK",
+   "seconds": 13.6,
+   "steps": 2,
+   "verification": "FALSE_FAILURE",
+   "discriminating": false,
+   "flakiness": 0.5,
+   "buggy_runs_failed": 5,
+   "fixed_runs_passed": 0,
+   "quality": "REJECTED",
+   "quality_reasons": [
+    "LOW: Test lacks domain business invariants, asserting only HTTP status codes.",
+    "REJECTED: Test fails on fixed variant; test specification is incorrect."
+   ],
+   "test_file": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_evaluation\\stage_off\\work\\TB-002\\f_tb_TB-002_opa_01_seed72101\\synthesized_test.py"
+  }
+ },
+ "truth_defect": {
+  "file": "src/task_board/services.py",
+  "lines": [
+   103
+  ],
+  "function": "reassign",
+  "total_executable_statements": 95
+ },
+ "replaydd_vs_truth": {
+  "kept": [
+   0,
+   9
+  ],
+  "essential": [
+   0,
+   6,
+   9,
+   10,
+   14,
+   17,
+   18
+  ],
+  "exact": false,
+  "missing_essential": [
+   6,
+   10,
+   14,
+   17,
+   18
+  ],
+  "extra_kept": []
+ },
+ "necessity_vs_truth": {
+  "rows": [
+   {
+    "i": 0,
+    "key": "login",
+    "truth_role": "login",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 1,
+    "key": "read_r4",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 2,
+    "key": "read_r0",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 3,
+    "key": "read_r1",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 4,
+    "key": "read_r3",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 5,
+    "key": "read_r6",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 6,
+    "key": "taskA",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "NOISE",
+    "match": false
+   },
+   {
+    "i": 7,
+    "key": "read_r5",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 8,
+    "key": "read_r7",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 9,
+    "key": "assign1",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "UNCLEAR",
+    "match": false
+   },
+   {
+    "i": 10,
+    "key": "commentA",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "NOISE",
+    "match": false
+   },
+   {
+    "i": 11,
+    "key": "other1",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 12,
+    "key": "ocomment1",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 13,
+    "key": "read_r2",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 14,
+    "key": "delcomment",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "NOISE",
+    "match": false
+   },
+   {
+    "i": 15,
+    "key": "other0",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 16,
+    "key": "oassign0",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 17,
+    "key": "reassign",
+    "truth_role": "trigger",
+    "expected": "TRIGGER",
+    "got": "NOISE",
+    "match": false
+   },
+   {
+    "i": 18,
+    "key": "getA",
+    "truth_role": "symptom",
+    "expected": "SYMPTOM",
+    "got": "NOISE",
+    "match": false
+   }
+  ],
+  "trigger_identified": false,
+  "triggers_labelled": 0,
+  "noise_recall": 1.0,
+  "setup_recall": 0.2
+ },
+ "specs": {
+  "C0": {
+   "estimated_tokens": 433,
+   "hash": "87579c05d89029d5ae1aebe5f50b2aa6ca919b77af6d4d67e6069c1371c2459a",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [],
+   "named_file_contains_defect": false,
+   "evidence_contains_defect": false,
+   "has_failing_test_section": false
+  },
+  "C1": {
+   "estimated_tokens": 750,
+   "hash": "cff7387a6be5c71d24ea053705e257960aac6d7e5ecaf641f39333a86809f51f",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "localization",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [
+    {
+     "file": "task_board/api.py",
+     "line": 163,
+     "score": "n/a",
+     "tied_with": 12
+    }
+   ],
+   "named_file_contains_defect": false,
+   "evidence_contains_defect": false,
+   "has_failing_test_section": true
+  },
+  "C2": {
+   "estimated_tokens": 732,
+   "hash": "b062038468727bb264dbbfc3360b158758acb28c4a9158fe75803fb457596231",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "localization",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [
+    {
+     "file": "src/task_board/services.py",
+     "line": null,
+     "function": "reassign",
+     "oracle": true
+    }
+   ],
+   "named_file_contains_defect": true,
+   "evidence_contains_defect": true,
+   "has_failing_test_section": true
+  }
+ },
+ "seconds": 96.3
+}

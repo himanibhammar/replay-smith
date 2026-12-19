@@ -1,0 +1,182 @@
+{
+ "meta": {
+  "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+  "prereg_commit": "039ef5c",
+  "started": "2026-12-19T12:54:52",
+  "args": {
+   "final": true,
+   "prereg_commit": "039ef5c",
+   "out": "storage/research/final_evaluation",
+   "ds_per_regime": 8,
+   "synth_ds_per_regime": 10,
+   "stage_per_bug_regime": 4,
+   "skip": ""
+  },
+  "manifest_sha256": "d2271f1c4014f2c8563b6d326835414cc1635602410f2db0520f63c4ad694203",
+  "finished": "2026-12-19T16:53:47"
+ },
+ "synthesis": {
+  "BUG-001/opaque": {
+   "n": 10,
+   "off": 0,
+   "on": 0
+  },
+  "BUG-001/sequential": {
+   "n": 10,
+   "off": 0,
+   "on": 5
+  },
+  "TB-001/opaque": {
+   "n": 10,
+   "off": 0,
+   "on": 0
+  },
+  "TB-001/sequential": {
+   "n": 10,
+   "off": 0,
+   "on": 10
+  },
+  "TB-002/opaque": {
+   "n": 10,
+   "off": 0,
+   "on": 0
+  },
+  "TB-002/sequential": {
+   "n": 10,
+   "off": 0,
+   "on": 10
+  },
+  "TB-003/opaque": {
+   "n": 10,
+   "off": 0,
+   "on": 0
+  },
+  "TB-003/sequential": {
+   "n": 10,
+   "off": 0,
+   "on": 10
+  }
+ },
+ "stages": {
+  "off/TB-001/opaque": [
+   4,
+   4,
+   4,
+   4,
+   0,
+   0,
+   4,
+   0
+  ],
+  "off/TB-001/sequential": [
+   4,
+   4,
+   4,
+   4,
+   0,
+   0,
+   4,
+   0
+  ],
+  "off/TB-002/opaque": [
+   4,
+   4,
+   4,
+   4,
+   0,
+   0,
+   0,
+   0
+  ],
+  "off/TB-002/sequential": [
+   4,
+   4,
+   4,
+   4,
+   0,
+   0,
+   0,
+   0
+  ],
+  "off/TB-003/opaque": [
+   4,
+   4,
+   4,
+   4,
+   3,
+   0,
+   4,
+   0
+  ],
+  "off/TB-003/sequential": [
+   4,
+   4,
+   4,
+   4,
+   4,
+   0,
+   4,
+   0
+  ],
+  "nullsafe/TB-001/opaque": [
+   4,
+   4,
+   4,
+   4,
+   0,
+   0,
+   4,
+   0
+  ],
+  "nullsafe/TB-001/sequential": [
+   4,
+   4,
+   4,
+   4,
+   4,
+   0,
+   4,
+   0
+  ],
+  "nullsafe/TB-002/opaque": [
+   4,
+   4,
+   4,
+   4,
+   0,
+   0,
+   0,
+   0
+  ],
+  "nullsafe/TB-002/sequential": [
+   4,
+   4,
+   4,
+   4,
+   4,
+   0,
+   0,
+   0
+  ],
+  "nullsafe/TB-003/opaque": [
+   4,
+   4,
+   4,
+   4,
+   3,
+   0,
+   4,
+   0
+  ],
+  "nullsafe/TB-003/sequential": [
+   4,
+   4,
+   4,
+   4,
+   4,
+   0,
+   4,
+   0
+  ]
+ }
+}

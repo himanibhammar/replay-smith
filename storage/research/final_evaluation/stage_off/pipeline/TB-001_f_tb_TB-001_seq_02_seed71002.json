@@ -1,0 +1,288 @@
+{
+ "bug": "TB-001",
+ "workload": "f_tb_TB-001_seq_02_seed71002.har",
+ "length": 10,
+ "stages": {
+  "interactions": [
+   "i0: POST /api/v1/auth/login",
+   "i1: GET /api/v1/projects/1",
+   "i2: GET /api/v1/projects/1",
+   "i3: POST /api/v1/projects/1/tasks",
+   "i4: POST /api/v1/projects/1/tasks",
+   "i5: POST /api/v1/projects/1/tasks",
+   "i6: POST /api/v1/projects/1/tasks",
+   "i7: GET /api/v1/projects/1",
+   "i8: POST /api/v1/tasks/4/archive",
+   "i9: GET /api/v1/projects/1/summary"
+  ],
+  "reproduction": {
+   "assessment": "REPRODUCED",
+   "exec_status": "FAILED",
+   "category": "APPLICATION_EXCEPTION",
+   "http_status": 500,
+   "failing_step": 9,
+   "failing_path": "/api/v1/projects/{id}/summary",
+   "error_pattern": "Project summary integrity failure: status counts add up to 4 but total is 3.",
+   "structural_hash": "bb15405b4207a10de2f362410ad6e4f55dbaf67ada3a39236ba6e7e61f313ba7"
+  },
+  "replaydd": {
+   "status": "OK",
+   "seconds": 15.3,
+   "original": 10,
+   "minimized": 7,
+   "kept": [
+    "i0",
+    "i3",
+    "i4",
+    "i5",
+    "i6",
+    "i8",
+    "i9"
+   ],
+   "is_1_minimal": true,
+   "evaluations": 14,
+   "oracle_executions": 9,
+   "target_failures": 4,
+   "different_failures": 4,
+   "invalid_avoided": 49,
+   "duration_s": 14.6
+  },
+  "necessity": {
+   "status": "OK",
+   "seconds": 21.2,
+   "roles": {
+    "i0": "SETUP",
+    "i1": "NOISE",
+    "i2": "NOISE",
+    "i3": "SETUP",
+    "i4": "SETUP",
+    "i5": "SETUP",
+    "i6": "SETUP",
+    "i7": "NOISE",
+    "i8": "SETUP",
+    "i9": "SYMPTOM"
+   },
+   "distribution": {
+    "TRIGGER": 0,
+    "SETUP": 6,
+    "NOISE": 3,
+    "SYMPTOM": 1,
+    "UNCLEAR": 0
+   },
+   "experiments": 12
+  },
+  "synthesis": {
+   "status": "OK",
+   "seconds": 14.5,
+   "steps": 7,
+   "verification": "FALSE_FAILURE",
+   "discriminating": false,
+   "flakiness": 0.5,
+   "buggy_runs_failed": 5,
+   "fixed_runs_passed": 0,
+   "quality": "REJECTED",
+   "quality_reasons": [
+    "LOW: Test lacks domain business invariants, asserting only HTTP status codes.",
+    "REJECTED: Test fails on fixed variant; test specification is incorrect."
+   ],
+   "test_file": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_evaluation\\stage_off\\work\\TB-001\\f_tb_TB-001_seq_02_seed71002\\synthesized_test.py"
+  }
+ },
+ "truth_defect": {
+  "file": "src/task_board/services.py",
+  "lines": [
+   54
+  ],
+  "function": "project_summary",
+  "total_executable_statements": 95
+ },
+ "replaydd_vs_truth": {
+  "kept": [
+   0,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9
+  ],
+  "essential": [
+   0,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9
+  ],
+  "exact": true,
+  "missing_essential": [],
+  "extra_kept": []
+ },
+ "necessity_vs_truth": {
+  "rows": [
+   {
+    "i": 0,
+    "key": "login",
+    "truth_role": "login",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 1,
+    "key": "read_r2",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 2,
+    "key": "read_r0",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 3,
+    "key": "task0",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 4,
+    "key": "task1",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 5,
+    "key": "task2",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 6,
+    "key": "task3",
+    "truth_role": "essential",
+    "expected": "SETUP",
+    "got": "SETUP",
+    "match": true
+   },
+   {
+    "i": 7,
+    "key": "read_r1",
+    "truth_role": "noise",
+    "expected": "NOISE",
+    "got": "NOISE",
+    "match": true
+   },
+   {
+    "i": 8,
+    "key": "archive",
+    "truth_role": "trigger",
+    "expected": "TRIGGER",
+    "got": "SETUP",
+    "match": false
+   },
+   {
+    "i": 9,
+    "key": "summary",
+    "truth_role": "symptom",
+    "expected": "SYMPTOM",
+    "got": "SYMPTOM",
+    "match": true
+   }
+  ],
+  "trigger_identified": false,
+  "triggers_labelled": 0,
+  "noise_recall": 1.0,
+  "setup_recall": 1.0
+ },
+ "specs": {
+  "C0": {
+   "estimated_tokens": 308,
+   "hash": "4bef6044ed17375ecd68c65e1a08ee731641977946a4ec80843f90ec38044f61",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [],
+   "named_file_contains_defect": false,
+   "evidence_contains_defect": false,
+   "has_failing_test_section": false
+  },
+  "C1": {
+   "estimated_tokens": 731,
+   "hash": "f77196144d84852fed181763614d900c7cf55f7ca1ebd6b0fbdbbe416c9bcb1f",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "localization",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [
+    {
+     "file": "task_board/services.py",
+     "line": 13,
+     "score": "n/a",
+     "tied_with": 3
+    }
+   ],
+   "named_file_contains_defect": true,
+   "evidence_contains_defect": false,
+   "has_failing_test_section": true
+  },
+  "C2": {
+   "estimated_tokens": 715,
+   "hash": "0a6428eee51e4f9e21dfbec5641d5b604b4f21942071d3d1da578fab4409a497",
+   "sections": [
+    "ticket",
+    "steps",
+    "failing_request",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "localization",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leaks_builder": [],
+   "leaks_taskboard": [],
+   "named_locations": [
+    {
+     "file": "src/task_board/services.py",
+     "line": null,
+     "function": "project_summary",
+     "oracle": true
+    }
+   ],
+   "named_file_contains_defect": true,
+   "evidence_contains_defect": true,
+   "has_failing_test_section": true
+  }
+ },
+ "seconds": 53.6
+}

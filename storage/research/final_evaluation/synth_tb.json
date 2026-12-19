@@ -1,0 +1,9053 @@
+[
+ {
+  "bug": "TB-001",
+  "regime": "sequential",
+  "har": "f_tb_TB-001_seq_00_seed71000.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-001_seq_00_seed71000.har",
+  "length": 17,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71000
+ },
+ {
+  "bug": "TB-001",
+  "regime": "sequential",
+  "har": "f_tb_TB-001_seq_01_seed71001.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-001_seq_01_seed71001.har",
+  "length": 18,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "comment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "task4",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71001
+ },
+ {
+  "bug": "TB-001",
+  "regime": "sequential",
+  "har": "f_tb_TB-001_seq_02_seed71002.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-001_seq_02_seed71002.har",
+  "length": 10,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71002
+ },
+ {
+  "bug": "TB-001",
+  "regime": "sequential",
+  "har": "f_tb_TB-001_seq_03_seed71003.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-001_seq_03_seed71003.har",
+  "length": 15,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71003
+ },
+ {
+  "bug": "TB-001",
+  "regime": "sequential",
+  "har": "f_tb_TB-001_seq_04_seed71004.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-001_seq_04_seed71004.har",
+  "length": 14,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "comment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71004
+ },
+ {
+  "bug": "TB-001",
+  "regime": "sequential",
+  "har": "f_tb_TB-001_seq_05_seed71005.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-001_seq_05_seed71005.har",
+  "length": 13,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "comment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71005
+ },
+ {
+  "bug": "TB-001",
+  "regime": "sequential",
+  "har": "f_tb_TB-001_seq_06_seed71006.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-001_seq_06_seed71006.har",
+  "length": 11,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task4",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71006
+ },
+ {
+  "bug": "TB-001",
+  "regime": "sequential",
+  "har": "f_tb_TB-001_seq_07_seed71007.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-001_seq_07_seed71007.har",
+  "length": 11,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71007
+ },
+ {
+  "bug": "TB-001",
+  "regime": "sequential",
+  "har": "f_tb_TB-001_seq_08_seed71008.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-001_seq_08_seed71008.har",
+  "length": 15,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71008
+ },
+ {
+  "bug": "TB-001",
+  "regime": "sequential",
+  "har": "f_tb_TB-001_seq_09_seed71009.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-001_seq_09_seed71009.har",
+  "length": 13,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71009
+ },
+ {
+  "bug": "TB-002",
+  "regime": "sequential",
+  "har": "f_tb_TB-002_seq_00_seed71100.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-002_seq_00_seed71100.har",
+  "length": 11,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 71100
+ },
+ {
+  "bug": "TB-002",
+  "regime": "sequential",
+  "har": "f_tb_TB-002_seq_01_seed71101.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-002_seq_01_seed71101.har",
+  "length": 15,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "ocomment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "oassign1",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 71101
+ },
+ {
+  "bug": "TB-002",
+  "regime": "sequential",
+  "har": "f_tb_TB-002_seq_02_seed71102.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-002_seq_02_seed71102.har",
+  "length": 19,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "read_r8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 71102
+ },
+ {
+  "bug": "TB-002",
+  "regime": "sequential",
+  "har": "f_tb_TB-002_seq_03_seed71103.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-002_seq_03_seed71103.har",
+  "length": 19,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "other2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "ocomment2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other2"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "ocomment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 71103
+ },
+ {
+  "bug": "TB-002",
+  "regime": "sequential",
+  "har": "f_tb_TB-002_seq_04_seed71104.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-002_seq_04_seed71104.har",
+  "length": 13,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 71104
+ },
+ {
+  "bug": "TB-002",
+  "regime": "sequential",
+  "har": "f_tb_TB-002_seq_05_seed71105.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-002_seq_05_seed71105.har",
+  "length": 20,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 19,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 71105
+ },
+ {
+  "bug": "TB-002",
+  "regime": "sequential",
+  "har": "f_tb_TB-002_seq_06_seed71106.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-002_seq_06_seed71106.har",
+  "length": 16,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 71106
+ },
+ {
+  "bug": "TB-002",
+  "regime": "sequential",
+  "har": "f_tb_TB-002_seq_07_seed71107.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-002_seq_07_seed71107.har",
+  "length": 17,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 71107
+ },
+ {
+  "bug": "TB-002",
+  "regime": "sequential",
+  "har": "f_tb_TB-002_seq_08_seed71108.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-002_seq_08_seed71108.har",
+  "length": 20,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "ocomment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "oassign1",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 19,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 71108
+ },
+ {
+  "bug": "TB-002",
+  "regime": "sequential",
+  "har": "f_tb_TB-002_seq_09_seed71109.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-002_seq_09_seed71109.har",
+  "length": 18,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "ocomment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "oassign1",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 71109
+ },
+ {
+  "bug": "TB-003",
+  "regime": "sequential",
+  "har": "f_tb_TB-003_seq_00_seed71200.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-003_seq_00_seed71200.har",
+  "length": 14,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "p2task1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71200
+ },
+ {
+  "bug": "TB-003",
+  "regime": "sequential",
+  "har": "f_tb_TB-003_seq_01_seed71201.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-003_seq_01_seed71201.har",
+  "length": 19,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "p2task1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71201
+ },
+ {
+  "bug": "TB-003",
+  "regime": "sequential",
+  "har": "f_tb_TB-003_seq_02_seed71202.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-003_seq_02_seed71202.har",
+  "length": 16,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71202
+ },
+ {
+  "bug": "TB-003",
+  "regime": "sequential",
+  "har": "f_tb_TB-003_seq_03_seed71203.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-003_seq_03_seed71203.har",
+  "length": 18,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "p2task1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "p2task2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71203
+ },
+ {
+  "bug": "TB-003",
+  "regime": "sequential",
+  "har": "f_tb_TB-003_seq_04_seed71204.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-003_seq_04_seed71204.har",
+  "length": 13,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "p2task1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71204
+ },
+ {
+  "bug": "TB-003",
+  "regime": "sequential",
+  "har": "f_tb_TB-003_seq_05_seed71205.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-003_seq_05_seed71205.har",
+  "length": 17,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71205
+ },
+ {
+  "bug": "TB-003",
+  "regime": "sequential",
+  "har": "f_tb_TB-003_seq_06_seed71206.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-003_seq_06_seed71206.har",
+  "length": 14,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71206
+ },
+ {
+  "bug": "TB-003",
+  "regime": "sequential",
+  "har": "f_tb_TB-003_seq_07_seed71207.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-003_seq_07_seed71207.har",
+  "length": 12,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71207
+ },
+ {
+  "bug": "TB-003",
+  "regime": "sequential",
+  "har": "f_tb_TB-003_seq_08_seed71208.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-003_seq_08_seed71208.har",
+  "length": 8,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71208
+ },
+ {
+  "bug": "TB-003",
+  "regime": "sequential",
+  "har": "f_tb_TB-003_seq_09_seed71209.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\sequential\\f_tb_TB-003_seq_09_seed71209.har",
+  "length": 15,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 71209
+ },
+ {
+  "bug": "TB-001",
+  "regime": "opaque",
+  "har": "f_tb_TB-001_opa_00_seed72000.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-001_opa_00_seed72000.har",
+  "length": 15,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "comment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72000
+ },
+ {
+  "bug": "TB-001",
+  "regime": "opaque",
+  "har": "f_tb_TB-001_opa_01_seed72001.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-001_opa_01_seed72001.har",
+  "length": 14,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "comment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "task4",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72001
+ },
+ {
+  "bug": "TB-001",
+  "regime": "opaque",
+  "har": "f_tb_TB-001_opa_02_seed72002.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-001_opa_02_seed72002.har",
+  "length": 16,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "task4",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "comment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72002
+ },
+ {
+  "bug": "TB-001",
+  "regime": "opaque",
+  "har": "f_tb_TB-001_opa_03_seed72003.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-001_opa_03_seed72003.har",
+  "length": 15,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "comment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72003
+ },
+ {
+  "bug": "TB-001",
+  "regime": "opaque",
+  "har": "f_tb_TB-001_opa_04_seed72004.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-001_opa_04_seed72004.har",
+  "length": 13,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "comment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72004
+ },
+ {
+  "bug": "TB-001",
+  "regime": "opaque",
+  "har": "f_tb_TB-001_opa_05_seed72005.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-001_opa_05_seed72005.har",
+  "length": 16,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "comment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72005
+ },
+ {
+  "bug": "TB-001",
+  "regime": "opaque",
+  "har": "f_tb_TB-001_opa_06_seed72006.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-001_opa_06_seed72006.har",
+  "length": 19,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72006
+ },
+ {
+  "bug": "TB-001",
+  "regime": "opaque",
+  "har": "f_tb_TB-001_opa_07_seed72007.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-001_opa_07_seed72007.har",
+  "length": 19,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "comment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72007
+ },
+ {
+  "bug": "TB-001",
+  "regime": "opaque",
+  "har": "f_tb_TB-001_opa_08_seed72008.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-001_opa_08_seed72008.har",
+  "length": 11,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "comment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72008
+ },
+ {
+  "bug": "TB-001",
+  "regime": "opaque",
+  "har": "f_tb_TB-001_opa_09_seed72009.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-001_opa_09_seed72009.har",
+  "length": 11,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "archive",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "summary",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72009
+ },
+ {
+  "bug": "TB-002",
+  "regime": "opaque",
+  "har": "f_tb_TB-002_opa_00_seed72100.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-002_opa_00_seed72100.har",
+  "length": 18,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "other2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "oassign1",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "ocomment2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other2"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "oassign2",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other2"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 72100
+ },
+ {
+  "bug": "TB-002",
+  "regime": "opaque",
+  "har": "f_tb_TB-002_opa_01_seed72101.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-002_opa_01_seed72101.har",
+  "length": 19,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "ocomment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 72101
+ },
+ {
+  "bug": "TB-002",
+  "regime": "opaque",
+  "har": "f_tb_TB-002_opa_02_seed72102.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-002_opa_02_seed72102.har",
+  "length": 13,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 72102
+ },
+ {
+  "bug": "TB-002",
+  "regime": "opaque",
+  "har": "f_tb_TB-002_opa_03_seed72103.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-002_opa_03_seed72103.har",
+  "length": 18,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "ocomment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "oassign1",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 72103
+ },
+ {
+  "bug": "TB-002",
+  "regime": "opaque",
+  "har": "f_tb_TB-002_opa_04_seed72104.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-002_opa_04_seed72104.har",
+  "length": 18,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "other2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "ocomment2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other2"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "ocomment0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 72104
+ },
+ {
+  "bug": "TB-002",
+  "regime": "opaque",
+  "har": "f_tb_TB-002_opa_05_seed72105.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-002_opa_05_seed72105.har",
+  "length": 23,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "other2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "ocomment2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other2"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "oassign2",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other2"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "ocomment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "oassign1",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 19,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 20,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 21,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 22,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 72105
+ },
+ {
+  "bug": "TB-002",
+  "regime": "opaque",
+  "har": "f_tb_TB-002_opa_06_seed72106.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-002_opa_06_seed72106.har",
+  "length": 19,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "other2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 72106
+ },
+ {
+  "bug": "TB-002",
+  "regime": "opaque",
+  "har": "f_tb_TB-002_opa_07_seed72107.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-002_opa_07_seed72107.har",
+  "length": 14,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 72107
+ },
+ {
+  "bug": "TB-002",
+  "regime": "opaque",
+  "har": "f_tb_TB-002_opa_08_seed72108.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-002_opa_08_seed72108.har",
+  "length": 17,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "ocomment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 72108
+ },
+ {
+  "bug": "TB-002",
+  "regime": "opaque",
+  "har": "f_tb_TB-002_opa_09_seed72109.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-002_opa_09_seed72109.har",
+  "length": 19,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "taskA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "other0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "oassign0",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other0"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "other1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "ocomment1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "oassign1",
+    "method": "PUT",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other1"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "other2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "ocomment2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "other2"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "assign1",
+    "method": "PUT",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "commentA",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "delcomment",
+    "method": "DELETE",
+    "role": "essential",
+    "needs": [
+     "login",
+     "commentA"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "reassign",
+    "method": "PUT",
+    "role": "trigger",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "getA",
+    "method": "GET",
+    "role": "symptom",
+    "needs": [
+     "login",
+     "taskA"
+    ]
+   }
+  ],
+  "seed": 72109
+ },
+ {
+  "bug": "TB-003",
+  "regime": "opaque",
+  "har": "f_tb_TB-003_opa_00_seed72200.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-003_opa_00_seed72200.har",
+  "length": 12,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "p2task1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72200
+ },
+ {
+  "bug": "TB-003",
+  "regime": "opaque",
+  "har": "f_tb_TB-003_opa_01_seed72201.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-003_opa_01_seed72201.har",
+  "length": 16,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72201
+ },
+ {
+  "bug": "TB-003",
+  "regime": "opaque",
+  "har": "f_tb_TB-003_opa_02_seed72202.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-003_opa_02_seed72202.har",
+  "length": 19,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "p2task1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "p2task2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 18,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72202
+ },
+ {
+  "bug": "TB-003",
+  "regime": "opaque",
+  "har": "f_tb_TB-003_opa_03_seed72203.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-003_opa_03_seed72203.har",
+  "length": 18,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 17,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72203
+ },
+ {
+  "bug": "TB-003",
+  "regime": "opaque",
+  "har": "f_tb_TB-003_opa_04_seed72204.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-003_opa_04_seed72204.har",
+  "length": 12,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72204
+ },
+ {
+  "bug": "TB-003",
+  "regime": "opaque",
+  "har": "f_tb_TB-003_opa_05_seed72205.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-003_opa_05_seed72205.har",
+  "length": 12,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "patch1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task0"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72205
+ },
+ {
+  "bug": "TB-003",
+  "regime": "opaque",
+  "har": "f_tb_TB-003_opa_06_seed72206.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-003_opa_06_seed72206.har",
+  "length": 17,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "p2task1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 16,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72206
+ },
+ {
+  "bug": "TB-003",
+  "regime": "opaque",
+  "har": "f_tb_TB-003_opa_07_seed72207.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-003_opa_07_seed72207.har",
+  "length": 11,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task1"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72207
+ },
+ {
+  "bug": "TB-003",
+  "regime": "opaque",
+  "har": "f_tb_TB-003_opa_08_seed72208.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-003_opa_08_seed72208.har",
+  "length": 12,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "p2task1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task3"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72208
+ },
+ {
+  "bug": "TB-003",
+  "regime": "opaque",
+  "har": "f_tb_TB-003_opa_09_seed72209.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\taskboard\\opaque\\f_tb_TB-003_opa_09_seed72209.har",
+  "length": 16,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": []
+   },
+   {
+    "i": 1,
+    "key": "read_r3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 2,
+    "key": "task0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 3,
+    "key": "read_r0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 4,
+    "key": "read_r5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 5,
+    "key": "read_r2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 6,
+    "key": "task1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 7,
+    "key": "task2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 8,
+    "key": "read_r4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 9,
+    "key": "patch0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "task2"
+    ]
+   },
+   {
+    "i": 10,
+    "key": "task3",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 11,
+    "key": "read_r1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 12,
+    "key": "proj2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ]
+   },
+   {
+    "i": 13,
+    "key": "p2task0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 14,
+    "key": "p2task1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login",
+     "proj2"
+    ]
+   },
+   {
+    "i": 15,
+    "key": "task4",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ]
+   }
+  ],
+  "seed": 72209
+ }
+]

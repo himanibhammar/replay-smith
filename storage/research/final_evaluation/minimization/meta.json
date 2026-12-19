@@ -1,0 +1,19 @@
+{
+ "method_commit": "039ef5c21b5b2647d3b49172032651bbb1cf4b07",
+ "prereg_commit": "039ef5c",
+ "set": "final",
+ "variants": [
+  "replaydd_v1",
+  "replaydd_v2",
+  "ddmin",
+  "ddmin_pinned",
+  "probdd",
+  "cdd_lite_v1",
+  "cdd_lite_v2"
+ ],
+ "reps": {
+  "probdd": 2
+ },
+ "max_evaluations": 300,
+ "started": "2026-12-19T12:54:52"
+}

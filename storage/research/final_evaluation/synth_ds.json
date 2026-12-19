@@ -1,0 +1,7486 @@
+[
+ {
+  "bug": "BUG-001",
+  "regime": "sequential",
+  "har": "f_ds_seq_00_seed61000_short.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\sequential\\f_ds_seq_00_seed61000_short.har",
+  "length": 22,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "validate_n11",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 2,
+    "key": "read_n12",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 3,
+    "key": "read_n7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 4,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 5,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 6,
+    "key": "cartread_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 7,
+    "key": "add_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 8,
+    "key": "del_n5",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n5"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 9,
+    "key": "cartread_n10",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 10,
+    "key": "cartread_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 11,
+    "key": "add_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 12,
+    "key": "del_n2",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n2"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 13,
+    "key": "add_n0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 14,
+    "key": "del_n0",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n0"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 15,
+    "key": "add_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 16,
+    "key": "del_n3",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 17,
+    "key": "read_n8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 18,
+    "key": "read_n1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 19,
+    "key": "validate_n4",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 20,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 21,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 61000
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "sequential",
+  "har": "f_ds_seq_01_seed61001_medium.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\sequential\\f_ds_seq_01_seed61001_medium.har",
+  "length": 34,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "validate_n6",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 2,
+    "key": "read_n8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 3,
+    "key": "validate_n13",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 4,
+    "key": "read_n14",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 5,
+    "key": "read_n2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 6,
+    "key": "read_n4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 7,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 8,
+    "key": "add_n16",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 9,
+    "key": "del_n16",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n16"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 10,
+    "key": "cartread_n5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 11,
+    "key": "cartread_n10",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 12,
+    "key": "add_n20",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 13,
+    "key": "del_n20",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n20"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 14,
+    "key": "add_n1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 15,
+    "key": "del_n1",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n1"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 16,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 17,
+    "key": "add_n7",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 18,
+    "key": "del_n7",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n7"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 19,
+    "key": "add_n15",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 20,
+    "key": "patch_n15",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n15"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 21,
+    "key": "del_n15",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n15"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 22,
+    "key": "add_essential_1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 23,
+    "key": "add_n19",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 24,
+    "key": "del_n19",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n19"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 25,
+    "key": "read_n17",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 26,
+    "key": "read_n12",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 27,
+    "key": "read_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 28,
+    "key": "read_n11",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 29,
+    "key": "read_n18",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 30,
+    "key": "validate_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 31,
+    "key": "read_n0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 32,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 33,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 61001
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "sequential",
+  "har": "f_ds_seq_02_seed61002_long.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\sequential\\f_ds_seq_02_seed61002_long.har",
+  "length": 59,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "validate_n29",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n29"
+   },
+   {
+    "i": 2,
+    "key": "validate_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 3,
+    "key": "validate_n13",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 4,
+    "key": "validate_n9",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 5,
+    "key": "read_n27",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n27"
+   },
+   {
+    "i": 6,
+    "key": "read_n28",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 7,
+    "key": "read_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 8,
+    "key": "read_n26",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n26"
+   },
+   {
+    "i": 9,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 10,
+    "key": "cartread_n23",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n23"
+   },
+   {
+    "i": 11,
+    "key": "cartread_n33",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n33"
+   },
+   {
+    "i": 12,
+    "key": "add_n17",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 13,
+    "key": "del_n17",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n17"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 14,
+    "key": "add_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 15,
+    "key": "patch_n5",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n5"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 16,
+    "key": "del_n5",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n5"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 17,
+    "key": "add_n37",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n37"
+   },
+   {
+    "i": 18,
+    "key": "patch_n37",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n37"
+    ],
+    "group": "n37"
+   },
+   {
+    "i": 19,
+    "key": "del_n37",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n37"
+    ],
+    "group": "n37"
+   },
+   {
+    "i": 20,
+    "key": "add_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 21,
+    "key": "del_n3",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 22,
+    "key": "add_n24",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n24"
+   },
+   {
+    "i": 23,
+    "key": "del_n24",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n24"
+    ],
+    "group": "n24"
+   },
+   {
+    "i": 24,
+    "key": "add_n18",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 25,
+    "key": "del_n18",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n18"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 26,
+    "key": "add_n32",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n32"
+   },
+   {
+    "i": 27,
+    "key": "del_n32",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n32"
+    ],
+    "group": "n32"
+   },
+   {
+    "i": 28,
+    "key": "cartread_n12",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 29,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 30,
+    "key": "add_n16",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 31,
+    "key": "patch_n16",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n16"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 32,
+    "key": "del_n16",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n16"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 33,
+    "key": "cartread_n8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 34,
+    "key": "add_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 35,
+    "key": "patch_n10",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n10"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 36,
+    "key": "del_n10",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n10"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 37,
+    "key": "add_n4",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 38,
+    "key": "patch_n4",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n4"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 39,
+    "key": "del_n4",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n4"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 40,
+    "key": "add_n25",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 41,
+    "key": "del_n25",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n25"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 42,
+    "key": "read_n31",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n31"
+   },
+   {
+    "i": 43,
+    "key": "validate_n20",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 44,
+    "key": "validate_n14",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 45,
+    "key": "validate_n30",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n30"
+   },
+   {
+    "i": 46,
+    "key": "read_n1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 47,
+    "key": "read_n35",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n35"
+   },
+   {
+    "i": 48,
+    "key": "validate_n7",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 49,
+    "key": "validate_n36",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n36"
+   },
+   {
+    "i": 50,
+    "key": "validate_n19",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 51,
+    "key": "welcome_n34",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n34"
+   },
+   {
+    "i": 52,
+    "key": "welcome_n21",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n21"
+   },
+   {
+    "i": 53,
+    "key": "welcome_n11",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 54,
+    "key": "welcome_n15",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 55,
+    "key": "welcome_n0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 56,
+    "key": "welcome_n22",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n22"
+   },
+   {
+    "i": 57,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 58,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 61002
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "sequential",
+  "har": "f_ds_seq_03_seed61003_short.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\sequential\\f_ds_seq_03_seed61003_short.har",
+  "length": 28,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "validate_n4",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 2,
+    "key": "read_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 3,
+    "key": "read_n8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 4,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 5,
+    "key": "cartread_n0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 6,
+    "key": "add_n13",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 7,
+    "key": "del_n13",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n13"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 8,
+    "key": "add_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 9,
+    "key": "del_n5",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n5"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 10,
+    "key": "add_n1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 11,
+    "key": "del_n1",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n1"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 12,
+    "key": "add_n6",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 13,
+    "key": "del_n6",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n6"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 14,
+    "key": "add_n12",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 15,
+    "key": "del_n12",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n12"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 16,
+    "key": "add_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 17,
+    "key": "patch_n2",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n2"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 18,
+    "key": "del_n2",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n2"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 19,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 20,
+    "key": "add_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 21,
+    "key": "del_n10",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n10"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 22,
+    "key": "read_n11",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 23,
+    "key": "read_n3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 24,
+    "key": "read_n14",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 25,
+    "key": "welcome_n7",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 26,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 27,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 61003
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "sequential",
+  "har": "f_ds_seq_04_seed61004_medium.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\sequential\\f_ds_seq_04_seed61004_medium.har",
+  "length": 30,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n13",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 2,
+    "key": "validate_n16",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 3,
+    "key": "validate_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 4,
+    "key": "read_n0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 5,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 6,
+    "key": "add_n12",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 7,
+    "key": "del_n12",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n12"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 8,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 9,
+    "key": "cartread_n14",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 10,
+    "key": "cartread_n19",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 11,
+    "key": "cartread_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 12,
+    "key": "add_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 13,
+    "key": "del_n5",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n5"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 14,
+    "key": "cartread_n7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 15,
+    "key": "add_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 16,
+    "key": "del_n3",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 17,
+    "key": "add_n15",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 18,
+    "key": "del_n15",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n15"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 19,
+    "key": "add_n4",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 20,
+    "key": "del_n4",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n4"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 21,
+    "key": "cartread_n1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 22,
+    "key": "read_n18",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 23,
+    "key": "read_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 24,
+    "key": "read_n8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 25,
+    "key": "read_n11",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 26,
+    "key": "welcome_n17",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 27,
+    "key": "welcome_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 28,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 29,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 61004
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "sequential",
+  "har": "f_ds_seq_05_seed61005_long.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\sequential\\f_ds_seq_05_seed61005_long.har",
+  "length": 56,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 2,
+    "key": "read_n3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 3,
+    "key": "read_n26",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n26"
+   },
+   {
+    "i": 4,
+    "key": "validate_n8",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 5,
+    "key": "read_n10",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 6,
+    "key": "read_n14",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 7,
+    "key": "read_n18",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 8,
+    "key": "read_n15",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 9,
+    "key": "read_n36",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n36"
+   },
+   {
+    "i": 10,
+    "key": "read_n30",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n30"
+   },
+   {
+    "i": 11,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 12,
+    "key": "add_n25",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 13,
+    "key": "del_n25",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n25"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 14,
+    "key": "add_n0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 15,
+    "key": "del_n0",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n0"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 16,
+    "key": "add_n19",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 17,
+    "key": "del_n19",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n19"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 18,
+    "key": "add_n12",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 19,
+    "key": "del_n12",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n12"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 20,
+    "key": "add_n35",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n35"
+   },
+   {
+    "i": 21,
+    "key": "patch_n35",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n35"
+    ],
+    "group": "n35"
+   },
+   {
+    "i": 22,
+    "key": "del_n35",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n35"
+    ],
+    "group": "n35"
+   },
+   {
+    "i": 23,
+    "key": "add_n6",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 24,
+    "key": "patch_n6",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n6"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 25,
+    "key": "del_n6",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n6"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 26,
+    "key": "cartread_n34",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n34"
+   },
+   {
+    "i": 27,
+    "key": "add_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 28,
+    "key": "patch_n2",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n2"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 29,
+    "key": "del_n2",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n2"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 30,
+    "key": "cartread_n21",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n21"
+   },
+   {
+    "i": 31,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 32,
+    "key": "add_n13",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 33,
+    "key": "del_n13",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n13"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 34,
+    "key": "add_n9",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 35,
+    "key": "del_n9",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n9"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 36,
+    "key": "add_n27",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n27"
+   },
+   {
+    "i": 37,
+    "key": "del_n27",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n27"
+    ],
+    "group": "n27"
+   },
+   {
+    "i": 38,
+    "key": "add_essential_1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 39,
+    "key": "read_n22",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n22"
+   },
+   {
+    "i": 40,
+    "key": "read_n31",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n31"
+   },
+   {
+    "i": 41,
+    "key": "read_n29",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n29"
+   },
+   {
+    "i": 42,
+    "key": "read_n20",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 43,
+    "key": "validate_n24",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n24"
+   },
+   {
+    "i": 44,
+    "key": "read_n1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 45,
+    "key": "read_n11",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 46,
+    "key": "validate_n33",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n33"
+   },
+   {
+    "i": 47,
+    "key": "read_n4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 48,
+    "key": "validate_n23",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n23"
+   },
+   {
+    "i": 49,
+    "key": "welcome_n17",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 50,
+    "key": "welcome_n28",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 51,
+    "key": "welcome_n7",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 52,
+    "key": "welcome_n32",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n32"
+   },
+   {
+    "i": 53,
+    "key": "welcome_n16",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 54,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 55,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 61005
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "sequential",
+  "har": "f_ds_seq_06_seed61006_short.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\sequential\\f_ds_seq_06_seed61006_short.har",
+  "length": 15,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 2,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 3,
+    "key": "cartread_n4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 4,
+    "key": "add_n1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 5,
+    "key": "del_n1",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n1"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 6,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 7,
+    "key": "add_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 8,
+    "key": "patch_n3",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 9,
+    "key": "del_n3",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 10,
+    "key": "read_n0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 11,
+    "key": "welcome_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 12,
+    "key": "welcome_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 13,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 14,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 61006
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "sequential",
+  "har": "f_ds_seq_07_seed61007_medium.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\sequential\\f_ds_seq_07_seed61007_medium.har",
+  "length": 40,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n17",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 2,
+    "key": "validate_n7",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 3,
+    "key": "read_n13",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 4,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 5,
+    "key": "add_n0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 6,
+    "key": "patch_n0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n0"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 7,
+    "key": "del_n0",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n0"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 8,
+    "key": "cartread_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 9,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 10,
+    "key": "add_essential_1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 11,
+    "key": "add_n9",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 12,
+    "key": "del_n9",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n9"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 13,
+    "key": "add_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 14,
+    "key": "del_n5",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n5"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 15,
+    "key": "cartread_n16",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 16,
+    "key": "add_n19",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 17,
+    "key": "del_n19",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n19"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 18,
+    "key": "add_n1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 19,
+    "key": "patch_n1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n1"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 20,
+    "key": "del_n1",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n1"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 21,
+    "key": "add_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 22,
+    "key": "del_n3",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 23,
+    "key": "add_n12",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 24,
+    "key": "del_n12",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n12"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 25,
+    "key": "add_essential_2",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 26,
+    "key": "add_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 27,
+    "key": "patch_n10",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n10"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 28,
+    "key": "del_n10",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n10"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 29,
+    "key": "add_n8",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 30,
+    "key": "del_n8",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n8"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 31,
+    "key": "cartread_n15",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 32,
+    "key": "read_n18",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 33,
+    "key": "read_n11",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 34,
+    "key": "read_n14",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 35,
+    "key": "validate_n4",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 36,
+    "key": "welcome_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 37,
+    "key": "welcome_n20",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 38,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 39,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 61007
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "sequential",
+  "har": "f_ds_seq_08_seed61008_long.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\sequential\\f_ds_seq_08_seed61008_long.har",
+  "length": 54,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 2,
+    "key": "read_n15",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 3,
+    "key": "validate_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 4,
+    "key": "read_n2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 5,
+    "key": "read_n26",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n26"
+   },
+   {
+    "i": 6,
+    "key": "validate_n24",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n24"
+   },
+   {
+    "i": 7,
+    "key": "validate_n6",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 8,
+    "key": "read_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 9,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 10,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 11,
+    "key": "add_essential_1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 12,
+    "key": "add_n25",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 13,
+    "key": "patch_n25",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n25"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 14,
+    "key": "del_n25",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n25"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 15,
+    "key": "add_n30",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n30"
+   },
+   {
+    "i": 16,
+    "key": "patch_n30",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n30"
+    ],
+    "group": "n30"
+   },
+   {
+    "i": 17,
+    "key": "del_n30",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n30"
+    ],
+    "group": "n30"
+   },
+   {
+    "i": 18,
+    "key": "add_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 19,
+    "key": "patch_n3",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 20,
+    "key": "del_n3",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 21,
+    "key": "add_n16",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 22,
+    "key": "del_n16",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n16"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 23,
+    "key": "add_n19",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 24,
+    "key": "del_n19",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n19"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 25,
+    "key": "add_n23",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n23"
+   },
+   {
+    "i": 26,
+    "key": "patch_n23",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n23"
+    ],
+    "group": "n23"
+   },
+   {
+    "i": 27,
+    "key": "del_n23",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n23"
+    ],
+    "group": "n23"
+   },
+   {
+    "i": 28,
+    "key": "add_n20",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 29,
+    "key": "patch_n20",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n20"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 30,
+    "key": "del_n20",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n20"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 31,
+    "key": "add_n7",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 32,
+    "key": "del_n7",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n7"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 33,
+    "key": "add_n28",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 34,
+    "key": "del_n28",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n28"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 35,
+    "key": "cartread_n4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 36,
+    "key": "add_n17",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 37,
+    "key": "patch_n17",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n17"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 38,
+    "key": "del_n17",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n17"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 39,
+    "key": "add_n12",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 40,
+    "key": "del_n12",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n12"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 41,
+    "key": "read_n1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 42,
+    "key": "validate_n13",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 43,
+    "key": "validate_n27",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n27"
+   },
+   {
+    "i": 44,
+    "key": "read_n0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 45,
+    "key": "read_n22",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n22"
+   },
+   {
+    "i": 46,
+    "key": "read_n21",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n21"
+   },
+   {
+    "i": 47,
+    "key": "validate_n18",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 48,
+    "key": "read_n11",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 49,
+    "key": "welcome_n29",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n29"
+   },
+   {
+    "i": 50,
+    "key": "welcome_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 51,
+    "key": "welcome_n14",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 52,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 53,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 61008
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "sequential",
+  "har": "f_ds_seq_09_seed61009_short.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\sequential\\f_ds_seq_09_seed61009_short.har",
+  "length": 19,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 2,
+    "key": "read_n4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 3,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 4,
+    "key": "add_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 5,
+    "key": "del_n10",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n10"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 6,
+    "key": "add_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 7,
+    "key": "del_n3",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 8,
+    "key": "cartread_n2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 9,
+    "key": "add_n1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 10,
+    "key": "del_n1",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n1"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 11,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 12,
+    "key": "read_n7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 13,
+    "key": "read_n8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 14,
+    "key": "welcome_n6",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 15,
+    "key": "welcome_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 16,
+    "key": "welcome_n9",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 17,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 18,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 61009
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "opaque",
+  "har": "f_ds_opa_00_seed62000_short.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\opaque\\f_ds_opa_00_seed62000_short.har",
+  "length": 26,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 2,
+    "key": "validate_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 3,
+    "key": "read_n10",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 4,
+    "key": "read_n0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 5,
+    "key": "read_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 6,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 7,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 8,
+    "key": "add_essential_1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 9,
+    "key": "add_n8",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 10,
+    "key": "del_n8",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n8"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 11,
+    "key": "cartread_n12",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 12,
+    "key": "add_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 13,
+    "key": "patch_n3",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 14,
+    "key": "del_n3",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 15,
+    "key": "add_n1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 16,
+    "key": "del_n1",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n1"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 17,
+    "key": "add_n14",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 18,
+    "key": "del_n14",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n14"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 19,
+    "key": "validate_n11",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 20,
+    "key": "read_n4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 21,
+    "key": "read_n7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 22,
+    "key": "read_n13",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 23,
+    "key": "read_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 24,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 25,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 62000
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "opaque",
+  "har": "f_ds_opa_01_seed62001_medium.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\opaque\\f_ds_opa_01_seed62001_medium.har",
+  "length": 39,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 2,
+    "key": "read_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 3,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 4,
+    "key": "add_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 5,
+    "key": "del_n3",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 6,
+    "key": "add_n1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 7,
+    "key": "del_n1",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n1"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 8,
+    "key": "add_n11",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 9,
+    "key": "patch_n11",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n11"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 10,
+    "key": "del_n11",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n11"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 11,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 12,
+    "key": "add_n18",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 13,
+    "key": "patch_n18",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n18"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 14,
+    "key": "del_n18",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n18"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 15,
+    "key": "add_n12",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 16,
+    "key": "del_n12",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n12"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 17,
+    "key": "add_essential_1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 18,
+    "key": "add_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 19,
+    "key": "del_n2",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n2"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 20,
+    "key": "cartread_n15",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 21,
+    "key": "add_n4",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 22,
+    "key": "del_n4",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n4"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 23,
+    "key": "add_n17",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 24,
+    "key": "del_n17",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n17"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 25,
+    "key": "add_n16",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 26,
+    "key": "patch_n16",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n16"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 27,
+    "key": "del_n16",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n16"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 28,
+    "key": "add_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 29,
+    "key": "patch_n5",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n5"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 30,
+    "key": "del_n5",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n5"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 31,
+    "key": "cartread_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 32,
+    "key": "validate_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 33,
+    "key": "read_n8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 34,
+    "key": "read_n0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 35,
+    "key": "welcome_n13",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 36,
+    "key": "welcome_n14",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 37,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 38,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 62001
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "opaque",
+  "har": "f_ds_opa_02_seed62002_long.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\opaque\\f_ds_opa_02_seed62002_long.har",
+  "length": 47,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n26",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n26"
+   },
+   {
+    "i": 2,
+    "key": "validate_n14",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 3,
+    "key": "read_n12",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 4,
+    "key": "validate_n21",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n21"
+   },
+   {
+    "i": 5,
+    "key": "validate_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 6,
+    "key": "read_n17",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 7,
+    "key": "read_n5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 8,
+    "key": "validate_n6",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 9,
+    "key": "validate_n27",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n27"
+   },
+   {
+    "i": 10,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 11,
+    "key": "add_n32",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n32"
+   },
+   {
+    "i": 12,
+    "key": "del_n32",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n32"
+    ],
+    "group": "n32"
+   },
+   {
+    "i": 13,
+    "key": "cartread_n20",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 14,
+    "key": "add_n0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 15,
+    "key": "del_n0",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n0"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 16,
+    "key": "add_n30",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n30"
+   },
+   {
+    "i": 17,
+    "key": "patch_n30",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n30"
+    ],
+    "group": "n30"
+   },
+   {
+    "i": 18,
+    "key": "del_n30",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n30"
+    ],
+    "group": "n30"
+   },
+   {
+    "i": 19,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 20,
+    "key": "cartread_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 21,
+    "key": "add_n7",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 22,
+    "key": "del_n7",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n7"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 23,
+    "key": "add_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 24,
+    "key": "patch_n10",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n10"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 25,
+    "key": "del_n10",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n10"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 26,
+    "key": "cartread_n18",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 27,
+    "key": "add_n16",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 28,
+    "key": "del_n16",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n16"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 29,
+    "key": "cartread_n24",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n24"
+   },
+   {
+    "i": 30,
+    "key": "add_n29",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n29"
+   },
+   {
+    "i": 31,
+    "key": "del_n29",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n29"
+    ],
+    "group": "n29"
+   },
+   {
+    "i": 32,
+    "key": "read_n15",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 33,
+    "key": "read_n31",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n31"
+   },
+   {
+    "i": 34,
+    "key": "read_n25",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 35,
+    "key": "read_n19",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 36,
+    "key": "validate_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 37,
+    "key": "read_n13",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 38,
+    "key": "read_n28",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 39,
+    "key": "read_n11",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 40,
+    "key": "read_n22",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n22"
+   },
+   {
+    "i": 41,
+    "key": "welcome_n8",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 42,
+    "key": "welcome_n4",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 43,
+    "key": "welcome_n23",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n23"
+   },
+   {
+    "i": 44,
+    "key": "welcome_n1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 45,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 46,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 62002
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "opaque",
+  "har": "f_ds_opa_03_seed62003_short.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\opaque\\f_ds_opa_03_seed62003_short.har",
+  "length": 21,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 2,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 3,
+    "key": "cartread_n3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 4,
+    "key": "add_n9",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 5,
+    "key": "patch_n9",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n9"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 6,
+    "key": "del_n9",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n9"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 7,
+    "key": "add_n0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 8,
+    "key": "del_n0",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n0"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 9,
+    "key": "add_n8",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 10,
+    "key": "del_n8",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n8"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 11,
+    "key": "cartread_n7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 12,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 13,
+    "key": "add_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 14,
+    "key": "del_n5",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n5"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 15,
+    "key": "add_essential_1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 16,
+    "key": "cartread_n1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 17,
+    "key": "cartread_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 18,
+    "key": "read_n2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 19,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 20,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 62003
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "opaque",
+  "har": "f_ds_opa_04_seed62004_medium.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\opaque\\f_ds_opa_04_seed62004_medium.har",
+  "length": 41,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "validate_n24",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n24"
+   },
+   {
+    "i": 2,
+    "key": "read_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 3,
+    "key": "validate_n20",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 4,
+    "key": "read_n2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 5,
+    "key": "read_n29",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n29"
+   },
+   {
+    "i": 6,
+    "key": "read_n15",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 7,
+    "key": "read_n12",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 8,
+    "key": "read_n13",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 9,
+    "key": "read_n3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 10,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 11,
+    "key": "add_n14",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 12,
+    "key": "del_n14",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n14"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 13,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 14,
+    "key": "add_n16",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 15,
+    "key": "del_n16",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n16"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 16,
+    "key": "cartread_n22",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n22"
+   },
+   {
+    "i": 17,
+    "key": "add_n28",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 18,
+    "key": "patch_n28",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n28"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 19,
+    "key": "del_n28",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n28"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 20,
+    "key": "cartread_n0",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 21,
+    "key": "cartread_n1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 22,
+    "key": "add_n27",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n27"
+   },
+   {
+    "i": 23,
+    "key": "del_n27",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n27"
+    ],
+    "group": "n27"
+   },
+   {
+    "i": 24,
+    "key": "add_n7",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 25,
+    "key": "del_n7",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n7"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 26,
+    "key": "read_n18",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 27,
+    "key": "validate_n26",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n26"
+   },
+   {
+    "i": 28,
+    "key": "read_n5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 29,
+    "key": "read_n19",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 30,
+    "key": "validate_n25",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 31,
+    "key": "read_n17",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 32,
+    "key": "read_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 33,
+    "key": "read_n4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 34,
+    "key": "validate_n23",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n23"
+   },
+   {
+    "i": 35,
+    "key": "validate_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 36,
+    "key": "welcome_n8",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 37,
+    "key": "welcome_n11",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 38,
+    "key": "welcome_n21",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n21"
+   },
+   {
+    "i": 39,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 40,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 62004
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "opaque",
+  "har": "f_ds_opa_05_seed62005_long.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\opaque\\f_ds_opa_05_seed62005_long.har",
+  "length": 52,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "validate_n13",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 2,
+    "key": "read_n23",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n23"
+   },
+   {
+    "i": 3,
+    "key": "read_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 4,
+    "key": "validate_n26",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n26"
+   },
+   {
+    "i": 5,
+    "key": "read_n17",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 6,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 7,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 8,
+    "key": "add_n1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 9,
+    "key": "patch_n1",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n1"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 10,
+    "key": "del_n1",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n1"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 11,
+    "key": "cartread_n22",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n22"
+   },
+   {
+    "i": 12,
+    "key": "cartread_n8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 13,
+    "key": "add_n28",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 14,
+    "key": "del_n28",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n28"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 15,
+    "key": "add_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 16,
+    "key": "del_n5",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n5"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 17,
+    "key": "add_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 18,
+    "key": "del_n10",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n10"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 19,
+    "key": "cartread_n20",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 20,
+    "key": "add_n25",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 21,
+    "key": "del_n25",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n25"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 22,
+    "key": "cartread_n14",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 23,
+    "key": "add_n19",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 24,
+    "key": "del_n19",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n19"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 25,
+    "key": "cartread_n31",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n31"
+   },
+   {
+    "i": 26,
+    "key": "add_n18",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 27,
+    "key": "patch_n18",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n18"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 28,
+    "key": "del_n18",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n18"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 29,
+    "key": "add_n0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 30,
+    "key": "del_n0",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n0"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 31,
+    "key": "add_n24",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n24"
+   },
+   {
+    "i": 32,
+    "key": "del_n24",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n24"
+    ],
+    "group": "n24"
+   },
+   {
+    "i": 33,
+    "key": "add_essential_1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 34,
+    "key": "add_n15",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 35,
+    "key": "del_n15",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n15"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 36,
+    "key": "add_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 37,
+    "key": "del_n3",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 38,
+    "key": "cartread_n21",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n21"
+   },
+   {
+    "i": 39,
+    "key": "add_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 40,
+    "key": "del_n2",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n2"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 41,
+    "key": "validate_n12",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 42,
+    "key": "read_n16",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 43,
+    "key": "validate_n29",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n29"
+   },
+   {
+    "i": 44,
+    "key": "read_n4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 45,
+    "key": "read_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 46,
+    "key": "read_n27",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n27"
+   },
+   {
+    "i": 47,
+    "key": "welcome_n11",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 48,
+    "key": "welcome_n7",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 49,
+    "key": "welcome_n30",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n30"
+   },
+   {
+    "i": 50,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 51,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 62005
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "opaque",
+  "har": "f_ds_opa_06_seed62006_short.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\opaque\\f_ds_opa_06_seed62006_short.har",
+  "length": 18,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "validate_n9",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 2,
+    "key": "read_n1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 3,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 4,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 5,
+    "key": "cartread_n5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 6,
+    "key": "add_essential_1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 7,
+    "key": "add_n0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 8,
+    "key": "del_n0",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n0"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 9,
+    "key": "add_n4",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 10,
+    "key": "del_n4",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n4"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 11,
+    "key": "cartread_n3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 12,
+    "key": "validate_n6",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 13,
+    "key": "read_n2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 14,
+    "key": "welcome_n8",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 15,
+    "key": "welcome_n7",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 16,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 17,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 62006
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "opaque",
+  "har": "f_ds_opa_07_seed62007_medium.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\opaque\\f_ds_opa_07_seed62007_medium.har",
+  "length": 38,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "validate_n22",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n22"
+   },
+   {
+    "i": 2,
+    "key": "read_n12",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 3,
+    "key": "read_n16",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 4,
+    "key": "read_n11",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 5,
+    "key": "read_n17",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 6,
+    "key": "validate_n15",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 7,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 8,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 9,
+    "key": "add_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 10,
+    "key": "del_n2",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n2"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 11,
+    "key": "add_n8",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 12,
+    "key": "del_n8",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n8"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 13,
+    "key": "add_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 14,
+    "key": "del_n10",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n10"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 15,
+    "key": "add_essential_1",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 16,
+    "key": "add_n5",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 17,
+    "key": "del_n5",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n5"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 18,
+    "key": "add_n14",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 19,
+    "key": "patch_n14",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n14"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 20,
+    "key": "del_n14",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n14"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 21,
+    "key": "add_n1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 22,
+    "key": "del_n1",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n1"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 23,
+    "key": "add_n3",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 24,
+    "key": "patch_n3",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 25,
+    "key": "del_n3",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n3"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 26,
+    "key": "read_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 27,
+    "key": "read_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 28,
+    "key": "read_n13",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 29,
+    "key": "read_n20",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 30,
+    "key": "validate_n0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 31,
+    "key": "read_n7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 32,
+    "key": "read_n4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 33,
+    "key": "welcome_n18",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 34,
+    "key": "welcome_n21",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n21"
+   },
+   {
+    "i": 35,
+    "key": "welcome_n19",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 36,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 37,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 62007
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "opaque",
+  "har": "f_ds_opa_08_seed62008_long.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\opaque\\f_ds_opa_08_seed62008_long.har",
+  "length": 51,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n7",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 2,
+    "key": "validate_n24",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n24"
+   },
+   {
+    "i": 3,
+    "key": "read_n17",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n17"
+   },
+   {
+    "i": 4,
+    "key": "read_n9",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 5,
+    "key": "read_n3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 6,
+    "key": "read_n19",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n19"
+   },
+   {
+    "i": 7,
+    "key": "read_n14",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n14"
+   },
+   {
+    "i": 8,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 9,
+    "key": "add_n28",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 10,
+    "key": "patch_n28",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n28"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 11,
+    "key": "del_n28",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n28"
+    ],
+    "group": "n28"
+   },
+   {
+    "i": 12,
+    "key": "add_n13",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 13,
+    "key": "del_n13",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n13"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 14,
+    "key": "cartread_n20",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n20"
+   },
+   {
+    "i": 15,
+    "key": "add_n26",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n26"
+   },
+   {
+    "i": 16,
+    "key": "del_n26",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n26"
+    ],
+    "group": "n26"
+   },
+   {
+    "i": 17,
+    "key": "add_n0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 18,
+    "key": "patch_n0",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n0"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 19,
+    "key": "del_n0",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n0"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 20,
+    "key": "add_n10",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 21,
+    "key": "del_n10",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n10"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 22,
+    "key": "add_n11",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 23,
+    "key": "del_n11",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n11"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 24,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 25,
+    "key": "add_n16",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 26,
+    "key": "patch_n16",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n16"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 27,
+    "key": "del_n16",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n16"
+    ],
+    "group": "n16"
+   },
+   {
+    "i": 28,
+    "key": "add_n4",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 29,
+    "key": "del_n4",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n4"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 30,
+    "key": "add_n29",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n29"
+   },
+   {
+    "i": 31,
+    "key": "patch_n29",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n29"
+    ],
+    "group": "n29"
+   },
+   {
+    "i": 32,
+    "key": "del_n29",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n29"
+    ],
+    "group": "n29"
+   },
+   {
+    "i": 33,
+    "key": "add_n23",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n23"
+   },
+   {
+    "i": 34,
+    "key": "patch_n23",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n23"
+    ],
+    "group": "n23"
+   },
+   {
+    "i": 35,
+    "key": "del_n23",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n23"
+    ],
+    "group": "n23"
+   },
+   {
+    "i": 36,
+    "key": "add_n21",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n21"
+   },
+   {
+    "i": 37,
+    "key": "del_n21",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n21"
+    ],
+    "group": "n21"
+   },
+   {
+    "i": 38,
+    "key": "cartread_n5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 39,
+    "key": "read_n27",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n27"
+   },
+   {
+    "i": 40,
+    "key": "validate_n12",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 41,
+    "key": "read_n25",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n25"
+   },
+   {
+    "i": 42,
+    "key": "read_n15",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n15"
+   },
+   {
+    "i": 43,
+    "key": "read_n8",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 44,
+    "key": "validate_n1",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 45,
+    "key": "read_n6",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 46,
+    "key": "read_n2",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 47,
+    "key": "welcome_n22",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n22"
+   },
+   {
+    "i": 48,
+    "key": "welcome_n18",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n18"
+   },
+   {
+    "i": 49,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 50,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 62008
+ },
+ {
+  "bug": "BUG-001",
+  "regime": "opaque",
+  "har": "f_ds_opa_09_seed62009_short.har",
+  "har_path": "D:\\data\\vs code\\replay-smith\\storage\\research\\final_test_set\\demoshop\\opaque\\f_ds_opa_09_seed62009_short.har",
+  "length": 25,
+  "steps": [
+   {
+    "i": 0,
+    "key": "login",
+    "method": "POST",
+    "role": "login",
+    "needs": [],
+    "group": null
+   },
+   {
+    "i": 1,
+    "key": "read_n4",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n4"
+   },
+   {
+    "i": 2,
+    "key": "validate_n2",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n2"
+   },
+   {
+    "i": 3,
+    "key": "read_n11",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n11"
+   },
+   {
+    "i": 4,
+    "key": "read_n1",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n1"
+   },
+   {
+    "i": 5,
+    "key": "cart",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 6,
+    "key": "add_essential_0",
+    "method": "POST",
+    "role": "essential",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 7,
+    "key": "add_n13",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 8,
+    "key": "patch_n13",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n13"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 9,
+    "key": "del_n13",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n13"
+    ],
+    "group": "n13"
+   },
+   {
+    "i": 10,
+    "key": "add_n9",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 11,
+    "key": "patch_n9",
+    "method": "PATCH",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n9"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 12,
+    "key": "del_n9",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n9"
+    ],
+    "group": "n9"
+   },
+   {
+    "i": 13,
+    "key": "add_n8",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 14,
+    "key": "del_n8",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n8"
+    ],
+    "group": "n8"
+   },
+   {
+    "i": 15,
+    "key": "cartread_n5",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n5"
+   },
+   {
+    "i": 16,
+    "key": "add_n7",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 17,
+    "key": "del_n7",
+    "method": "DELETE",
+    "role": "noise",
+    "needs": [
+     "login",
+     "add_n7"
+    ],
+    "group": "n7"
+   },
+   {
+    "i": 18,
+    "key": "read_n10",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n10"
+   },
+   {
+    "i": 19,
+    "key": "read_n12",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n12"
+   },
+   {
+    "i": 20,
+    "key": "validate_n0",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n0"
+   },
+   {
+    "i": 21,
+    "key": "read_n3",
+    "method": "GET",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n3"
+   },
+   {
+    "i": 22,
+    "key": "welcome_n6",
+    "method": "POST",
+    "role": "noise",
+    "needs": [
+     "login"
+    ],
+    "group": "n6"
+   },
+   {
+    "i": 23,
+    "key": "apply_flat200",
+    "method": "POST",
+    "role": "trigger",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   },
+   {
+    "i": 24,
+    "key": "checkout",
+    "method": "POST",
+    "role": "symptom",
+    "needs": [
+     "login"
+    ],
+    "group": null
+   }
+  ],
+  "seed": 62009
+ }
+]
