@@ -97,3 +97,17 @@ def test_cdd_lite_executes_fewer_candidates_than_ddmin_when_dependencies_make_mo
     run(ddmin(IDS, strict(c1)))
     run(cdd_lite(IDS, strict(c2), PRODUCERS))
     assert len(c2) <= len(c1) and all(is_dependency_closed(c, PRODUCERS) for c in c2)
+
+
+def test_ddmin_pinned_always_keeps_the_pinned_element():
+    import asyncio
+    from replaysmith.engine.minimization.baselines.algorithms import ddmin_pinned
+    ids = [f"s{i}" for i in range(10)]
+    calls = []
+
+    async def test(sub):
+        calls.append(list(sub))
+        return "s9" in sub and "s3" in sub                      # failure needs s3 and the last request
+    out = asyncio.run(ddmin_pinned(ids, test, ["s9"]))
+    assert out == ["s3", "s9"]
+    assert all("s9" in c for c in calls)                         # the pinned request is in every candidate

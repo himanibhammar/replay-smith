@@ -1,0 +1,952 @@
+[
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w00_seed31000_short.har",
+  "true": 7,
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w01_seed31001_medium.har",
+  "true": 5,
+  "v1": {
+   "true": 5,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 5,
+   "pred": 5,
+   "tp": 5,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w02_seed31002_long.har",
+  "true": 18,
+  "v1": {
+   "true": 18,
+   "pred": 1,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": 0.0
+  },
+  "v2": {
+   "true": 18,
+   "pred": 19,
+   "tp": 18,
+   "recall": 1.0,
+   "precision": 0.9473684210526315
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w03_seed31003_short.har",
+  "true": 4,
+  "v1": {
+   "true": 4,
+   "pred": 1,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": 0.0
+  },
+  "v2": {
+   "true": 4,
+   "pred": 5,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 0.8
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w04_seed31004_medium.har",
+  "true": 8,
+  "v1": {
+   "true": 8,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 8,
+   "pred": 8,
+   "tp": 8,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w05_seed31005_long.har",
+  "true": 13,
+  "v1": {
+   "true": 13,
+   "pred": 1,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": 0.0
+  },
+  "v2": {
+   "true": 13,
+   "pred": 14,
+   "tp": 13,
+   "recall": 1.0,
+   "precision": 0.9285714285714286
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w06_seed31006_short.har",
+  "true": 7,
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w07_seed31007_medium.har",
+  "true": 8,
+  "v1": {
+   "true": 8,
+   "pred": 1,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": 0.0
+  },
+  "v2": {
+   "true": 8,
+   "pred": 9,
+   "tp": 8,
+   "recall": 1.0,
+   "precision": 0.8888888888888888
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w08_seed31008_long.har",
+  "true": 16,
+  "v1": {
+   "true": 16,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 16,
+   "pred": 16,
+   "tp": 16,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w09_seed31009_short.har",
+  "true": 6,
+  "v1": {
+   "true": 6,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 6,
+   "pred": 6,
+   "tp": 6,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w10_seed31010_medium.har",
+  "true": 6,
+  "v1": {
+   "true": 6,
+   "pred": 1,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": 0.0
+  },
+  "v2": {
+   "true": 6,
+   "pred": 7,
+   "tp": 6,
+   "recall": 1.0,
+   "precision": 0.8571428571428571
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w11_seed31011_long.har",
+  "true": 13,
+  "v1": {
+   "true": 13,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 13,
+   "pred": 13,
+   "tp": 13,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w12_seed31012_short.har",
+  "true": 5,
+  "v1": {
+   "true": 5,
+   "pred": 1,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": 0.0
+  },
+  "v2": {
+   "true": 5,
+   "pred": 6,
+   "tp": 5,
+   "recall": 1.0,
+   "precision": 0.8333333333333334
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w13_seed31013_medium.har",
+  "true": 9,
+  "v1": {
+   "true": 9,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 9,
+   "pred": 9,
+   "tp": 9,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w14_seed31014_long.har",
+  "true": 15,
+  "v1": {
+   "true": 15,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 15,
+   "pred": 15,
+   "tp": 15,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w15_seed31015_short.har",
+  "true": 6,
+  "v1": {
+   "true": 6,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 6,
+   "pred": 6,
+   "tp": 6,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w16_seed31016_medium.har",
+  "true": 12,
+  "v1": {
+   "true": 12,
+   "pred": 1,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": 0.0
+  },
+  "v2": {
+   "true": 12,
+   "pred": 13,
+   "tp": 12,
+   "recall": 1.0,
+   "precision": 0.9230769230769231
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w17_seed31017_long.har",
+  "true": 15,
+  "v1": {
+   "true": 15,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 15,
+   "pred": 15,
+   "tp": 15,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w18_seed31018_short.har",
+  "true": 3,
+  "v1": {
+   "true": 3,
+   "pred": 1,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": 0.0
+  },
+  "v2": {
+   "true": 3,
+   "pred": 4,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 0.75
+  }
+ },
+ {
+  "set": "DemoShop BUG-001",
+  "workload": "w19_seed31019_medium.har",
+  "true": 8,
+  "v1": {
+   "true": 8,
+   "pred": 1,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": 0.0
+  },
+  "v2": {
+   "true": 8,
+   "pred": 9,
+   "tp": 8,
+   "recall": 1.0,
+   "precision": 0.8888888888888888
+  }
+ },
+ {
+  "set": "TaskBoard TB-001",
+  "workload": "TB-001_w00_seed52000.har",
+  "true": 3,
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-001",
+  "workload": "TB-001_w01_seed52001.har",
+  "true": 5,
+  "v1": {
+   "true": 5,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 5,
+   "pred": 5,
+   "tp": 5,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-001",
+  "workload": "TB-001_w02_seed52002.har",
+  "true": 3,
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-001",
+  "workload": "TB-001_w03_seed52003.har",
+  "true": 2,
+  "v1": {
+   "true": 2,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-001",
+  "workload": "TB-001_w04_seed52004.har",
+  "true": 4,
+  "v1": {
+   "true": 4,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-001",
+  "workload": "TB-001_w05_seed52005.har",
+  "true": 4,
+  "v1": {
+   "true": 4,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 4,
+   "pred": 4,
+   "tp": 4,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-001",
+  "workload": "TB-001_w06_seed52006.har",
+  "true": 3,
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-001",
+  "workload": "TB-001_w07_seed52007.har",
+  "true": 3,
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-001",
+  "workload": "TB-001_w08_seed52008.har",
+  "true": 2,
+  "v1": {
+   "true": 2,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-001",
+  "workload": "TB-001_w09_seed52009.har",
+  "true": 3,
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-002",
+  "workload": "TB-002_w00_seed52100.har",
+  "true": 7,
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-002",
+  "workload": "TB-002_w01_seed52101.har",
+  "true": 6,
+  "v1": {
+   "true": 6,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 6,
+   "pred": 6,
+   "tp": 6,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-002",
+  "workload": "TB-002_w02_seed52102.har",
+  "true": 6,
+  "v1": {
+   "true": 6,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 6,
+   "pred": 6,
+   "tp": 6,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-002",
+  "workload": "TB-002_w03_seed52103.har",
+  "true": 5,
+  "v1": {
+   "true": 5,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 5,
+   "pred": 5,
+   "tp": 5,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-002",
+  "workload": "TB-002_w04_seed52104.har",
+  "true": 9,
+  "v1": {
+   "true": 9,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 9,
+   "pred": 9,
+   "tp": 9,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-002",
+  "workload": "TB-002_w05_seed52105.har",
+  "true": 8,
+  "v1": {
+   "true": 8,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 8,
+   "pred": 8,
+   "tp": 8,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-002",
+  "workload": "TB-002_w06_seed52106.har",
+  "true": 7,
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-002",
+  "workload": "TB-002_w07_seed52107.har",
+  "true": 7,
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-002",
+  "workload": "TB-002_w08_seed52108.har",
+  "true": 7,
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-002",
+  "workload": "TB-002_w09_seed52109.har",
+  "true": 7,
+  "v1": {
+   "true": 7,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 7,
+   "pred": 7,
+   "tp": 7,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-003",
+  "workload": "TB-003_w00_seed52200.har",
+  "true": 2,
+  "v1": {
+   "true": 2,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-003",
+  "workload": "TB-003_w01_seed52201.har",
+  "true": 3,
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-003",
+  "workload": "TB-003_w02_seed52202.har",
+  "true": 3,
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-003",
+  "workload": "TB-003_w03_seed52203.har",
+  "true": 0,
+  "v1": {
+   "true": 0,
+   "pred": 0,
+   "tp": 0,
+   "recall": null,
+   "precision": null
+  },
+  "v2": {
+   "true": 0,
+   "pred": 0,
+   "tp": 0,
+   "recall": null,
+   "precision": null
+  }
+ },
+ {
+  "set": "TaskBoard TB-003",
+  "workload": "TB-003_w04_seed52204.har",
+  "true": 2,
+  "v1": {
+   "true": 2,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-003",
+  "workload": "TB-003_w05_seed52205.har",
+  "true": 3,
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-003",
+  "workload": "TB-003_w06_seed52206.har",
+  "true": 2,
+  "v1": {
+   "true": 2,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-003",
+  "workload": "TB-003_w07_seed52207.har",
+  "true": 3,
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-003",
+  "workload": "TB-003_w08_seed52208.har",
+  "true": 3,
+  "v1": {
+   "true": 3,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 3,
+   "pred": 3,
+   "tp": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ },
+ {
+  "set": "TaskBoard TB-003",
+  "workload": "TB-003_w09_seed52209.har",
+  "true": 2,
+  "v1": {
+   "true": 2,
+   "pred": 0,
+   "tp": 0,
+   "recall": 0.0,
+   "precision": null
+  },
+  "v2": {
+   "true": 2,
+   "pred": 2,
+   "tp": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ }
+]

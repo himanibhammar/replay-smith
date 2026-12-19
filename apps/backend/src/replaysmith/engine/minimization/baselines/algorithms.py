@@ -72,6 +72,23 @@ async def ddmin(ids: Sequence[str], test: Test, max_tests: Optional[int] = None)
     return current
 
 
+async def ddmin_pinned(ids: Sequence[str], test: Test, pinned: Iterable[str], max_tests: Optional[int] = None) -> List[str]:
+    """Control arm (Prompt 32): ddmin over everything except the pinned element(s), which every candidate always keeps.
+
+    ReplayDD always keeps the failing request; plain ddmin does not. This arm gives ddmin the same knowledge so that a difference
+    between them cannot be explained by pinning alone.
+    """
+    pin = set(pinned)
+    rest = [i for i in ids if i not in pin]
+
+    async def t(sub: List[str]) -> bool:
+        keep = set(sub) | pin
+        return await test([i for i in ids if i in keep])
+    out = await ddmin(rest, t, max_tests)
+    keep = set(out) | pin
+    return [i for i in ids if i in keep]
+
+
 async def probdd(ids: Sequence[str], test: Test, rng: random.Random, p0: float = 0.1,
                  max_tests: Optional[int] = None) -> List[str]:
     """Probabilistic delta debugging (re-implementation; see module docstring).

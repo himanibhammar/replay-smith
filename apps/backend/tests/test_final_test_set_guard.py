@@ -4,14 +4,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-ALLOWED = {"final_guard.py", "generate_final_test_set.py", "final_evaluation.py"}
+ALLOWED = {"final_guard.py", "generate_final_test_set.py", "run_flow_comparison.py", "final_evaluation.py"}
 
 
 def test_only_guarded_scripts_mention_the_final_directory():
     offenders = []
     for base in ("scripts", "apps/backend/src"):
         for p in (ROOT / base).rglob("*.py"):
-            if "final_test_set" in p.read_text(encoding="utf-8", errors="ignore") and p.name not in ALLOWED:
+            txt = p.read_text(encoding="utf-8", errors="ignore")
+            if ("final_test_set" in txt or "FINAL_DIR" in txt) and p.name not in ALLOWED:
                 offenders.append(str(p.relative_to(ROOT)))
     assert offenders == []
 

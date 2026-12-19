@@ -22,8 +22,11 @@ logger = logging.getLogger("replaysmith.rebinding.analyzer")
 class WorkflowValueAnalyzer:
     """Analyzes workflow traces, discovers dynamic values, maps dependencies, and generates templates."""
 
-    def __init__(self, artifact_store: Optional[WorkflowArtifactStore] = None) -> None:
+    def __init__(self, artifact_store: Optional[WorkflowArtifactStore] = None, flow_mode: str = "v1") -> None:
         self.artifact_store = artifact_store or WorkflowArtifactStore()
+        if flow_mode not in ("v1", "v2"):
+            raise ValueError("flow_mode must be 'v1' (default, unchanged) or 'v2' (opt-in structural id flows)")
+        self.flow_mode = flow_mode
 
     def analyze_workflow(
         self,
@@ -83,6 +86,9 @@ class WorkflowValueAnalyzer:
             produced_values=classified_produced,
             consumed_values=classified_consumed,
         )
+
+        if self.flow_mode == "v2":
+            dependencies, unresolved_consumers = self._apply_flow_v2(workflow, classified_produced, classified_consumed, dependencies, unresolved_consumers)
 
         # 6. Diagnostics & Statistics
         confirmed_count = sum(1 for d in dependencies if d.is_confirmed)
@@ -157,6 +163,32 @@ class WorkflowValueAnalyzer:
                 )
 
         return graph, template
+
+    @staticmethod
+    def _apply_flow_v2(workflow, produced, consumed, dependencies, unresolved):
+        """Opt-in (Prompt 32): replace plain-integer id edges by structure-aware ones; credential and non-integer edges are kept as they were."""
+        from replaysmith.engine.rebinding.correlation.structural_flows import infer_structural_flows, net_zero_pairs, pair_edges
+        methods = {i.sequence_index: (i.request.method if i.request else "") for i in workflow.interactions}
+        paths = {i.sequence_index: ((i.request.path or i.request.original_url) if i.request else "") for i in workflow.interactions}
+        keep = [d for d in dependencies if d.classification == DependencyClassification.PROTECTED_CREDENTIAL
+                or not (d.matched_value_preview or "").isdigit()]
+        new = infer_structural_flows(produced, consumed, methods, paths)
+        # templates need a placeholder for each edge (same format the default engine uses for the producer location)
+        from replaysmith.engine.rebinding.rebinding.placeholder_manager import PlaceholderManager
+        by_key = {(v.sequence_index, v.original_location.to_canonical_pointer()): v for v in produced}
+        for d in new:
+            pv = by_key.get((d.producer_sequence_index, d.producer_reference.to_canonical_pointer()))
+            if pv is not None:
+                d.placeholder = PlaceholderManager.generate_placeholder(pv)
+        pairs = net_zero_pairs(new, methods)
+        iid = {i.sequence_index: i.interaction_id for i in workflow.interactions}
+        ref = {}
+        for d in new:
+            ref[d.producer_sequence_index] = d.producer_reference; ref[d.consumer_sequence_index] = d.consumer_reference
+        pe = pair_edges([p for p in pairs if p[0] in ref and p[1] in ref], iid, ref)
+        resolved_c = {(d.consumer_sequence_index, d.consumer_reference.to_canonical_pointer()) for d in new}
+        unresolved = [u for u in unresolved if (u.sequence_index, u.original_location.to_canonical_pointer()) not in resolved_c]
+        return keep + new + pe, unresolved
 
     analyze = analyze_workflow
 
