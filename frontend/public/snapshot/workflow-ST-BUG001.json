@@ -1,7 +1,7 @@
 {
  "run_id": "ST-BUG001",
  "available": true,
- "workflow_id": "aa45c0cf-2094-47dc-af00-0b99c5e0313f",
+ "workflow_id": "ca7c1fcd-114e-451e-ad33-1e6284de1c0e",
  "flow_mode": "v1",
  "source": "computed_now",
  "source_note": "Computed now from the repository fixture HAR with the engine's v1 value analyzer; the stored benchmark artifacts do not include a dependency graph.",
@@ -147,7 +147,7 @@
    "to": 8
   },
   {
-   "id": "8557a250-7bad-42c0-b0f6-b3a6b2998827",
+   "id": "7e91ac07-3a8c-478e-b70d-1ac8306d320d",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
@@ -171,7 +171,7 @@
    "self_edge": true
   },
   {
-   "id": "0243afaa-09f4-4f46-a557-2b5cceab11fc",
+   "id": "118d2e74-6ba5-4018-b004-6780542e2e9d",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
@@ -195,7 +195,7 @@
    "self_edge": false
   },
   {
-   "id": "15ac3463-f7a4-4db2-bb17-75daaa4b1238",
+   "id": "77eba959-ad64-4555-bbcf-9e00c90be76c",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
@@ -219,7 +219,7 @@
    "self_edge": false
   },
   {
-   "id": "17e336d6-cba7-4518-bb63-c3209db29578",
+   "id": "518edf77-88ca-4c43-aaf0-47a45b623b44",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
@@ -243,7 +243,7 @@
    "self_edge": false
   },
   {
-   "id": "0751e77b-55a7-46dd-b230-2d49072dfb16",
+   "id": "784c056b-a4f7-4345-84d1-07d0365e16ea",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
@@ -267,7 +267,7 @@
    "self_edge": false
   },
   {
-   "id": "8d4bd1b8-b563-4608-8667-eb565fd8f808",
+   "id": "571fae35-d85e-4ea0-86a4-80b8758e9adb",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
@@ -291,7 +291,7 @@
    "self_edge": false
   },
   {
-   "id": "0849b815-eb96-4302-a243-8a8a7a6c468e",
+   "id": "10849f9f-fbce-44da-acca-e20e69dd19be",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
@@ -315,7 +315,7 @@
    "self_edge": false
   },
   {
-   "id": "790204f3-4066-48ab-8399-8a4e4e4ff7c3",
+   "id": "cf090190-9d28-41c1-8349-e1865fb36869",
    "kind": "ambiguous",
    "classification": "AMBIGUOUS_CANDIDATE",
    "from": 4,
@@ -334,12 +334,12 @@
     "location": "JSON_POINTER",
     "path": "#/subtotal"
    },
-   "placeholder": "{{value.bb77ae8d-97e0-4626-82fe-bb9c6c4cccab.response.body#/data/subtotal}}",
+   "placeholder": "{{value.d90088c2-0de7-416c-a1b5-ddad61698756.response.body#/data/subtotal}}",
    "value_preview": "1200.00",
    "self_edge": false
   },
   {
-   "id": "f466db98-f3b4-4196-8364-05cb9f61ec1a",
+   "id": "142d79e5-0f35-4ccb-b006-b9d2692a568b",
    "kind": "ambiguous",
    "classification": "AMBIGUOUS_CANDIDATE",
    "from": 5,
@@ -358,12 +358,12 @@
     "location": "JSON_POINTER",
     "path": "#/subtotal"
    },
-   "placeholder": "{{value.82de82ea-41d0-4553-ab3c-e54e680cc715.response.body#/data/subtotal}}",
+   "placeholder": "{{value.f7bc324a-80e6-4920-a973-60cee5196524.response.body#/data/subtotal}}",
    "value_preview": "1200.00",
    "self_edge": false
   },
   {
-   "id": "19866e97-ac75-4816-bac1-5d75a2c15b26",
+   "id": "5f227907-049f-474f-97f6-5ee3ad8b6950",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
@@ -387,7 +387,7 @@
    "self_edge": false
   },
   {
-   "id": "c72b8f00-8974-402b-b8f0-722ce302bec6",
+   "id": "7e379c47-e806-4cb6-8488-da608e489c7b",
    "kind": "data",
    "classification": "HIGH_CONFIDENCE_INFERRED",
    "from": 6,
@@ -407,12 +407,12 @@
     "location": "JSON_POINTER",
     "path": "#/code"
    },
-   "placeholder": "{{value.97c73ba3-055f-4052-baa6-0e20b691decb.response.body#/data/code}}",
+   "placeholder": "{{value.16d90c91-4d40-4369-a7a8-c9b78274107a.response.body#/data/code}}",
    "value_preview": "FLAT200",
    "self_edge": false
   },
   {
-   "id": "471f7781-d4b3-4286-ba12-f85617efa871",
+   "id": "0e43f407-cedf-48d5-9033-3e4bb9d6ccf4",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,

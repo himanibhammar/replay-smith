@@ -27,3 +27,11 @@ On this machine Windows Application Control blocks the native rollup binary, so 
 ## API (prefix `/api/ui`, GET/POST only)
 `health`, `capabilities`, `research-status`, `settings`, `budget`, `har/validate`, `repo/validate`, `analyses` (list, create), `analyses/stored[/{bug}]`, `analyses/{id}` (+ `/events?after=N`, `/stream` SSE with `Last-Event-ID`, `/cancel`), `runner`.
 Runs live in `storage/ui_runs/<id>/` (`run.json` + append-only `events.jsonl`, gitignored). Only a redacted copy of an uploaded HAR is ever stored.
+
+## Hardening checks (Prompt 34)
+```powershell
+python -m pytest apps/backend/tests/test_ui_leak_audit.py apps/backend/tests/test_ui_security.py -q -s   # leak audit table + API security
+node frontend\e2e\a11y.mjs                                                                          # axe-core on 15 screens, overflow at 1280/1024, keyboard-only workflow, focus (needs ui.ps1 running)
+```
+`a11y.mjs` writes `storage/ui_runs/a11y_report.json`. `A11Y_ONLY=workflow` limits the axe pass to matching paths. axe-core is a pinned devDependency (it was already installed transitively by the ESLint a11y plugin).
+Presenter notes: `docs/DEMO_RUNBOOK.md`.

@@ -1,7 +1,7 @@
 {
  "run_id": "ST-BUG002",
  "available": true,
- "workflow_id": "33f64351-8978-461b-8cde-9abc2285c452",
+ "workflow_id": "5b8cf3df-349e-4866-bfc9-0474a656d1c1",
  "flow_mode": "v1",
  "source": "computed_now",
  "source_note": "Computed now from the repository fixture HAR with the engine's v1 value analyzer; the stored benchmark artifacts do not include a dependency graph.",
@@ -81,7 +81,7 @@
    "to": 4
   },
   {
-   "id": "0f3c5938-9188-45ec-b223-dfb221f827b6",
+   "id": "602e291b-f64e-4aa2-8e1e-8ba13d5b1c0f",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
@@ -105,7 +105,7 @@
    "self_edge": true
   },
   {
-   "id": "3404c1e6-ad43-4fc9-86d1-667f5cbd2fc8",
+   "id": "debe68e5-0093-4765-afc4-3a1ab6480d0e",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
@@ -129,7 +129,7 @@
    "self_edge": false
   },
   {
-   "id": "858eb4f6-8f5a-43ce-ac8c-b0eacf5b6472",
+   "id": "cc58a6a5-3930-479d-9dac-3572b9f07aab",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
@@ -153,7 +153,7 @@
    "self_edge": false
   },
   {
-   "id": "4003b60f-da9d-4bcd-994d-f995ee88cb0e",
+   "id": "445d4a11-f03d-4e2f-801b-b98cac907a5f",
    "kind": "credential",
    "classification": "PROTECTED_CREDENTIAL",
    "from": 0,
