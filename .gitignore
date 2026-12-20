@@ -183,3 +183,6 @@ storage/research/reproduce_keyfree/
 !frontend/src/lib/**
 frontend/src/lib/pages.ts
 frontend/src/lib/snapshot.tsx
+
+# v5 run logs (research results next to them are tracked)
+storage/research/v5/_*

@@ -1,0 +1,84 @@
+{
+ "bug": "HB-004",
+ "defect": [
+  {
+   "file": "src/demo_shop/repositories/cart_repo.py",
+   "lines": [
+    121
+   ],
+   "function": "reassign_session"
+  },
+  {
+   "file": "src/demo_shop/services/session_service.py",
+   "lines": [
+    34
+   ],
+   "function": "rotate"
+  }
+ ],
+ "specs": {
+  "C0": {
+   "estimated_tokens": 224,
+   "budget": 900,
+   "hash": "943d0195c0e6c85a1d100e6d865071c3d437ada155f22e467b91a9b19bd6f4a3",
+   "sections": [
+    "ticket",
+    "steps",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": false,
+   "names_defect_file": false,
+   "names_defect_function": false,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  },
+  "C0R": {
+   "estimated_tokens": 465,
+   "budget": 2200,
+   "hash": "75482b2d487bf5e2aa352c726a8825aab8e4a85af5e7d7155dc3c38765be7c6d",
+   "sections": [
+    "ticket",
+    "steps",
+    "raw_requests",
+    "failing_response",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": false,
+   "names_defect_file": false,
+   "names_defect_function": false,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  },
+  "C1": {
+   "estimated_tokens": 819,
+   "budget": 3800,
+   "hash": "fb315177ba0233461ec5297caecc9e082629140fc98263c8ba4e67a7decf963f",
+   "sections": [
+    "ticket",
+    "steps",
+    "raw_requests",
+    "failing_response",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "localization",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": true,
+   "names_defect_file": false,
+   "names_defect_function": false,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  }
+ }
+}

@@ -1,0 +1,59 @@
+BUG REPORT: Checkout is rejected after items are removed from a discounted cart
+
+Observed: POST /api/v1/checkout returned HTTP 400.
+
+Steps that were recorded (in order):
+0. POST /api/v1/auth/login -> 200
+1. POST /api/v1/cart/items -> 200
+2. GET /api/v1/products/2 -> 200
+3. GET /api/v1/shipping/quote -> 200
+4. POST /api/v1/cart/items -> 200
+5. POST /api/v1/cart/apply-coupon -> 200
+6. GET /api/v1/products/1 -> 200
+7. GET /api/v1/products/2 -> 200
+8. GET /api/v1/orders -> 200
+9. DELETE /api/v1/cart/items/1 -> 200
+10. PUT /api/v1/cart/shipping -> 200
+11. POST /api/v1/cart/items -> 200
+12. POST /api/v1/checkout -> 400
+
+Recorded requests with their bodies (credentials redacted), unprocessed and in original order:
+0. POST /api/v1/auth/login {"email": "alice@example.com", "password": "[REDACTED_CREDENTIAL]"} -> 200
+1. POST /api/v1/cart/items {"product_id": 1, "quantity": 1} -> 200
+2. GET /api/v1/products/2 (no body) -> 200
+3. GET /api/v1/shipping/quote (no body) -> 200
+4. POST /api/v1/cart/items {"product_id": 2, "quantity": 1} -> 200
+5. POST /api/v1/cart/apply-coupon {"code": "FLAT200"} -> 200
+6. GET /api/v1/products/1 (no body) -> 200
+7. GET /api/v1/products/2 (no body) -> 200
+8. GET /api/v1/orders (no body) -> 200
+9. DELETE /api/v1/cart/items/1 (no body) -> 200
+10. PUT /api/v1/cart/shipping {"method": "express"} -> 200
+11. POST /api/v1/cart/items {"product_id": 4, "quantity": 1} -> 200
+12. POST /api/v1/checkout (no body) -> 400
+
+Body of the failing response (recorded, redacted): {"detail": "Order subtotal 700.00 is below the minimum required amount of 1000.00 for coupon 'FLAT200'."}
+
+Minimal reproduction (ReplayDD, 1-minimal; other steps are not needed to reproduce):
+- step 0: POST /api/v1/auth/login {"email": "alice@example.com", "password": "[REDACTED_CREDENTIAL]"}
+- step 1: POST /api/v1/cart/items {"product_id": 1, "quantity": 1}
+- step 4: POST /api/v1/cart/items {"product_id": 2, "quantity": 1}
+- step 5: POST /api/v1/cart/apply-coupon {"code": "FLAT200"}
+- step 9: DELETE /api/v1/cart/items/1 null
+- step 11: POST /api/v1/cart/items {"product_id": 4, "quantity": 1}
+- step 12: POST /api/v1/checkout null
+
+Failure fingerprint: 727637bef3946fee (structural hash of the failing status/path/message; the fix must remove it).
+
+A regression test generated from this trace asserts (it must pass after the fix):
+- Expected successful HTTP status 200 on /api/v1/cart/items.
+- Expected successful HTTP status 200 on /api/v1/cart/apply-coupon.
+- Expected successful HTTP status 200 on /api/v1/cart/items/1.
+- The reported failure (HTTP 400) must not recur on /api/v1/checkout.
+
+Suspicious locations from spectrum-based localization (a ranking, NOT proof; ties mean the tool cannot tell them apart):
+- demo_shop/services/cart_service.py:35 score=n/a (tied with 10 location(s))
+
+Step roles (Necessity Map; UNCLEAR = no verdict): i0=SETUP, i1=SETUP, i2=NOISE, i3=NOISE, i4=SETUP, i5=SETUP, i6=NOISE, i7=NOISE, i8=NOISE, i9=SETUP, i10=NOISE, i11=SETUP, i12=UNCLEAR
+
+TASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands.

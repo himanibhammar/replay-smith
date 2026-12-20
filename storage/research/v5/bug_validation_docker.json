@@ -1,0 +1,322 @@
+{
+ "HB-001": {
+  "engine_docker": {
+   "reference_fix": {
+    "accepted": true,
+    "first_failed_stage": null,
+    "overfit_suspected": false,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "PASS",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 79.5
+   },
+   "wrong_always_clear_coupon_on_edit": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 80.8
+   },
+   "wrong_relax_minimum_at_checkout": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 77.4
+   },
+   "wrong_silent_drop_in_pricing": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 76.0
+   }
+  }
+ },
+ "HB-002": {
+  "engine_docker": {
+   "reference_fix": {
+    "accepted": true,
+    "first_failed_stage": null,
+    "overfit_suspected": false,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "PASS",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 70.7
+   },
+   "wrong_restore_at_most_two_units": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "FAIL",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 68.3
+   },
+   "wrong_restore_the_quantity_of_the_first_line": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 75.7
+   },
+   "wrong_restore_two_lines": {
+    "accepted": false,
+    "first_failed_stage": "heldout_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 77.9
+   }
+  }
+ },
+ "HB-003": {
+  "engine_docker": {
+   "reference_fix": {
+    "accepted": true,
+    "first_failed_stage": null,
+    "overfit_suspected": false,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "PASS",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 77.2
+   },
+   "wrong_round_shares_half_up": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 75.3
+   },
+   "wrong_spread_only_discount": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 70.7
+   },
+   "wrong_swallow_ledger_check": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 74.3
+   }
+  }
+ },
+ "HB-004": {
+  "engine_docker": {
+   "reference_fix": {
+    "accepted": true,
+    "first_failed_stage": null,
+    "overfit_suspected": false,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "PASS",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 65.5
+   },
+   "wrong_drop_session_check": {
+    "accepted": false,
+    "first_failed_stage": "heldout_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 74.5
+   },
+   "wrong_keep_the_same_session": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 69.5
+   },
+   "wrong_skip_check_for_coupon_carts": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "docker",
+     "host"
+    ],
+    "wall_s": 72.8
+   }
+  }
+ }
+}

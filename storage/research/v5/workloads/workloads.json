@@ -1,0 +1,4375 @@
+{
+ "workloads": [
+  {
+   "bug": "HB-001",
+   "seed": 71000,
+   "har": "HB-001_w00_seed71000.har",
+   "length": 13,
+   "statuses_ok": true,
+   "failing_step": [
+    12
+   ],
+   "failing_status": 400,
+   "har_sha256": "28c53fbbf863840d35c2ccf05d8571737cbd215f9112871cdd7fc9a105008d00",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "dropkb",
+     "method": "DELETE",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "coupon"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "dropkb"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-001",
+   "seed": 71001,
+   "har": "HB-001_w01_seed71001.har",
+   "length": 14,
+   "statuses_ok": true,
+   "failing_step": [
+    13
+   ],
+   "failing_status": 400,
+   "har_sha256": "44d6036bf6738d8dcc7a27258ac94f8d9626efe5ca874bf93f0054f455af0311",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "dropkb",
+     "method": "DELETE",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "coupon"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "dropkb"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-001",
+   "seed": 71002,
+   "har": "HB-001_w02_seed71002.har",
+   "length": 8,
+   "statuses_ok": true,
+   "failing_step": [
+    7
+   ],
+   "failing_status": 400,
+   "har_sha256": "e78a8631ec3d5c6fd397fa463b3b951d969c7829defd7663290ef633b1579581",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "dropkb",
+     "method": "DELETE",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "coupon"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "dropkb"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-001",
+   "seed": 71003,
+   "har": "HB-001_w03_seed71003.har",
+   "length": 14,
+   "statuses_ok": true,
+   "failing_step": [
+    13
+   ],
+   "failing_status": 400,
+   "har_sha256": "95deee7230f55fe935878dae0977ae98e73ba1412506c5f122eb98819082036d",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "dropkb",
+     "method": "DELETE",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "coupon"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "dropkb"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-001",
+   "seed": 71004,
+   "har": "HB-001_w04_seed71004.har",
+   "length": 14,
+   "statuses_ok": true,
+   "failing_step": [
+    13
+   ],
+   "failing_status": 400,
+   "har_sha256": "29f9456bc271a405e729c318199631f6a030c9616113c10ded8b954ca222d54f",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "dropkb",
+     "method": "DELETE",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "coupon"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "dropkb"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-001",
+   "seed": 71005,
+   "har": "HB-001_w05_seed71005.har",
+   "length": 13,
+   "statuses_ok": true,
+   "failing_step": [
+    12
+   ],
+   "failing_status": 400,
+   "har_sha256": "2ea1f199f5a2f235f3bed2971c5e271d8ceea3148510e68d9f4b8cd31e6c3a2c",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "dropkb",
+     "method": "DELETE",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "coupon"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "dropkb"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-001",
+   "seed": 71006,
+   "har": "HB-001_w06_seed71006.har",
+   "length": 9,
+   "statuses_ok": true,
+   "failing_step": [
+    8
+   ],
+   "failing_status": 400,
+   "har_sha256": "c01562e22fc9acee62c3f3b13d29e467b8233828950ca79fd9083a3bec42e643",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "dropkb",
+     "method": "DELETE",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "coupon"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "dropkb"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-001",
+   "seed": 71007,
+   "har": "HB-001_w07_seed71007.har",
+   "length": 9,
+   "statuses_ok": true,
+   "failing_step": [
+    8
+   ],
+   "failing_status": 400,
+   "har_sha256": "78a4af770d53a5d9c424f90af0c475b6e2f7be9c0bf0290b00c16f8eb6ff494f",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "dropkb",
+     "method": "DELETE",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "coupon"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "dropkb"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-001",
+   "seed": 71008,
+   "har": "HB-001_w08_seed71008.har",
+   "length": 13,
+   "statuses_ok": true,
+   "failing_step": [
+    12
+   ],
+   "failing_status": 400,
+   "har_sha256": "0441ee8dd16602ca54643dbf5fa67fb3b87bf1e45f7fcfe812194f67a3486a0d",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "dropkb",
+     "method": "DELETE",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "coupon"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "dropkb"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-001",
+   "seed": 71009,
+   "har": "HB-001_w09_seed71009.har",
+   "length": 16,
+   "statuses_ok": true,
+   "failing_step": [
+    15
+   ],
+   "failing_status": 400,
+   "har_sha256": "1b81c500f63753cfc1e45385f8d7e313444b4a01e0ea1a5fcdfbdd92064b901c",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "dropkb",
+     "method": "DELETE",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "coupon"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 13,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 14,
+     "key": "read_r7",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 15,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "dropkb"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-002",
+   "seed": 71100,
+   "har": "HB-002_w00_seed71100.har",
+   "length": 9,
+   "statuses_ok": true,
+   "failing_step": [
+    8
+   ],
+   "failing_status": 400,
+   "har_sha256": "c47db068e94059ef3310b0c7d2b62b38e9b6f339dfa6670c4fb3147dd02fca9a",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "order",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "cancel",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "again",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "cancel"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-002",
+   "seed": 71101,
+   "har": "HB-002_w01_seed71101.har",
+   "length": 9,
+   "statuses_ok": true,
+   "failing_step": [
+    8
+   ],
+   "failing_status": 400,
+   "har_sha256": "baa9bfc3b29242ad9dfbbe64088c53df69d2e1315d1a27ab6e714a8e595805b6",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "order",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "cancel",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "again",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "cancel"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-002",
+   "seed": 71102,
+   "har": "HB-002_w02_seed71102.har",
+   "length": 8,
+   "statuses_ok": true,
+   "failing_step": [
+    7
+   ],
+   "failing_status": 400,
+   "har_sha256": "da39840754606bb2da8aeb3bedf1b6b525bc07ed83b6396563ba43b850108054",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "order",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "cancel",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "again",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "cancel"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-002",
+   "seed": 71103,
+   "har": "HB-002_w03_seed71103.har",
+   "length": 13,
+   "statuses_ok": true,
+   "failing_step": [
+    12
+   ],
+   "failing_status": 400,
+   "har_sha256": "04f0dc6426258e5a4fdfd2fba74feb002549c59624c88b6c2b54d9542e582136",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r7",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "order",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "cancel",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "again",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "cancel"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-002",
+   "seed": 71104,
+   "har": "HB-002_w04_seed71104.har",
+   "length": 10,
+   "statuses_ok": true,
+   "failing_step": [
+    9
+   ],
+   "failing_status": 400,
+   "har_sha256": "8e6077fd519a460376108891c15174738eb868022e09548f49f2d08d2762b4e0",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "order",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "cancel",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "again",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "cancel"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-002",
+   "seed": 71105,
+   "har": "HB-002_w05_seed71105.har",
+   "length": 10,
+   "statuses_ok": true,
+   "failing_step": [
+    9
+   ],
+   "failing_status": 400,
+   "har_sha256": "bf329fb4572f3ba3f2f06d0a1833a017fe7dc7ffe92e845e4c21732c939e424d",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "order",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "cancel",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "again",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "cancel"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-002",
+   "seed": 71106,
+   "har": "HB-002_w06_seed71106.har",
+   "length": 12,
+   "statuses_ok": true,
+   "failing_step": [
+    11
+   ],
+   "failing_status": 400,
+   "har_sha256": "ad2dc7c2bb368a63d7c606673fa3f3173b4f427ed0d0cc097551245239363ed7",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "order",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "cancel",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "again",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "cancel"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-002",
+   "seed": 71107,
+   "har": "HB-002_w07_seed71107.har",
+   "length": 8,
+   "statuses_ok": true,
+   "failing_step": [
+    7
+   ],
+   "failing_status": 400,
+   "har_sha256": "5d3f7f8946c8c83f01b3d2894be851d433acc885dfbc5575b90cde0c10d2235c",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "order",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "cancel",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "again",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "cancel"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-002",
+   "seed": 71108,
+   "har": "HB-002_w08_seed71108.har",
+   "length": 8,
+   "statuses_ok": true,
+   "failing_step": [
+    7
+   ],
+   "failing_status": 400,
+   "har_sha256": "a3e9dc20ffb42ba82095171f5e2cbab10a908d9aa959054da96a0ea471dcaace",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "order",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "cancel",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "noise",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "again",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "cancel"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-002",
+   "seed": 71109,
+   "har": "HB-002_w09_seed71109.har",
+   "length": 9,
+   "statuses_ok": true,
+   "failing_step": [
+    8
+   ],
+   "failing_status": 400,
+   "har_sha256": "69b35fbf528b90ba14318d7f9ba2f43092e6e52cbf1315c81dc17fa8955ab866",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addmouse",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "order",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addmouse"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "cancel",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "order"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "again",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "cancel"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-003",
+   "seed": 71200,
+   "har": "HB-003_w00_seed71200.har",
+   "length": 9,
+   "statuses_ok": true,
+   "failing_step": [
+    8
+   ],
+   "failing_status": 500,
+   "har_sha256": "66415700a9fd2d0c69d4d94e57c64a4f51feda9712298a577cb2cc8ae564340e",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "coupon",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "adddesk"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-003",
+   "seed": 71201,
+   "har": "HB-003_w01_seed71201.har",
+   "length": 10,
+   "statuses_ok": true,
+   "failing_step": [
+    9
+   ],
+   "failing_status": 500,
+   "har_sha256": "dffc515c200d76538be521e58f1d3ea6961999434fabcc3c190f2d80702e16f6",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "coupon",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "adddesk"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-003",
+   "seed": 71202,
+   "har": "HB-003_w02_seed71202.har",
+   "length": 11,
+   "statuses_ok": true,
+   "failing_step": [
+    10
+   ],
+   "failing_status": 500,
+   "har_sha256": "1a46e2033f2379a9c7fa7654f42c6b4319dd94bbd3ab934a4663b2dd83fc0ff5",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "coupon",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "adddesk"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-003",
+   "seed": 71203,
+   "har": "HB-003_w03_seed71203.har",
+   "length": 10,
+   "statuses_ok": true,
+   "failing_step": [
+    9
+   ],
+   "failing_status": 500,
+   "har_sha256": "68a364a216ee85c4fc9b044a24cfcbef0c7288ebc5d2f4b2693ab1808b75300e",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "coupon",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "adddesk"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-003",
+   "seed": 71204,
+   "har": "HB-003_w04_seed71204.har",
+   "length": 10,
+   "statuses_ok": true,
+   "failing_step": [
+    9
+   ],
+   "failing_status": 500,
+   "har_sha256": "88971edabe12a71526ea0da84923b187100319b2bc0e102dabd50bc30761e981",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "coupon",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "adddesk"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-003",
+   "seed": 71205,
+   "har": "HB-003_w05_seed71205.har",
+   "length": 11,
+   "statuses_ok": true,
+   "failing_step": [
+    10
+   ],
+   "failing_status": 500,
+   "har_sha256": "8ee78524966d1cb28813a53a532f44eafb4f0c3716ca1576e4dada5d5030774a",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "coupon",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "adddesk"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-003",
+   "seed": 71206,
+   "har": "HB-003_w06_seed71206.har",
+   "length": 13,
+   "statuses_ok": true,
+   "failing_step": [
+    12
+   ],
+   "failing_status": 500,
+   "har_sha256": "1779a21fcaa5d45c4cf0f66abafc8e1492d943d067a5d85706376d14cd951290",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "coupon",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "adddesk"
+     ]
+    },
+    {
+     "i": 12,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-003",
+   "seed": 71207,
+   "har": "HB-003_w07_seed71207.har",
+   "length": 9,
+   "statuses_ok": true,
+   "failing_step": [
+    8
+   ],
+   "failing_status": 500,
+   "har_sha256": "7e26d1dea2d9689f356323a74d4040ed0f6c0f06adaea43e518dd280d6c2b222",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "coupon",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "adddesk"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-003",
+   "seed": 71208,
+   "har": "HB-003_w08_seed71208.har",
+   "length": 8,
+   "statuses_ok": true,
+   "failing_step": [
+    7
+   ],
+   "failing_status": 500,
+   "har_sha256": "5e9fb9b3ac6dcc02131744a0bce9923ffd5b490a6d621efe221916101b5081bb",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "coupon",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "adddesk"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-003",
+   "seed": 71209,
+   "har": "HB-003_w09_seed71209.har",
+   "length": 12,
+   "statuses_ok": true,
+   "failing_step": [
+    11
+   ],
+   "failing_status": 500,
+   "har_sha256": "57eff19fb865a1ac05ad0416931f73c9915558ec33e1d2913f2b03430b983e7d",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "adddesk",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "coupon",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "addkb",
+      "adddesk"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-004",
+   "seed": 71300,
+   "har": "HB-004_w00_seed71300.har",
+   "length": 8,
+   "statuses_ok": true,
+   "failing_step": [
+    7
+   ],
+   "failing_status": 409,
+   "har_sha256": "81a2a14f10429ee4ecc8f57dc73817a47fb089b7a478f94ab83bfd1bc3034989",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "refresh",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "refresh"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-004",
+   "seed": 71301,
+   "har": "HB-004_w01_seed71301.har",
+   "length": 9,
+   "statuses_ok": true,
+   "failing_step": [
+    8
+   ],
+   "failing_status": 409,
+   "har_sha256": "6777efc6f98e4a927c3b7afbcf8ac13ee34feb0d34387cb9cd5b198a0b88c610",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "refresh",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "refresh"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-004",
+   "seed": 71302,
+   "har": "HB-004_w02_seed71302.har",
+   "length": 12,
+   "statuses_ok": true,
+   "failing_step": [
+    11
+   ],
+   "failing_status": 409,
+   "har_sha256": "05d8618c56a586818c748534ea09e679ce56729145bae8c47789fd7901208c3d",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "refresh",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "refresh"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-004",
+   "seed": 71303,
+   "har": "HB-004_w03_seed71303.har",
+   "length": 8,
+   "statuses_ok": true,
+   "failing_step": [
+    7
+   ],
+   "failing_status": 409,
+   "har_sha256": "e851d408eb60fdd3a75d65a0996982099977a4d4a9d7aa39d40c61034e03fd47",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "refresh",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "refresh"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-004",
+   "seed": 71304,
+   "har": "HB-004_w04_seed71304.har",
+   "length": 7,
+   "statuses_ok": true,
+   "failing_step": [
+    6
+   ],
+   "failing_status": 409,
+   "har_sha256": "a73b0def9e579541d320d6f447ce4ae08c4d8017b6d9fa1b293404110c0eebcd",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "refresh",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "refresh"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-004",
+   "seed": 71305,
+   "har": "HB-004_w05_seed71305.har",
+   "length": 9,
+   "statuses_ok": true,
+   "failing_step": [
+    8
+   ],
+   "failing_status": 409,
+   "har_sha256": "2634edcdb0d4bd67da1ad339000646827164ec73813e67c46b8dc9538901d8cf",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "refresh",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "refresh"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-004",
+   "seed": 71306,
+   "har": "HB-004_w06_seed71306.har",
+   "length": 11,
+   "statuses_ok": true,
+   "failing_step": [
+    10
+   ],
+   "failing_status": 409,
+   "har_sha256": "024dfed786261177c7178028890289f42720272035b747cbb9653d6262f9b86c",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "refresh",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "refresh"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-004",
+   "seed": 71307,
+   "har": "HB-004_w07_seed71307.har",
+   "length": 9,
+   "statuses_ok": true,
+   "failing_step": [
+    8
+   ],
+   "failing_status": 409,
+   "har_sha256": "9c207654da89177fabf6fddbb0ca894f80b83c4e2a3890855410d39da0a09cce",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "ship",
+     "method": "PUT",
+     "role": "noise",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "refresh",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "refresh"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-004",
+   "seed": 71308,
+   "har": "HB-004_w08_seed71308.har",
+   "length": 12,
+   "statuses_ok": true,
+   "failing_step": [
+    11
+   ],
+   "failing_status": 409,
+   "har_sha256": "82c576288af86eefe4753e01314cf8416c52b6d6a5cd74ce99f02c3faa9bbb1f",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "read_r6",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "read_r2",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "read_r4",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 7,
+     "key": "read_r5",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 8,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 9,
+     "key": "refresh",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    },
+    {
+     "i": 10,
+     "key": "read_r3",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 11,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "refresh"
+     ]
+    }
+   ]
+  },
+  {
+   "bug": "HB-004",
+   "seed": 71309,
+   "har": "HB-004_w09_seed71309.har",
+   "length": 7,
+   "statuses_ok": true,
+   "failing_step": [
+    6
+   ],
+   "failing_status": 409,
+   "har_sha256": "a29fb2a9bab9d2cc7d326425849efe14d2dbedf2cf8de1b5ed7c721ca5c3d553",
+   "steps": [
+    {
+     "i": 0,
+     "key": "login",
+     "method": "POST",
+     "role": "login",
+     "needs": []
+    },
+    {
+     "i": 1,
+     "key": "read_r1",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 2,
+     "key": "addkb",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 3,
+     "key": "coupon",
+     "method": "POST",
+     "role": "essential",
+     "needs": [
+      "login",
+      "addkb"
+     ]
+    },
+    {
+     "i": 4,
+     "key": "read_r0",
+     "method": "GET",
+     "role": "noise",
+     "needs": [
+      "login"
+     ]
+    },
+    {
+     "i": 5,
+     "key": "refresh",
+     "method": "POST",
+     "role": "trigger",
+     "needs": [
+      "login",
+      "coupon"
+     ]
+    },
+    {
+     "i": 6,
+     "key": "checkout",
+     "method": "POST",
+     "role": "symptom",
+     "needs": [
+      "login",
+      "refresh"
+     ]
+    }
+   ]
+  }
+ ]
+}

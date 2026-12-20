@@ -1,0 +1,125 @@
+{
+ "interactions": [
+  "i0: POST /api/v1/auth/login",
+  "i1: POST /api/v1/cart/items",
+  "i2: GET /api/v1/products/2",
+  "i3: GET /api/v1/shipping/quote",
+  "i4: POST /api/v1/cart/items",
+  "i5: POST /api/v1/cart/apply-coupon",
+  "i6: GET /api/v1/products/1",
+  "i7: GET /api/v1/products/2",
+  "i8: GET /api/v1/orders",
+  "i9: DELETE /api/v1/cart/items/1",
+  "i10: PUT /api/v1/cart/shipping",
+  "i11: POST /api/v1/cart/items",
+  "i12: POST /api/v1/checkout"
+ ],
+ "reproduction": {
+  "assessment": "REPRODUCED",
+  "exec_status": "FAILED",
+  "category": "HTTP_PROTOCOL",
+  "http_status": 400,
+  "failing_step": 12,
+  "failing_path": "/api/v1/checkout",
+  "error_pattern": "Order subtotal 700.00 is below the minimum required amount of 1000.00 for coupon 'FLAT200'.",
+  "structural_hash": "727637bef3946fee7dd6c9b11ffc54bac6c26b8723223c08b32b6584cb6cc223"
+ },
+ "replaydd": {
+  "status": "OK",
+  "seconds": 197.9,
+  "original": 13,
+  "minimized": 7,
+  "kept": [
+   "i0",
+   "i1",
+   "i4",
+   "i5",
+   "i9",
+   "i11",
+   "i12"
+  ],
+  "is_1_minimal": true,
+  "evaluations": 21,
+  "oracle_executions": 16,
+  "target_failures": 7,
+  "different_failures": 5,
+  "invalid_avoided": 88,
+  "duration_s": 190.9
+ },
+ "necessity": {
+  "status": "OK",
+  "seconds": 238.4,
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "NOISE",
+   "i4": "SETUP",
+   "i5": "SETUP",
+   "i6": "NOISE",
+   "i7": "NOISE",
+   "i8": "NOISE",
+   "i9": "SETUP",
+   "i10": "NOISE",
+   "i11": "SETUP",
+   "i12": "UNCLEAR"
+  },
+  "distribution": {
+   "TRIGGER": 0,
+   "SETUP": 6,
+   "NOISE": 6,
+   "SYMPTOM": 0,
+   "UNCLEAR": 1
+  },
+  "experiments": 15
+ },
+ "synthesis": {
+  "status": "OK",
+  "seconds": 111.6,
+  "steps": 7,
+  "verification": "SUCCESS",
+  "discriminating": true,
+  "flakiness": 0.0,
+  "buggy_runs_failed": 5,
+  "fixed_runs_passed": 5,
+  "quality": "MEDIUM",
+  "quality_reasons": [
+   "LOW: Test lacks domain business invariants, asserting only HTTP status codes.",
+   "CONFIRMED: Buggy variant cleanly fails on invariant; Fixed variant passes 100%."
+  ],
+  "test_file": "D:\\data\\vs code\\replay-smith\\storage\\research\\v5\\pipeline\\work\\HB-001\\synthesized_test.py"
+ },
+ "localization": {
+  "status": "OK",
+  "seconds": 75.7,
+  "failing": 2,
+  "passing": 8,
+  "spectrum_adequacy": "HIGH",
+  "quality": "HIGH",
+  "top1": "demo_shop/services/cart_service.py:35",
+  "discrimination": "LOW",
+  "top_tie_group": 10,
+  "defect_distinguishable": false,
+  "tie_aware": {
+   "defect_file": "demo_shop/services/cart_service.py",
+   "defect_lines": [
+    144,
+    160
+   ],
+   "total_executable_statements": 93,
+   "deterministic_display_rank": 17,
+   "deterministic_mrr": 0.0588,
+   "deterministic_exam_score": 18.2796,
+   "score_dense_rank": 2,
+   "is_tied": true,
+   "in_top_tie_group": false,
+   "tie_group_size": 20,
+   "rank_interval": [
+    11,
+    30
+   ],
+   "optimistic_rank": 11
+  }
+ },
+ "seconds": 649.6
+}

@@ -1,0 +1,84 @@
+{
+ "bug": "HB-002",
+ "defect": [
+  {
+   "file": "src/demo_shop/services/cancellation_service.py",
+   "lines": [
+    26
+   ],
+   "function": "cancel"
+  },
+  {
+   "file": "src/demo_shop/services/inventory_service.py",
+   "lines": [
+    57
+   ],
+   "function": "restock"
+  }
+ ],
+ "specs": {
+  "C0": {
+   "estimated_tokens": 230,
+   "budget": 900,
+   "hash": "7b1f932c13bf5b6208cfcb1b4747236a81d9117512ef5426240a59d71954762c",
+   "sections": [
+    "ticket",
+    "steps",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": false,
+   "names_defect_file": false,
+   "names_defect_function": true,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  },
+  "C0R": {
+   "estimated_tokens": 484,
+   "budget": 2200,
+   "hash": "6ed67c5f41eef0acd78808e949123f4442dba06466871da287c6c47e5fe347df",
+   "sections": [
+    "ticket",
+    "steps",
+    "raw_requests",
+    "failing_response",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": false,
+   "names_defect_file": false,
+   "names_defect_function": true,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  },
+  "C1": {
+   "estimated_tokens": 885,
+   "budget": 3800,
+   "hash": "6735881ba2cebee57e54275c5637215fc18a05ff3ae565b23bf10145effc0373",
+   "sections": [
+    "ticket",
+    "steps",
+    "raw_requests",
+    "failing_response",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "localization",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": true,
+   "names_defect_file": false,
+   "names_defect_function": true,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  }
+ }
+}

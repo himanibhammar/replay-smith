@@ -1,0 +1,111 @@
+{
+ "interactions": [
+  "i0: POST /api/v1/auth/login",
+  "i1: GET /api/v1/products/1",
+  "i2: POST /api/v1/cart/items",
+  "i3: POST /api/v1/cart/apply-coupon",
+  "i4: POST /api/v1/auth/refresh",
+  "i5: GET /api/v1/shipping/quote",
+  "i6: PUT /api/v1/cart/shipping",
+  "i7: POST /api/v1/checkout"
+ ],
+ "reproduction": {
+  "assessment": "REPRODUCED",
+  "exec_status": "FAILED",
+  "category": "HTTP_PROTOCOL",
+  "http_status": 409,
+  "failing_step": 7,
+  "failing_path": "/api/v1/checkout",
+  "error_pattern": "The cart belongs to a different session.",
+  "structural_hash": "c6958eb7b6cf6f11722283bb38c31ae522bcb0099950fc81bba1c79d66ba1660"
+ },
+ "replaydd": {
+  "status": "OK",
+  "seconds": 77.2,
+  "original": 8,
+  "minimized": 4,
+  "kept": [
+   "i0",
+   "i2",
+   "i4",
+   "i7"
+  ],
+  "is_1_minimal": true,
+  "evaluations": 9,
+  "oracle_executions": 8,
+  "target_failures": 5,
+  "different_failures": 3,
+  "invalid_avoided": 49,
+  "duration_s": 70.2
+ },
+ "necessity": {
+  "status": "OK",
+  "seconds": 105.9,
+  "roles": {
+   "i0": "SETUP",
+   "i1": "NOISE",
+   "i2": "SETUP",
+   "i3": "NOISE",
+   "i4": "SETUP",
+   "i5": "NOISE",
+   "i6": "NOISE",
+   "i7": "UNCLEAR"
+  },
+  "distribution": {
+   "TRIGGER": 0,
+   "SETUP": 3,
+   "NOISE": 4,
+   "SYMPTOM": 0,
+   "UNCLEAR": 1
+  },
+  "experiments": 10
+ },
+ "synthesis": {
+  "status": "OK",
+  "seconds": 41.5,
+  "steps": 4,
+  "verification": "SUCCESS",
+  "discriminating": true,
+  "flakiness": 0.0,
+  "buggy_runs_failed": 5,
+  "fixed_runs_passed": 5,
+  "quality": "MEDIUM",
+  "quality_reasons": [
+   "LOW: Test lacks domain business invariants, asserting only HTTP status codes.",
+   "CONFIRMED: Buggy variant cleanly fails on invariant; Fixed variant passes 100%."
+  ],
+  "test_file": "D:\\data\\vs code\\replay-smith\\storage\\research\\v5\\pipeline\\work\\HB-004\\synthesized_test.py"
+ },
+ "localization": {
+  "status": "OK",
+  "seconds": 15.4,
+  "failing": 2,
+  "passing": 7,
+  "spectrum_adequacy": "HIGH",
+  "quality": "HIGH",
+  "top1": "demo_shop/services/checkout_service.py:86",
+  "discrimination": "INSUFFICIENT",
+  "top_tie_group": 18,
+  "defect_distinguishable": false,
+  "tie_aware": {
+   "defect_file": "demo_shop/repositories/cart_repo.py",
+   "defect_lines": [
+    121
+   ],
+   "total_executable_statements": 82,
+   "deterministic_display_rank": null,
+   "deterministic_mrr": 0.0,
+   "deterministic_exam_score": 0.0,
+   "score_dense_rank": null,
+   "is_tied": false,
+   "in_top_tie_group": false,
+   "tie_group_size": 0,
+   "rank_interval": [],
+   "optimistic_rank": null
+  }
+ },
+ "seconds": 298.5,
+ "dropped_passing_scenarios": [
+  "refresh_plain"
+ ]
+}

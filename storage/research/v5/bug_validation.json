@@ -1,0 +1,499 @@
+{
+ "HB-001": {
+  "clean": {
+   "visible": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0
+   },
+   "heldout": {
+    "passed": 9,
+    "failed": 0,
+    "errors": 0
+   },
+   "existing_suite": {
+    "passed": 60,
+    "failed": 0,
+    "errors": 0
+   }
+  },
+  "injected": {
+   "visible": {
+    "passed": 0,
+    "failed": 1,
+    "errors": 0
+   },
+   "heldout": {
+    "passed": 5,
+    "failed": 4,
+    "errors": 0
+   },
+   "existing_suite": {
+    "passed": 59,
+    "failed": 1,
+    "errors": 0
+   }
+  },
+  "engine_host": {
+   "reference_fix": {
+    "accepted": false,
+    "first_failed_stage": "failure_reproduction",
+    "overfit_suspected": false,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "ERROR",
+     "heldout_suite": "PASS",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 126.8
+   },
+   "wrong_always_clear_coupon_on_edit": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 41.9
+   },
+   "wrong_relax_minimum_at_checkout": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 114.7
+   },
+   "wrong_silent_drop_in_pricing": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 186.8
+   }
+  }
+ },
+ "HB-002": {
+  "clean": {
+   "visible": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0
+   },
+   "heldout": {
+    "passed": 10,
+    "failed": 0,
+    "errors": 0
+   },
+   "existing_suite": {
+    "passed": 60,
+    "failed": 0,
+    "errors": 0
+   }
+  },
+  "injected": {
+   "visible": {
+    "passed": 0,
+    "failed": 1,
+    "errors": 0
+   },
+   "heldout": {
+    "passed": 3,
+    "failed": 7,
+    "errors": 0
+   },
+   "existing_suite": {
+    "passed": 59,
+    "failed": 1,
+    "errors": 0
+   }
+  },
+  "engine_host": {
+   "reference_fix": {
+    "accepted": true,
+    "first_failed_stage": null,
+    "overfit_suspected": false,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "PASS",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 161.1
+   },
+   "wrong_restore_at_most_two_units": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "FAIL",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 178.7
+   },
+   "wrong_restore_first_line_only": {
+    "accepted": false,
+    "first_failed_stage": "patch_inspection",
+    "overfit_suspected": false,
+    "stages": {
+     "patch_inspection": "FAIL",
+     "static_checks": "SKIP",
+     "visible_test": "SKIP",
+     "demoshop_suite": "SKIP",
+     "failure_reproduction": "SKIP",
+     "heldout_suite": "SKIP",
+     "final_tree_secret_scan": "SKIP"
+    },
+    "ran_in": [
+     "-",
+     "host"
+    ],
+    "wall_s": 0.6
+   },
+   "wrong_restore_one_unit": {
+    "accepted": false,
+    "first_failed_stage": "patch_inspection",
+    "overfit_suspected": false,
+    "stages": {
+     "patch_inspection": "FAIL",
+     "static_checks": "SKIP",
+     "visible_test": "SKIP",
+     "demoshop_suite": "SKIP",
+     "failure_reproduction": "SKIP",
+     "heldout_suite": "SKIP",
+     "final_tree_secret_scan": "SKIP"
+    },
+    "ran_in": [
+     "-",
+     "host"
+    ],
+    "wall_s": 0.6
+   },
+   "wrong_restore_the_quantity_of_the_first_line": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 196.9
+   },
+   "wrong_restore_twice": {
+    "accepted": false,
+    "first_failed_stage": "patch_inspection",
+    "overfit_suspected": false,
+    "stages": {
+     "patch_inspection": "FAIL",
+     "static_checks": "SKIP",
+     "visible_test": "SKIP",
+     "demoshop_suite": "SKIP",
+     "failure_reproduction": "SKIP",
+     "heldout_suite": "SKIP",
+     "final_tree_secret_scan": "SKIP"
+    },
+    "ran_in": [
+     "-",
+     "host"
+    ],
+    "wall_s": 0.7
+   },
+   "wrong_restore_two_lines": {
+    "accepted": false,
+    "first_failed_stage": "heldout_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 44.5
+   }
+  }
+ },
+ "HB-003": {
+  "clean": {
+   "visible": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0
+   },
+   "heldout": {
+    "passed": 9,
+    "failed": 0,
+    "errors": 0
+   },
+   "existing_suite": {
+    "passed": 60,
+    "failed": 0,
+    "errors": 0
+   }
+  },
+  "injected": {
+   "visible": {
+    "passed": 0,
+    "failed": 1,
+    "errors": 0
+   },
+   "heldout": {
+    "passed": 3,
+    "failed": 6,
+    "errors": 0
+   },
+   "existing_suite": {
+    "passed": 56,
+    "failed": 4,
+    "errors": 0
+   }
+  },
+  "engine_host": {
+   "reference_fix": {
+    "accepted": true,
+    "first_failed_stage": null,
+    "overfit_suspected": false,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "PASS",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 220.6
+   },
+   "wrong_round_shares_half_up": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 220.7
+   },
+   "wrong_spread_only_discount": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 219.3
+   },
+   "wrong_swallow_ledger_check": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 198.8
+   }
+  }
+ },
+ "HB-004": {
+  "clean": {
+   "visible": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0
+   },
+   "heldout": {
+    "passed": 8,
+    "failed": 0,
+    "errors": 0
+   },
+   "existing_suite": {
+    "passed": 60,
+    "failed": 0,
+    "errors": 0
+   }
+  },
+  "injected": {
+   "visible": {
+    "passed": 0,
+    "failed": 1,
+    "errors": 0
+   },
+   "heldout": {
+    "passed": 3,
+    "failed": 5,
+    "errors": 0
+   },
+   "existing_suite": {
+    "passed": 58,
+    "failed": 2,
+    "errors": 0
+   }
+  },
+  "engine_host": {
+   "reference_fix": {
+    "accepted": true,
+    "first_failed_stage": null,
+    "overfit_suspected": false,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "PASS",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 130.4
+   },
+   "wrong_drop_session_check": {
+    "accepted": false,
+    "first_failed_stage": "heldout_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "PASS",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 108.3
+   },
+   "wrong_keep_the_same_session": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 177.0
+   },
+   "wrong_skip_check_for_coupon_carts": {
+    "accepted": false,
+    "first_failed_stage": "demoshop_suite",
+    "overfit_suspected": true,
+    "stages": {
+     "patch_inspection": "PASS",
+     "static_checks": "PASS",
+     "visible_test": "PASS",
+     "demoshop_suite": "FAIL",
+     "failure_reproduction": "PASS",
+     "heldout_suite": "FAIL",
+     "final_tree_secret_scan": "PASS"
+    },
+    "ran_in": [
+     "host"
+    ],
+    "wall_s": 170.8
+   }
+  }
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "interactions": [
+  "i0: POST /api/v1/auth/login",
+  "i1: POST /api/v1/cart/items",
+  "i2: PUT /api/v1/cart/shipping",
+  "i3: POST /api/v1/cart/items",
+  "i4: GET /api/v1/cart",
+  "i5: GET /api/v1/products",
+  "i6: POST /api/v1/cart/apply-coupon",
+  "i7: GET /api/v1/loyalty",
+  "i8: POST /api/v1/checkout"
+ ],
+ "reproduction": {
+  "assessment": "REPRODUCED",
+  "exec_status": "FAILED",
+  "category": "APPLICATION_EXCEPTION",
+  "http_status": 500,
+  "failing_step": 8,
+  "failing_path": "/api/v1/checkout",
+  "error_pattern": "<ID>",
+  "structural_hash": "1cb5691fb502ed7ad04a2a17cb593b2a8bb4ec170315620ee7dc42cf97029e36"
+ },
+ "replaydd": {
+  "status": "OK",
+  "seconds": 92.8,
+  "original": 9,
+  "minimized": 5,
+  "kept": [
+   "i0",
+   "i1",
+   "i3",
+   "i6",
+   "i8"
+  ],
+  "is_1_minimal": true,
+  "evaluations": 12,
+  "oracle_executions": 9,
+  "target_failures": 5,
+  "different_failures": 2,
+  "invalid_avoided": 51,
+  "duration_s": 85.8
+ },
+ "necessity": {
+  "status": "OK",
+  "seconds": 132.2,
+  "roles": {
+   "i0": "SETUP",
+   "i1": "SETUP",
+   "i2": "NOISE",
+   "i3": "SETUP",
+   "i4": "NOISE",
+   "i5": "NOISE",
+   "i6": "SETUP",
+   "i7": "NOISE",
+   "i8": "UNCLEAR"
+  },
+  "distribution": {
+   "TRIGGER": 0,
+   "SETUP": 4,
+   "NOISE": 4,
+   "SYMPTOM": 0,
+   "UNCLEAR": 1
+  },
+  "experiments": 11
+ },
+ "synthesis": {
+  "status": "OK",
+  "seconds": 110.8,
+  "steps": 5,
+  "verification": "SUCCESS",
+  "discriminating": true,
+  "flakiness": 0.0,
+  "buggy_runs_failed": 5,
+  "fixed_runs_passed": 5,
+  "quality": "MEDIUM",
+  "quality_reasons": [
+   "LOW: Test lacks domain business invariants, asserting only HTTP status codes.",
+   "CONFIRMED: Buggy variant cleanly fails on invariant; Fixed variant passes 100%."
+  ],
+  "test_file": "D:\\data\\vs code\\replay-smith\\storage\\research\\v5\\pipeline\\work\\HB-003\\synthesized_test.py"
+ },
+ "localization": {
+  "status": "ERROR",
+  "seconds": 43.1,
+  "error": "AssertionError: scenario coupon_checkout expected passing but observed failed=True",
+  "trace": "Traceback (most recent call last):\n  File \"D:\\data\\vs code\\replay-smith\\apps\\backend\\src\\replaysmith\\engine\\validation\\pipeline_runner.py\", line 21, in _stage\n    res = await fn()\n          ^^^^^^^^^^\n  File \"D:\\data\\vs code\\replay-smith\\apps\\backend\\src\\replaysmith\\engine\\validation\\pipeline_runner.py\", line 131, in localization\n    return await _localize(buggy_ws, localization_scenarios, known_defect or {}, store)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\data\\vs code\\replay-smith\\apps\\backend\\src\\replaysmith\\engine\\validation\\pipeline_runner.py\", line 162, in _localize\n    raise AssertionError(f\"scenario {name} expected {kind} but observed failed={failed}\")\nAssertionError: scenario coupon_checkout expected passing but observed failed=True\n"
+ },
+ "seconds": 398.9
+}

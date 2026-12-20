@@ -1,0 +1,86 @@
+{
+ "bug": "HB-001",
+ "defect": [
+  {
+   "file": "src/demo_shop/services/cart_service.py",
+   "lines": [
+    144,
+    160
+   ],
+   "function": "update_item_quantity"
+  },
+  {
+   "file": "src/demo_shop/services/coupon_rules.py",
+   "lines": [
+    9,
+    10
+   ],
+   "function": "minimum_purchase"
+  }
+ ],
+ "specs": {
+  "C0": {
+   "estimated_tokens": 283,
+   "budget": 900,
+   "hash": "dc20d49511119798a8f91f9eaaba66588cc4ca083b1244ff4c4d3797aa95954f",
+   "sections": [
+    "ticket",
+    "steps",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": false,
+   "names_defect_file": false,
+   "names_defect_function": false,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  },
+  "C0R": {
+   "estimated_tokens": 611,
+   "budget": 2200,
+   "hash": "d59c7d12dbd3985b9bd5ea31749de52e1157dd641c4f467f559dbf53786ba2b2",
+   "sections": [
+    "ticket",
+    "steps",
+    "raw_requests",
+    "failing_response",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": false,
+   "names_defect_file": false,
+   "names_defect_function": false,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  },
+  "C1": {
+   "estimated_tokens": 1071,
+   "budget": 3800,
+   "hash": "11ec84befcfd265a109e255943b89c97aacf0594f0795163138061d9b1f62c8c",
+   "sections": [
+    "ticket",
+    "steps",
+    "raw_requests",
+    "failing_response",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "localization",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": true,
+   "names_defect_file": true,
+   "names_defect_function": false,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  }
+ }
+}

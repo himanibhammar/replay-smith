@@ -53,7 +53,24 @@ def test_sealed_v4_freeze_matches_the_current_code_and_inputs():
     """Any edit to the sealed orchestrator/runner/reporter/policy sources (or a frozen input) after sealing makes this fail on purpose."""
     st = json.load(open("docs/research/ablation_freeze_2026-12-18_v4.json", encoding="utf-8"))
     assert st["experiment_code_sealed"] is True and len(st["experiment_code_sha256"]) == 10
-    assert verify_freeze_v4(st) == []
+    # Prompt 38 (v5-build) edited exactly one sealed file, experiment/orchestrator.py, to add the v5 path (see docs/research/V5_ENGINE_CHANGES.md).
+    # Everything else stays sealed. The v4 study is reproduced from the tag `v4-primary-study`, where the freeze verifies cleanly (checked below).
+    assert verify_freeze_v4(st) == ["experiment_code_sha256.experiment/orchestrator.py"]
+
+
+def test_the_v4_tag_still_carries_the_orchestrator_the_v4_freeze_sealed():
+    import hashlib
+    import subprocess
+    st = json.load(open("docs/research/ablation_freeze_2026-12-18_v4.json", encoding="utf-8"))
+    r = subprocess.run(["git", "show", "v4-primary-study:apps/backend/src/replaysmith/engine/experiment/orchestrator.py"], capture_output=True)
+    if r.returncode != 0:
+        pytest.skip("tag v4-primary-study not present in this clone")
+    from replaysmith.engine.repair.ablation_freeze import sha256_text_file
+    import tempfile, pathlib
+    with tempfile.TemporaryDirectory() as d:
+        f = pathlib.Path(d) / "orchestrator.py"
+        f.write_bytes(r.stdout)
+        assert sha256_text_file(f) == st["experiment_code_sha256"]["experiment/orchestrator.py"]
 
 
 def test_worst_case_plan_cost_fits_the_allocations_and_is_computed_from_the_verified_price():

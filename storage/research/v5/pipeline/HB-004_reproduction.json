@@ -1,0 +1,99 @@
+{
+ "workflows": 10,
+ "buggy_reproduced": 10,
+ "clean_not_reproduced": 10,
+ "clean_completed": 10,
+ "distinct_fingerprints": 1,
+ "rows": [
+  {
+   "har": "HB-004_w00_seed71300.har",
+   "buggy_reproduced": true,
+   "buggy_status": 409,
+   "buggy_fingerprint": "c6958eb7b6cf6f11722283bb38c31ae522bcb0099950fc81bba1c79d66ba1660",
+   "clean_reproduced": false,
+   "clean_exec": "COMPLETED",
+   "clean_failure_status": null
+  },
+  {
+   "har": "HB-004_w01_seed71301.har",
+   "buggy_reproduced": true,
+   "buggy_status": 409,
+   "buggy_fingerprint": "c6958eb7b6cf6f11722283bb38c31ae522bcb0099950fc81bba1c79d66ba1660",
+   "clean_reproduced": false,
+   "clean_exec": "COMPLETED",
+   "clean_failure_status": null
+  },
+  {
+   "har": "HB-004_w02_seed71302.har",
+   "buggy_reproduced": true,
+   "buggy_status": 409,
+   "buggy_fingerprint": "c6958eb7b6cf6f11722283bb38c31ae522bcb0099950fc81bba1c79d66ba1660",
+   "clean_reproduced": false,
+   "clean_exec": "COMPLETED",
+   "clean_failure_status": null
+  },
+  {
+   "har": "HB-004_w03_seed71303.har",
+   "buggy_reproduced": true,
+   "buggy_status": 409,
+   "buggy_fingerprint": "c6958eb7b6cf6f11722283bb38c31ae522bcb0099950fc81bba1c79d66ba1660",
+   "clean_reproduced": false,
+   "clean_exec": "COMPLETED",
+   "clean_failure_status": null
+  },
+  {
+   "har": "HB-004_w04_seed71304.har",
+   "buggy_reproduced": true,
+   "buggy_status": 409,
+   "buggy_fingerprint": "c6958eb7b6cf6f11722283bb38c31ae522bcb0099950fc81bba1c79d66ba1660",
+   "clean_reproduced": false,
+   "clean_exec": "COMPLETED",
+   "clean_failure_status": null
+  },
+  {
+   "har": "HB-004_w05_seed71305.har",
+   "buggy_reproduced": true,
+   "buggy_status": 409,
+   "buggy_fingerprint": "c6958eb7b6cf6f11722283bb38c31ae522bcb0099950fc81bba1c79d66ba1660",
+   "clean_reproduced": false,
+   "clean_exec": "COMPLETED",
+   "clean_failure_status": null
+  },
+  {
+   "har": "HB-004_w06_seed71306.har",
+   "buggy_reproduced": true,
+   "buggy_status": 409,
+   "buggy_fingerprint": "c6958eb7b6cf6f11722283bb38c31ae522bcb0099950fc81bba1c79d66ba1660",
+   "clean_reproduced": false,
+   "clean_exec": "COMPLETED",
+   "clean_failure_status": null
+  },
+  {
+   "har": "HB-004_w07_seed71307.har",
+   "buggy_reproduced": true,
+   "buggy_status": 409,
+   "buggy_fingerprint": "c6958eb7b6cf6f11722283bb38c31ae522bcb0099950fc81bba1c79d66ba1660",
+   "clean_reproduced": false,
+   "clean_exec": "COMPLETED",
+   "clean_failure_status": null
+  },
+  {
+   "har": "HB-004_w08_seed71308.har",
+   "buggy_reproduced": true,
+   "buggy_status": 409,
+   "buggy_fingerprint": "c6958eb7b6cf6f11722283bb38c31ae522bcb0099950fc81bba1c79d66ba1660",
+   "clean_reproduced": false,
+   "clean_exec": "COMPLETED",
+   "clean_failure_status": null
+  },
+  {
+   "har": "HB-004_w09_seed71309.har",
+   "buggy_reproduced": true,
+   "buggy_status": 409,
+   "buggy_fingerprint": "c6958eb7b6cf6f11722283bb38c31ae522bcb0099950fc81bba1c79d66ba1660",
+   "clean_reproduced": false,
+   "clean_exec": "COMPLETED",
+   "clean_failure_status": null
+  }
+ ]
+}

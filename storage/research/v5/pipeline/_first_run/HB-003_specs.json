@@ -1,0 +1,83 @@
+{
+ "bug": "HB-003",
+ "defect": [
+  {
+   "file": "src/demo_shop/services/pricing_service.py",
+   "lines": [
+    49
+   ],
+   "function": "allocate_discount"
+  },
+  {
+   "file": "src/demo_shop/services/tax_service.py",
+   "lines": [
+    26
+   ],
+   "function": "reconcile"
+  }
+ ],
+ "specs": {
+  "C0": {
+   "estimated_tokens": 231,
+   "budget": 900,
+   "hash": "a979067c6c9c23a80119bf29dd0ccea1bb67383aabbd05e25e162e679f125ab5",
+   "sections": [
+    "ticket",
+    "steps",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": false,
+   "names_defect_file": false,
+   "names_defect_function": false,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  },
+  "C0R": {
+   "estimated_tokens": 485,
+   "budget": 2200,
+   "hash": "d091386fa725b4a6e3d351de158fd5d29b8a543fae394afe54b42e348c8f1ec9",
+   "sections": [
+    "ticket",
+    "steps",
+    "raw_requests",
+    "failing_response",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": false,
+   "names_defect_file": false,
+   "names_defect_function": false,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  },
+  "C1": {
+   "estimated_tokens": 806,
+   "budget": 3800,
+   "hash": "024e89e32ddb69fe2f915fb8d4c2ca08ae9b011e80a66fef2ed78752593fd723",
+   "sections": [
+    "ticket",
+    "steps",
+    "raw_requests",
+    "failing_response",
+    "minimal_repro",
+    "fingerprint",
+    "test_assertions",
+    "step_roles",
+    "instructions"
+   ],
+   "dropped": [],
+   "leak_scan": "clean",
+   "has_failing_test_section": true,
+   "names_defect_file": false,
+   "names_defect_function": false,
+   "evidence_contains_defect": false,
+   "localization_hits": [],
+   "defect_file_in_editable_set": true
+  }
+ }
+}
