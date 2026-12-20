@@ -1,0 +1,26 @@
+diff --git a/src/demo_shop/repositories/cart_repo.py b/src/demo_shop/repositories/cart_repo.py
+index d2dd56e..19e6eb4 100644
+--- a/src/demo_shop/repositories/cart_repo.py
++++ b/src/demo_shop/repositories/cart_repo.py
+@@ -118,7 +118,7 @@ class CartRepository:
+         """Move every active cart of the user from one login session to another. Returns the number of carts moved."""
+         stmt = (
+             update(Cart)
+-            .where(Cart.user_id == user_id, Cart.status == "active", Cart.session_id == old_sid)
++            .where(Cart.user_id == user_id, Cart.status == "active", Cart.session_id == old_sid, Cart.applied_coupon_code.is_(None))
+             .values(session_id=new_sid)
+         )
+         result = await self.session.execute(stmt)
+diff --git a/src/demo_shop/services/session_service.py b/src/demo_shop/services/session_service.py
+index 38c9d4e..ed031ea 100644
+--- a/src/demo_shop/services/session_service.py
++++ b/src/demo_shop/services/session_service.py
+@@ -31,7 +31,7 @@ class SessionService:
+         """Replace ``old_sid`` with a fresh session and carry every active cart of the user over to it."""
+         old = await self.require_active(old_sid, user_id)
+         new_sid = await self.start(user_id)
+-        moved = await self.cart_repo.reassign_session(user_id, old_sid, new_sid)
++        moved = await self.cart_repo.reassign_session(user_id, new_sid, old_sid)
+         await self.repo.deactivate(old)
+         await self.audit.record(user_id, "session.rotate", "session", old.id, f"carts_moved={moved}")
+         return new_sid

@@ -1,0 +1,26 @@
+diff --git a/src/demo_shop/services/cancellation_service.py b/src/demo_shop/services/cancellation_service.py
+index f6fc1f2..d44ebfc 100644
+--- a/src/demo_shop/services/cancellation_service.py
++++ b/src/demo_shop/services/cancellation_service.py
+@@ -23,7 +23,7 @@ class CancellationService:
+             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This order belongs to another customer.")
+         if order.order_status != "completed":
+             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={"error_code": "ORDER_NOT_CANCELLABLE", "status": order.order_status})
+-        await self.inventory.restock(list(order.items))
++        await self.inventory.restock(list(order.items)[:1])
+         order.order_status = "cancelled"
+         await self.audit.record(user_id, "order.cancelled", "order", order.id, f"lines={len(order.items)}")
+         await self.session.flush()
+diff --git a/src/demo_shop/services/inventory_service.py b/src/demo_shop/services/inventory_service.py
+index ee3260d..cb7b840 100644
+--- a/src/demo_shop/services/inventory_service.py
++++ b/src/demo_shop/services/inventory_service.py
+@@ -54,7 +54,7 @@ class InventoryService:
+         for line in lines:
+             product = await self.products.get_by_id(line.product_id)
+             if product is not None:
+-                product.stock_quantity += line.quantity
++                product.stock_quantity += 1
+                 count += 1
+         await self.session.flush()
+         return count

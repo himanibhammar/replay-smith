@@ -1,0 +1,27 @@
+diff --git a/src/demo_shop/services/pricing_service.py b/src/demo_shop/services/pricing_service.py
+index 5968bae..cd86345 100644
+--- a/src/demo_shop/services/pricing_service.py
++++ b/src/demo_shop/services/pricing_service.py
+@@ -46,7 +46,7 @@ def allocate_discount(line_totals: Sequence[Decimal], discount: Decimal) -> List
+         return [Decimal("0.00") for _ in line_totals]
+     raw = [Decimal(discount) * total / weight for total in line_totals]
+     floored = [share.quantize(CENT, rounding=ROUND_DOWN) for share in raw]
+-    return spread_remainder(floored, raw, Decimal(discount))
++    return floored
+ 
+ 
+ class PricingService:
+diff --git a/src/demo_shop/services/tax_service.py b/src/demo_shop/services/tax_service.py
+index 91b05b9..905f4fd 100644
+--- a/src/demo_shop/services/tax_service.py
++++ b/src/demo_shop/services/tax_service.py
+@@ -23,8 +23,4 @@ class TaxService:
+     @staticmethod
+     def reconcile(line_taxes: Sequence[Decimal], order_tax: Decimal) -> List[Decimal]:
+         """Absorb rounding drift between the sum of rounded line taxes and the order tax into the last taxed line."""
+-        taxes = list(line_taxes)
+-        drift = Decimal(order_tax) - sum(taxes, Decimal("0.00"))
+-        if drift != 0 and taxes:
+-            taxes[-1] = taxes[-1] + drift
+-        return taxes
++        return list(line_taxes)

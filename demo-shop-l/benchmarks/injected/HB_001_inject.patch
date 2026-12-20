@@ -1,0 +1,40 @@
+diff --git a/src/demo_shop/services/cart_service.py b/src/demo_shop/services/cart_service.py
+index f000986..35c6472 100644
+--- a/src/demo_shop/services/cart_service.py
++++ b/src/demo_shop/services/cart_service.py
+@@ -141,10 +141,10 @@ class CartService:
+                 detail=f"Insufficient stock for '{product.name}'. Available: {product.stock_quantity}.",
+             )
+ 
++        await self._revalidate_coupon(cart)
+         await self.cart_repo.update_item_quantity(item, new_quantity)
+         self.session.expire(cart, ["items"])
+         updated_cart = await self.cart_repo.get_active_cart_for_user(user_id)
+-        await self._revalidate_coupon(updated_cart)
+         return self.format_cart_response(updated_cart)
+ 
+     async def remove_item_from_cart(self, user_id: int, item_id: int) -> CartResponse:
+@@ -157,9 +157,9 @@ class CartService:
+                 detail=f"Cart item with ID {item_id} not found in user cart.",
+             )
+ 
++        await self._revalidate_coupon(cart)
+         await self.cart_repo.delete_item(item)
+         self.session.expire(cart, ["items"])
+         updated_cart = await self.cart_repo.get_active_cart_for_user(user_id)
+-        await self._revalidate_coupon(updated_cart)
+         return self.format_cart_response(updated_cart)
+ 
+diff --git a/src/demo_shop/services/coupon_rules.py b/src/demo_shop/services/coupon_rules.py
+index 86b94ba..7ad1f2e 100644
+--- a/src/demo_shop/services/coupon_rules.py
++++ b/src/demo_shop/services/coupon_rules.py
+@@ -6,6 +6,8 @@ from demo_shop.models.coupon import Coupon
+ 
+ def minimum_purchase(coupon: Coupon) -> Decimal:
+     """Smallest cart subtotal the coupon applies to."""
++    if coupon.discount_type != "percentage":
++        return Decimal("0.00")
+     return Decimal(coupon.min_purchase_amount)
+ 
+ 
