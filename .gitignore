@@ -138,6 +138,7 @@ snapshots/
 
 # Logs
 logs/
+logs/gemini_usage/
 *.log
 *.log.*
 celerybeat-schedule

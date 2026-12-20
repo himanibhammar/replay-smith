@@ -1,11 +1,14 @@
 """Pluggable upstreams for the budget proxy: mock/ollama (OpenAI-compatible, local) and a Gemini STUB."""
 
+import copy
 import os
+import time
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
 
 import httpx
 
+from replaysmith.engine.budget import usage_log
 from replaysmith.engine.budget.config import BudgetConfig
 
 
@@ -98,7 +101,8 @@ class GeminiUpstream(Upstream):
     provider_label = "gemini"
 
     def __init__(self, config: BudgetConfig, model: str, *, reasoning_effort: str = "low", base_url: str = GEMINI_OPENAI_BASE,
-                 thinking_reserve_tokens: int = 1024, require_key: bool = True, transport: Optional[httpx.AsyncBaseTransport] = None) -> None:
+                 thinking_reserve_tokens: int = 1024, require_key: bool = True, transport: Optional[httpx.AsyncBaseTransport] = None,
+                 usage_logger: Optional["usage_log.UsageLogger"] = None) -> None:
         self._key = os.environ.get("GEMINI_API_KEY") or None
         if require_key and not self._key:
             raise NotConfigured("GEMINI_API_KEY is not set in the proxy process environment.")
@@ -109,6 +113,9 @@ class GeminiUpstream(Upstream):
         self.base_url = base_url.rstrip("/")
         self.thinking_reserve_tokens = int(thinking_reserve_tokens)
         self._transport = transport  # tests only
+        # Usage instrumentation (usage_log.py): on by default for real use; off when a test transport is injected unless a logger is passed explicitly.
+        self._usage = usage_logger if usage_logger is not None else (None if transport is not None else usage_log.get_default_logger())
+        self._config = config
 
     # ---- request construction (no key) -----------------------------------------------------------------------
     def build_request(self, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -145,16 +152,30 @@ class GeminiUpstream(Upstream):
         u["completion_tokens_details"] = {**(u.get("completion_tokens_details") or {}), "reasoning_tokens": 0}
         return data
 
+    def _log(self, usage: Any, status: str, http_status: Optional[int], t0: float, payload: Dict[str, Any], error_class: Optional[str] = None) -> None:
+        """Best-effort usage record at the upstream boundary; a logging failure must never affect the request."""
+        if self._usage is None:
+            return
+        try:
+            self._usage.config = self._usage.config or self._config
+            self._usage.record(model=self.model, endpoint_type="openai_compat/chat.completions", usage=usage, latency_ms=(time.monotonic() - t0) * 1000.0,
+                               status=status, http_status=http_status, retry_number=0, prompt_sha256=usage_log.prompt_hash(payload), error_class=error_class)
+        except Exception:
+            pass
+
     async def chat(self, payload: Dict[str, Any], timeout: float) -> Dict[str, Any]:
         if not self._key:
             raise NotConfigured("GEMINI_API_KEY is not set in the proxy process environment.")
+        t0 = time.monotonic()
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(timeout), transport=self._transport) as client:
                 resp = await client.post(f"{self.base_url}/chat/completions", json=self.build_request(payload),
                                          headers={"Authorization": f"Bearer {self._key}"})
         except httpx.HTTPError as exc:
+            self._log(None, "transport_error", None, t0, payload, type(exc).__name__)
             raise UpstreamTransportError(type(exc).__name__) from None
         if resp.status_code != 200:
+            self._log(None, "http_error", resp.status_code, t0, payload)
             try:
                 body: Any = resp.json()
                 msg = self._scrub(body.get("error", {}).get("message", "") if isinstance(body, dict) else "")
@@ -167,6 +188,12 @@ class GeminiUpstream(Upstream):
                 body = {"error": {"message": self._scrub(resp.text)}}
             raise UpstreamHTTPError(resp.status_code, body)
         try:
-            return self.normalise_usage(resp.json())
+            data = resp.json()
+        except ValueError:
+            self._log(None, "invalid_response", resp.status_code, t0, payload, "InvalidJSONResponse")
+            raise UpstreamTransportError("InvalidJSONResponse") from None
+        self._log(copy.deepcopy(data.get("usage")) if isinstance(data, dict) else None, "ok", resp.status_code, t0, payload)   # verbatim, BEFORE normalisation
+        try:
+            return self.normalise_usage(data)
         except ValueError:
             raise UpstreamTransportError("InvalidJSONResponse") from None
