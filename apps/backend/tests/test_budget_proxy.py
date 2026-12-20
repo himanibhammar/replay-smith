@@ -148,10 +148,12 @@ def test_no_retry_on_upstream_error(rig, status):
 
 
 def test_no_retry_on_timeout_and_reservation_charged(rig):
-    r = rig(script=[{"delay": 5, "content": "late"}], request_deadline_seconds=1.0)
+    # Deadline margin: building the upstream httpx client alone (create_ssl_context) takes ~1 s on some Windows machines, so a 1 s deadline could
+    # expire before the request reached the mock (0 upstream requests). 3 s leaves room; the upstream delay stays well above the deadline.
+    r = rig(script=[{"delay": 10, "content": "late"}], request_deadline_seconds=3.0)
     t0 = time.monotonic()
     resp = r.post()
-    assert resp.status_code == 504 and time.monotonic() - t0 < 4
+    assert resp.status_code == 504 and time.monotonic() - t0 < 8
     time.sleep(1.0)
     assert len(r.up.requests) == 1
     rec = _entries(r, "reconcile")[0]
