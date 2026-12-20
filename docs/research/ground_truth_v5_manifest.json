@@ -1,0 +1,68 @@
+{
+ "authored_by": "coding agent (Claude Sonnet 5.5), 2026-12-20",
+ "bugs": {
+  "HB-001": {
+   "fix": "bf0053baabe2bb5c48d2c4d95c6a8f6213456129f9d39941da274e2b0b031534",
+   "heldout": {
+    "test_heldout_hb001.py": "e56362c7acffb648bbc885106c2d972c01587f36c04791ec938ede7f276004d0"
+   },
+   "visible": {
+    "test_visible_hb001.py": "8772324a27e12b6434d15238de7ae9ee12c496ba06b88ce16d552e2f2dc9e953"
+   },
+   "wrong_patches": {
+    "wrong_always_clear_coupon_on_edit.patch": "94f2a9bb1ff357078dd27aeba995fffc633ccce2a48af2bf61ee31da10a850f9",
+    "wrong_relax_minimum_at_checkout.patch": "c970acb08a0517c1a5d9f2350108e68456c7da934d6a8a00ecb26d0b3c5ab9f4",
+    "wrong_silent_drop_in_pricing.patch": "4ab1e3dd1e71df08f6962220cecf71c69da3bbc4479ca42befe8facb693cd11f"
+   }
+  },
+  "HB-002": {
+   "fix": "4d25ecaf6403f469c8fcad58961e9aff1e782bbad295fa1ba9e18df8b750ca89",
+   "heldout": {
+    "test_heldout_hb002.py": "f718990388f00847181bd6fbb2469963f424da4da48c144fefaac718c284b5b6"
+   },
+   "visible": {
+    "test_visible_hb002.py": "ff2ce39eba68643c8efe6f2f982ffd5de79468d2d68051758575755499d505b7"
+   },
+   "wrong_patches": {
+    "wrong_restore_at_most_two_units.patch": "dd1d76903ae7a6e4918992e81490d9b05397547f73d39e989278a2a101d1d2d7",
+    "wrong_restore_the_quantity_of_the_first_line.patch": "d329ee92d73f592c252b64ce7820ed73d8f42fc7ab51cc7a0104a791d07bfdca",
+    "wrong_restore_two_lines.patch": "e5749d401444ef70bcaaa3a3bd2f6e1188b1c3a81aaf134e7e33f2a90cf40e19"
+   }
+  },
+  "HB-003": {
+   "fix": "7460fbc43c826fff87e999296fdd01b182c273d7ddcfe9009c9cc4086fdfef38",
+   "heldout": {
+    "test_heldout_hb003.py": "7d6498527d2d9ea9e0c97cedf5a0223d4f0b2d1e0d5755d20426161811514c74"
+   },
+   "visible": {
+    "test_visible_hb003.py": "c47e62c7b6197739e96730d69085b5dcdd69afad3e8bc02cad4922fce85f4b4f"
+   },
+   "wrong_patches": {
+    "wrong_round_shares_half_up.patch": "ad91dbf93b958a482a43ae9726be492dcaeaa95e0fe71ec4a3e032393c626bba",
+    "wrong_spread_only_discount.patch": "8ddcdcf86c82d4388d38bb6fba613960fc259076113052005acedc373a137fb7",
+    "wrong_swallow_ledger_check.patch": "61a6c6138f8c774a4ff4d7f3d226da1637d26ad3e264d163bcf95ae1015d13e4"
+   }
+  },
+  "HB-004": {
+   "fix": "2c6877f255a7d530711c389f1e383aae2568d80039efe5b2837c8a944189bfe8",
+   "heldout": {
+    "test_heldout_hb004.py": "9d12451e5b89993d683ea497afa7bbe097a0f2463e3c2dda2482f6fbb5195b82"
+   },
+   "visible": {
+    "test_visible_hb004.py": "503f8371487035ca1fdf8f18053b6495f73613fefdaa1f08e499d910d37bc6fc"
+   },
+   "wrong_patches": {
+    "wrong_drop_session_check.patch": "96a45679f2dd2a4282f3717320cf6fc1a2221e08956f9d57cb06a090706e7400",
+    "wrong_keep_the_same_session.patch": "53817db49d28b90db3f7d755e8f81d74e74af3c5755e09a5c485154acefbcac9",
+    "wrong_skip_check_for_coupon_carts.patch": "82d157e320035132543702cbeafcb038bd50d4a7bbc03746095228082ac95ae4"
+   }
+  }
+ },
+ "injection_patches": {
+  "HB_001_inject.patch": "105b6a707111b5b5dbdc170375fb2582eb042109a91b841ee7e5d55bc82da9e1",
+  "HB_002_inject.patch": "69c1df00585f0f3df6a70fa109a69415e4e069e7b76832f7d80cd04540d25eda",
+  "HB_003_inject.patch": "44b64f79117f3477461a45bc064760c3c23b92b4af87662cd5df7aff11c995f1",
+  "HB_004_inject.patch": "552003f686c1f123da8d8372d66d201d494590d3556c3772f163a19c957d34d4"
+ },
+ "note": "hashes only; contents are evaluator-side and never enter a workspace, spec, UI response or report"
+}

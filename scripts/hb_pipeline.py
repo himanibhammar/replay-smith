@@ -98,6 +98,31 @@ def scenarios(bug: str) -> dict:
     return {"failing": {"fail_a": f_a, "fail_b": f_b}, "passing": passing}
 
 
+async def probe_passing(bug: str, buggy_ws: Path) -> tuple:
+    """Standard spectrum-localisation definition: a PASSING test is one that passes on the buggy app. Candidate scenarios that observe the failure symptom on the
+    buggy app are not passing tests; they are dropped (and recorded), never edited to pass. Evaluator-side glue only; the pipeline code is untouched."""
+    import httpx
+    from replaysmith.engine.validation.pipeline_runner import WorkspaceProcessEnvironment
+    scen = scenarios(bug)
+    env = WorkspaceProcessEnvironment(buggy_ws, 8043, force_bug_mode=False)
+    base = await env.start(bug_mode=False)
+    kept, dropped = {}, []
+    try:
+        assert await env.wait_ready(40)
+        for name, fn in scen["passing"].items():
+            await env.reset_state()
+            async with httpx.AsyncClient(base_url=base, timeout=15.0) as c:
+                failed = await fn(c)
+            if failed:
+                dropped.append(name)
+            else:
+                kept[name] = fn
+    finally:
+        await env.stop()
+    scen["passing"] = {k: v for k, v in scen["passing"].items() if k not in dropped}
+    return scen, dropped
+
+
 # ------------------------------------------------------------------ evaluator-side truth
 def defect_hunks(bug: str, buggy_ws: Path) -> list:
     """[(workspace-relative file, [buggy-file line numbers the fix removes/changes], enclosing function)] from the reference fix."""
@@ -217,8 +242,11 @@ async def run_bug(bug: str, a) -> None:
             work = out / "work" / bug
             shutil.rmtree(work, ignore_errors=True)
             t0 = time.monotonic()
-            pipe = await pipeline_runner.run_pipeline(canonical, buggy_ws, fixed_ws, work, scenarios(bug), known, buggy_bug_mode=False)
+            scen, dropped = await probe_passing(bug, buggy_ws)
+            print(f"[probe] {bug}: passing scenarios kept {sorted(scen['passing'])}, dropped (fail on the buggy app) {dropped}", flush=True)
+            pipe = await pipeline_runner.run_pipeline(canonical, buggy_ws, fixed_ws, work, scen, known, buggy_bug_mode=False)
             pipe["seconds"] = round(time.monotonic() - t0, 1)
+            pipe["dropped_passing_scenarios"] = dropped
             pf.write_text(json.dumps(pipe, indent=1, default=str), encoding="utf-8")
             synth = pipe.get("synthesis", {}).get("test_file")
             if synth and Path(synth).exists():

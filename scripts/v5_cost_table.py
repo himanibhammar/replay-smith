@@ -50,7 +50,7 @@ def main():
             f = pdir / f"{bug}_specs.json"
             size = None
             if f.exists():
-                size = json.loads(f.read_text(encoding="utf-8")).get(arm, {}).get("estimated_tokens")
+                size = json.loads(f.read_text(encoding="utf-8")).get("specs", {}).get(arm, {}).get("estimated_tokens")
             arms[arm] = size if size is not None else BUDGET_V5[arm]
         measured[bug] = {"file_tokens": ft, "spec_tokens": arms, "spec_source": "measured" if (pdir / f"{bug}_specs.json").exists() else "budget ceiling"}
     out = {"label": P.COST_LABEL, "ledger_spent_inr": round(spent, 5), "usable_inr": usable, "v4_mean_input": round(v4_in), "v4_mean_output": round(v4_out), "v4_mean_inr": round(v4_cost, 4),
