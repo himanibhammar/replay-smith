@@ -240,3 +240,31 @@ async def test_line_taxes_are_reconciled_to_the_order_tax(async_client, user_aut
     assert order.status_code == 201
     data = order.json()["data"]
     assert Decimal(data["tax_amount"]) == Decimal("1.01") and Decimal(data["total_amount"]) == Decimal("21.21")
+
+
+# ---------------------------------------------------------------- cancellation
+async def _place(client, headers, lines):
+    for product_id, quantity in lines:
+        await add(client, headers, product_id, quantity)
+    resp = await client.post("/api/v1/checkout", headers=headers)
+    assert resp.status_code == 201, resp.text
+    return resp.json()["data"]["id"]
+
+
+@pytest.mark.asyncio
+async def test_cancelling_an_order_restores_every_line(async_client, user_auth_headers):
+    mouse, deskmat = await stock(async_client, MOUSE), await stock(async_client, DESKMAT)
+    order_id = await _place(async_client, user_auth_headers, [(MOUSE, 2), (DESKMAT, 3)])
+    assert (await stock(async_client, MOUSE), await stock(async_client, DESKMAT)) == (mouse - 2, deskmat - 3)
+    resp = await async_client.post(f"/api/v1/orders/{order_id}/cancel", headers=user_auth_headers)
+    assert resp.status_code == 200 and resp.json()["data"]["order_status"] == "cancelled"
+    assert (await stock(async_client, MOUSE), await stock(async_client, DESKMAT)) == (mouse, deskmat)
+
+
+@pytest.mark.asyncio
+async def test_an_order_can_only_be_cancelled_once_and_only_by_its_owner(async_client, user_auth_headers):
+    order_id = await _place(async_client, user_auth_headers, [(MOUSE, 1)])
+    assert (await async_client.post(f"/api/v1/orders/{order_id}/cancel", headers=await bob(async_client))).status_code == 403
+    assert (await async_client.post(f"/api/v1/orders/{order_id}/cancel", headers=user_auth_headers)).status_code == 200
+    assert (await async_client.post(f"/api/v1/orders/{order_id}/cancel", headers=user_auth_headers)).status_code == 409
+    assert (await async_client.post("/api/v1/orders/9999/cancel", headers=user_auth_headers)).status_code == 404

@@ -48,6 +48,17 @@ class InventoryService:
         await self.session.flush()
         return count
 
+    async def restock(self, lines) -> int:
+        """Put the quantity of each order line back into stock. Returns the number of lines restocked."""
+        count = 0
+        for line in lines:
+            product = await self.products.get_by_id(line.product_id)
+            if product is not None:
+                product.stock_quantity += line.quantity
+                count += 1
+        await self.session.flush()
+        return count
+
     async def commit(self, ref: str) -> int:
         """Mark held stock as sold once the order exists."""
         count = 0
