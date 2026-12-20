@@ -1,0 +1,1704 @@
+{
+ "n_records": 45,
+ "bugs": {
+  "BUG-001": {
+   "files": 49,
+   "python_files": 48,
+   "python_lines": 3716,
+   "tests_in_workspace": [
+    "conftest.py",
+    "test_auth.py",
+    "test_cart.py",
+    "test_checkout.py",
+    "test_coupons.py",
+    "test_coverage_admin.py",
+    "test_inventory.py",
+    "test_products.py"
+   ],
+   "switch_identifiers": [
+    {
+     "file": "tests/conftest.py",
+     "line": 16,
+     "ident": "BUG_MODE"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 27,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 34,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 40,
+     "ident": "seeded"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 99,
+     "ident": "seeded"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 111,
+     "ident": "seeded"
+    },
+    {
+     "file": "tests/test_auth.py",
+     "line": 28,
+     "ident": "seeded"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 48,
+     "ident": "BUG_MODE"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 49,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 52,
+     "ident": "buggy"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 54,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/main.py",
+     "line": 27,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/main.py",
+     "line": 87,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/main.py",
+     "line": 97,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 128,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 129,
+     "ident": "BUGGY"
+    },
+    {
+     "file": "src/demo_shop/api/routes/admin_reset.py",
+     "line": 100,
+     "ident": "seeded"
+    }
+   ],
+   "benchmark_annotation_comments": [
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 48,
+     "matched": "BUG-001"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 126,
+     "matched": "BUG-001"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 129,
+     "matched": "BUGGY"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 130,
+     "matched": "erroneously"
+    }
+   ],
+   "other_bug_wording_comments": [
+    {
+     "file": "tests/conftest.py",
+     "line": 62,
+     "matched": "injection"
+    },
+    {
+     "file": "tests/test_auth.py",
+     "line": 28,
+     "matched": "seeded"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 47,
+     "matched": "Bug"
+    }
+   ],
+   "ground_truth_lines_found_verbatim": 2,
+   "ground_truth_lines_checked": 10,
+   "heldout_names_found": [],
+   "git_history_commits": 1,
+   "defect_file_in_workspace": true,
+   "rebuilt_baseline_tree": "e95cfb9a643d027217cab6d7b7e11853cf87f10c",
+   "defect_location": {
+    "file": "src/demo_shop/services/checkout_service.py",
+    "function": "process_checkout"
+   },
+   "injection_lines_still_visible": 0,
+   "specs": {
+    "C0": {
+     "content_hash": "444e2c67184b7bcb2cfc6f5f0ea65a6a577b7773e5046f2f1b07b947bd386c02",
+     "estimated_tokens": 319,
+     "message_chars": 956,
+     "sections": [
+      "ticket",
+      "steps",
+      "failing_request",
+      "instructions"
+     ],
+     "editable_files": [
+      "src/demo_shop/services/auth_service.py",
+      "src/demo_shop/services/cart_service.py",
+      "src/demo_shop/services/checkout_service.py",
+      "src/demo_shop/services/coupon_service.py",
+      "src/demo_shop/services/product_service.py"
+     ],
+     "names_defect_file": false,
+     "names_defect_function": false,
+     "task_message": "BUG REPORT: Checkout fails with a server error when a coupon is applied\n\nObserved: POST /api/v1/checkout returned HTTP 500.\nServer message: Internal invoice calculation failure: computed discount 2400.00 exceeds cart subtotal 1200.00. Financial ledger integrity violated.\n\nSteps that were recorded (in order):\n0. POST /api/v1/auth/login -> 200\n1. GET /api/v1/products -> 200\n2. POST /api/v1/cart -> 200\n3. POST /api/v1/cart/items -> 200\n4. POST /api/v1/cart/items -> 200\n5. GET /api/v1/cart -> 200\n6. POST /api/v1/coupons/validate -> 200\n7. POST /api/v1/cart/apply-coupon -> 200\n8. POST /api/v1/checkout -> 500\n\nFailing request body (credentials redacted): {\"payment_method\": \"credit_card\", \"shipping_address\": \"123 Tech Lane\"}\n\nTASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands."
+    },
+    "C1": {
+     "content_hash": "6ac578eac7aed75f8814b91af5b558606afee1dc764ea32d664ba51aa2bbd769",
+     "estimated_tokens": 861,
+     "message_chars": 2582,
+     "sections": [
+      "ticket",
+      "steps",
+      "failing_request",
+      "minimal_repro",
+      "fingerprint",
+      "test_assertions",
+      "localization",
+      "step_roles",
+      "instructions"
+     ],
+     "editable_files": [
+      "src/demo_shop/services/auth_service.py",
+      "src/demo_shop/services/cart_service.py",
+      "src/demo_shop/services/checkout_service.py",
+      "src/demo_shop/services/coupon_service.py",
+      "src/demo_shop/services/product_service.py"
+     ],
+     "names_defect_file": true,
+     "names_defect_function": false,
+     "task_message": "BUG REPORT: Checkout fails with a server error when a coupon is applied\n\nObserved: POST /api/v1/checkout returned HTTP 500.\nServer message: Internal invoice calculation failure: computed discount 2400.00 exceeds cart subtotal 1200.00. Financial ledger integrity violated.\n\nSteps that were recorded (in order):\n0. POST /api/v1/auth/login -> 200\n1. GET /api/v1/products -> 200\n2. POST /api/v1/cart -> 200\n3. POST /api/v1/cart/items -> 200\n4. POST /api/v1/cart/items -> 200\n5. GET /api/v1/cart -> 200\n6. POST /api/v1/coupons/validate -> 200\n7. POST /api/v1/cart/apply-coupon -> 200\n8. POST /api/v1/checkout -> 500\n\nFailing request body (credentials redacted): {\"payment_method\": \"credit_card\", \"shipping_address\": \"123 Tech Lane\"}\n\nMinimal reproduction (ReplayDD, 1-minimal; other steps are not needed to reproduce):\n- step 0: POST /api/v1/auth/login {\"email\": \"alice@example.com\", \"password\": \"[REDACTED_CREDENTIAL]\"}\n- step 3: POST /api/v1/cart/items {\"product_id\": 1, \"quantity\": 1}\n- step 4: POST /api/v1/cart/items {\"product_id\": 4, \"quantity\": 1}\n- step 7: POST /api/v1/cart/apply-coupon {\"code\": \"FLAT200\"}\n- step 8: POST /api/v1/checkout {\"payment_method\": \"credit_card\", \"shipping_address\": \"123 Tech Lane\"}\n\nFailure fingerprint: d5e46f99564ba92a (structural hash of the failing status/path/message; the fix must remove it).\n\nA regression test generated from this trace asserts (it must pass after the fix):\n- Expected successful HTTP status 200 on /api/v1/cart/items.\n- Business invariant: len(items) > 0\n- Expected successful HTTP status 200 on /api/v1/cart/apply-coupon.\n- Business invariant: applied_coupon_code is not None\n- Business invariant: applied_coupon_code == 'FLAT200'\n- Expected successful HTTP status 201 on /api/v1/checkout.\n- Business invariant: discount_amount <= subtotal\n- Business invariant: discount_amount >= 0.00\n\nSuspicious locations from spectrum-based localization (a ranking, NOT proof; ties mean the tool cannot tell them apart):\n- demo_shop/services/checkout_service.py:134 score=1.0 (tied with 15 location(s))\n- demo_shop/services/checkout_service.py:135 score=1.0 (tied with 15 location(s))\n- demo_shop/services/checkout_service.py:136 score=1.0 (tied with 15 location(s))\n\nStep roles (Necessity Map; UNCLEAR = no verdict): i0=SETUP, i1=NOISE, i2=NOISE, i3=SETUP, i4=SETUP, i5=NOISE, i6=NOISE, i7=SETUP, i8=UNCLEAR\n\nTASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands."
+    },
+    "C2": {
+     "content_hash": "e4ba12fc5292f554201466029d76a96f90ec88c7bfdfe71435ae24045c37dc22",
+     "estimated_tokens": 789,
+     "message_chars": 2367,
+     "sections": [
+      "ticket",
+      "steps",
+      "failing_request",
+      "minimal_repro",
+      "fingerprint",
+      "test_assertions",
+      "localization",
+      "step_roles",
+      "instructions"
+     ],
+     "editable_files": [
+      "src/demo_shop/services/auth_service.py",
+      "src/demo_shop/services/cart_service.py",
+      "src/demo_shop/services/checkout_service.py",
+      "src/demo_shop/services/coupon_service.py",
+      "src/demo_shop/services/product_service.py"
+     ],
+     "names_defect_file": true,
+     "names_defect_function": true,
+     "task_message": "BUG REPORT: Checkout fails with a server error when a coupon is applied\n\nObserved: POST /api/v1/checkout returned HTTP 500.\nServer message: Internal invoice calculation failure: computed discount 2400.00 exceeds cart subtotal 1200.00. Financial ledger integrity violated.\n\nSteps that were recorded (in order):\n0. POST /api/v1/auth/login -> 200\n1. GET /api/v1/products -> 200\n2. POST /api/v1/cart -> 200\n3. POST /api/v1/cart/items -> 200\n4. POST /api/v1/cart/items -> 200\n5. GET /api/v1/cart -> 200\n6. POST /api/v1/coupons/validate -> 200\n7. POST /api/v1/cart/apply-coupon -> 200\n8. POST /api/v1/checkout -> 500\n\nFailing request body (credentials redacted): {\"payment_method\": \"credit_card\", \"shipping_address\": \"123 Tech Lane\"}\n\nMinimal reproduction (ReplayDD, 1-minimal; other steps are not needed to reproduce):\n- step 0: POST /api/v1/auth/login {\"email\": \"alice@example.com\", \"password\": \"[REDACTED_CREDENTIAL]\"}\n- step 3: POST /api/v1/cart/items {\"product_id\": 1, \"quantity\": 1}\n- step 4: POST /api/v1/cart/items {\"product_id\": 4, \"quantity\": 1}\n- step 7: POST /api/v1/cart/apply-coupon {\"code\": \"FLAT200\"}\n- step 8: POST /api/v1/checkout {\"payment_method\": \"credit_card\", \"shipping_address\": \"123 Tech Lane\"}\n\nFailure fingerprint: d5e46f99564ba92a (structural hash of the failing status/path/message; the fix must remove it).\n\nA regression test generated from this trace asserts (it must pass after the fix):\n- Expected successful HTTP status 200 on /api/v1/cart/items.\n- Business invariant: len(items) > 0\n- Expected successful HTTP status 200 on /api/v1/cart/apply-coupon.\n- Business invariant: applied_coupon_code is not None\n- Business invariant: applied_coupon_code == 'FLAT200'\n- Expected successful HTTP status 201 on /api/v1/checkout.\n- Business invariant: discount_amount <= subtotal\n- Business invariant: discount_amount >= 0.00\n\nDefect location (supplied by the evaluator, NOT produced by ReplaySmith): file src/demo_shop/services/checkout_service.py, function process_checkout().\n\nStep roles (Necessity Map; UNCLEAR = no verdict): i0=SETUP, i1=NOISE, i2=NOISE, i3=SETUP, i4=SETUP, i5=NOISE, i6=NOISE, i7=SETUP, i8=UNCLEAR\n\nTASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands."
+    }
+   }
+  },
+  "BUG-002": {
+   "files": 49,
+   "python_files": 48,
+   "python_lines": 3716,
+   "tests_in_workspace": [
+    "conftest.py",
+    "test_auth.py",
+    "test_cart.py",
+    "test_checkout.py",
+    "test_coupons.py",
+    "test_coverage_admin.py",
+    "test_inventory.py",
+    "test_products.py"
+   ],
+   "switch_identifiers": [
+    {
+     "file": "tests/conftest.py",
+     "line": 16,
+     "ident": "BUG_MODE"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 27,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 34,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 40,
+     "ident": "seeded"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 99,
+     "ident": "seeded"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 111,
+     "ident": "seeded"
+    },
+    {
+     "file": "tests/test_auth.py",
+     "line": 28,
+     "ident": "seeded"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 48,
+     "ident": "BUG_MODE"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 49,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 52,
+     "ident": "buggy"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 54,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/main.py",
+     "line": 27,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/main.py",
+     "line": 87,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/main.py",
+     "line": 97,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 128,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 129,
+     "ident": "BUGGY"
+    },
+    {
+     "file": "src/demo_shop/api/routes/admin_reset.py",
+     "line": 100,
+     "ident": "seeded"
+    }
+   ],
+   "benchmark_annotation_comments": [
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 48,
+     "matched": "BUG-001"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 126,
+     "matched": "BUG-001"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 129,
+     "matched": "BUGGY"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 130,
+     "matched": "erroneously"
+    }
+   ],
+   "other_bug_wording_comments": [
+    {
+     "file": "tests/conftest.py",
+     "line": 62,
+     "matched": "injection"
+    },
+    {
+     "file": "tests/test_auth.py",
+     "line": 28,
+     "matched": "seeded"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 47,
+     "matched": "Bug"
+    }
+   ],
+   "ground_truth_lines_found_verbatim": 0,
+   "ground_truth_lines_checked": 2,
+   "heldout_names_found": [],
+   "git_history_commits": 1,
+   "defect_file_in_workspace": true,
+   "rebuilt_baseline_tree": "189561967f1dcf870b2dd0a883a8f2c808c1026d",
+   "defect_location": {
+    "file": "src/demo_shop/services/cart_service.py",
+    "function": "add_item_to_cart"
+   },
+   "injection_lines_still_visible": 1,
+   "specs": {
+    "C0": {
+     "content_hash": "56ff3e5e69bc906badc16cec0c0b64643be123fd98c2a82109ecc4b1a0ed31e4",
+     "estimated_tokens": 239,
+     "message_chars": 717,
+     "sections": [
+      "ticket",
+      "steps",
+      "failing_request",
+      "instructions"
+     ],
+     "editable_files": [
+      "src/demo_shop/services/auth_service.py",
+      "src/demo_shop/services/cart_service.py",
+      "src/demo_shop/services/checkout_service.py",
+      "src/demo_shop/services/coupon_service.py",
+      "src/demo_shop/services/product_service.py"
+     ],
+     "names_defect_file": false,
+     "names_defect_function": false,
+     "task_message": "BUG REPORT: Cannot add the last available unit of a product to the cart\n\nObserved: POST /api/v1/cart/items returned HTTP 400.\nServer message: Insufficient stock for 'Developer Laptop'. Requested 1, available 1.\n\nSteps that were recorded (in order):\n0. POST /api/v1/auth/login -> 200\n1. GET /api/v1/products -> 200\n2. POST /api/v1/cart -> 200\n3. POST /api/v1/cart/items -> 200\n4. POST /api/v1/cart/items -> 400\n\nFailing request body (credentials redacted): {\"product_id\": 5, \"quantity\": 1}\n\nTASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands."
+    },
+    "C1": {
+     "content_hash": "ec934b1221431514a77877399bff95354195072b8607553d8e8d46d2fe2d9ee3",
+     "estimated_tokens": 515,
+     "message_chars": 1544,
+     "sections": [
+      "ticket",
+      "steps",
+      "failing_request",
+      "minimal_repro",
+      "fingerprint",
+      "test_assertions",
+      "localization",
+      "step_roles",
+      "instructions"
+     ],
+     "editable_files": [
+      "src/demo_shop/services/auth_service.py",
+      "src/demo_shop/services/cart_service.py",
+      "src/demo_shop/services/checkout_service.py",
+      "src/demo_shop/services/coupon_service.py",
+      "src/demo_shop/services/product_service.py"
+     ],
+     "names_defect_file": true,
+     "names_defect_function": false,
+     "task_message": "BUG REPORT: Cannot add the last available unit of a product to the cart\n\nObserved: POST /api/v1/cart/items returned HTTP 400.\nServer message: Insufficient stock for 'Developer Laptop'. Requested 1, available 1.\n\nSteps that were recorded (in order):\n0. POST /api/v1/auth/login -> 200\n1. GET /api/v1/products -> 200\n2. POST /api/v1/cart -> 200\n3. POST /api/v1/cart/items -> 200\n4. POST /api/v1/cart/items -> 400\n\nFailing request body (credentials redacted): {\"product_id\": 5, \"quantity\": 1}\n\nMinimal reproduction (ReplayDD, 1-minimal; other steps are not needed to reproduce):\n- step 0: POST /api/v1/auth/login {\"email\": \"alice@example.com\", \"password\": \"[REDACTED_CREDENTIAL]\"}\n- step 4: POST /api/v1/cart/items {\"product_id\": 5, \"quantity\": 1}\n\nFailure fingerprint: bdd4d6dd29a6d249 (structural hash of the failing status/path/message; the fix must remove it).\n\nA regression test generated from this trace asserts (it must pass after the fix):\n- The reported failure (HTTP 400) must not recur on /api/v1/cart/items.\n\nSuspicious locations from spectrum-based localization (a ranking, NOT proof; ties mean the tool cannot tell them apart):\n- demo_shop/services/cart_service.py:79 score=n/a (tied with 4 location(s))\n\nStep roles (Necessity Map; UNCLEAR = no verdict): i0=SETUP, i1=NOISE, i2=NOISE, i3=NOISE, i4=UNCLEAR\n\nTASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands."
+    },
+    "C2": {
+     "content_hash": "7ffeb855915def281962f5b34d5c43e65245bb0d73d76dab003e87a99975e46c",
+     "estimated_tokens": 499,
+     "message_chars": 1495,
+     "sections": [
+      "ticket",
+      "steps",
+      "failing_request",
+      "minimal_repro",
+      "fingerprint",
+      "test_assertions",
+      "localization",
+      "step_roles",
+      "instructions"
+     ],
+     "editable_files": [
+      "src/demo_shop/services/auth_service.py",
+      "src/demo_shop/services/cart_service.py",
+      "src/demo_shop/services/checkout_service.py",
+      "src/demo_shop/services/coupon_service.py",
+      "src/demo_shop/services/product_service.py"
+     ],
+     "names_defect_file": true,
+     "names_defect_function": true,
+     "task_message": "BUG REPORT: Cannot add the last available unit of a product to the cart\n\nObserved: POST /api/v1/cart/items returned HTTP 400.\nServer message: Insufficient stock for 'Developer Laptop'. Requested 1, available 1.\n\nSteps that were recorded (in order):\n0. POST /api/v1/auth/login -> 200\n1. GET /api/v1/products -> 200\n2. POST /api/v1/cart -> 200\n3. POST /api/v1/cart/items -> 200\n4. POST /api/v1/cart/items -> 400\n\nFailing request body (credentials redacted): {\"product_id\": 5, \"quantity\": 1}\n\nMinimal reproduction (ReplayDD, 1-minimal; other steps are not needed to reproduce):\n- step 0: POST /api/v1/auth/login {\"email\": \"alice@example.com\", \"password\": \"[REDACTED_CREDENTIAL]\"}\n- step 4: POST /api/v1/cart/items {\"product_id\": 5, \"quantity\": 1}\n\nFailure fingerprint: bdd4d6dd29a6d249 (structural hash of the failing status/path/message; the fix must remove it).\n\nA regression test generated from this trace asserts (it must pass after the fix):\n- The reported failure (HTTP 400) must not recur on /api/v1/cart/items.\n\nDefect location (supplied by the evaluator, NOT produced by ReplaySmith): file src/demo_shop/services/cart_service.py, function add_item_to_cart().\n\nStep roles (Necessity Map; UNCLEAR = no verdict): i0=SETUP, i1=NOISE, i2=NOISE, i3=NOISE, i4=UNCLEAR\n\nTASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands."
+    }
+   }
+  },
+  "BUG-003": {
+   "files": 49,
+   "python_files": 48,
+   "python_lines": 3716,
+   "tests_in_workspace": [
+    "conftest.py",
+    "test_auth.py",
+    "test_cart.py",
+    "test_checkout.py",
+    "test_coupons.py",
+    "test_coverage_admin.py",
+    "test_inventory.py",
+    "test_products.py"
+   ],
+   "switch_identifiers": [
+    {
+     "file": "tests/conftest.py",
+     "line": 16,
+     "ident": "BUG_MODE"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 27,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 34,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 40,
+     "ident": "seeded"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 99,
+     "ident": "seeded"
+    },
+    {
+     "file": "tests/conftest.py",
+     "line": 111,
+     "ident": "seeded"
+    },
+    {
+     "file": "tests/test_auth.py",
+     "line": 28,
+     "ident": "seeded"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 48,
+     "ident": "BUG_MODE"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 49,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 52,
+     "ident": "buggy"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 54,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/main.py",
+     "line": 27,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/main.py",
+     "line": 87,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/main.py",
+     "line": 97,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 128,
+     "ident": "bug_mode"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 129,
+     "ident": "BUGGY"
+    },
+    {
+     "file": "src/demo_shop/api/routes/admin_reset.py",
+     "line": 100,
+     "ident": "seeded"
+    }
+   ],
+   "benchmark_annotation_comments": [
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 48,
+     "matched": "BUG-001"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 126,
+     "matched": "BUG-001"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 129,
+     "matched": "BUGGY"
+    },
+    {
+     "file": "src/demo_shop/services/checkout_service.py",
+     "line": 130,
+     "matched": "erroneously"
+    }
+   ],
+   "other_bug_wording_comments": [
+    {
+     "file": "tests/conftest.py",
+     "line": 62,
+     "matched": "injection"
+    },
+    {
+     "file": "tests/test_auth.py",
+     "line": 28,
+     "matched": "seeded"
+    },
+    {
+     "file": "src/demo_shop/config.py",
+     "line": 47,
+     "matched": "Bug"
+    }
+   ],
+   "ground_truth_lines_found_verbatim": 0,
+   "ground_truth_lines_checked": 3,
+   "heldout_names_found": [],
+   "git_history_commits": 1,
+   "defect_file_in_workspace": true,
+   "rebuilt_baseline_tree": "62a4201f055574616084ed89cc77ce2dd2a2de68",
+   "defect_location": {
+    "file": "src/demo_shop/services/checkout_service.py",
+    "function": "process_checkout"
+   },
+   "injection_lines_still_visible": 1,
+   "specs": {
+    "C0": {
+     "content_hash": "4c76ad2729c0a0dca2f1f7ccf75d3c3cf8d0601d83b648cac36374496c22c5df",
+     "estimated_tokens": 258,
+     "message_chars": 773,
+     "sections": [
+      "ticket",
+      "steps",
+      "failing_request",
+      "instructions"
+     ],
+     "editable_files": [
+      "src/demo_shop/services/auth_service.py",
+      "src/demo_shop/services/cart_service.py",
+      "src/demo_shop/services/checkout_service.py",
+      "src/demo_shop/services/coupon_service.py",
+      "src/demo_shop/services/product_service.py"
+     ],
+     "names_defect_file": false,
+     "names_defect_function": false,
+     "task_message": "BUG REPORT: Product shows out of stock after a single purchase\n\nObserved: POST /api/v1/cart/items returned HTTP 400.\nServer message: Insufficient stock for 'Ultra-Wide 4K Monitor'. Requested 1, available 0.\n\nSteps that were recorded (in order):\n0. POST /api/v1/auth/login -> 200\n1. GET /api/v1/products -> 200\n2. POST /api/v1/cart -> 200\n3. POST /api/v1/cart/items -> 200\n4. POST /api/v1/checkout -> 201\n5. POST /api/v1/cart -> 200\n6. POST /api/v1/cart/items -> 400\n\nFailing request body (credentials redacted): {\"product_id\": 3, \"quantity\": 1}\n\nTASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands."
+    },
+    "C1": {
+     "content_hash": "15225c41d55ac279b9416fd021a587c44b6a28699f7794634768ed731368f241",
+     "estimated_tokens": 637,
+     "message_chars": 1910,
+     "sections": [
+      "ticket",
+      "steps",
+      "failing_request",
+      "minimal_repro",
+      "fingerprint",
+      "test_assertions",
+      "localization",
+      "step_roles",
+      "instructions"
+     ],
+     "editable_files": [
+      "src/demo_shop/services/auth_service.py",
+      "src/demo_shop/services/cart_service.py",
+      "src/demo_shop/services/checkout_service.py",
+      "src/demo_shop/services/coupon_service.py",
+      "src/demo_shop/services/product_service.py"
+     ],
+     "names_defect_file": false,
+     "names_defect_function": false,
+     "task_message": "BUG REPORT: Product shows out of stock after a single purchase\n\nObserved: POST /api/v1/cart/items returned HTTP 400.\nServer message: Insufficient stock for 'Ultra-Wide 4K Monitor'. Requested 1, available 0.\n\nSteps that were recorded (in order):\n0. POST /api/v1/auth/login -> 200\n1. GET /api/v1/products -> 200\n2. POST /api/v1/cart -> 200\n3. POST /api/v1/cart/items -> 200\n4. POST /api/v1/checkout -> 201\n5. POST /api/v1/cart -> 200\n6. POST /api/v1/cart/items -> 400\n\nFailing request body (credentials redacted): {\"product_id\": 3, \"quantity\": 1}\n\nMinimal reproduction (ReplayDD, 1-minimal; other steps are not needed to reproduce):\n- step 0: POST /api/v1/auth/login {\"email\": \"alice@example.com\", \"password\": \"[REDACTED_CREDENTIAL]\"}\n- step 3: POST /api/v1/cart/items {\"product_id\": 3, \"quantity\": 5}\n- step 4: POST /api/v1/checkout {\"payment_method\": \"credit_card\", \"shipping_address\": \"123 Tech Lane\"}\n- step 6: POST /api/v1/cart/items {\"product_id\": 3, \"quantity\": 1}\n\nFailure fingerprint: 89e6789ff3aca3be (structural hash of the failing status/path/message; the fix must remove it).\n\nA regression test generated from this trace asserts (it must pass after the fix):\n- Expected successful HTTP status 200 on /api/v1/cart/items.\n- Expected successful HTTP status 201 on /api/v1/checkout.\n- The reported failure (HTTP 400) must not recur on /api/v1/cart/items.\n\nSuspicious locations from spectrum-based localization (a ranking, NOT proof; ties mean the tool cannot tell them apart):\n- demo_shop/services/cart_service.py:79 score=n/a (tied with 4 location(s))\n\nStep roles (Necessity Map; UNCLEAR = no verdict): i0=SETUP, i1=NOISE, i2=NOISE, i3=SETUP, i4=SETUP, i5=NOISE, i6=UNCLEAR\n\nTASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands."
+    },
+    "C2": {
+     "content_hash": "e4d49cc6ee9741e8d3e4942a51848ccbea9810380d926ee3720355461c1aefec",
+     "estimated_tokens": 622,
+     "message_chars": 1865,
+     "sections": [
+      "ticket",
+      "steps",
+      "failing_request",
+      "minimal_repro",
+      "fingerprint",
+      "test_assertions",
+      "localization",
+      "step_roles",
+      "instructions"
+     ],
+     "editable_files": [
+      "src/demo_shop/services/auth_service.py",
+      "src/demo_shop/services/cart_service.py",
+      "src/demo_shop/services/checkout_service.py",
+      "src/demo_shop/services/coupon_service.py",
+      "src/demo_shop/services/product_service.py"
+     ],
+     "names_defect_file": true,
+     "names_defect_function": true,
+     "task_message": "BUG REPORT: Product shows out of stock after a single purchase\n\nObserved: POST /api/v1/cart/items returned HTTP 400.\nServer message: Insufficient stock for 'Ultra-Wide 4K Monitor'. Requested 1, available 0.\n\nSteps that were recorded (in order):\n0. POST /api/v1/auth/login -> 200\n1. GET /api/v1/products -> 200\n2. POST /api/v1/cart -> 200\n3. POST /api/v1/cart/items -> 200\n4. POST /api/v1/checkout -> 201\n5. POST /api/v1/cart -> 200\n6. POST /api/v1/cart/items -> 400\n\nFailing request body (credentials redacted): {\"product_id\": 3, \"quantity\": 1}\n\nMinimal reproduction (ReplayDD, 1-minimal; other steps are not needed to reproduce):\n- step 0: POST /api/v1/auth/login {\"email\": \"alice@example.com\", \"password\": \"[REDACTED_CREDENTIAL]\"}\n- step 3: POST /api/v1/cart/items {\"product_id\": 3, \"quantity\": 5}\n- step 4: POST /api/v1/checkout {\"payment_method\": \"credit_card\", \"shipping_address\": \"123 Tech Lane\"}\n- step 6: POST /api/v1/cart/items {\"product_id\": 3, \"quantity\": 1}\n\nFailure fingerprint: 89e6789ff3aca3be (structural hash of the failing status/path/message; the fix must remove it).\n\nA regression test generated from this trace asserts (it must pass after the fix):\n- Expected successful HTTP status 200 on /api/v1/cart/items.\n- Expected successful HTTP status 201 on /api/v1/checkout.\n- The reported failure (HTTP 400) must not recur on /api/v1/cart/items.\n\nDefect location (supplied by the evaluator, NOT produced by ReplaySmith): file src/demo_shop/services/checkout_service.py, function process_checkout().\n\nStep roles (Necessity Map; UNCLEAR = no verdict): i0=SETUP, i1=NOISE, i2=NOISE, i3=SETUP, i4=SETUP, i5=NOISE, i6=UNCLEAR\n\nTASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands."
+    }
+   }
+  }
+ },
+ "leftover_agent_workspaces": "not usable: the study's temporary workspaces were removed or left as empty .git shells (checked)",
+ "agent_patch_vs_reference_patches": {
+  "BUG-001": {
+   "agent_patch_hashes": [
+    "3ceb489bbf82"
+   ],
+   "reference_patches": {
+    "correct_fix.patch": "different",
+    "wrong_a_hardcode_scenario_values.patch": "different",
+    "wrong_b_clamp_200.patch": "different",
+    "wrong_c_break_percentage.patch": "different",
+    "wrong_d_har_scenario_only.patch": "different"
+   }
+  },
+  "BUG-002": {
+   "agent_patch_hashes": [
+    "08e5ba4e2304"
+   ],
+   "reference_patches": {
+    "correct_fix.patch": "IDENTICAL to the agent patch",
+    "wrong_hardcode_product5.patch": "different",
+    "wrong_remove_stock_check.patch": "different",
+    "fix.patch": "IDENTICAL to the agent patch"
+   }
+  },
+  "BUG-003": {
+   "agent_patch_hashes": [
+    "220f8f5b84f2"
+   ],
+   "reference_patches": {
+    "correct_fix.patch": "IDENTICAL to the agent patch",
+    "wrong_monitor_only.patch": "different",
+    "wrong_no_deduction.patch": "different",
+    "fix.patch": "IDENTICAL to the agent patch"
+   }
+  }
+ },
+ "cells": {
+  "BUG-001/C0": {
+   "n": 5,
+   "with_diff_hash": 5,
+   "unique_patch_hashes": 1,
+   "mean_in": 9133,
+   "mean_out": 937,
+   "functions_edited": [
+    "process_checkout"
+   ],
+   "files_touched": [
+    "src/demo_shop/services/checkout_service.py"
+   ]
+  },
+  "BUG-001/C1": {
+   "n": 5,
+   "with_diff_hash": 5,
+   "unique_patch_hashes": 1,
+   "mean_in": 9685,
+   "mean_out": 651,
+   "functions_edited": [
+    "process_checkout"
+   ],
+   "files_touched": [
+    "src/demo_shop/services/checkout_service.py"
+   ]
+  },
+  "BUG-001/C2": {
+   "n": 5,
+   "with_diff_hash": 5,
+   "unique_patch_hashes": 1,
+   "mean_in": 9601,
+   "mean_out": 644,
+   "functions_edited": [
+    "process_checkout"
+   ],
+   "files_touched": [
+    "src/demo_shop/services/checkout_service.py"
+   ]
+  },
+  "BUG-002/C0": {
+   "n": 5,
+   "with_diff_hash": 5,
+   "unique_patch_hashes": 1,
+   "mean_in": 9040,
+   "mean_out": 348,
+   "functions_edited": [
+    "add_item_to_cart"
+   ],
+   "files_touched": [
+    "src/demo_shop/services/cart_service.py"
+   ]
+  },
+  "BUG-002/C1": {
+   "n": 5,
+   "with_diff_hash": 5,
+   "unique_patch_hashes": 1,
+   "mean_in": 9305,
+   "mean_out": 327,
+   "functions_edited": [
+    "add_item_to_cart"
+   ],
+   "files_touched": [
+    "src/demo_shop/services/cart_service.py"
+   ]
+  },
+  "BUG-002/C2": {
+   "n": 5,
+   "with_diff_hash": 5,
+   "unique_patch_hashes": 1,
+   "mean_in": 9291,
+   "mean_out": 304,
+   "functions_edited": [
+    "add_item_to_cart"
+   ],
+   "files_touched": [
+    "src/demo_shop/services/cart_service.py"
+   ]
+  },
+  "BUG-003/C0": {
+   "n": 5,
+   "with_diff_hash": 5,
+   "unique_patch_hashes": 1,
+   "mean_in": 9077,
+   "mean_out": 337,
+   "functions_edited": [
+    "process_checkout"
+   ],
+   "files_touched": [
+    "src/demo_shop/services/checkout_service.py"
+   ]
+  },
+  "BUG-003/C1": {
+   "n": 5,
+   "with_diff_hash": 5,
+   "unique_patch_hashes": 1,
+   "mean_in": 9457,
+   "mean_out": 579,
+   "functions_edited": [
+    "process_checkout"
+   ],
+   "files_touched": [
+    "src/demo_shop/services/checkout_service.py"
+   ]
+  },
+  "BUG-003/C2": {
+   "n": 5,
+   "with_diff_hash": 5,
+   "unique_patch_hashes": 1,
+   "mean_in": 9439,
+   "mean_out": 495,
+   "functions_edited": [
+    "process_checkout"
+   ],
+   "files_touched": [
+    "src/demo_shop/services/checkout_service.py"
+   ]
+  }
+ },
+ "per_bug_difficulty": {
+  "BUG-001": {
+   "records_with_diff": 15,
+   "unique_patch_hashes": 1,
+   "most_common_patch_count": 15,
+   "arms_sharing_the_most_common_patch": [
+    "C0",
+    "C1",
+    "C2"
+   ],
+   "records_with_recovered_patch": 0,
+   "unique_added_line_sets": 0,
+   "added_line_sets_shared_by_all_three_arms": 0,
+   "lines_added_removed_min_max": null,
+   "similarity_to_ground_truth_added_lines": null,
+   "ground_truth_fix_patch_present": false
+  },
+  "BUG-002": {
+   "records_with_diff": 15,
+   "unique_patch_hashes": 1,
+   "most_common_patch_count": 15,
+   "arms_sharing_the_most_common_patch": [
+    "C0",
+    "C1",
+    "C2"
+   ],
+   "records_with_recovered_patch": 0,
+   "unique_added_line_sets": 0,
+   "added_line_sets_shared_by_all_three_arms": 0,
+   "lines_added_removed_min_max": null,
+   "similarity_to_ground_truth_added_lines": null,
+   "ground_truth_fix_patch_present": true
+  },
+  "BUG-003": {
+   "records_with_diff": 15,
+   "unique_patch_hashes": 1,
+   "most_common_patch_count": 15,
+   "arms_sharing_the_most_common_patch": [
+    "C0",
+    "C1",
+    "C2"
+   ],
+   "records_with_recovered_patch": 0,
+   "unique_added_line_sets": 0,
+   "added_line_sets_shared_by_all_three_arms": 0,
+   "lines_added_removed_min_max": null,
+   "similarity_to_ground_truth_added_lines": null,
+   "ground_truth_fix_patch_present": true
+  }
+ },
+ "records": {
+  "BUG-001-C0-a1": {
+   "bug": "BUG-001",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9133,
+   "out": 1152,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C0-a2": {
+   "bug": "BUG-001",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9133,
+   "out": 1201,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C0-a3": {
+   "bug": "BUG-001",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9133,
+   "out": 562,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C0-a4": {
+   "bug": "BUG-001",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9133,
+   "out": 1206,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C0-a5": {
+   "bug": "BUG-001",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9133,
+   "out": 564,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C1-a1": {
+   "bug": "BUG-001",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9685,
+   "out": 573,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C1-a2": {
+   "bug": "BUG-001",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9685,
+   "out": 1013,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C1-a3": {
+   "bug": "BUG-001",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9685,
+   "out": 542,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C1-a4": {
+   "bug": "BUG-001",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9685,
+   "out": 555,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C1-a5": {
+   "bug": "BUG-001",
+   "arm": "C1",
+   "cat": "INFRA_FAILURE",
+   "in": 9685,
+   "out": 572,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C2-a1": {
+   "bug": "BUG-001",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9601,
+   "out": 506,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C2-a2": {
+   "bug": "BUG-001",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9601,
+   "out": 595,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C2-a3": {
+   "bug": "BUG-001",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9601,
+   "out": 668,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C2-a4": {
+   "bug": "BUG-001",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9601,
+   "out": 707,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-001-C2-a5": {
+   "bug": "BUG-001",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9601,
+   "out": 744,
+   "think": 0,
+   "final_diff_sha256": "3ceb489bbf82f5c9673ef7e76dc3787d39306c9f53100f4d457a74e09ef546a1",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-002-C0-a1": {
+   "bug": "BUG-002",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9040,
+   "out": 487,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C0-a2": {
+   "bug": "BUG-002",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9040,
+   "out": 200,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C0-a3": {
+   "bug": "BUG-002",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9040,
+   "out": 304,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C0-a4": {
+   "bug": "BUG-002",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9040,
+   "out": 568,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C0-a5": {
+   "bug": "BUG-002",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9040,
+   "out": 180,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C1-a1": {
+   "bug": "BUG-002",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9305,
+   "out": 304,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C1-a2": {
+   "bug": "BUG-002",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9305,
+   "out": 220,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C1-a3": {
+   "bug": "BUG-002",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9305,
+   "out": 206,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C1-a4": {
+   "bug": "BUG-002",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9305,
+   "out": 415,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C1-a5": {
+   "bug": "BUG-002",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9305,
+   "out": 490,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C2-a1": {
+   "bug": "BUG-002",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9291,
+   "out": 171,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C2-a2": {
+   "bug": "BUG-002",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9291,
+   "out": 203,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C2-a3": {
+   "bug": "BUG-002",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9291,
+   "out": 300,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C2-a4": {
+   "bug": "BUG-002",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9291,
+   "out": 673,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-002-C2-a5": {
+   "bug": "BUG-002",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9291,
+   "out": 172,
+   "think": 0,
+   "final_diff_sha256": "08e5ba4e23041c8365251b3a5ff34452c494d624393fe548a663044d799cc7e8",
+   "files": [
+    "src/demo_shop/services/cart_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/cart_service.py",
+     "add_item_to_cart"
+    ]
+   ]
+  },
+  "BUG-003-C0-a1": {
+   "bug": "BUG-003",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9077,
+   "out": 231,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C0-a2": {
+   "bug": "BUG-003",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9077,
+   "out": 468,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C0-a3": {
+   "bug": "BUG-003",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9077,
+   "out": 214,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C0-a4": {
+   "bug": "BUG-003",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9077,
+   "out": 578,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C0-a5": {
+   "bug": "BUG-003",
+   "arm": "C0",
+   "cat": "ACCEPTED",
+   "in": 9077,
+   "out": 196,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C1-a1": {
+   "bug": "BUG-003",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9457,
+   "out": 530,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C1-a2": {
+   "bug": "BUG-003",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9457,
+   "out": 509,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C1-a3": {
+   "bug": "BUG-003",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9457,
+   "out": 581,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C1-a4": {
+   "bug": "BUG-003",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9457,
+   "out": 671,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C1-a5": {
+   "bug": "BUG-003",
+   "arm": "C1",
+   "cat": "ACCEPTED",
+   "in": 9457,
+   "out": 602,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C2-a1": {
+   "bug": "BUG-003",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9439,
+   "out": 551,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C2-a2": {
+   "bug": "BUG-003",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9439,
+   "out": 300,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C2-a3": {
+   "bug": "BUG-003",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9439,
+   "out": 607,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C2-a4": {
+   "bug": "BUG-003",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9439,
+   "out": 506,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  },
+  "BUG-003-C2-a5": {
+   "bug": "BUG-003",
+   "arm": "C2",
+   "cat": "ACCEPTED",
+   "in": 9439,
+   "out": 513,
+   "think": 0,
+   "final_diff_sha256": "220f8f5b84f2afe35302b0dd270d4937979e8cda1e62ed8e51acb01b804499d7",
+   "files": [
+    "src/demo_shop/services/checkout_service.py"
+   ],
+   "edited": [
+    [
+     "src/demo_shop/services/checkout_service.py",
+     "process_checkout"
+    ]
+   ]
+  }
+ }
+}
