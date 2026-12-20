@@ -17,7 +17,7 @@ from replaysmith.workspace_api.config import ROOT
 
 from test_workspace_api import CANON, ISSUE, NOREPLAY, _live_run, upload
 
-GT_DIRS = [ROOT / "storage/benchmarks/ground_truth", ROOT / "storage/benchmarks/ground_truth_taskboard"]
+GT_DIRS = [ROOT / "storage/benchmarks/ground_truth", ROOT / "storage/benchmarks/ground_truth_taskboard", ROOT / "storage/benchmarks/ground_truth_v5"]   # v5 added (Prompt 38)
 SNAP = ROOT / "frontend/public/snapshot"
 SITE = ROOT / "frontend/.next-snapshot"
 MIN_LEN = 28
@@ -36,7 +36,7 @@ def _norm(s: str) -> str:
 def agent_visible_lines() -> set[str]:
     """Normalised lines of the application sources and tests an agent workspace contains by design; text that is already there is not evaluator-only."""
     out = set()
-    for root in (ROOT / "demo-shop/src", ROOT / "demo-shop/tests", ROOT / "taskboard-app/src", ROOT / "taskboard-app/tests"):
+    for root in (ROOT / "demo-shop/src", ROOT / "demo-shop/tests", ROOT / "taskboard-app/src", ROOT / "taskboard-app/tests", ROOT / "demo-shop-l/src", ROOT / "demo-shop-l/tests"):
         for f in root.rglob("*.py"):
             out |= {_norm(l) for l in f.read_text(encoding="utf-8", errors="replace").splitlines()}
     return out
@@ -70,7 +70,7 @@ def heldout_markers() -> tuple[set[str], set[str], set[str]]:
 def annotation_texts() -> set[str]:
     """Comment lines that explain the seeded bugs: from the injection patches, and from any source comment the UI's own matcher or a continuation would hide."""
     out = set()
-    pats = list((ROOT / "demo-shop/benchmarks/injected").glob("*.patch")) + list((ROOT / "taskboard-app/benchmarks/injected").glob("*.patch"))
+    pats = list((ROOT / "demo-shop/benchmarks/injected").glob("*.patch")) + list((ROOT / "taskboard-app/benchmarks/injected").glob("*.patch")) + list((ROOT / "demo-shop-l/benchmarks/injected").glob("*.patch"))
     for p in pats:
         for l in p.read_text(encoding="utf-8", errors="replace").splitlines():
             body = l[1:].strip()
