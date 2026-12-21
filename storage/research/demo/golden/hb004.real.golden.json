@@ -1,0 +1,190 @@
+{
+ "scenario": "hb004",
+ "bug": "HB-004",
+ "origin": "real",
+ "created_at": "2026-12-21T10:40:03.572+00:00",
+ "label": "ReplaySmith evidence package",
+ "source_run": "DEMO-REALHB004",
+ "repair": {
+  "model": "gemini-3.8-flash",
+  "ceiling": 8192,
+  "iterations": 1,
+  "category": "ACCEPTED",
+  "accepted": true,
+  "input_tokens": 10291,
+  "output_tokens": 6175,
+  "thinking_tokens": 0,
+  "cost_inr": 2.872659,
+  "cost_label": "locally computed, not Google-verified",
+  "cap_hit": false,
+  "wall_seconds": 145.0,
+  "signals": [
+   "OK"
+  ],
+  "demo_setting_note": "ceiling 8,192 and one request are demo settings, not research results"
+ },
+ "patch_summary": {
+  "files": [
+   "src/demo_shop/repositories/cart_repo.py",
+   "src/demo_shop/services/session_service.py"
+  ],
+  "added": 2,
+  "removed": 2,
+  "sha256": "2c6877f255a7d530711c389f1e383aae2568d80039efe5b2837c8a944189bfe8",
+  "diff_available": true,
+  "withheld_reason": ""
+ },
+ "validation": {
+  "verdict": "ACCEPTED",
+  "stages": {
+   "patch_inspection": "PASS",
+   "static_checks": "PASS",
+   "visible_test": "PASS",
+   "demoshop_suite": "PASS",
+   "failure_reproduction": "PASS",
+   "final_tree_secret_scan": "PASS",
+   "independent_suite": "PASS"
+  },
+  "ran_in": [
+   "docker"
+  ],
+  "independent_tests": "run evaluator-side; contents never shown"
+ },
+ "evidence": {
+  "package_sha256": "fb315177ba0233461ec5297caecc9e082629140fc98263c8ba4e67a7decf963f",
+  "estimated_tokens": 819,
+  "sections": [
+   "ticket",
+   "steps",
+   "raw_requests",
+   "failing_response",
+   "minimal_repro",
+   "fingerprint",
+   "test_assertions",
+   "localization",
+   "step_roles",
+   "instructions"
+  ],
+  "leak_scan": "clean",
+  "text": "BUG REPORT: Checkout is rejected after the session token is refreshed\n\nObserved: POST /api/v1/checkout returned HTTP 409.\n\nSteps that were recorded (in order):\n0. POST /api/v1/auth/login -> 200\n1. GET /api/v1/products/1 -> 200\n2. POST /api/v1/cart/items -> 200\n3. POST /api/v1/cart/apply-coupon -> 200\n4. POST /api/v1/auth/refresh -> 200\n5. GET /api/v1/shipping/quote -> 200\n6. PUT /api/v1/cart/shipping -> 200\n7. POST /api/v1/checkout -> 409\n\nRecorded requests with their bodies (credentials redacted), unprocessed and in original order:\n0. POST /api/v1/auth/login {\"email\": \"alice@example.com\", \"password\": \"[REDACTED_CREDENTIAL]\"} -> 200\n1. GET /api/v1/products/1 (no body) -> 200\n2. POST /api/v1/cart/items {\"product_id\": 1, \"quantity\": 1} -> 200\n3. POST /api/v1/cart/apply-coupon {\"code\": \"FLAT200\"} -> 200\n4. POST /api/v1/auth/refresh (no body) -> 200\n5. GET /api/v1/shipping/quote (no body) -> 200\n6. PUT /api/v1/cart/shipping {\"method\": \"standard\"} -> 200\n7. POST /api/v1/checkout (no body) -> 409\n\nBody of the failing response (recorded, redacted): {\"detail\": {\"error_code\": \"CART_SESSION_MISMATCH\", \"message\": \"The cart belongs to a different session.\"}}\n\nMinimal reproduction (ReplayDD, 1-minimal; other steps are not needed to reproduce):\n- step 0: POST /api/v1/auth/login {\"email\": \"alice@example.com\", \"password\": \"[REDACTED_CREDENTIAL]\"}\n- step 2: POST /api/v1/cart/items {\"product_id\": 1, \"quantity\": 1}\n- step 4: POST /api/v1/auth/refresh null\n- step 7: POST /api/v1/checkout null\n\nFailure fingerprint: c6958eb7b6cf6f11 (structural hash of the failing status/path/message; the fix must remove it).\n\nA regression test generated from this trace asserts (it must pass after the fix):\n- Expected successful HTTP status 200 on /api/v1/cart/items.\n- Expected successful HTTP status 200 on /api/v1/auth/refresh.\n- The reported failure (HTTP 409) must not recur on /api/v1/checkout.\n\nSuspicious locations from spectrum-based localization (a ranking, NOT proof; ties mean the tool cannot tell them apart):\n- demo_shop/services/checkout_service.py:86 score=n/a (tied with 18 location(s))\n\nStep roles (Necessity Map; UNCLEAR = no verdict): i0=SETUP, i1=NOISE, i2=SETUP, i3=NOISE, i4=SETUP, i5=NOISE, i6=NOISE, i7=UNCLEAR\n\nTASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands."
+ },
+ "replay": {
+  "workflow_steps": 8,
+  "buggy": {
+   "reproduced": true,
+   "category": "HTTP_PROTOCOL",
+   "http_status": 409,
+   "failing_step": 7,
+   "failing_path": "/api/v1/checkout",
+   "fingerprint_short": "c6958eb7b6cf6f11"
+  },
+  "clean_control": {
+   "reproduced": false,
+   "exec_status": "COMPLETED"
+  }
+ },
+ "analysis": {
+  "necessity": {
+   "labels": {
+    "i0": "SETUP",
+    "i1": "NOISE",
+    "i2": "SETUP",
+    "i3": "NOISE",
+    "i4": "SETUP",
+    "i5": "NOISE",
+    "i6": "NOISE",
+    "i7": "UNCLEAR"
+   },
+   "distribution": {
+    "SETUP": 3,
+    "NOISE": 4,
+    "SYMPTOM": 0,
+    "UNCLEAR": 1
+   },
+   "experiments": 10,
+   "note": "only Essential / Noise / Unclear style labels are shown; the TRIGGER label is retired"
+  },
+  "regression_test": {
+   "steps": 4,
+   "verification": "SUCCESS",
+   "discriminating": true,
+   "buggy_runs_failed": 5,
+   "fixed_runs_passed": 5,
+   "flakiness": 0.0,
+   "quality": "MEDIUM",
+   "runs_verified": 5,
+   "file": "regression_test.py",
+   "sha256_short": "a4c6dd3f5043"
+  },
+  "localization": {
+   "failing_tests": 2,
+   "passing_tests": 7,
+   "spectrum_adequacy": "HIGH",
+   "quality": "HIGH",
+   "top1": "demo_shop/services/checkout_service.py:86",
+   "top_tie_group": 18,
+   "discrimination": "INSUFFICIENT",
+   "caveat": "ties are large: the top line is a ranking interval, not a verdict"
+  }
+ },
+ "timeline": [
+  {
+   "stage": "setup",
+   "seconds": 1.7,
+   "source": "live"
+  },
+  {
+   "stage": "har",
+   "seconds": 0.04,
+   "source": "fixture"
+  },
+  {
+   "stage": "detect",
+   "seconds": 0.01,
+   "source": "fixture"
+  },
+  {
+   "stage": "replay",
+   "seconds": 35.58,
+   "source": "live"
+  },
+  {
+   "stage": "minimize",
+   "seconds": 0.01,
+   "source": "stored"
+  },
+  {
+   "stage": "analysis",
+   "seconds": 0.02,
+   "source": "stored"
+  },
+  {
+   "stage": "evidence",
+   "seconds": 1.24,
+   "source": "stored"
+  },
+  {
+   "stage": "repair",
+   "seconds": 148.21,
+   "source": "live"
+  },
+  {
+   "stage": "validate",
+   "seconds": 0.01,
+   "source": "live"
+  },
+  {
+   "stage": "pr_package",
+   "seconds": 0.03,
+   "source": "live"
+  },
+  {
+   "stage": "final",
+   "seconds": 0.01,
+   "source": "live"
+  }
+ ],
+ "claims": "end-to-end pipeline with independent validation and a human approval gate; no effect-size claim",
+ "format": "replaysmith-golden-bundle/1",
+ "bundle_sha256": "f061845334c48ccbae7956d325df5b068dc9a9a038c3f99fa20125e0c9d9a7a2"
+}
