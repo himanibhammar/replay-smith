@@ -34,3 +34,33 @@ The three test edits were committed after the full run. The full suite was **not
 
 ## Not verified
 Real GitHub CI; a paid run through the UI; the exact-value key scan; the three failing checks of the first main-UI e2e run (the rerun passed).
+
+---
+
+# Close-out addendum (2026-12-21, after the first record above)
+
+Each result below says which commit it belongs to. The first record above belongs to `061ccf5` (tag `demo-ready-1`, unchanged). The close-out results belong to `acc2c789aa8504d64f888683bd81d9e7ba45dc07` (tag `demo-ready-2`).
+
+## The four backend failures of the full run (commit `7acb951`, 1 h 39 min, 945 passed, 2 skipped, 4 failed)
+| Failure | Fix | Re-verification |
+|---|---|---|
+| `test_ui_security`: no process killing in the workspace API | test now excludes `demo_api.py` and a narrower test pins what it may do (one taskkill on the job's own PID, no shell, every spawned program is this Python) | `test_ui_security.py`: 15 passed, at `061ccf5` and again at `acc2c78` |
+| `test_v5_runner`: no v5 freeze file exists | now asserts that computing a freeze adds or changes no file | `test_v5_runner.py`: 32 passed |
+| `test_v5_specs_policy_reporter`: same assumption | same change | `test_v5_specs_policy_reporter.py`: 15 passed |
+| `test_v5_hb_bugs` wrong-patch test, HB-002: "target did not start" | none; a startup timeout under load in a long Docker-heavy run; assertions not loosened | rerun alone 3 times at `061ccf5`: 4 of 4 parameters passed each time (13, 12 and 15 minutes). Not rerun at `acc2c78` (13 minutes; not asked for) |
+
+The full backend suite was **not rerun** after these fixes. Re-run at `acc2c78`, one module at a time: test_v5_runner, test_v5_specs_policy_reporter, test_ui_security, test_demo_scripts; and together with test_demo_api and test_demo_leak_audit: 104 passed (2 min).
+
+## The main UI e2e flake: found, reproduced, cause, fix
+- Symptom: 3 of 102 checks failed on the first page ("overview pipeline has 12 stages", "states there is no browser view", "repair is deferred") in about 3 of 12 runs, always right after a run of the demo e2e; later also once with "seven validation stages" plus an unwritable screenshot.
+- Reproduced by running the demo e2e and then the main e2e (98 or 99 of 102).
+- **Cause 1 (a real product bug, found by measuring):** `GET /api/ui/demo/preflight` (about 6 s: it runs the runner's preflight in a subprocess, which calls Docker) and the run start/stop handlers were `async def` and blocked the whole API event loop. A call made 0.5 s after a preflight took 5.0 s. In the room the page could freeze for seconds while the preflight panel loaded.
+- **Fix 1 (commit "fix(demo): run preflight and run start/stop in the thread pool"):** those four handlers are now plain `def` (FastAPI runs them in its thread pool). Measured again: a call during a preflight took 0.019 s. A regression test asserts none of the four is a coroutine function.
+- **Cause 2 (test race):** fixed 1.5 s and 1.2 s sleeps before reading the first page and the Validation tab, and a screenshot file write that can fail on a Windows file lock. **Fix 2:** the tests now wait for the 12 pipeline stages, for the deferred-repair text and for the last validation stage; screenshot writes retry and a persistent lock prints a note instead of aborting. The assertions are unchanged.
+- Result after both fixes, three rounds of (demo e2e, main e2e): 38 of 38 and 102 of 102 each time; plus one more run of the demo e2e three times in a row (38 of 38 each) and axe on every screen: pass.
+- Remaining environment noise: the API log shows an occasional `PermissionError` opening a run's `run.json` (a Windows file lock, probably antivirus). It did not fail any check.
+
+## Other checks at `acc2c78`
+- `scripts\demo_preflight.ps1`: **GO**, no warnings (output in the report).
+- Canonical hashes unchanged (8c32eda9...76ee, f0a0cd6c...6f67, fb592fa7...3a2a); sealed-path and freeze-file diff vs `v5-runner`: empty.
+- Frontend unit tests, type-check, lint and build were not touched by these commits (only e2e scripts and one backend file changed); they were last run at `7acb951`.
