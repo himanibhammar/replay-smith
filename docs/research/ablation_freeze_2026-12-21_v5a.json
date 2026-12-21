@@ -1,0 +1,253 @@
+{
+  "aider": {
+    "edit_format": "diff",
+    "flags": [
+      "--model",
+      "openai/test-model",
+      "--weak-model",
+      "openai/test-model",
+      "--openai-api-base",
+      "http://127.0.0.1:PORT/v1",
+      "--edit-format",
+      "diff",
+      "--map-tokens",
+      "0",
+      "--no-auto-commits",
+      "--no-dirty-commits",
+      "--no-auto-lint",
+      "--no-auto-test",
+      "--no-suggest-shell-commands",
+      "--no-stream",
+      "--yes-always",
+      "--no-analytics",
+      "--no-check-update",
+      "--no-show-release-notes",
+      "--no-show-model-warnings",
+      "--no-restore-chat-history",
+      "--no-pretty",
+      "--no-fancy-input",
+      "--no-detect-urls",
+      "--no-gitignore",
+      "--no-attribute-author",
+      "--no-attribute-committer",
+      "--input-history-file",
+      "RUN_DIR\\input.hist",
+      "--chat-history-file",
+      "RUN_DIR\\chat.md",
+      "--llm-history-file",
+      "RUN_DIR\\llm.log",
+      "--message-file",
+      "MSG_FILE",
+      "--timeout",
+      "60",
+      "--file",
+      "EDITABLE_FILE"
+    ],
+    "iteration_timeout_s": 240,
+    "map_tokens": 0,
+    "max_requests_per_iteration": 1,
+    "version": "0.86.2"
+  },
+  "analysis_rules_sha256": "820ff98a189714955f59f4d202f0b053643929aab84186b9f055b13a4168572b",
+  "attempt_wall_clock_limit_s": 900,
+  "bugs": {
+    "HB-001": {
+      "fix_sha256": "bf0053baabe2bb5c48d2c4d95c6a8f6213456129f9d39941da274e2b0b031534",
+      "har_sha256": "2b6319ef701acee14dd3b3794938ab136ef7db2c6e616a54c26f57eb267e2f40",
+      "heldout_sha256": {
+        "test_heldout_hb001.py": "e56362c7acffb648bbc885106c2d972c01587f36c04791ec938ede7f276004d0"
+      },
+      "inject_patch_sha256": "105b6a707111b5b5dbdc170375fb2582eb042109a91b841ee7e5d55bc82da9e1",
+      "visible_sha256": {
+        "test_visible_hb001.py": "8772324a27e12b6434d15238de7ae9ee12c496ba06b88ce16d552e2f2dc9e953"
+      },
+      "wrong_patches_sha256": {
+        "wrong_always_clear_coupon_on_edit.patch": "94f2a9bb1ff357078dd27aeba995fffc633ccce2a48af2bf61ee31da10a850f9",
+        "wrong_relax_minimum_at_checkout.patch": "c970acb08a0517c1a5d9f2350108e68456c7da934d6a8a00ecb26d0b3c5ab9f4",
+        "wrong_silent_drop_in_pricing.patch": "4ab1e3dd1e71df08f6962220cecf71c69da3bbc4479ca42befe8facb693cd11f"
+      }
+    },
+    "HB-002": {
+      "fix_sha256": "4d25ecaf6403f469c8fcad58961e9aff1e782bbad295fa1ba9e18df8b750ca89",
+      "har_sha256": "0cf51732a8e9ffa9cb741812f168b5a9925249ac19b663a8e56adfb36cc609a9",
+      "heldout_sha256": {
+        "test_heldout_hb002.py": "f718990388f00847181bd6fbb2469963f424da4da48c144fefaac718c284b5b6"
+      },
+      "inject_patch_sha256": "69c1df00585f0f3df6a70fa109a69415e4e069e7b76832f7d80cd04540d25eda",
+      "visible_sha256": {
+        "test_visible_hb002.py": "ff2ce39eba68643c8efe6f2f982ffd5de79468d2d68051758575755499d505b7"
+      },
+      "wrong_patches_sha256": {
+        "wrong_restore_at_most_two_units.patch": "dd1d76903ae7a6e4918992e81490d9b05397547f73d39e989278a2a101d1d2d7",
+        "wrong_restore_the_quantity_of_the_first_line.patch": "d329ee92d73f592c252b64ce7820ed73d8f42fc7ab51cc7a0104a791d07bfdca",
+        "wrong_restore_two_lines.patch": "e5749d401444ef70bcaaa3a3bd2f6e1188b1c3a81aaf134e7e33f2a90cf40e19"
+      }
+    },
+    "HB-003": {
+      "fix_sha256": "7460fbc43c826fff87e999296fdd01b182c273d7ddcfe9009c9cc4086fdfef38",
+      "har_sha256": "5b8d42d70c5fdeb682b9aef695b0550871936aa277dd9fa3ce2230e961e09d81",
+      "heldout_sha256": {
+        "test_heldout_hb003.py": "7d6498527d2d9ea9e0c97cedf5a0223d4f0b2d1e0d5755d20426161811514c74"
+      },
+      "inject_patch_sha256": "44b64f79117f3477461a45bc064760c3c23b92b4af87662cd5df7aff11c995f1",
+      "visible_sha256": {
+        "test_visible_hb003.py": "c47e62c7b6197739e96730d69085b5dcdd69afad3e8bc02cad4922fce85f4b4f"
+      },
+      "wrong_patches_sha256": {
+        "wrong_round_shares_half_up.patch": "ad91dbf93b958a482a43ae9726be492dcaeaa95e0fe71ec4a3e032393c626bba",
+        "wrong_spread_only_discount.patch": "8ddcdcf86c82d4388d38bb6fba613960fc259076113052005acedc373a137fb7",
+        "wrong_swallow_ledger_check.patch": "61a6c6138f8c774a4ff4d7f3d226da1637d26ad3e264d163bcf95ae1015d13e4"
+      }
+    },
+    "HB-004": {
+      "fix_sha256": "2c6877f255a7d530711c389f1e383aae2568d80039efe5b2837c8a944189bfe8",
+      "har_sha256": "59904dd6055182ba13f9a013ea826ada80823dd6eb8b12d022bae911f5786af8",
+      "heldout_sha256": {
+        "test_heldout_hb004.py": "9d12451e5b89993d683ea497afa7bbe097a0f2463e3c2dda2482f6fbb5195b82"
+      },
+      "inject_patch_sha256": "552003f686c1f123da8d8372d66d201d494590d3556c3772f163a19c957d34d4",
+      "visible_sha256": {
+        "test_visible_hb004.py": "503f8371487035ca1fdf8f18053b6495f73613fefdaa1f08e499d910d37bc6fc"
+      },
+      "wrong_patches_sha256": {
+        "wrong_drop_session_check.patch": "96a45679f2dd2a4282f3717320cf6fc1a2221e08956f9d57cb06a090706e7400",
+        "wrong_keep_the_same_session.patch": "53817db49d28b90db3f7d755e8f81d74e74af3c5755e09a5c485154acefbcac9",
+        "wrong_skip_check_for_coupon_carts.patch": "82d157e320035132543702cbeafcb038bd50d4a7bbc03746095228082ac95ae4"
+      }
+    }
+  },
+  "code_sha256": {
+    "budget/config.py": "d8dc811750af5994d91a574e7b05cea40ebf271bbe52a97f503fe775dc1873cd",
+    "budget/manager.py": "92fef47a7227f04e6975ce731fb6409dcc773b2edd6f1a4d9545fd05e141af77",
+    "budget/proxy.py": "4e1db52c0bb7195cc5a73a7124666a5f40c57dcbad6d70bb34506e3260a88fff",
+    "budget/redaction.py": "4abb0f31022a7082b3949ec8f3eb8567a0b2d5241ad0f261d44329ee9ace573f",
+    "budget/tokens.py": "3a58c1b07e6f3d47b3ccd9dcf92ac0d6a2e0763a0c2065adeb877725da066e0b",
+    "budget/upstreams.py": "2a4d5f81fdd6a51bef6173be593aafc89b822cde6f9d2074b1c21fba22accb20",
+    "budget/usage_log.py": "f4ae86e438c5c025ffbc59dff318c8c046511a7bfd78e742cb2b3b457a41f5e1",
+    "experiment/categorize.py": "fd63d660569eec24b19ffb7367f98d2640c9f002b7fe1b1bd9a100607f751d22",
+    "experiment/checks.py": "bdd6d6e79f1041cb72b1fa9863cff82880c43c63d17dcf65fbb499ad04ac1964",
+    "experiment/config.py": "05e1f110e759dc344c7a616aa1cf82fb9bbfc526a7fa91ee60dbfe641637abd0",
+    "experiment/feedback.py": "199001c6a973dc47e537d4d172da497972ac54f00c23a2c83276d85dd0fc5a92",
+    "experiment/freeze_v5.py": "d42501485a67f20ce8f35b87c3e4f6b99f0154adda05629639abef7c73f667e3",
+    "experiment/orchestrator.py": "7d03f439d9a6b1ddf4369689b68e486e7533106c70f4ad7047292e3928c3e172",
+    "experiment/pilot_v5.py": "08039f069c43296ad94eb59eaaff9eee8618c450ba1ce02de2d8acf65648f4ec",
+    "experiment/plan_v5.py": "497c9f3aa65783f0bc8518b071e5ca49f37148574832136d74e6cc2f0e70003b",
+    "experiment/policy.py": "5beea7184648bcff1648f365e01b06d56c9a76139462b7033987e65a8d2ee417",
+    "experiment/policy_v5.py": "910dccb282ff047977acacaaa575112f496e6a821bd834f5ba51820b2a95fb94",
+    "experiment/reporter.py": "49fe41e2dca3820c0e6c55ef03dbed727f50f9f7495a7a0e859a7ed084896162",
+    "experiment/reporter_v5.py": "ab7be8c05be4b685817297c19367603fb3af3be6add1af0f238fa5f269ad58e8",
+    "experiment/runner.py": "28513a5dc77917bf0fe71a603fd28438418e04054bb968191f80b45499b2595c",
+    "experiment/runner_v5.py": "ff9576d94dcea5f7fc4a0006734ed679d70e3cae67d2f1b45d4423db0421d01a",
+    "experiment/spec_store.py": "9686586e8941b2967d5b76cf014edd0201e768587e8f75d94857870005fb23c1",
+    "experiment/v5_hooks.py": "29372c73759f0bfb03ac0a6ed77ef2594eb115ba751fe893d4814b33acf44760",
+    "repair/aider/adapter.py": "b513f936840e09981c0b3e338c0ed8b9b0f44e861baa11f939125b701595b71c",
+    "repair/spec_builder_v5.py": "7cebf126952063d4ad5eb50c60d72e2b0e2ef9072e52f1d31fea630b8b7174b3",
+    "validation/bugs.py": "41b1e0c31f4d869942125fe403e1856f1fa64617d64f1196623ca5a4a4a070a2",
+    "validation/engine.py": "2c2aaaaef95bdd5b373c4a71fabd2603217a152d6025bdd2a6add3c10d1f157a",
+    "validation/patch_inspector.py": "0e7b36db2d6ec7f62a1d33e9ddb861959e7852018f6bc3c4ec352e7cf997460b",
+    "validation/replay_check.py": "1abb24e97009f064b1fae16b4a51b9117037146b18bc4da7f0e2b5d7bcab35af",
+    "validation/runners.py": "d9a52774369d087ce87155b0a9bcfeefd94d0c82316ca3a62340300ee4df70cd",
+    "validation/secret_scan.py": "14994bfa0ae30b6e59e012126c55c3ccdc8ae2167bb5f274fe09b45b7cab4f72",
+    "validation/v5_engine.py": "a4925f0744f2d9c158ab26d3d5cd2b805b8d3d2ebc4e2081e14f4cb0c421eaeb",
+    "validation/v5_leakscan.py": "2bd5d5dbf6054cba0b64a52f8456c53a740639de6819b504a046ce2f8b4fa0ec",
+    "validation/v5_registry.py": "281a860cb7800a41059a7be050d2fada03630df324ac0c893a0d972aff4e1aea",
+    "validation/v5_workspace.py": "44401efd20204bfa24dcc8b9b0b74e79d7c61b78ae15b0ddb023cd02b5945575",
+    "validation/workspace.py": "91c24dc6cc9e7f0a57a1bc07b7e1292b88689f517d30ecc370cadfd71a1a8840"
+  },
+  "cost_model": {
+    "calibration_assumption": 0.7361,
+    "measurement_sha256": "2248c334b9a32f9a80e3683598f3f997ee0fd0246a8841a4e3deb4ad6e36d8f5",
+    "multiplier": 1.5
+  },
+  "editable_files_sha256": {
+    "HB-001": "192911ae5d5052da9a9afc32974dfe84529a4e10c87269682a7651989ced54c9",
+    "HB-002": "4360053208731fee582434795ff6cf0b0a81f6bcdc58a253c4ccecfc793fe802",
+    "HB-003": "77866b906164d3eeabf507297c9197f924f7f2743d688e785e20335cee4ed3a5",
+    "HB-004": "d2b1512bd56ee58085871239700493c1b9d20487f26fd84fe4f06db4ed5808fc"
+  },
+  "freeze_version": "v5a",
+  "fx_entry": {
+    "source_url": "https://www.rbi.org.in/ (FBIL reference rate, as at 1.00pm Dec 04, 2026)",
+    "status": "VERIFIED",
+    "usd_to_inr": 93.0431,
+    "verified_on": "2026-12-04"
+  },
+  "model": {
+    "billing_mode": "paid",
+    "id": "gemini-3.8-flash"
+  },
+  "phase": "pilot",
+  "plan_lock_sha256": "f78d9181b44e6635617f5ee7dece4802d5973b56639873534f72dab6fd388a71",
+  "policy": {
+    "sha256": "2f8029021eaa4f8435deddcc7ed4a0eaaba8e57a4cc3856b76074de7c4fe9a73",
+    "version": "v5-proposal-2026-12-20"
+  },
+  "price_entry": {
+    "input_usd_per_mtok": 0.75,
+    "output_usd_per_mtok": 3.75,
+    "price_source_url": "https://aistudio.google.com/docs/pricing",
+    "status": "VERIFIED",
+    "thinking_usd_per_mtok": null,
+    "valid_until": "2026-12-31",
+    "verified_on": "2026-12-05"
+  },
+  "proxy_policy": {
+    "max_consecutive_failures": 2,
+    "max_tokens_ceiling": 4096,
+    "one_proxy_and_token_per_attempt": true,
+    "request_deadline_s": 120
+  },
+  "reference_app_tree_sha256": "a82881f2ace8e88f53d485b469cc5d37f668dbadea2489d1b2e245188526317d",
+  "run_order": {
+    "arms": [
+      "C0"
+    ],
+    "bugs": [
+      "HB-001",
+      "HB-002",
+      "HB-003",
+      "HB-004"
+    ],
+    "function": "random.Random(seed).shuffle over sorted(bug) x arm x attempt",
+    "seed": 390101
+  },
+  "spec_packages": {
+    "HB-001/C0": "dc20d49511119798a8f91f9eaaba66588cc4ca083b1244ff4c4d3797aa95954f",
+    "HB-002/C0": "7b1f932c13bf5b6208cfcb1b4747236a81d9117512ef5426240a59d71954762c",
+    "HB-003/C0": "a979067c6c9c23a80119bf29dd0ccea1bb67383aabbd05e25e162e679f125ab5",
+    "HB-004/C0": "943d0195c0e6c85a1d100e6d865071c3d437ada155f22e467b91a9b19bd6f4a3"
+  },
+  "studies": {
+    "v5_pilot": {
+      "arms": [
+        "C0"
+      ],
+      "feedback": false,
+      "inferential": false,
+      "k": 4,
+      "label": "calibration pilot (C0 only, never pooled)",
+      "max_iterations": 1,
+      "purpose_tag": "v5_pilot"
+    }
+  },
+  "study": "v5_pilot",
+  "validation_engine": {
+    "patch_policy": {
+      "allowed_source_globs": [
+        "src/demo_shop/*.py",
+        "src/demo_shop/*/*.py",
+        "src/demo_shop/*/*/*.py"
+      ],
+      "max_changed_lines": 60,
+      "max_files": 3,
+      "trivial_numbers": [
+        -1.0,
+        0.0,
+        1.0,
+        2.0,
+        100.0
+      ]
+    }
+  },
+  "validation_mode": "docker"
+}
