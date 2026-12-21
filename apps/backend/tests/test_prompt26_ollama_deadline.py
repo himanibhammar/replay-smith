@@ -47,7 +47,9 @@ async def test_p26_partial_output_recorded_on_timeout():
 async def test_p26_no_retry_after_timeout():
     with FakeOllama(MODEL, "slow") as srv:
         with pytest.raises(InfrastructureTimeout):
-            await _client(srv.url, deadline=1.0).generate(MSG)
+            # Margin: on loaded/slow-localhost machines connection setup alone can take ~1 s, so a 1.0 s
+            # deadline may expire before the request reaches the server (observed: 0 requests recorded).
+            await _client(srv.url, deadline=3.0).generate(MSG)
         await asyncio.sleep(1.5)  # a retry would have shown up by now
         assert len(srv.chat_requests) == 1
 
