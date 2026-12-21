@@ -1,0 +1,191 @@
+{
+ "scenario": "hb002",
+ "bug": "HB-002",
+ "origin": "mock",
+ "created_at": "2026-12-21T07:56:43.995+00:00",
+ "label": "ReplaySmith evidence package",
+ "source_run": "DEMO-MOCKHB002",
+ "repair": {
+  "model": "mock-model",
+  "ceiling": 8192,
+  "iterations": 1,
+  "category": "ACCEPTED",
+  "accepted": true,
+  "input_tokens": 9000,
+  "output_tokens": 140,
+  "thinking_tokens": 0,
+  "cost_inr": 0.956,
+  "cost_label": "synthetic mock prices",
+  "cap_hit": false,
+  "wall_seconds": 71.5,
+  "signals": [
+   "OK"
+  ],
+  "demo_setting_note": "ceiling 8,192 and one request are demo settings, not research results"
+ },
+ "patch_summary": {
+  "files": [
+   "src/demo_shop/services/cancellation_service.py",
+   "src/demo_shop/services/inventory_service.py"
+  ],
+  "added": 2,
+  "removed": 2,
+  "sha256": "4d25ecaf6403f469c8fcad58961e9aff1e782bbad295fa1ba9e18df8b750ca89",
+  "diff_available": false,
+  "withheld_reason": "mock patch equals the evaluator-side reference fix"
+ },
+ "validation": {
+  "verdict": "ACCEPTED",
+  "stages": {
+   "patch_inspection": "PASS",
+   "static_checks": "PASS",
+   "visible_test": "PASS",
+   "demoshop_suite": "PASS",
+   "failure_reproduction": "PASS",
+   "final_tree_secret_scan": "PASS",
+   "independent_suite": "PASS"
+  },
+  "ran_in": [
+   "docker"
+  ],
+  "independent_tests": "run evaluator-side; contents never shown"
+ },
+ "evidence": {
+  "package_sha256": "6735881ba2cebee57e54275c5637215fc18a05ff3ae565b23bf10145effc0373",
+  "estimated_tokens": 885,
+  "sections": [
+   "ticket",
+   "steps",
+   "raw_requests",
+   "failing_response",
+   "minimal_repro",
+   "fingerprint",
+   "test_assertions",
+   "localization",
+   "step_roles",
+   "instructions"
+  ],
+  "leak_scan": "clean",
+  "text": "BUG REPORT: Cannot add items to the cart after cancelling an order\n\nObserved: POST /api/v1/cart/items returned HTTP 400.\n\nSteps that were recorded (in order):\n0. POST /api/v1/auth/login -> 200\n1. POST /api/v1/cart/items -> 200\n2. POST /api/v1/checkout -> 201\n3. GET /api/v1/products -> 200\n4. GET /api/v1/products -> 200\n5. GET /api/v1/products/1 -> 200\n6. POST /api/v1/orders/1/cancel -> 200\n7. POST /api/v1/cart/items -> 200\n8. POST /api/v1/cart/items -> 400\n\nRecorded requests with their bodies (credentials redacted), unprocessed and in original order:\n0. POST /api/v1/auth/login {\"email\": \"alice@example.com\", \"password\": \"[REDACTED_CREDENTIAL]\"} -> 200\n1. POST /api/v1/cart/items {\"product_id\": 2, \"quantity\": 14} -> 200\n2. POST /api/v1/checkout (no body) -> 201\n3. GET /api/v1/products (no body) -> 200\n4. GET /api/v1/products (no body) -> 200\n5. GET /api/v1/products/1 (no body) -> 200\n6. POST /api/v1/orders/1/cancel (no body) -> 200\n7. POST /api/v1/cart/items {\"product_id\": 4, \"quantity\": 1} -> 200\n8. POST /api/v1/cart/items {\"product_id\": 2, \"quantity\": 45} -> 400\n\nBody of the failing response (recorded, redacted): {\"detail\": \"Insufficient stock for 'Ergonomic Optical Mouse'. Requested 45, available 37.\"}\n\nMinimal reproduction (ReplayDD, 1-minimal; other steps are not needed to reproduce):\n- step 0: POST /api/v1/auth/login {\"email\": \"alice@example.com\", \"password\": \"[REDACTED_CREDENTIAL]\"}\n- step 1: POST /api/v1/cart/items {\"product_id\": 2, \"quantity\": 14}\n- step 2: POST /api/v1/checkout null\n- step 6: POST /api/v1/orders/1/cancel null\n- step 8: POST /api/v1/cart/items {\"product_id\": 2, \"quantity\": 45}\n\nFailure fingerprint: a84ce9d4b97a3bde (structural hash of the failing status/path/message; the fix must remove it).\n\nA regression test generated from this trace asserts (it must pass after the fix):\n- Expected successful HTTP status 200 on /api/v1/cart/items.\n- Expected successful HTTP status 201 on /api/v1/checkout.\n- Expected successful HTTP status 200 on /api/v1/orders/1/cancel.\n- The reported failure (HTTP 400) must not recur on /api/v1/cart/items.\n\nSuspicious locations from spectrum-based localization (a ranking, NOT proof; ties mean the tool cannot tell them apart):\n- demo_shop/services/cart_service.py:99 score=n/a (tied with 4 location(s))\n\nStep roles (Necessity Map; UNCLEAR = no verdict): i0=SETUP, i1=SETUP, i2=SETUP, i3=NOISE, i4=NOISE, i5=NOISE, i6=SETUP, i7=NOISE, i8=UNCLEAR\n\nTASK: Fix the application source so the reported behaviour is correct. Make the smallest change that fixes the cause, only in the files you were given. Do not edit tests, configuration, or dependency files; do not run commands."
+ },
+ "replay": {
+  "workflow_steps": 9,
+  "buggy": {
+   "reproduced": true,
+   "category": "HTTP_PROTOCOL",
+   "http_status": 400,
+   "failing_step": 8,
+   "failing_path": "/api/v1/cart/items",
+   "fingerprint_short": "a84ce9d4b97a3bde"
+  },
+  "clean_control": {
+   "reproduced": false,
+   "exec_status": "COMPLETED"
+  }
+ },
+ "analysis": {
+  "necessity": {
+   "labels": {
+    "i0": "SETUP",
+    "i1": "SETUP",
+    "i2": "SETUP",
+    "i3": "NOISE",
+    "i4": "NOISE",
+    "i5": "NOISE",
+    "i6": "SETUP",
+    "i7": "NOISE",
+    "i8": "UNCLEAR"
+   },
+   "distribution": {
+    "SETUP": 4,
+    "NOISE": 4,
+    "SYMPTOM": 0,
+    "UNCLEAR": 1
+   },
+   "experiments": 11,
+   "note": "only Essential / Noise / Unclear style labels are shown; the TRIGGER label is retired"
+  },
+  "regression_test": {
+   "steps": 5,
+   "verification": "SUCCESS",
+   "discriminating": true,
+   "buggy_runs_failed": 5,
+   "fixed_runs_passed": 5,
+   "flakiness": 0.0,
+   "quality": "MEDIUM",
+   "runs_verified": 5,
+   "file": "regression_test.py",
+   "sha256_short": "4dd2d94c5d74"
+  },
+  "localization": {
+   "failing_tests": 2,
+   "passing_tests": 8,
+   "spectrum_adequacy": "HIGH",
+   "quality": "HIGH",
+   "top1": "demo_shop/services/cart_service.py:99",
+   "top_tie_group": 4,
+   "discrimination": "LOW",
+   "caveat": "ties are large: the top line is a ranking interval, not a verdict"
+  }
+ },
+ "timeline": [
+  {
+   "stage": "setup",
+   "seconds": 0.8,
+   "source": "live"
+  },
+  {
+   "stage": "har",
+   "seconds": 0.01,
+   "source": "fixture"
+  },
+  {
+   "stage": "detect",
+   "seconds": 0.0,
+   "source": "fixture"
+  },
+  {
+   "stage": "replay",
+   "seconds": 7.52,
+   "source": "live"
+  },
+  {
+   "stage": "minimize",
+   "seconds": 0.0,
+   "source": "stored"
+  },
+  {
+   "stage": "analysis",
+   "seconds": 0.01,
+   "source": "stored"
+  },
+  {
+   "stage": "evidence",
+   "seconds": 0.23,
+   "source": "stored"
+  },
+  {
+   "stage": "repair",
+   "seconds": 72.73,
+   "source": "mock"
+  },
+  {
+   "stage": "validate",
+   "seconds": 0.11,
+   "source": "mock"
+  },
+  {
+   "stage": "pr_package",
+   "seconds": 0.01,
+   "source": "mock"
+  },
+  {
+   "stage": "final",
+   "seconds": 0.01,
+   "source": "mock"
+  }
+ ],
+ "claims": "end-to-end pipeline with independent validation and a human approval gate; no effect-size claim",
+ "format": "replaysmith-golden-bundle/1",
+ "bundle_sha256": "2050429fd86e02be27266a1a16b9a0b7e3bc2d4e7b056b91c9d6ec57cfa8084b"
+}
