@@ -570,43 +570,35 @@ class Run:
 
     # ---------------------------------------------------------------------------------------------------------------- stages 10 and 11
     def stage_pr_package(self):
+        from replaysmith.demo import pr_package as PR
         rep, val, ana, ev, rp = self.get("repair"), self.get("validate"), self.get("analysis"), self.get("evidence"), self.get("replay")
-        (self.out / "pr").mkdir(exist_ok=True)
-        branch = f"replaysmith/fix-{self.bug.lower()}-{self.mf['run_id'][5:13].lower()}"
-        accepted = (val.get("verdict") == "ACCEPTED") and not rep.get("cap_hit")
         origin = rep.get("origin")
+        accepted = (val.get("verdict") == "ACCEPTED") and not rep.get("cap_hit")
         label = {"real": "AI-generated patch (model: %s)" % rep.get("model"), "mock": "MOCK: scripted patch from the mock upstream, NOT a model repair"}.get(origin, "stored result")
-        ps = rep.get("patch_summary") or {}
-        body = [f"# {self.sc.ticket_title}", "", f"> **{label}. Needs human review. Dry run: nothing was pushed or opened.**", "",
-                "## Evidence (ReplaySmith evidence package)",
-                f"- Failure reproduced on the buggy app: HTTP {rp['buggy']['http_status']} at `{rp['buggy']['failing_path']}` (fingerprint `{rp['buggy']['fingerprint_short']}`); not reproduced on the clean app.",
-                f"- Evidence package: {ev.get('estimated_tokens')} tokens, sections {ev.get('sections')}, leak scan {ev.get('leak_scan')}.",
-                f"- Regression test: {ana['regression_test'].get('steps')} steps, buggy fails {ana['regression_test'].get('buggy_runs_failed')}/5, fixed passes {ana['regression_test'].get('fixed_runs_passed')}/5.",
-                f"- Localization: top ranked `{ana['localization'].get('top1')}` in a tie group of {ana['localization'].get('top_tie_group')} (a ranking interval, not a verdict).", "",
-                "## Patch", f"- Files: {ps.get('files')}, +{ps.get('added')} / -{ps.get('removed')}, sha256 `{(ps.get('sha256') or 'n/a')[:12]}`", "",
-                "## Independent validation", f"- Verdict: **{val.get('verdict')}** (stages: {val.get('stages')}); the independent validation suite runs evaluator-side and its contents are never shown.", "",
-                "## Risks", "- The model patch may pass the checks and still be wrong in a way the tests do not cover; the independent suite is written by the same team that wrote the benchmark.",
-                "- Supported targets are DemoShop, TaskBoard and demo-shop-l only; the repair agent ran on the host with network egress limited to the budget proxy (weaker than Docker isolation).",
-                "- CI on the sandbox repository was green on the buggy main until a regression test is added.", "",
-                "## Approval", "A human must review and approve. ReplaySmith never merges."]
-        (self.out / "pr" / "PR_BODY.md").write_text("\n".join(body) + "\n", encoding="utf-8")
-        rels = ["pr/PR_BODY.md", "pr/branch.txt"]
-        (self.out / "pr" / "branch.txt").write_text(branch + "\n", encoding="utf-8")
-        if (self.out / "regression_test.py").is_file():
-            shutil.copy(self.out / "regression_test.py", self.out / "pr" / "regression_test.py")
-            rels.append("pr/regression_test.py")
-        diff = (self.out / "evaluator" / "patch.diff") if (self.out / "evaluator" / "patch.diff").is_file() else None
-        if self.repair == "stored" and origin == "real":
-            pd = B.private_diff(self.root, self.sc.id)
-            if pd:
-                (self.out / "pr" / "patch.diff").write_text(pd, encoding="utf-8")
-                rels.append("pr/patch.diff")
-        elif diff is not None:
-            shutil.copy(diff, self.out / "pr" / "patch.diff")
-            rels.append("pr/patch.diff")
-        out = {"branch": branch, "dry_run": True, "pushed": False, "pr_opened": False, "body": "pr/PR_BODY.md", "commits_planned": 2,
-               "commit_plan": ["1: regression test only (CI expected red on the buggy main)", "2: model patch (CI expected green)"], "patch_file_present": "pr/patch.diff" in rels,
-               "ready_for_review": bool(accepted), "label": label}
+        # the branch name is fixed once per run (idempotent re-runs keep it); a mock run carries no patch (its reply is the evaluator-side reference fix)
+        prev = (self.out / "pr" / "branch.txt")
+        old_branch = prev.read_text(encoding="utf-8").strip() if prev.is_file() else ""
+        branch = old_branch if old_branch.startswith(f"replaysmith/demo-{self.sc.id}-") else PR.branch_name(self.sc.id)
+        patch_text = None
+        if origin == "real":
+            patch_text = B.private_diff(self.root, self.sc.id) if self.repair == "stored" else (
+                (self.out / "evaluator" / "patch.diff").read_text(encoding="utf-8") if (self.out / "evaluator" / "patch.diff").is_file() else None)
+        test_file = self.out / "regression_test.py"
+        plan = PR.build_plan(scenario=self.sc.id, title=self.sc.ticket_title, branch=branch, has_test=test_file.is_file(), has_patch=bool(patch_text) and accepted, origin=origin)
+        body = PR.render_body(title=self.sc.ticket_title, label=label, replay=rp, evidence=ev, analysis=ana, repair=rep, validation=val, plan=plan, accepted=accepted)
+        texts = {"PR_BODY.md": body}
+        if test_file.is_file():
+            texts["regression_test.py"] = test_file.read_text(encoding="utf-8")
+        if patch_text:
+            texts["patch.diff"] = patch_text
+        bad = PR.check_clean(texts, self.root)
+        if bad:
+            raise RunFailed("PR package failed the leak scan: " + "; ".join(bad[:2]), "leak")
+        (self.out / "pr").mkdir(exist_ok=True)
+        rels = PR.write_package(self.out, plan=plan, body=body, regression_test=test_file, patch_text=patch_text if accepted else None)
+        out = {"branch": branch, "dry_run": True, "pushed": False, "pr_opened": False, "body": "pr/PR_BODY.md", "plan": "pr/plan.json", "commits_planned": len(plan["commits"]),
+               "commit_plan": [f"{c['n']}: {c['kind']} (CI expected {c['ci_expected']})" for c in plan["commits"]], "patch_file_present": "pr/patch.diff" in rels,
+               "ready_for_review": bool(accepted), "label": label, "cost_label": COST_LABEL, "leak_scan": "clean"}
         self.put("pr_package", out)
         return ("mock" if origin == "mock" else "live" if self.repair != "stored" else "stored"), out, rels + ["state/pr_package.json"]
 

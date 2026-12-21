@@ -70,7 +70,7 @@ def test_golden_bundles_and_every_demo_endpoint_are_free_of_evaluator_material_a
 
 def test_a_patch_leak_in_a_bundle_would_be_caught(ctx):
     """Guard against a vacuous audit: a bundle that carried a fix line or a key would fail."""
-    line = next(iter(ctx["fix"]))
+    line = max((l for l in ctx["fix"] if '"' not in l and "\\" not in l), key=len)          # deterministic (a set has no order) and JSON-safe (json.dumps escapes quotes)
     assert any(f[0].startswith("a:") for f in scan(json.dumps({"x": line}), "bundle/x", ctx))
     assert any(f[0].startswith("d:") for f in scan('{"k": "AIzaSyFAKE_0123456789abcdefghijk"}', "bundle/y", ctx))
 
