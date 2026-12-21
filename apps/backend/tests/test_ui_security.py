@@ -150,11 +150,25 @@ def test_cancel_is_scoped_to_the_named_run_and_kills_nothing(tmp_path, monkeypat
     assert killed == []
 
 
+DEMO_API = "demo_api.py"          # the one module allowed to start and stop the demo runner (Prompt 41); see the narrower test below
+
+
 def test_workspace_api_has_no_process_killing_or_shell_execution():
-    src = "\n".join(p.read_text(encoding="utf-8") for p in SRC.glob("*.py"))
+    src = "\n".join(p.read_text(encoding="utf-8") for p in SRC.glob("*.py") if p.name != DEMO_API)
     for bad in ("os.kill", "taskkill", "killall", "Popen", "shell=True", "os.system", "psutil", "eval(", "exec("):
         assert bad not in src, bad
     assert "import subprocess" not in src
+
+
+def test_the_demo_api_may_only_run_its_own_runner_and_stop_the_process_it_started():
+    src = (SRC / DEMO_API).read_text(encoding="utf-8")
+    for bad in ("os.kill", "killall", "shell=True", "os.system", "psutil", "eval(", "exec(", "Stop-Process", "pkill"):
+        assert bad not in src, bad
+    assert src.count("taskkill") == 1                                  # exactly one call site
+    assert 'subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)]' in src and "pid = jobs.proc.pid" in src     # only the job's own PID, argv list, no shell
+    for line in src.splitlines():
+        if "subprocess.Popen(" in line or "subprocess.run([" in line:
+            assert "sys.executable" in line or "taskkill" in line, line.strip()      # every spawned program is this Python (the runner) or the PID-bound taskkill
 
 
 # ---- keys and tokens

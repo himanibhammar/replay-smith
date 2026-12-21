@@ -139,7 +139,12 @@ def test_verify_freeze_reports_nothing_when_unchanged_and_names_the_key_when_som
 
 
 def test_importing_or_computing_a_freeze_writes_no_freeze_file():
-    assert not list((ROOT / "docs" / "research").glob("ablation_freeze_*_v5*.json"))
+    # The owner has since written the real v5a freeze; what must hold is that computing a freeze writes nothing and no v5b exists yet.
+    before = sorted(p.name for p in (ROOT / "docs" / "research").glob("ablation_freeze_*_v5*.json"))
+    from replaysmith.engine.repair.ablation_freeze_v5 import compute_freeze_v5a
+    compute_freeze_v5a(ROOT)
+    after = sorted(p.name for p in (ROOT / "docs" / "research").glob("ablation_freeze_*_v5*.json"))
+    assert before == after and not [n for n in after if n.endswith("_v5b.json")]
 
 
 def test_the_main_freeze_refuses_when_fewer_than_two_bugs_are_eligible(tmp_path):

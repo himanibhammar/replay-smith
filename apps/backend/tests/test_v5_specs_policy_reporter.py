@@ -154,8 +154,10 @@ def test_attribution_registers_for_the_attempt_and_clears_afterwards():
 
 # ---- freeze code (never executed as a freeze here)
 def test_freeze_v5a_code_round_trips_without_writing_any_file(tmp_path):
+    listing = lambda: sorted(p.name for p in (ROOT / "docs/research").glob("ablation_freeze*v5*"))   # noqa: E731  the owner's real v5a freeze may exist; computing must not add or change any
+    before = listing()
     f = compute_freeze_v5a(ROOT)
     assert verify_freeze_v5a(f, ROOT) == [] and f["freeze_version"] == "v5a"
     f["code_sha256"]["experiment/policy_v5.py"] = "0" * 64
     assert verify_freeze_v5a(f, ROOT) == ["code_sha256.experiment/policy_v5.py"]
-    assert not list((ROOT / "docs/research").glob("ablation_freeze*v5*"))
+    assert listing() == before
