@@ -244,6 +244,12 @@ def main(argv=None) -> int:
     log: dict = {}
     p = _run_sub(a.id, "pilot", a.k, a.validation_mode)
     log["pilot_output_tail"] = (p.communicate()[0] or "")[-600:]
+    cp = base / "pilot" / "checkpoint_3.json"
+    assert cp.exists() and len(list((base / "pilot" / "runs").glob("*.json"))) == 3, "the pilot must pause after exactly 3 attempts"
+    log["pilot_checkpoint_3"] = {k: json.loads(cp.read_text(encoding="utf-8")).get(k) for k in ("mean_inr", "label", "thinking_gap")}
+    (base / "pilot" / "checkpoint_3.approved").write_text("rehearsal: synthetic owner approval", encoding="utf-8")      # stands in for the owner's typed 'continue'
+    p = _run_sub(a.id, "pilot", a.k, a.validation_mode)
+    log["pilot_output_tail"] = (p.communicate()[0] or "")[-600:]
     log["selection"] = do_select(a.id)
     assert log["selection"]["selected"] == EXPECTED_SELECTION, log["selection"]
     # the pilot freeze copy is the one the main freeze chains to
