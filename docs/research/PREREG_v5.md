@@ -75,3 +75,11 @@ Written and committed **before** any freeze tooling. These are decisions by the 
 3. **Pilot checkpoint.** The pilot pauses after its first 3 completed attempts and reports measured input/output tokens, cost per attempt and the raw usage fields; it continues only when the owner types "continue".
 4. **Billing and budget.** Paid mode; application cap INR 250 for the project with the 10% margin; usable budget is recomputed from the ledger at every check. Costs stay "locally computed, not Google-verified". The intro price ends 2026-12-31; price and FX are re-verified from official pages on freeze day only.
 5. **Request-size correction.** The earlier cost table assumed 6.1k-9.8k tokens of files plus a 2,000-token Aider overhead. Measured proxy-side estimates are 9.5k-14.2k per request (billed about 0.736 of that on the v4 evidence). The claim of about 27k tokens per bug's file set is not supported by any repository artifact. The measured sizes replace the assumption everywhere.
+
+## Addendum 2026-12-21 (b): design requirement D7 was NOT met (appended; nothing above is rewritten; still no freeze, no run)
+
+Recorded before the v5a freeze so the study cannot be read as having met D7.
+
+1. **D7 was not met.** The measured agent file context is **6,147 to 9,794 estimated tokens per bug** (HB-002 lowest, HB-001 highest); full request estimates are **9.5k to 14.2k**. The earlier figure of "about 27k" was wrong: no repository artifact supports it (`V5_TOKEN_RECONCILIATION.md`). The v5 bugs therefore do not reach the file-context size D7 aimed for.
+2. **Safeguard against ceiling.** Because the workspace is smaller than intended, a bug can still be too easy for the model. The pilot's fixed selection rule (section 5: eligible only if C0 pilot acceptance is at most 3 of 4) is the safeguard; fewer than two eligible bugs means the main study is not run and the report says "no discriminating bug found". Selection bias from this rule remains disclosed as in section 5.
+3. **K for the main study** is fixed at the **v5b freeze** from the pilot's measured cost per attempt under the E8 rule (default K = 5; K = 4 if K = 5 does not fit E8).
