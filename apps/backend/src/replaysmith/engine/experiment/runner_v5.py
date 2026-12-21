@@ -383,9 +383,19 @@ def write_report(pilot_results: Optional[Path], main_results: Optional[Path], ou
 
 
 # ===================================================================================================================== CLI
-def _preflight_go(root: Path, phase: str) -> bool:
-    """Run scripts/preflight_v5.ps1 (it sends no model request); GO means exit code 0."""
-    p = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(root / "scripts" / "preflight_v5.ps1"), "-Phase", phase],
+def _preflight_go(root: Path, phase: str, freeze: Optional[Path] = None, selection: Optional[Path] = None, pilot_freeze: Optional[Path] = None,
+                  pilot_results: Optional[Path] = None, k: Optional[int] = None) -> bool:
+    """Run scripts/preflight_v5.ps1 (it sends no model request); GO means exit code 0. The main phase passes the paths its E8 plan check needs."""
+    cmd = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(root / "scripts" / "preflight_v5.ps1"), "-Phase", phase]
+    if freeze:
+        cmd += ["-FreezeFile", str(freeze)]
+    if phase == "main":
+        for flag, val in (("-SelectionFile", selection), ("-PilotFreezeFile", pilot_freeze), ("-PilotResultsDir", pilot_results)):
+            if val:
+                cmd += [flag, str(val)]
+        if k:
+            cmd += ["-K", str(k)]
+    p = subprocess.run(cmd,
                        capture_output=True, text=True, timeout=900, cwd=root)
     sys.stdout.write(p.stdout)
     return p.returncode == 0
@@ -431,7 +441,7 @@ def main(argv=None) -> int:
     if not bool(os.environ.get("GEMINI_API_KEY")):
         print("NOT STARTED: GEMINI_API_KEY is not present in this process (presence only; its value is never read here).", file=sys.stderr)
         return 3
-    if not _preflight_go(root, a.phase):
+    if not _preflight_go(root, a.phase, Path(a.freeze), sel_p, pil_f, Path(a.pilot_results) if a.pilot_results else None, fz.freeze.get("k")):
         print("NOT STARTED: preflight is NO-GO", file=sys.stderr)
         return 3
     from replaysmith.engine.budget import BudgetLedger, BudgetManager
