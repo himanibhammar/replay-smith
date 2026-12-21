@@ -58,6 +58,8 @@ try {
   check("start stored run", await clickText("Start stored run"));
   check("run completes at the approval gate", await waitText("Awaiting human approval", 20000));
   const t1 = await text();
+  const origins = await ev("[...new Set(performance.getEntriesByType('resource').map(r => new URL(r.name).origin))]");
+  check("stored mode loads nothing from outside this machine (resource origins: " + origins.join(", ") + ")", origins.length > 0 && origins.every((o) => /^http:\/\/127\.0\.0\.1:(3100|8100)$/.test(o)), JSON.stringify(origins));
   const tl = await ev("document.querySelector('[data-testid=timeline]').innerText");        // the sidebar legend also names every badge, so only the timeline is checked
   check("every stage shows STORED RESULT or FIXTURE, never LIVE RUN", tl.includes("STORED RESULT") && tl.includes("FIXTURE") && !tl.includes("LIVE RUN") && !tl.includes("MOCK"), tl.slice(0, 300));
   check("CI row is DEFERRED", t1.includes("CI verification") && t1.includes("DEFERRED"));
