@@ -241,3 +241,17 @@ def test_every_response_of_a_stored_run_is_free_of_keys_and_user_paths(api):
     for t in texts:
         assert not re.search(r"AIza[0-9A-Za-z_\-]{10,}|ghp_[0-9A-Za-z]{10,}|github_pat_|\bsk-[A-Za-z0-9_\-]{16,}", t)
         assert not re.search(r"[A-Za-z]:[\\/]+(?:Users|data)", t.replace("\\\\", "\\"))
+
+
+def test_handlers_that_wait_for_subprocesses_do_not_block_the_event_loop():
+    """Regression: preflight (about 6 s) and run start/stop were `async def` and stalled every other API call, which made the UI e2e flaky and would freeze the page in the room."""
+    import inspect
+    app = create_app()
+    wanted = {("/api/ui/demo/preflight", "GET"), ("/api/ui/demo/runs", "POST"), ("/api/ui/demo/runs/{run_id}/stop", "POST"), ("/api/ui/demo/runs/{run_id}/resume", "POST")}
+    seen = set()
+    for r in app.routes:
+        for m in getattr(r, "methods", None) or ():
+            if (r.path, m) in wanted:
+                seen.add((r.path, m))
+                assert not inspect.iscoroutinefunction(r.endpoint), r.path
+    assert seen == wanted

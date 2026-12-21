@@ -225,8 +225,9 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
             {"id": "real", "label": "Live real repair (paid)", "paid": True, "offline": False, "what": "One real model request through the budget proxy, then Docker validation."}],
             "confirm_word": CONFIRM_WORD, "supported_targets": "DemoShop, TaskBoard and demo-shop-l only"}
 
+    # Plain `def` handlers on purpose: FastAPI runs them in its thread pool. They start subprocesses (the runner, the PID-bound stop) and wait for them; as `async def` they stalled every other API call for seconds.
     @router.get("/preflight")
-    async def preflight():
+    def preflight():
         try:
             r = _run_py(["preflight"], 45)
             if r.returncode != 0:
@@ -336,7 +337,7 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
 
     # --------------------------------------------------------------------------------------------------------------------- control
     @router.post("/runs", status_code=201)
-    async def start(body: RunReq):
+    def start(body: RunReq):
         with jobs.lock:
             if jobs.proc is not None and jobs.proc.poll() is None:
                 raise HTTPException(409, "a run is already in progress; stop it or wait (jobs are sequential)")
@@ -345,7 +346,7 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
             if body.mode == "real":
                 if (body.confirm or "").strip().lower() != CONFIRM_WORD:
                     raise HTTPException(400, f"A paid run needs your typed confirmation: type '{CONFIRM_WORD}' in the confirmation box.")
-                pf = await preflight()
+                pf = preflight()
                 if not pf.get("ok") or not pf.get("ready_for_real"):
                     reasons = pf.get("blocking_reasons") or [pf.get("error") or "preflight failed"]
                     fb = None
@@ -355,7 +356,7 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
                         pass
                     raise HTTPException(409, {"refused": True, "reasons": reasons, "fallback_run_id": fb})
             elif body.mode == "live_replay":
-                pf = await preflight()
+                pf = preflight()
                 if not pf.get("ok") or not pf.get("docker_up"):
                     reason = "preflight: " + ("Docker is not running" if pf.get("ok") else str(pf.get("error")))
                     raise HTTPException(409, {"refused": True, "reasons": [reason], "fallback_run_id": start_stored(body.scenario, "live_replay", reason)})
@@ -363,7 +364,7 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
             return {"id": rid, "mode": body.mode}
 
     @router.post("/runs/{run_id}/stop")
-    async def stop(run_id: str):
+    def stop(run_id: str):
         d = run_dir(run_id)
         with jobs.lock:
             if not alive(run_id):
@@ -381,7 +382,7 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
         return {"stopped": True}
 
     @router.post("/runs/{run_id}/resume")
-    async def resume(run_id: str, body: Optional[RunReq] = None):
+    def resume(run_id: str, body: Optional[RunReq] = None):
         d = run_dir(run_id)
         with jobs.lock:
             if jobs.proc is not None and jobs.proc.poll() is None:
