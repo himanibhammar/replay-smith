@@ -63,3 +63,27 @@ Frontend-consumable fields by need: current stage and status (`stage_started/com
 evidence package location (`evidence` payload `location`), replay and minimization metrics (`replay`, `minimize` payloads), repair status and patch summary (`repair` payload
 `category`, `patch_summary`), regression test results (`analysis.regression_test`), independent validation verdict (`validate` payload), PR preparation and human approval
 status (`pr_package`, `awaiting_approval`).
+
+## 5. Update after Prompt 41 (Phase 3 UI wiring and Phase 4 local PR flow)
+
+What changed against the gap list in section 3:
+
+| Gap | Now |
+|---|---|
+| UI source vocabulary had no `mock` | `MOCK` badge added (`Source` type, `SourceBadge`, API stage sources); every stage row shows exactly the source recorded in that stage's event |
+| `hb*` not registered | the demo API (`/api/ui/demo`) serves `hb002` and `hb004`; the existing analysis pages are untouched |
+| Repair page hard-coded "deferred" | new **Live demo** page (`/demo`, "Repair demo" screen): scenario picker, three modes, pre-flight, Start / Stop / Resume, stage timeline (polled every 1.5 s), artifact tabs, paid-step gate, final-state panel. The old per-analysis Repair tab still says deferred and now links to it |
+| Evidence stage id | the evidence stage appears in the demo stage table (`evidence`, source STORED); the 12 stages of the existing overview are unchanged (an end-to-end check asserts exactly 12) |
+| PR package dry run only | stage 10 now writes `pr/plan.json` (branch `replaysmith/demo-<scenario>-<timestamp>`, commit 1 = regression test only, CI expected RED; commit 2 = model patch, CI expected GREEN), `PR_BODY.md`, `regression_test.py` and, for an accepted real run only, `patch.diff`. A mock run never carries a patch (its reply is the reference fix) |
+| `real_pr_demo.ps1` PowerShell 5.1 stderr bug | fixed (git runs as a child process, stderr captured separately, success decided by exit code); reproduced the old failure first (`NativeCommandError` on a `git apply` whitespace warning) and confirmed the new wrapper succeeds |
+| Two-commit flow, every push typed by the owner | `-Package` mode with `-Stage Test / Fix / Both`; real pushes need the allow-list, the token variable, the repository name typed, `PUSH TO SANDBOX` typed, and an interactive terminal. Rehearsed only against a local bare remote and a mock API |
+| CI | still **not run on GitHub**; `docs/DEMO_PR_SANDBOX_PLAN.md` holds the options and the owner's commands |
+
+Modes on the screen (default first): **Stored run** (offline, about 1 s: every stage is STORED RESULT or FIXTURE, never LIVE), **Live replay + stored repair** (needs Docker; replay is
+LIVE RUN, repair and validation are STORED RESULT), **Mock rehearsal** (needs Docker; repair and validation are MOCK, no diff is shown), **Live real repair (paid)** (one model request
+through the budget proxy; refused by the API without the typed word `approve` and without every runner guard). If a live step or the pre-flight fails, the screen shows a banner
+"STORED RESULT (live failed: ...)" and opens the stored run; the "Replay stored run" button always works offline.
+
+Ten-minute click path: Live demo -> pick hb002 -> Start stored run -> read the timeline (each row has its source badge) -> Evidence package tab -> Necessity and localization tab ->
+Regression test tab -> Validation tab (seven stages) -> Patch tab (local only, never exported) -> PR body tab -> read the final panel ("ReplaySmith never merges"). Optional: Live
+replay + stored repair to show the replay turning LIVE.
