@@ -93,7 +93,7 @@ def run(args, env_extra=None, token=True):
 def local_args(rig, mock, repo="me/sandbox", extra=()):
     bare, patch, allow = rig
     return ["-Repo", repo, "-Mode", "Real", "-LocalTest", "-RemoteUrl", str(bare), "-ApiBaseUrl", f"http://127.0.0.1:{mock.port}", "-AllowListFile", str(allow),
-            "-FixPatch", str(patch), "-ConfirmRepoForTest", repo, "-PollSeconds", "0", "-MaxCiPolls", "4", *extra]
+            "-FixPatch", str(patch), "-ConfirmRepoForTest", repo, "-ConfirmPhraseForTest", "PUSH TO SANDBOX", "-PollSeconds", "0", "-MaxCiPolls", "4", *extra]
 
 
 CI_PENDING = [{"status": "in_progress", "conclusion": None}]
@@ -203,3 +203,150 @@ def test_real_bug001_fix_applies_under_the_demo_shop_directory(tmp_path):
     subprocess.run(["git", "init", "-q", str(work)], check=True)
     r = subprocess.run(["git", "-C", str(work), "apply", "--check", "--directory=demo-shop", str(ROOT / "storage/benchmarks/ground_truth/BUG-001/patches/correct_fix.patch")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+# ---- Prompt 41 additions: PowerShell 5.1 stderr handling, the typed phrase, interactive-only real pushes, and PACKAGE mode (two-commit demo branch) ----------------------------------------
+
+WS_PATCH = PATCH.replace("+buggy = False\n", "+buggy = False \n")          # adds a trailing space: `git apply` then writes 'warning: 1 line adds whitespace errors.' to STDERR
+
+
+def test_git_stderr_output_is_not_a_failure_on_powershell_51(rig):
+    """git writes warnings and progress to stderr. The old wrapper (`& git 2>&1` under $ErrorActionPreference='Stop') turned the first stderr line into a terminating error."""
+    rig[1].write_text(WS_PATCH, encoding="utf-8", newline="\n")
+    mock = Mock([[], CI_PENDING, CI_OK])
+    try:
+        code, out = run(local_args(rig, mock))
+    finally:
+        mock.close()
+    assert code == 0, out
+    assert "opened PR #7" in out and "CI poll 3/4 : success" in out
+
+
+@pytest.mark.parametrize("phrase", ["", "push to sandbox", "PUSH"])
+def test_real_push_needs_the_exact_typed_phrase(rig, phrase):
+    mock = Mock([CI_OK])
+    try:
+        args = local_args(rig, mock)
+        args[args.index("-ConfirmPhraseForTest") + 1] = phrase
+        code, out = run(args)
+    finally:
+        mock.close()
+    assert code == 2 and "PUSH TO SANDBOX" in out, out
+    assert not [c for c in mock.calls if c["method"] == "POST"]
+    assert git(rig[0], "branch", "--list", "replaysmith/demo-fix-*") == ""
+
+
+def test_real_mode_refuses_redirected_input_before_any_network_call(rig):
+    """A real (non-LocalTest) push must be typed at a terminal by the owner: stdin is /dev/null here, and the refusal comes before the first API call."""
+    code, out = run(["-Repo", "me/sandbox", "-Mode", "Real", "-AllowListFile", str(rig[2])])
+    assert code == 2 and "interactive terminal" in out and "nothing was sent" in out.lower(), out
+
+
+def test_phrase_hook_needs_localtest(rig):
+    code, out = run(["-Repo", "me/sandbox", "-Mode", "Real", "-AllowListFile", str(rig[2]), "-ConfirmPhraseForTest", "PUSH TO SANDBOX"])
+    assert code == 2 and "require -LocalTest" in out
+
+
+BASE_APP = "x = 1\n"
+PKG_PATCH = "diff --git a/src/app.py b/src/app.py\n--- a/src/app.py\n+++ b/src/app.py\n@@ -1 +1 @@\n-x = 1\n+x = 2\n"
+OUTSIDE_PATCH = "diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -1 +1 @@\n-name: ci\n+name: pwned\n"
+BRANCH = "replaysmith/demo-hb002-261221120000"
+
+
+@pytest.fixture
+def pkg(tmp_path):
+    bare = tmp_path / "pkg_sandbox.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(bare)], check=True)
+    seed = tmp_path / "pkg_seed"
+    (seed / "src").mkdir(parents=True); (seed / "src" / "app.py").write_text(BASE_APP, encoding="utf-8", newline="\n")
+    (seed / ".github" / "workflows").mkdir(parents=True); (seed / ".github" / "workflows" / "ci.yml").write_text("name: ci\n", encoding="utf-8", newline="\n")
+    subprocess.run(["git", "init", "-q", "-b", "main", str(seed)], check=True)
+    git(seed, "config", "user.name", "t"); git(seed, "config", "user.email", "t@localhost"); git(seed, "config", "core.autocrlf", "false")
+    git(seed, "add", "-A"); git(seed, "commit", "-q", "-m", "init"); git(seed, "remote", "add", "origin", str(bare)); git(seed, "push", "-q", "origin", "main")
+    git(seed, "checkout", "-q", "-b", "demo-base"); git(seed, "push", "-q", "origin", "demo-base")
+    d = tmp_path / "package"; d.mkdir()
+    plan = {"branch": BRANCH, "scenario": "hb002", "bug": "HB-002", "pr_title": "[ReplaySmith demo] Cannot add items", "pr_body": "PR_BODY.md", "dry_run": True,
+            "commits": [{"n": 1, "kind": "regression_test", "message": "test: add the ReplaySmith regression test for HB-002 (fails on the current code)",
+                         "add": [{"src": "regression_test.py", "dest": "tests/regression/test_replaysmith_hb_002.py"}], "ci_expected": "red"},
+                        {"n": 2, "kind": "patch", "message": "fix: Cannot add items (AI-generated patch, needs human review)", "patch": "patch.diff", "ci_expected": "green"}]}
+    (d / "plan.json").write_text(json.dumps(plan), encoding="utf-8", newline="\n")
+    (d / "PR_BODY.md").write_text("# T\n\n> **AI-generated; human review required; ReplaySmith never merges.**\n", encoding="utf-8", newline="\n")
+    (d / "regression_test.py").write_text("def test_x():\n    assert True\n", encoding="utf-8", newline="\n")
+    (d / "patch.diff").write_text(PKG_PATCH, encoding="utf-8", newline="\n")
+    allow = tmp_path / "pkg_allow.txt"; allow.write_text("me/sandbox\n", encoding="utf-8")
+    return bare, d, allow
+
+
+def pkg_args(pkg, mock, stage="Both", extra=()):
+    bare, d, allow = pkg
+    return ["-Repo", "me/sandbox", "-Mode", "Real", "-LocalTest", "-RemoteUrl", str(bare), "-ApiBaseUrl", f"http://127.0.0.1:{mock.port}", "-AllowListFile", str(allow),
+            "-ConfirmRepoForTest", "me/sandbox", "-ConfirmPhraseForTest", "PUSH TO SANDBOX", "-PollSeconds", "0", "-MaxCiPolls", "3", "-Package", str(d), "-Stage", stage, "-BaseBranch", "demo-base", *extra]
+
+
+def test_package_both_pushes_test_then_patch_on_one_branch_and_opens_one_pr_into_the_base(pkg):
+    mock = Mock([CI_OK])
+    try:
+        code, out = run(pkg_args(pkg, mock))
+    finally:
+        mock.close()
+    assert code == 0, out
+    bare = pkg[0]
+    log = git(bare, "log", "--format=%s", f"demo-base..{BRANCH}").splitlines()
+    assert log == ["fix: Cannot add items (AI-generated patch, needs human review)", "test: add the ReplaySmith regression test for HB-002 (fails on the current code)"]
+    files1 = git(bare, "show", "--name-only", "--format=", f"{BRANCH}~1").split()
+    assert files1 == ["tests/regression/test_replaysmith_hb_002.py"]                       # commit 1 is the test and nothing else
+    assert git(bare, "show", f"{BRANCH}:src/app.py") == "x = 2" and git(bare, "show", "demo-base:src/app.py") == "x = 1" and git(bare, "show", "main:src/app.py") == "x = 1"
+    posts = [c for c in mock.calls if c["method"] == "POST"]
+    assert len(posts) == 1 and posts[0]["body"]["base"] == "demo-base" and posts[0]["body"]["head"] == BRANCH and "human review required" in posts[0]["body"]["body"]
+    assert {c["method"] for c in mock.calls} <= {"GET", "POST"} and not any("merge" in c["path"] for c in mock.calls)
+    assert FAKE_TOKEN not in out
+
+
+def test_package_two_step_demo_red_then_green(pkg):
+    bare = pkg[0]
+    mock = Mock([CI_BAD])
+    try:
+        code, out = run(pkg_args(pkg, mock, "Test"))
+        assert code == 0 and "RED with only the regression test commit" in out, out
+        assert git(bare, "rev-list", "--count", f"demo-base..{BRANCH}") == "1" and git(bare, "show", f"{BRANCH}:src/app.py") == "x = 1"
+        mock.ci_states, mock.polls = [CI_OK], 0
+        code, out = run(pkg_args(pkg, mock, "Fix", ("-BranchName", BRANCH)))
+    finally:
+        mock.close()
+    assert code == 0, out
+    assert git(bare, "rev-list", "--count", f"demo-base..{BRANCH}") == "2" and git(bare, "show", f"{BRANCH}:src/app.py") == "x = 2"
+    assert len([c for c in mock.calls if c["method"] == "POST"]) == 1                      # the PR is opened once, by stage Test
+
+
+def test_package_test_stage_that_goes_green_is_reported_as_not_discriminating(pkg):
+    mock = Mock([CI_OK])
+    try:
+        code, out = run(pkg_args(pkg, mock, "Test"))
+    finally:
+        mock.close()
+    assert code == 3 and "does not discriminate" in out, out
+
+
+def test_package_patch_outside_src_is_refused_and_nothing_is_pushed(pkg):
+    (pkg[1] / "patch.diff").write_text(OUTSIDE_PATCH, encoding="utf-8", newline="\n")
+    mock = Mock([CI_OK])
+    try:
+        code, out = run(pkg_args(pkg, mock))
+    finally:
+        mock.close()
+    assert code == 2 and "outside src/" in out, out
+    assert git(pkg[0], "branch", "--list", "replaysmith/demo-*") == "" and not [c for c in mock.calls if c["method"] == "POST"]
+
+
+def test_package_dry_run_lists_both_commits_and_sends_nothing(pkg):
+    code, out = run(["-Repo", "me/sandbox", "-AllowListFile", str(pkg[2]), "-Package", str(pkg[1]), "-BaseBranch", "demo-base"], token=False)
+    assert code == 0 and "DRY RUN (package)" in out and "commit 1 [regression_test]" in out and "commit 2 [patch]" in out and "CI expected red" in out and "Nothing was sent anywhere" in out
+
+
+def test_package_with_a_bad_branch_name_or_missing_plan_is_refused(pkg):
+    plan = json.loads((pkg[1] / "plan.json").read_text(encoding="utf-8")); plan["branch"] = "main"
+    (pkg[1] / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    code, out = run(["-Repo", "me/sandbox", "-AllowListFile", str(pkg[2]), "-Package", str(pkg[1])], token=False)
+    assert code == 2 and "replaysmith/demo-<scenario>-<timestamp>" in out
+    code, out = run(["-Repo", "me/sandbox", "-AllowListFile", str(pkg[2]), "-Package", str(pkg[1] / "nope")], token=False)
+    assert code == 2 and "plan not found" in out
