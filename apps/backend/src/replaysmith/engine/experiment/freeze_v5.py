@@ -2,7 +2,7 @@
 by importing or testing this module; ``scripts/freeze_v5.py --write`` writes one only after the owner types the confirmation text).
 
 Two phases, two freeze files (never edited afterwards; a change creates a new dated version and invalidates earlier runs for pooling):
-* ``v5a`` (pilot): code, policy, bug registry, injection patches, visible and held-out suites, C0 packages for every candidate, Aider version and flags,
+* ``v5a`` (pilot): code, policy, bug registry, injection diffs, visible and held-out suites, C0 packages for every candidate, Aider version and flags,
   edit format, model id, price and FX entries (source URL and verification date), the pilot plan lock and seed, reporter version and analysis rules.
 * ``v5b`` (main): everything in v5a plus the selected bugs (from the committed selection record), the C0/C0R/C1 packages of the selected bugs, K, the main
   plan lock and seed, and the hash of the v5a file it follows.

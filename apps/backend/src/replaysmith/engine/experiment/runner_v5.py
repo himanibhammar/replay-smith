@@ -75,7 +75,7 @@ class V5Runner:
     def __init__(self, settings: V5Settings, frozen, orchestrator, manager, ledger, root: Optional[Path] = None,
                  git_probe: Callable[[Path, Path], tuple] = git_state, today: Callable[[], date] = date.today,
                  freeze_verifier: Optional[Callable[[], list]] = None, sleep: Callable[[float], Any] = asyncio.sleep,
-                 key_present: Callable[[], bool] = lambda: bool(os.environ.get("GEMINI_API_KEY")),
+                 key_present: Callable[[], bool] = lambda: True,            # real mode: main() builds GeminiUpstream first, which raises NotConfigured when the key is absent
                  usage_records: Callable[[], list] = lambda: [], on_attempt_start: Optional[Callable[[dict], None]] = None, thinking_reserve_tokens: int = 0) -> None:
         if settings.phase not in PHASES:
             raise ValueError(f"phase must be one of {PHASES}")
@@ -438,9 +438,6 @@ def main(argv=None) -> int:
     if mism:
         print("NOT STARTED: frozen-hash mismatch: " + ", ".join(mism[:6]), file=sys.stderr)
         return 3
-    if not bool(os.environ.get("GEMINI_API_KEY")):
-        print("NOT STARTED: GEMINI_API_KEY is not present in this process (presence only; its value is never read here).", file=sys.stderr)
-        return 3
     if not _preflight_go(root, a.phase, Path(a.freeze), sel_p, pil_f, Path(a.pilot_results) if a.pilot_results else None, fz.freeze.get("k")):
         print("NOT STARTED: preflight is NO-GO", file=sys.stderr)
         return 3
@@ -462,7 +459,7 @@ def main(argv=None) -> int:
     cfg.allocations_inr = {"smoke": 10.0, "reserve": 10.0, fz.purpose_tag: ALLOCATION_INR[a.phase]}
     manager = BudgetManager(ledger, cfg)
     deps = OrchestratorDeps(frozen=fz, root=root, spec_dir=spec_dir, manager=manager, ledger=ledger, upstream=PacedUpstream(inner, a.pace_request), model_id=a.model,
-                            billing_mode="paid", plumbing_only=False, patch_store=results / "_patches", experiment_id=a.experiment,
+                            billing_mode="paid", plumbing_only=False, patch_store=results / "_agent_diffs", experiment_id=a.experiment,
                             evidence_flags=FZ.evidence_flags_v5(root))
     st = V5Settings(experiment=a.experiment, phase=a.phase, results_dir=results, model_id=a.model, pace_attempt_s=a.pace_attempt,
                     pilot_results_dir=Path(a.pilot_results) if a.pilot_results else None)

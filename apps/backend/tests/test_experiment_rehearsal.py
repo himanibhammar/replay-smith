@@ -44,7 +44,7 @@ def test_real_upstream_adapters_cannot_import_or_read_ground_truth():
 def test_only_the_rehearsal_module_scripts_replies_from_ground_truth():
     for p in (SRC / "engine" / "experiment").glob("*.py"):
         txt = p.read_text(encoding="utf-8")
-        if p.name == "rehearsal.py":
+        if p.name in ("rehearsal.py", "rehearsal_v5.py"):          # the two rehearsal modules (evaluator-side mock scripting); nothing else may touch reference or wrong patches
             assert "ground_truth" in txt
         elif p.name not in ("orchestrator.py", "checks.py"):     # orchestrator/checks are evaluator-side scorers (defect location, held-out), never model-facing
             assert "patches" not in txt or p.name == "policy.py"
