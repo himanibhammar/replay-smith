@@ -69,7 +69,7 @@ if ($SkipTests) { Warn "tests skipped (-SkipTests)" } else {
 }
 
 # 5. API key: only presence and length, never the value (PowerShell names are case-insensitive: never reuse a parameter name here)
-$apiKeyValue = [Environment]::GetEnvironmentVariable("GEMINI_API_KEY", "Process"); if (-not $apiKeyValue) { $apiKeyValue = [Environment]::GetEnvironmentVariable("GEMINI_API_KEY", "User") }
+$apiKeyValue = [Environment]::GetEnvironmentVariable("GEMINI_API_KEY", "Process"); if ((-not $apiKeyValue) -and ($env:REPLAYSMITH_PREFLIGHT_NO_USER_ENV -ne "1")) { $apiKeyValue = [Environment]::GetEnvironmentVariable("GEMINI_API_KEY", "User") }
 if ($apiKeyValue) { Ok "GEMINI_API_KEY is set (length $($apiKeyValue.Length))" } else { Bad "GEMINI_API_KEY is not set (required for billing_mode '$BillingMode')" }
 $apiKeyValue = $null
 

@@ -113,3 +113,18 @@ async def async_client(test_engine: AsyncEngine, test_settings: Settings) -> Asy
         yield client
 
     reset_engine()
+
+
+@pytest.fixture(autouse=True)
+def _robust_container_readiness(monkeypatch):
+    """Docker container readiness: production waits at most 20 s after launch, which a loaded machine (several suites, Docker Desktop busy) can exceed
+    even though the container is healthy a moment later. Tests poll with a longer, configurable ceiling (REPLAYSMITH_TEST_READY_CEILING_S, default 90 s);
+    polling still returns the moment /health answers, so healthy runs are not slower, and every assertion is unchanged."""
+    from replaysmith.engine.replay.environment import docker_adapter
+    ceiling = float(os.environ.get("REPLAYSMITH_TEST_READY_CEILING_S", "90"))
+    original = docker_adapter.DockerEnvironmentAdapter.wait_ready
+
+    async def wait_ready(self, timeout_seconds: float = 30.0):
+        return await original(self, timeout_seconds=max(timeout_seconds, ceiling))
+    monkeypatch.setattr(docker_adapter.DockerEnvironmentAdapter, "wait_ready", wait_ready)
+

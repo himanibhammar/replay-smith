@@ -20,6 +20,7 @@ def test_script_makes_no_network_calls_and_never_echoes_the_key_variable():
 
 def test_no_go_without_a_key_and_the_key_value_is_never_printed():
     env = {k: v for k, v in os.environ.items() if k != "GEMINI_API_KEY"}
+    env["REPLAYSMITH_PREFLIGHT_NO_USER_ENV"] = "1"          # the script also falls back to the User-level variable; this switch makes the test independent of the owner's real setup
     r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SCRIPT), "-Study", "primary", "-SkipTests"], capture_output=True, text=True, env=env, timeout=240)
     assert r.returncode == 1 and "NO-GO" in r.stdout and "GEMINI_API_KEY is not set" in r.stdout and not re.search(r"^GO\s*$", r.stdout, re.M)
     fake = "AIzaSyFAKE_PREFLIGHT_LEAK_CANARY_0123456789"
@@ -30,6 +31,7 @@ def test_no_go_without_a_key_and_the_key_value_is_never_printed():
 
 def test_preflight_prints_the_worst_case_cost_of_both_studies_and_refuses_secondary_without_primary():
     env = {k: v for k, v in os.environ.items() if k != "GEMINI_API_KEY"}
+    env["REPLAYSMITH_PREFLIGHT_NO_USER_ENV"] = "1"
     r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SCRIPT), "-Study", "secondary", "-SkipTests"], capture_output=True, text=True, env=env, timeout=240)
     assert r.returncode == 1 and "NO-GO" in r.stdout
     assert "primary" in r.stdout and "secondary" in r.stdout and "45 attempts" in r.stdout and "3 attempts" in r.stdout and "allocation INR 140" in r.stdout and "allocation INR 30" in r.stdout

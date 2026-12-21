@@ -181,14 +181,18 @@ def test_test_hooks_are_refused_without_localtest_and_non_loopback_is_refused(ri
 
 
 def test_script_source_never_calls_a_merge_endpoint_and_never_prints_the_token():
-    src = SCRIPT.read_text(encoding="utf-8")
+    src = SCRIPT.read_bytes().decode("utf-8-sig")        # a leading BOM written by an editor is harmless; everything after it must still be ASCII
     assert "/merge" not in src and "'PUT'" not in src and "'DELETE'" not in src and "auto_merge" not in src.lower().replace("never merges", "")
     assert "Write-Host $tokenValue" not in src and "Info $tokenValue" not in src
     assert src.isascii()
 
 
 def test_default_allowlist_ships_empty():
-    lines = [l.strip() for l in (ROOT / "scripts" / "real_pr_allowlist.txt").read_text().splitlines() if l.strip() and not l.startswith("#")]
+    """The SHIPPED (committed) allow-list is empty. The owner's own working-copy edits are theirs and are never read by this test."""
+    shipped = subprocess.run(["git", "-C", str(ROOT), "show", "HEAD:scripts/real_pr_allowlist.txt"], capture_output=True, text=True, encoding="utf-8")
+    if shipped.returncode != 0:
+        pytest.skip("not a git checkout with a committed allow-list")
+    lines = [l.strip() for l in shipped.stdout.splitlines() if l.strip() and not l.startswith("#")]
     assert lines == []
 
 
