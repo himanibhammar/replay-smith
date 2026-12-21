@@ -5,6 +5,7 @@ const SOURCE: Record<Source, { label: string; cls: string; title: string }> = {
   live: { label: "LIVE RUN", cls: "bg-ok-bg text-ok", title: "Executed by the engine for this analysis" },
   stored: { label: "STORED RESULT", cls: "bg-info-bg text-info", title: "Read from a stored artifact (path, time and hash are shown where available)" },
   fixture: { label: "FIXTURE", cls: "bg-warn-bg text-warn", title: "Demo fixture, not a real analysis" },
+  mock: { label: "MOCK", cls: "bg-warn-bg text-warn", title: "Local mock upstream, plumbing only: not a model repair" },
   none: { label: "NO DATA", cls: "bg-cream text-muted", title: "Nothing recorded" },
 };
 export function SourceBadge({ source, label }: { source: Source | "mock" | "deferred"; label?: string }) {

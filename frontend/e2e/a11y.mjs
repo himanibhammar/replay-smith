@@ -33,7 +33,7 @@ const active = () => ev(`(() => { const e=document.activeElement; if(!e||e===doc
 await send("Page.navigate", { url: base + "/" }); await sleep(1500);
 await ev(`Promise.all(["BUG-001","BUG-002","BUG-003"].map(b=>fetch("${api}/api/ui/analyses/stored/"+b,{method:"POST"})))`);
 
-const ALL = ["/", "/new", "/history", "/lab", "/research", "/settings", ...["", "/replay", "/workflow", "/algorithms", "/tests", "/localization", "/repair", "/delivery", "/report"].map((s) => "/analyses/ST-BUG001" + s)];
+const ALL = ["/", "/new", "/history", "/lab", "/research", "/settings", "/demo", ...["", "/replay", "/workflow", "/algorithms", "/tests", "/localization", "/repair", "/delivery", "/report"].map((s) => "/analyses/ST-BUG001" + s)];
 
 const SCREENS = process.env.A11Y_ONLY ? ALL.filter((x) => x.includes(process.env.A11Y_ONLY)) : ALL;
 console.log("axe-core on every main screen (wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice)");

@@ -1,5 +1,5 @@
 "use client";
-import { BookOpenCheck, FlaskConical, History, LayoutDashboard, PlusCircle, Settings, WifiOff } from "lucide-react";
+import { BookOpenCheck, FlaskConical, History, LayoutDashboard, PlusCircle, Settings, WifiOff, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode } from "react";
@@ -11,6 +11,7 @@ const NAV = [
   { href: "/new", label: "New Analysis", Icon: PlusCircle },
   { href: "/history", label: "Analysis History", Icon: History },
   { href: "/lab", label: "Algorithm Lab", Icon: FlaskConical },
+  { href: "/demo", label: "Live demo", Icon: Wrench },
   { href: "/research", label: "Research status", Icon: BookOpenCheck },
   { href: "/settings", label: "Settings", Icon: Settings },
 ];

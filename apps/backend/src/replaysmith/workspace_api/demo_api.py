@@ -50,6 +50,9 @@ DEMO_STAGES = [
 CI_ROW = {"id": "ci", "label": "CI verification", "ui": "ci", "source": "deferred", "status": "deferred",
           "what": "Not run on GitHub: the sandbox repository is not wired to the larger demo application yet (see docs/DEMO_PR_SANDBOX_PLAN.md)."}
 STOP_NOTE = "stopped by the presenter"
+# estimates come from measured runs only: pilot-1 attempts (accepted) and the first real demo run of each scenario, all locally computed, not Google-verified
+ESTIMATES = {"hb002": "INR 0.6 to 1.3 (pilot-1 accepted attempts 0.61 to 0.93; first real demo run 0.83)",
+             "hb004": "INR 1.3 to 3.0 (pilot-1 accepted attempts 1.31 and 1.52; first real demo run 2.87, which used 6,175 output tokens)"}
 
 
 class RunReq(BaseModel):
@@ -214,7 +217,7 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
                        "cost_inr": b["repair"].get("cost_inr"), "category": b["repair"].get("category"), "label": "STORED RESULT" if b["origin"] == "real" else "MOCK"}
             except B.BundleError:
                 bun = None
-            out.append({"id": sid, "bug": sc.bug, "title": sc.ticket_title, "note": sc.note, "bundle": bun})
+            out.append({"id": sid, "bug": sc.bug, "title": sc.ticket_title, "note": sc.note, "estimate_inr": ESTIMATES[sid], "bundle": bun})
         return {"scenarios": out, "modes": [
             {"id": "stored", "label": "Stored run", "paid": False, "offline": True, "what": "Replays recorded results from files. No app, Docker or model. Always works."},
             {"id": "live_replay", "label": "Live replay + stored repair", "paid": False, "offline": False, "what": "Rebuilds the workspace and replays the failure now; the repair is replayed from the stored bundle."},

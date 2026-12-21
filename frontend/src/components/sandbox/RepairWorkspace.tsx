@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Lock, ServerOff } from "lucide-react";
 import type { RepairView } from "@/lib/api/types";
 import { SourceBadge } from "../ui/Badges";
@@ -8,7 +9,7 @@ export function RepairWorkspace({ view }: { view: RepairView }) {
   const plans: any[] = b.plan_costs?.rows ?? [];
   return (
     <div className="space-y-5">
-      <Banner tone="info" title="Repair is deferred">{view.reason}</Banner>
+      <Banner tone="info" title="Repair is deferred">{view.reason} The <Link href="/demo" className="font-medium underline">Repair demo</Link> page runs the repair path on two reference scenarios (stored, mock and, with your approval, one real request).</Banner>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Repair agent" right={<SourceBadge source="deferred" label="DEFERRED" />}>
           <dl data-testid="agent"><KV k="Status" v={view.agent.status} /><KV k="Model provider" v={view.agent.provider} /><KV k="Model" v={view.agent.model} /><KV k="Attempts so far" v={view.agent.attempts.length} />

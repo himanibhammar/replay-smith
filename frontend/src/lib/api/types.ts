@@ -1,4 +1,4 @@
-export type Source = "live" | "stored" | "fixture" | "none";
+export type Source = "live" | "stored" | "fixture" | "mock" | "none";
 export type StageStatus = "not_started" | "queued" | "running" | "completed" | "failed" | "blocked" | "deferred" | "experimental" | "unavailable" | "cancelled";
 export type OverallStatus = "created" | "queued" | "running" | "completed" | "failed" | "cancelled" | "not_analysable";
 export type Capability = "implemented" | "experimental" | "partial" | "not_implemented" | "deferred" | "dry_run";
