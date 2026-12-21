@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from replaysmith.workspace_api.stages import STAGE_IDS, STAGE_STATUSES, SOURCES
+from replaysmith.workspace_api.fsretry import read_text
 
 RUN_ID_RE = re.compile(r"^(RS-\d{4,6}|ST-[A-Z0-9-]{3,20})$")
 UPLOAD_ID_RE = re.compile(r"^[0-9a-f]{16}$")
@@ -71,7 +72,7 @@ class RunStore:
         p = self.base / "_uploads" / f"{upload_id}.json"
         if not p.is_file():
             raise RunError("unknown upload (validate the HAR again)")
-        return json.loads(p.read_text(encoding="utf-8"))
+        return json.loads(read_text(p))
 
     # ---- runs
     def _next_id(self) -> str:
@@ -104,7 +105,7 @@ class RunStore:
         p = self._dir(run_id) / "run.json"
         if not p.is_file():
             raise RunError("unknown run")
-        return json.loads(p.read_text(encoding="utf-8"))
+        return json.loads(read_text(p))
 
     def exists(self, run_id: str) -> bool:
         try:
@@ -117,7 +118,7 @@ class RunStore:
         for p in sorted(self.base.iterdir(), reverse=True):
             if RUN_ID_RE.match(p.name) and (p / "run.json").is_file():
                 try:
-                    out.append(json.loads((p / "run.json").read_text(encoding="utf-8")))
+                    out.append(json.loads(read_text(p / "run.json")))
                 except ValueError:
                     continue
         out.sort(key=lambda r: r["created_at"], reverse=True)
@@ -169,7 +170,7 @@ class RunStore:
         last = 0
         p = self._dir(run_id) / "events.jsonl"
         if p.is_file():
-            for line in p.read_text(encoding="utf-8").splitlines():
+            for line in read_text(p).splitlines():
                 if line.strip():
                     try:
                         last = max(last, int(json.loads(line)["seq"]))
@@ -197,7 +198,7 @@ class RunStore:
             raise RunError("unknown run")
         out: list[dict] = []
         with self._lock:
-            text = p.read_text(encoding="utf-8")
+            text = read_text(p)
         for line in text.splitlines():
             if not line.strip():
                 continue

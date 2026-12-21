@@ -255,3 +255,175 @@ def test_handlers_that_wait_for_subprocesses_do_not_block_the_event_loop():
                 seen.add((r.path, m))
                 assert not inspect.iscoroutinefunction(r.endpoint), r.path
     assert seen == wanted
+
+
+# ---------------------------------------------------------------------------------------------------------------- concurrency and locked files
+import sys
+import threading
+import time as _time
+
+from replaysmith.workspace_api import fsretry
+from replaysmith.workspace_api.runs import RunStore
+
+
+def _stub_runner(monkeypatch):
+    """Stand in for the live runner: every runner process the API starts (anything but an offline stored run or a preflight) becomes a short-lived sleeper, and its real
+    command line is recorded. No model, no Docker, no paid call."""
+    real = subprocess.Popen
+    started = []
+
+    def popen(cmd, *a, **k):
+        if not (isinstance(cmd, list) and "replaysmith.demo.e2e" in cmd) or "--offline" in cmd or "preflight" in cmd:
+            return real(cmd, *a, **k)                                                         # taskkill (the PID-bound stop), offline stored runs and the preflight
+        started.append(list(cmd))
+        return real([sys.executable, "-c", "import time; time.sleep(20)"], *a, **k)
+    monkeypatch.setattr(demo_api.subprocess, "Popen", popen)
+    return started
+
+
+def _race(api, n, bodies):
+    """Fire n requests at (nearly) the same instant; return their status codes."""
+    gate, codes = threading.Barrier(n), [None] * n
+
+    def go(i):
+        gate.wait()
+        codes[i] = api.post("/api/ui/demo/runs", json=bodies[i]).status_code
+    ts = [threading.Thread(target=go, args=(i,)) for i in range(n)]
+    [t.start() for t in ts]
+    [t.join(60) for t in ts]
+    return codes
+
+
+def _stop_all(api):
+    for r in api.get("/api/ui/demo/runs").json()["runs"]:
+        if r.get("running"):
+            api.post(f"/api/ui/demo/runs/{r['id']}/stop")
+
+
+def test_two_simultaneous_mock_starts_accept_exactly_one_job(api, monkeypatch):
+    started = _stub_runner(monkeypatch)
+    try:
+        for _ in range(3):                                                                    # repeat: a race is not found by one lucky ordering
+            codes = _race(api, 2, [{"scenario": "hb002", "mode": "mock"}] * 2)
+            assert sorted(codes) == [201, 409], codes
+            _stop_all(api)
+        assert len(started) == 3                                                              # one runner per round, never two
+    finally:
+        _stop_all(api)
+
+
+def test_one_confirmation_can_never_launch_two_paid_runners(api, monkeypatch):
+    _fake_preflight(monkeypatch)
+    started = _stub_runner(monkeypatch)
+    try:
+        codes = _race(api, 4, [{"scenario": "hb002", "mode": "real", "confirm": "approve"}] * 4)
+        assert sorted(codes) == [201, 409, 409, 409], codes
+        assert len(started) == 1 and started[0].count("--i-have-approval") == 1 and "real" in started[0]
+    finally:
+        _stop_all(api)
+
+
+def test_stop_and_resume_cannot_race_a_start(api, monkeypatch):
+    started = _stub_runner(monkeypatch)
+    try:
+        rid = api.post("/api/ui/demo/runs", json={"scenario": "hb002", "mode": "mock"}).json()["id"]
+        res = {}
+
+        def call(name, fn):
+            res[name] = fn().status_code
+        gate = threading.Barrier(3)
+
+        def timed(name, fn):
+            gate.wait()
+            call(name, fn)
+        ts = [threading.Thread(target=timed, args=("start", lambda: api.post("/api/ui/demo/runs", json={"scenario": "hb004", "mode": "mock"}))),
+              threading.Thread(target=timed, args=("resume", lambda: api.post(f"/api/ui/demo/runs/{rid}/resume"))),
+              threading.Thread(target=timed, args=("start2", lambda: api.post("/api/ui/demo/runs", json={"scenario": "hb002", "mode": "mock"})))]
+        [t.start() for t in ts]
+        [t.join(60) for t in ts]
+        assert res == {"start": 409, "resume": 409, "start2": 409}, res                  # a job is running: nothing else may start or resume
+        assert len(started) == 1
+        # Stop and a start at the same instant: the stop wins first (it holds the lock), then exactly one of two starts is accepted.
+        assert api.post(f"/api/ui/demo/runs/{rid}/stop").json()["stopped"] is True
+        codes = _race(api, 2, [{"scenario": "hb002", "mode": "mock"}] * 2)
+        assert sorted(codes) == [201, 409] and len(started) == 2
+    finally:
+        _stop_all(api)
+
+
+def test_a_poll_cannot_overwrite_the_metadata_a_resume_just_wrote(api, monkeypatch):
+    """refresh() settles a finished job under the job lock, without waiting for it: while start, stop or resume holds the lock a poll leaves the run unsettled."""
+    rid = api.post("/api/ui/demo/runs", json={"scenario": "hb002", "mode": "stored"}).json()["id"]
+    jobs = api.app.state.demo.jobs
+    monkeypatch.setattr(jobs, "proc", type("P", (), {"poll": lambda s: 0, "returncode": 0, "pid": 1})())
+    monkeypatch.setattr(jobs, "run_id", rid)
+    meta = lambda: json.loads((api.app.state.demo.base / rid / "ui_run.json").read_text(encoding="utf-8"))      # noqa: E731
+    assert "exit_code" not in meta()
+    assert jobs.lock.acquire(blocking=False)
+    try:
+        assert api.get(f"/api/ui/demo/runs/{rid}").status_code == 200                        # does not wait for the lock, does not settle
+        assert "exit_code" not in meta()
+    finally:
+        jobs.lock.release()
+    assert api.get(f"/api/ui/demo/runs/{rid}").status_code == 200
+    assert meta()["exit_code"] == 0 and meta()["outcome"] == "completed"
+
+
+# ---- locked files
+def test_a_briefly_locked_file_is_read_after_a_short_retry(tmp_path, monkeypatch):
+    f = tmp_path / "run.json"
+    f.write_text('{"ok": true}', encoding="utf-8")
+    sleeps, calls = [], {"n": 0}
+    real = Path.read_text
+
+    def flaky(self, *a, **k):
+        if self.name == "run.json":
+            calls["n"] += 1
+            if calls["n"] <= 3:
+                raise PermissionError(13, "Permission denied")
+        return real(self, *a, **k)
+    monkeypatch.setattr(Path, "read_text", flaky)
+    monkeypatch.setattr(fsretry, "_sleep", lambda s: sleeps.append(s))
+    assert json.loads(fsretry.read_text(f)) == {"ok": True} and calls["n"] == 4 and len(sleeps) == 3
+    assert fsretry.TRIES == 5 and abs(fsretry.DELAY_S * (fsretry.TRIES - 1) - 0.25) < 0.01          # 5 tries over about 250 ms
+
+
+def test_a_file_that_stays_locked_raises_filelocked_never_a_partial_or_empty_result(tmp_path, monkeypatch):
+    f = tmp_path / "events.jsonl"
+    f.write_text('{"seq": 1}\n', encoding="utf-8")
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: (_ for _ in ()).throw(PermissionError(13, "locked")))
+    monkeypatch.setattr(fsretry, "_sleep", lambda s: None)
+    with pytest.raises(fsretry.FileLocked):
+        fsretry.read_text(f)
+
+
+def test_the_run_store_retries_a_locked_run_json_and_fails_loudly_when_it_stays_locked(tmp_path, monkeypatch):
+    store = RunStore(tmp_path / "runs")
+    run = store.create(inputs={"x": 1}, scope="ingestion_only", mode="stored")
+    real, n = Path.read_text, {"c": 0}
+
+    def locked_twice(self, *a, **k):
+        if self.name == "run.json":
+            n["c"] += 1
+            if n["c"] <= 2:
+                raise PermissionError(13, "locked")
+        return real(self, *a, **k)
+    monkeypatch.setattr(Path, "read_text", locked_twice)
+    monkeypatch.setattr(fsretry, "_sleep", lambda s: None)
+    assert store.get(run["id"])["id"] == run["id"] and n["c"] == 3                           # the lock cleared after two tries: a complete, current file
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: (_ for _ in ()).throw(PermissionError(13, "locked")) if self.name == "run.json" else real(self, *a, **k))
+    with pytest.raises(fsretry.FileLocked):
+        store.get(run["id"])
+    with pytest.raises(fsretry.FileLocked):                                                  # the list does not silently leave the locked run out
+        store.list()
+
+
+def test_the_api_answers_503_retry_when_a_demo_run_file_stays_locked(api, monkeypatch):
+    rid = api.post("/api/ui/demo/runs", json={"scenario": "hb002", "mode": "stored"}).json()["id"]
+    real = Path.read_text
+    monkeypatch.setattr(fsretry, "_sleep", lambda s: None)
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: (_ for _ in ()).throw(PermissionError(13, "locked")) if self.name == "events.jsonl" else real(self, *a, **k))
+    r = api.get(f"/api/ui/demo/runs/{rid}")
+    assert r.status_code == 503 and r.json()["retry"] is True and r.headers.get("retry-after") == "1" and "stages" not in r.json()
+    monkeypatch.setattr(Path, "read_text", real)
+    assert api.get(f"/api/ui/demo/runs/{rid}").status_code == 200                             # and it recovers once the lock is gone

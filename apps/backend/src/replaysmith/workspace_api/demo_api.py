@@ -24,6 +24,7 @@ from replaysmith.demo import bundle as B
 from replaysmith.demo.events import scrub
 from replaysmith.demo.scenarios import SCENARIOS
 from replaysmith.workspace_api.config import ROOT
+from replaysmith.workspace_api.fsretry import FileLocked, read_text
 
 DEMO_DIR = ROOT / "storage" / "demo" / "ui"
 ID_RX = re.compile(r"^[a-z0-9]{6,20}$")
@@ -109,7 +110,7 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
 
     def meta(d: Path) -> dict:
         p = d / "ui_run.json"
-        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+        return json.loads(read_text(p)) if p.is_file() else {}
 
     def save_meta(d: Path, m: dict) -> None:
         tmp = d / "ui_run.tmp"
@@ -119,7 +120,9 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
     def manifest(d: Path) -> Optional[dict]:
         p = d / "manifest.json"
         try:
-            return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
+            return json.loads(read_text(p)) if p.is_file() else None
+        except FileLocked:
+            raise                                                                    # a locked manifest is never reported as "no manifest"
         except (OSError, ValueError):
             return None
 
@@ -127,7 +130,7 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
         p = d / "events.jsonl"
         out = []
         if p.is_file():
-            for ln in p.read_text(encoding="utf-8").splitlines():
+            for ln in read_text(p).splitlines():
                 try:
                     e = json.loads(ln)
                 except ValueError:
@@ -188,7 +191,16 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
     def refresh(run_id: str, d: Path) -> dict:
         """Settle a finished job: record its exit code, and fall back to a STORED run, visibly, when a live step failed. Idempotent."""
         m = meta(d)
-        if jobs.proc is not None and jobs.run_id == run_id and jobs.proc.poll() is not None and "exit_code" not in m:
+        if not (jobs.proc is not None and jobs.run_id == run_id and jobs.proc.poll() is not None and "exit_code" not in m):
+            return m
+        # Settling writes the run's metadata, as start, stop and resume do under jobs.lock. Take the lock without waiting: if one of them holds it, leave the run unsettled and
+        # let the next poll do it, so a poll can never overwrite what a resume has just written.
+        if not jobs.lock.acquire(blocking=False):
+            return m
+        try:
+            m = meta(d)
+            if not (jobs.proc is not None and jobs.run_id == run_id and jobs.proc.poll() is not None and "exit_code" not in m):
+                return m
             m["exit_code"] = jobs.proc.returncode
             m["finished_at"] = _now()
             if m.get("stopped_by_user"):
@@ -204,7 +216,9 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
             else:
                 m["outcome"] = {0: "completed", 5: "not_accepted", 6: "cap_hit"}[m["exit_code"]]
             save_meta(d, m)
-        return m
+            return m
+        finally:
+            jobs.lock.release()
 
     # ------------------------------------------------------------------------------------------------------------------------ reads
     @router.get("/scenarios")
@@ -300,24 +314,24 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
             return (done.get(stage) or {}).get("source", "none")
         if name == "evidence":
             p = d / "evidence" / "C1_replaysmith_evidence.txt"
-            text, source = (p.read_text(encoding="utf-8") if p.is_file() else None), src("evidence")
+            text, source = (read_text(p) if p.is_file() else None), src("evidence")
         elif name == "regression_test":
             p = d / "regression_test.py"
-            text, source, kind = (p.read_text(encoding="utf-8") if p.is_file() else None), src("analysis"), "code"
+            text, source, kind = (read_text(p) if p.is_file() else None), src("analysis"), "code"
         elif name in ("analysis", "validation"):
             files = {"analysis": ["analysis", "minimize", "replay"], "validation": ["validate"]}[name]
             obj = {}
             for f in files:
                 p = d / "state" / f"{f}.json"
                 if p.is_file():
-                    obj[f] = json.loads(p.read_text(encoding="utf-8"))
+                    obj[f] = json.loads(read_text(p))
             text, source, kind = (json.dumps(obj, indent=1) if obj else None), src("analysis" if name == "analysis" else "validate"), "json"
         elif name == "pr_body":
             p = d / "pr" / "PR_BODY.md"
-            text, source, kind = (p.read_text(encoding="utf-8") if p.is_file() else None), src("pr_package"), "markdown"
+            text, source, kind = (read_text(p) if p.is_file() else None), src("pr_package"), "markdown"
         elif name == "patch":
             kind = "diff"
-            rep = json.loads((d / "state" / "repair.json").read_text(encoding="utf-8")) if (d / "state" / "repair.json").is_file() else {}
+            rep = json.loads(read_text(d / "state" / "repair.json")) if (d / "state" / "repair.json").is_file() else {}
             source = src("repair")
             if rep.get("origin") == "mock":
                 note = "A MOCK run carries no diff: the scripted patch is evaluator-side material."
@@ -325,7 +339,7 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
                 text = B.private_diff(ROOT, mf["scenario"])
                 note = "The model's own patch from the private local sidecar (never part of a snapshot, bundle or export)."
             elif (d / "evaluator" / "patch.diff").is_file():
-                text, note = (d / "evaluator" / "patch.diff").read_text(encoding="utf-8"), "The model's own patch from this run (local only)."
+                text, note = read_text(d / "evaluator" / "patch.diff"), "The model's own patch from this run (local only)."
         withheld = None
         if text is not None:
             # the synthesizer's generic docstring says "buggy variant"; that word is not benchmark content, so only that marker is tolerated, and only for the generated test
@@ -416,6 +430,6 @@ def build_router(demo_dir: Optional[Path] = None) -> APIRouter:
 
 def EventLogAppend(d: Path, kind: str, payload: dict) -> None:
     from replaysmith.demo.events import EventLog
-    mf = json.loads((d / "manifest.json").read_text(encoding="utf-8")) if (d / "manifest.json").is_file() else None
+    mf = json.loads(read_text(d / "manifest.json")) if (d / "manifest.json").is_file() else None
     if mf:
         EventLog(d, mf["run_id"]).emit(kind, None, payload, "live")

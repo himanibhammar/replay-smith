@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from replaysmith.workspace_api import budget, config, demo_api, har, lab_views, replay_view, repo, research, stored, workflow_view
 from replaysmith.workspace_api.runner import BLOCKED_AT_CREATION, Runner
+from replaysmith.workspace_api.fsretry import FileLocked
 from replaysmith.workspace_api.runs import RunError, RunStore, TERMINAL
 from replaysmith.workspace_api.stages import STAGES
 
@@ -65,6 +66,10 @@ def create_app(runs_dir: Optional[Path] = None, github_fetch=None, demo_dir: Opt
     @app.exception_handler(RunError)
     async def _run_err(_, exc: RunError):
         return JSONResponse({"error": str(exc)}, status_code=404 if "unknown" in str(exc) else 400)
+
+    @app.exception_handler(FileLocked)
+    async def _locked(_, exc: FileLocked):
+        return JSONResponse({"error": str(exc), "retry": True}, status_code=503, headers={"Retry-After": "1"})
 
     @app.exception_handler(RequestValidationError)
     async def _validation_err(_, exc: RequestValidationError):
