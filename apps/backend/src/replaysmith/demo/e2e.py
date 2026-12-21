@@ -71,6 +71,35 @@ def worst_case_inr(cfg, model: str, ceiling: int = DEMO_CEILING, est_input: int 
     return round((est_input * pr.input_usd_per_mtok + (ceiling + thinking_reserve) * pr.output_usd_per_mtok) / 1e6 * cfg.fx.usd_to_inr, 6)
 
 
+KEY_VAR = "GEMINI_API_KEY"
+
+
+def key_present() -> bool:
+    """True when the key variable has a value in this process or in the user's Windows environment. Returns a boolean only: the value is never returned or stored."""
+    if os.environ.get(KEY_VAR):
+        return True
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
+            return bool(winreg.QueryValueEx(k, KEY_VAR)[0])
+    except (ImportError, OSError):
+        return False
+
+
+def _load_key_for_this_process() -> None:
+    """Runner process only (never the UI API): make the user-level variable visible to the budget-proxy path of THIS process, exactly as the v5 pilot did from a terminal."""
+    if os.environ.get(KEY_VAR):
+        return
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
+            v = winreg.QueryValueEx(k, KEY_VAR)[0]
+        if v:
+            os.environ[KEY_VAR] = v
+    except (ImportError, OSError):
+        pass
+
+
 def docker_up() -> bool:
     try:
         return subprocess.run(["docker", "info"], capture_output=True, timeout=30).returncode == 0
@@ -102,7 +131,7 @@ def real_repair_guard(*, approved: bool, key_present: bool, remaining_inr: float
 # ------------------------------------------------------------------------------------------------------------------------ run object
 class Run:
     def __init__(self, out: Path, scenario: Optional[Scenario] = None, repair: Optional[str] = None, analysis: str = "stored", approved: bool = False,
-                 validation_mode: str = "docker", on_stage: Optional[Callable] = None) -> None:
+                 validation_mode: str = "docker", on_stage: Optional[Callable] = None, offline: bool = False) -> None:
         self.out = Path(out)
         self.root = repo_root()
         self.mf_path = self.out / "manifest.json"
@@ -113,11 +142,15 @@ class Run:
             self.sc = SCENARIOS[sc]
             self.repair, self.analysis = self.mf["repair"], self.mf["analysis"]
             self.validation_mode = self.mf.get("validation_mode", validation_mode)
+            self.offline = bool(self.mf.get("offline"))
         else:
             if scenario is None or repair is None:
                 raise RunFailed("a new run needs --scenario and --repair", "usage")
+            if offline and (repair != "stored" or analysis != "stored"):
+                raise RunFailed("--offline needs --repair stored and --analysis stored (it replays files only)", "usage")
+            self.offline = offline
             self.sc, self.repair, self.analysis, self.validation_mode = scenario, repair, analysis, validation_mode
-            self.mf = {"run_id": self._run_id(), "scenario": scenario.id, "bug": scenario.bug, "repair": repair, "analysis": analysis, "validation_mode": validation_mode,
+            self.mf = {"run_id": self._run_id(), "scenario": scenario.id, "bug": scenario.bug, "repair": repair, "analysis": analysis, "validation_mode": validation_mode, "offline": offline,
                        "created_at": now(), "stages": {}, "final_state": None, "note": NO_GT_NOTE}
         self.approved = approved
         self.events = EventLog(self.out, self.mf["run_id"])
@@ -240,7 +273,17 @@ class Run:
     def ws_clean(self) -> Path:
         return self.ws_root / "ws_clean"
 
+    def _bundle_for_offline(self) -> dict:
+        try:
+            return B.load(self.root, self.sc.id)
+        except B.BundleError as e:
+            raise RunFailed(f"--offline needs a golden bundle: {e}")
+
     def stage_setup(self):
+        if self.offline:
+            out = {"workspace": "clean derived reference app (demo-shop-l); built and leak-scanned when the bundle was recorded", "replayed_from_files": True}
+            self.put("setup", out)
+            return "stored", out, ["state/setup.json"]
         from replaysmith.engine.experiment import v5_hooks
         from replaysmith.engine.validation.v5_registry import EDITABLE_FILES, V5_BUGS
         from replaysmith.engine.validation.v5_workspace import build_v5_workspace
@@ -285,6 +328,10 @@ class Run:
         return "fixture", out, ["state/detect.json"]
 
     def stage_replay(self):
+        if self.offline:
+            out = self._bundle_for_offline()["replay"]
+            self.put("replay", out)
+            return "stored", out, ["state/replay.json"]
         from replaysmith.engine.validation import replay_check
         store_dir = self.out / "store"
         shutil.rmtree(store_dir, ignore_errors=True)
@@ -443,6 +490,7 @@ class Run:
             overrides = {"max_tokens_ceiling": DEMO_CEILING, "request_deadline_s": 60.0}
         else:
             from replaysmith.engine.budget.upstreams import GeminiUpstream
+            _load_key_for_this_process()
             reasons, cfg, ledger, _per = self.real_reasons()
             manager = BudgetManager(ledger, cfg)
             if reasons:
@@ -495,7 +543,7 @@ class Run:
         per = worst_case_inr(cfg, model)
         remaining = cfg.project_cap_inr * (1 - cfg.safety_margin_fraction) - st.spent_inr - st.reserved_inr
         n_demo = sum(1 for e in ledger.read_entries() if e.get("purpose") == DEMO_PURPOSE and e.get("kind") == "reserve")
-        reasons = real_repair_guard(approved=self.approved, key_present=bool(os.environ.get("GEMINI_API_KEY")), remaining_inr=remaining, per_request_inr=per,
+        reasons = real_repair_guard(approved=self.approved, key_present=key_present(), remaining_inr=remaining, per_request_inr=per,
                                     demo_spent_inr=st.spent_by_purpose.get(DEMO_PURPOSE, 0.0), demo_requests=n_demo, docker_ok=docker_up(),
                                     price_valid_until=(cfg.price_for(model).valid_until if cfg.price_for(model) else None), today=date.today())
         return reasons, cfg, ledger, per
@@ -536,8 +584,8 @@ class Run:
                 f"- Regression test: {ana['regression_test'].get('steps')} steps, buggy fails {ana['regression_test'].get('buggy_runs_failed')}/5, fixed passes {ana['regression_test'].get('fixed_runs_passed')}/5.",
                 f"- Localization: top ranked `{ana['localization'].get('top1')}` in a tie group of {ana['localization'].get('top_tie_group')} (a ranking interval, not a verdict).", "",
                 "## Patch", f"- Files: {ps.get('files')}, +{ps.get('added')} / -{ps.get('removed')}, sha256 `{(ps.get('sha256') or 'n/a')[:12]}`", "",
-                "## Independent validation", f"- Verdict: **{val.get('verdict')}** (stages: {val.get('stages')}); held-out tests run evaluator-side and are never shown.", "",
-                "## Risks", "- The model patch may pass the checks and still be wrong in a way the tests do not cover; the held-out suite is written by the same team.",
+                "## Independent validation", f"- Verdict: **{val.get('verdict')}** (stages: {val.get('stages')}); the independent validation suite runs evaluator-side and its contents are never shown.", "",
+                "## Risks", "- The model patch may pass the checks and still be wrong in a way the tests do not cover; the independent suite is written by the same team that wrote the benchmark.",
                 "- Supported targets are DemoShop, TaskBoard and demo-shop-l only; the repair agent ran on the host with network egress limited to the budget proxy (weaker than Docker isolation).",
                 "- CI on the sandbox repository was green on the buggy main until a regression test is added.", "",
                 "## Approval", "A human must review and approve. ReplaySmith never merges."]
@@ -577,6 +625,34 @@ class Run:
                "cost_label": rep.get("cost_label")}
         self.put("final", out)
         return source, out, ["state/final.json"]
+
+
+# --------------------------------------------------------------------------------------------------------------------------- preflight
+def _port_free(port: int) -> bool:
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sk:
+        sk.settimeout(0.3)
+        return sk.connect_ex(("127.0.0.1", port)) != 0
+
+
+def preflight(root: Optional[Path] = None) -> dict:
+    """Everything the paid step needs, as plain facts (booleans and numbers). Run as a subprocess by the UI API so the API never touches the key."""
+    root = root or repo_root()
+    ro = Run.__new__(Run)
+    ro.root, ro.approved = root, True                     # 'approved' is the owner's separate typed confirmation: judged by the API, not here
+    reasons, cfg, ledger, per = Run.real_reasons(ro)
+    st = ledger.state()
+    model = "gemini-3.8-flash"
+    price = cfg.price_for(model)
+    n_demo = sum(1 for e in ledger.read_entries() if e.get("purpose") == DEMO_PURPOSE and e.get("kind") == "reserve")
+    usable = cfg.project_cap_inr * (1 - cfg.safety_margin_fraction) - st.spent_inr - st.reserved_inr
+    ports = {str(p): _port_free(p) for p in (8001, 8002, 8041)}
+    return {"key_present": key_present(), "model": model, "price_valid_until": str(price.valid_until) if price else None, "today": date.today().isoformat(),
+            "spent_inr": round(st.spent_inr, 4), "usable_remaining_inr": round(usable, 2), "worst_case_inr_per_request": round(per, 4), "ceiling": DEMO_CEILING,
+            "demo_spent_inr": round(st.spent_by_purpose.get(DEMO_PURPOSE, 0.0), 4), "demo_cap_inr": DEMO_CAP_INR, "demo_requests": n_demo, "demo_max_requests": DEMO_MAX_REQUESTS,
+            "docker_up": docker_up(), "ports_free": ports, "ready_for_real": not reasons,
+            "blocking_reasons": [r for r in reasons if "--i-have-approval" not in r],
+            "awake_reminder": "Keep the laptop on the charger with sleep disabled before a live run.", "cost_label": COST_LABEL}
 
 
 # ---------------------------------------------------------------------------------------------------------------------- golden export
@@ -623,11 +699,13 @@ def main(argv=None) -> int:
     r.add_argument("--repair", required=True, choices=["mock", "stored", "real"])
     r.add_argument("--analysis", default="stored", choices=["stored", "live"])
     r.add_argument("--validation-mode", default="docker", choices=["docker", "host"])
+    r.add_argument("--offline", action="store_true", help="replay files only: no workspace, no app, no Docker, no model (needs --repair stored)")
     for s in (r, sub.add_parser("resume")):
         s.add_argument("--out", required=True)
         s.add_argument("--stop-after", choices=STAGES)
         s.add_argument("--i-have-approval", action="store_true")
     sub.add_parser("status").add_argument("--out", required=True)
+    sub.add_parser("preflight")
     ex = sub.add_parser("export")
     ex.add_argument("--out", required=True)
     ex.add_argument("--allow-mock", action="store_true")
@@ -635,6 +713,9 @@ def main(argv=None) -> int:
     try:
         if a.cmd == "status":
             print(json.dumps(status(Path(a.out)), indent=1))
+            return 0
+        if a.cmd == "preflight":
+            print(json.dumps(preflight()))
             return 0
         if a.cmd == "export":
             print(export_bundle(Path(a.out), a.allow_mock))
@@ -644,7 +725,7 @@ def main(argv=None) -> int:
             if (out / "manifest.json").exists():
                 print("run directory already holds a run; use 'resume' (or choose a new --out)", file=sys.stderr)
                 return EXIT["usage"]
-            run = Run(out, SCENARIOS[a.scenario], a.repair, a.analysis, a.i_have_approval, a.validation_mode)
+            run = Run(out, SCENARIOS[a.scenario], a.repair, a.analysis, a.i_have_approval, a.validation_mode, offline=a.offline)
         else:
             if not (out / "manifest.json").exists():
                 print("nothing to resume at that --out", file=sys.stderr)

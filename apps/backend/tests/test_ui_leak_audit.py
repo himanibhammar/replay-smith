@@ -169,6 +169,8 @@ def collect_responses(tmp_path):
     for r in api.app.routes:
         if not hasattr(r, "methods") or "GET" not in r.methods or r.path.endswith("/stream"):          # the SSE stream replays the same persisted events that /events returns
             continue
+        if r.path.startswith("/api/ui/demo/"):                                                       # demo runner routes take demo run ids: audited in test_demo_leak_audit.py
+            continue
         if "{run_id}" in r.path:
             targets = [r.path.replace("{run_id}", i) for i in ids]
         elif "{alg}" in r.path:

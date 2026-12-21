@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from replaysmith.workspace_api import budget, config, har, lab_views, replay_view, repo, research, stored, workflow_view
+from replaysmith.workspace_api import budget, config, demo_api, har, lab_views, replay_view, repo, research, stored, workflow_view
 from replaysmith.workspace_api.runner import BLOCKED_AT_CREATION, Runner
 from replaysmith.workspace_api.runs import RunError, RunStore, TERMINAL
 from replaysmith.workspace_api.stages import STAGES
@@ -51,13 +51,16 @@ async def read_limited(request: Request, limit: int) -> bytes:
     return b"".join(chunks)
 
 
-def create_app(runs_dir: Optional[Path] = None, github_fetch=None) -> FastAPI:
+def create_app(runs_dir: Optional[Path] = None, github_fetch=None, demo_dir: Optional[Path] = None) -> FastAPI:
     app = FastAPI(title="ReplaySmith workspace API", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(CORSMiddleware, allow_origins=config.FRONTEND_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Last-Event-ID"])
     store = RunStore(runs_dir or config.RUNS_DIR)
     runner = Runner(store)
     app.state.store, app.state.runner = store, runner
     fetch = github_fetch if github_fetch is not None else repo.fetch_public_metadata
+    demo_router = demo_api.build_router(demo_dir)
+    app.include_router(demo_router)
+    app.state.demo = demo_router.state
 
     @app.exception_handler(RunError)
     async def _run_err(_, exc: RunError):

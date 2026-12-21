@@ -3,7 +3,7 @@ from __future__ import annotations
 
 # status vocabulary used for a stage inside a run
 STAGE_STATUSES = ("not_started", "queued", "running", "completed", "failed", "blocked", "deferred", "experimental", "unavailable", "cancelled")
-SOURCES = ("live", "stored", "fixture", "none")
+SOURCES = ("live", "stored", "fixture", "mock", "none")      # mock: the scripted local mock upstream (plumbing only), added for the demo runner
 
 # capability: implemented | experimental | partial | not_implemented | deferred | dry_run
 STAGES = [
