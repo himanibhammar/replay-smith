@@ -94,7 +94,10 @@ class Harness:
         if beh == "no_edit":
             return [self.reply(CHAT)]
         if beh == "malformed":
-            return [self.reply(BAD_EDIT)]
+            # the v4 BAD_EDIT names cart_service.py, a file that is not in these bugs' Aider context (Aider then treats it as a new file and reports no match marker);
+            # aim the unmatched SEARCH block at a file this bug's agent really has, so the "edit attempted but could not be applied" signal is exercised as designed
+            first = next(l[6:].strip() for l in (gt / "fix.patch").read_text(encoding="utf-8").splitlines() if l.startswith("--- a/"))
+            return [self.reply(BAD_EDIT.replace("src/demo_shop/services/cart_service.py", first)), self.reply(CHAT)]
         if beh == "scope":
             return [self.reply(NEW_FILE), self.reply(CHAT)]
         if beh == "infra_429":
