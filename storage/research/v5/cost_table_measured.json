@@ -1,0 +1,866 @@
+{
+ "label": "locally computed, not Google-verified",
+ "ledger_spent_inr": 37.43668,
+ "usable_inr": 187.5633,
+ "fx": 93.0431,
+ "price_intro_usd_per_mtok": [
+  0.75,
+  3.75
+ ],
+ "measured_proxy_input_estimate": {
+  "HB-001/C0": 13367,
+  "HB-001/C0R": 13712,
+  "HB-001/C1": 14186,
+  "HB-002/C0": 9503,
+  "HB-002/C0R": 9769,
+  "HB-002/C1": 10182,
+  "HB-003/C0": 10349,
+  "HB-003/C0R": 10619,
+  "HB-003/C1": 11020,
+  "HB-004/C0": 12659,
+  "HB-004/C0R": 12914,
+  "HB-004/C1": 13278
+ },
+ "rows": [
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 18.44,
+   "main_attempts": 24,
+   "main_inr": 31.15,
+   "total_inr": 49.59,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 18.44,
+   "main_attempts": 30,
+   "main_inr": 38.94,
+   "total_inr": 57.38,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 18.44,
+   "main_attempts": 36,
+   "main_inr": 46.72,
+   "total_inr": 65.17,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 18.44,
+   "main_attempts": 36,
+   "main_inr": 44.23,
+   "total_inr": 62.68,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 18.44,
+   "main_attempts": 45,
+   "main_inr": 55.29,
+   "total_inr": 73.74,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 18.44,
+   "main_attempts": 54,
+   "main_inr": 66.35,
+   "total_inr": 84.8,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 23.51,
+   "main_attempts": 24,
+   "main_inr": 40.0,
+   "total_inr": 63.51,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 23.51,
+   "main_attempts": 30,
+   "main_inr": 50.0,
+   "total_inr": 73.51,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 23.51,
+   "main_attempts": 36,
+   "main_inr": 60.0,
+   "total_inr": 83.51,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 23.51,
+   "main_attempts": 36,
+   "main_inr": 56.62,
+   "total_inr": 80.13,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 23.51,
+   "main_attempts": 45,
+   "main_inr": 70.78,
+   "total_inr": 94.29,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 23.51,
+   "main_attempts": 54,
+   "main_inr": 84.93,
+   "total_inr": 108.45,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 22.75,
+   "main_attempts": 24,
+   "main_inr": 37.6,
+   "total_inr": 60.35,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 22.75,
+   "main_attempts": 30,
+   "main_inr": 47.01,
+   "total_inr": 69.75,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 22.75,
+   "main_attempts": 36,
+   "main_inr": 56.41,
+   "total_inr": 79.15,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 22.75,
+   "main_attempts": 36,
+   "main_inr": 53.92,
+   "total_inr": 76.67,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 22.75,
+   "main_attempts": 45,
+   "main_inr": 67.4,
+   "total_inr": 90.15,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 22.75,
+   "main_attempts": 54,
+   "main_inr": 80.88,
+   "total_inr": 103.63,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 27.82,
+   "main_attempts": 24,
+   "main_inr": 46.46,
+   "total_inr": 74.27,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 27.82,
+   "main_attempts": 30,
+   "main_inr": 58.07,
+   "total_inr": 85.89,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 27.82,
+   "main_attempts": 36,
+   "main_inr": 69.68,
+   "total_inr": 97.5,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 27.82,
+   "main_attempts": 36,
+   "main_inr": 66.31,
+   "total_inr": 94.12,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 27.82,
+   "main_attempts": 45,
+   "main_inr": 82.88,
+   "total_inr": 110.7,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "intro price (to 2026-12-31)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 27.82,
+   "main_attempts": 54,
+   "main_inr": 99.46,
+   "total_inr": 127.28,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 36.89,
+   "main_attempts": 24,
+   "main_inr": 62.3,
+   "total_inr": 99.18,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 36.89,
+   "main_attempts": 30,
+   "main_inr": 77.87,
+   "total_inr": 114.76,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 36.89,
+   "main_attempts": 36,
+   "main_inr": 93.44,
+   "total_inr": 130.33,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 36.89,
+   "main_attempts": 36,
+   "main_inr": 88.47,
+   "total_inr": 125.36,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 36.89,
+   "main_attempts": 45,
+   "main_inr": 110.59,
+   "total_inr": 147.47,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 36.89,
+   "main_attempts": 54,
+   "main_inr": 132.7,
+   "total_inr": 169.59,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 47.03,
+   "main_attempts": 24,
+   "main_inr": 80.0,
+   "total_inr": 127.03,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 47.03,
+   "main_attempts": 30,
+   "main_inr": 100.0,
+   "total_inr": 147.03,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 47.03,
+   "main_attempts": 36,
+   "main_inr": 120.0,
+   "total_inr": 167.03,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 47.03,
+   "main_attempts": 36,
+   "main_inr": 113.24,
+   "total_inr": 160.27,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 47.03,
+   "main_attempts": 45,
+   "main_inr": 141.55,
+   "total_inr": 188.58,
+   "usable_inr": 187.56,
+   "fits": false
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 514 (v4 mean)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 47.03,
+   "main_attempts": 54,
+   "main_inr": 169.87,
+   "total_inr": 216.89,
+   "usable_inr": 187.56,
+   "fits": false
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 45.5,
+   "main_attempts": 24,
+   "main_inr": 75.21,
+   "total_inr": 120.7,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 45.5,
+   "main_attempts": 30,
+   "main_inr": 94.01,
+   "total_inr": 139.51,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 2,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 45.5,
+   "main_attempts": 36,
+   "main_inr": 112.81,
+   "total_inr": 158.31,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 45.5,
+   "main_attempts": 36,
+   "main_inr": 107.84,
+   "total_inr": 153.33,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 45.5,
+   "main_attempts": 45,
+   "main_inr": 134.8,
+   "total_inr": 180.29,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = 0.736 x estimate (v4 calibration)",
+   "S": 3,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 45.5,
+   "main_attempts": 54,
+   "main_inr": 161.76,
+   "total_inr": 207.25,
+   "usable_inr": 187.56,
+   "fits": false
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 55.63,
+   "main_attempts": 24,
+   "main_inr": 92.91,
+   "total_inr": 148.55,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 55.63,
+   "main_attempts": 30,
+   "main_inr": 116.14,
+   "total_inr": 171.78,
+   "usable_inr": 187.56,
+   "fits": true
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 2,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004"
+   ],
+   "pilot_inr": 55.63,
+   "main_attempts": 36,
+   "main_inr": 139.37,
+   "total_inr": 195.0,
+   "usable_inr": 187.56,
+   "fits": false
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 4,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 55.63,
+   "main_attempts": 36,
+   "main_inr": 132.61,
+   "total_inr": 188.25,
+   "usable_inr": 187.56,
+   "fits": false
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 5,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 55.63,
+   "main_attempts": 45,
+   "main_inr": 165.77,
+   "total_inr": 221.4,
+   "usable_inr": 187.56,
+   "fits": false
+  },
+  {
+   "price": "2027 price (2x)",
+   "output": "output 1028 (2x stress)",
+   "calibration": "billed = estimate (no calibration, stress)",
+   "S": 3,
+   "K": 6,
+   "bugs_costed": [
+    "HB-001",
+    "HB-004",
+    "HB-003"
+   ],
+   "pilot_inr": 55.63,
+   "main_attempts": 54,
+   "main_inr": 198.92,
+   "total_inr": 254.55,
+   "usable_inr": 187.56,
+   "fits": false
+  }
+ ]
+}

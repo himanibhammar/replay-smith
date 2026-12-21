@@ -1,0 +1,558 @@
+{
+ "plumbing_only": true,
+ "note": "real Aider + real proxy + MOCK upstream; no key, no network; sizes are what the proxy would see",
+ "records": [
+  {
+   "bug": "HB-001",
+   "arm": "C0",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 27.7,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 9794,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/cart_service.py": 2442,
+     "src/demo_shop/services/coupon_rules.py": 179,
+     "src/demo_shop/services/coupon_service.py": 1634,
+     "src/demo_shop/services/pricing_service.py": 1645,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/repositories/cart_repo.py": 1631
+    }
+   },
+   "task_message": {
+    "chars": 849,
+    "est_tokens": 283
+   },
+   "proxy_input_token_estimate": 13367,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 38351,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 29952,
+      "task": 3261,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 9984,
+      "task": 1087,
+      "other": 478
+     }
+    }
+   }
+  },
+  {
+   "bug": "HB-001",
+   "arm": "C0R",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 5.5,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 9794,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/cart_service.py": 2442,
+     "src/demo_shop/services/coupon_rules.py": 179,
+     "src/demo_shop/services/coupon_service.py": 1634,
+     "src/demo_shop/services/pricing_service.py": 1645,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/repositories/cart_repo.py": 1631
+    }
+   },
+   "task_message": {
+    "chars": 1833,
+    "est_tokens": 611
+   },
+   "proxy_input_token_estimate": 13712,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 39335,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 29952,
+      "task": 4245,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 9984,
+      "task": 1415,
+      "other": 478
+     }
+    }
+   }
+  },
+  {
+   "bug": "HB-001",
+   "arm": "C1",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 5.5,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 9794,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/cart_service.py": 2442,
+     "src/demo_shop/services/coupon_rules.py": 179,
+     "src/demo_shop/services/coupon_service.py": 1634,
+     "src/demo_shop/services/pricing_service.py": 1645,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/repositories/cart_repo.py": 1631
+    }
+   },
+   "task_message": {
+    "chars": 3211,
+    "est_tokens": 1071
+   },
+   "proxy_input_token_estimate": 14186,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 40713,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 29952,
+      "task": 5623,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 9984,
+      "task": 1875,
+      "other": 478
+     }
+    }
+   }
+  },
+  {
+   "bug": "HB-002",
+   "arm": "C0",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 5.4,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 6147,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/cancellation_service.py": 523,
+     "src/demo_shop/services/inventory_service.py": 1308,
+     "src/demo_shop/services/returns_service.py": 946,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/services/audit_service.py": 286,
+     "src/demo_shop/api/routes/orders.py": 821
+    }
+   },
+   "task_message": {
+    "chars": 689,
+    "est_tokens": 230
+   },
+   "proxy_input_token_estimate": 9503,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 27193,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 18954,
+      "task": 3101,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 6318,
+      "task": 1034,
+      "other": 478
+     }
+    }
+   }
+  },
+  {
+   "bug": "HB-002",
+   "arm": "C0R",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 5.5,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 6147,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/cancellation_service.py": 523,
+     "src/demo_shop/services/inventory_service.py": 1308,
+     "src/demo_shop/services/returns_service.py": 946,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/services/audit_service.py": 286,
+     "src/demo_shop/api/routes/orders.py": 821
+    }
+   },
+   "task_message": {
+    "chars": 1450,
+    "est_tokens": 484
+   },
+   "proxy_input_token_estimate": 9769,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 27954,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 18954,
+      "task": 3862,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 6318,
+      "task": 1288,
+      "other": 478
+     }
+    }
+   }
+  },
+  {
+   "bug": "HB-002",
+   "arm": "C1",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 5.6,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 6147,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/cancellation_service.py": 523,
+     "src/demo_shop/services/inventory_service.py": 1308,
+     "src/demo_shop/services/returns_service.py": 946,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/services/audit_service.py": 286,
+     "src/demo_shop/api/routes/orders.py": 821
+    }
+   },
+   "task_message": {
+    "chars": 2653,
+    "est_tokens": 885
+   },
+   "proxy_input_token_estimate": 10182,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 29157,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 18954,
+      "task": 5065,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 6318,
+      "task": 1689,
+      "other": 478
+     }
+    }
+   }
+  },
+  {
+   "bug": "HB-003",
+   "arm": "C0",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 5.6,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 7017,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/pricing_service.py": 1645,
+     "src/demo_shop/services/tax_service.py": 446,
+     "src/demo_shop/services/money.py": 376,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/services/shipping_service.py": 653,
+     "src/demo_shop/services/coupon_service.py": 1634
+    }
+   },
+   "task_message": {
+    "chars": 692,
+    "est_tokens": 231
+   },
+   "proxy_input_token_estimate": 10349,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 29594,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 21352,
+      "task": 3104,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 7118,
+      "task": 1035,
+      "other": 478
+     }
+    }
+   }
+  },
+  {
+   "bug": "HB-003",
+   "arm": "C0R",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 5.6,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 7017,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/pricing_service.py": 1645,
+     "src/demo_shop/services/tax_service.py": 446,
+     "src/demo_shop/services/money.py": 376,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/services/shipping_service.py": 653,
+     "src/demo_shop/services/coupon_service.py": 1634
+    }
+   },
+   "task_message": {
+    "chars": 1455,
+    "est_tokens": 485
+   },
+   "proxy_input_token_estimate": 10619,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 30357,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 21352,
+      "task": 3867,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 7118,
+      "task": 1289,
+      "other": 478
+     }
+    }
+   }
+  },
+  {
+   "bug": "HB-003",
+   "arm": "C1",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 5.5,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 7017,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/pricing_service.py": 1645,
+     "src/demo_shop/services/tax_service.py": 446,
+     "src/demo_shop/services/money.py": 376,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/services/shipping_service.py": 653,
+     "src/demo_shop/services/coupon_service.py": 1634
+    }
+   },
+   "task_message": {
+    "chars": 2617,
+    "est_tokens": 873
+   },
+   "proxy_input_token_estimate": 11020,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 31519,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 21352,
+      "task": 5029,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 7118,
+      "task": 1677,
+      "other": 478
+     }
+    }
+   }
+  },
+  {
+   "bug": "HB-004",
+   "arm": "C0",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 5.8,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 9162,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/session_service.py": 582,
+     "src/demo_shop/repositories/cart_repo.py": 1631,
+     "src/demo_shop/services/auth_service.py": 1552,
+     "src/demo_shop/services/cart_service.py": 2442,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/api/dependencies.py": 692
+    }
+   },
+   "task_message": {
+    "chars": 671,
+    "est_tokens": 224
+   },
+   "proxy_input_token_estimate": 12659,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 36243,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 28022,
+      "task": 3083,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 9341,
+      "task": 1028,
+      "other": 478
+     }
+    }
+   }
+  },
+  {
+   "bug": "HB-004",
+   "arm": "C0R",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 5.5,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 9162,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/session_service.py": 582,
+     "src/demo_shop/repositories/cart_repo.py": 1631,
+     "src/demo_shop/services/auth_service.py": 1552,
+     "src/demo_shop/services/cart_service.py": 2442,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/api/dependencies.py": 692
+    }
+   },
+   "task_message": {
+    "chars": 1393,
+    "est_tokens": 465
+   },
+   "proxy_input_token_estimate": 12914,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 36965,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 28022,
+      "task": 3805,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 9341,
+      "task": 1269,
+      "other": 478
+     }
+    }
+   }
+  },
+  {
+   "bug": "HB-004",
+   "arm": "C1",
+   "plumbing_only": true,
+   "aider_version": "0.86.2",
+   "aider_error": null,
+   "aider_exit": 0,
+   "mock_requests_received": 1,
+   "wall_seconds": 5.8,
+   "files_given": {
+    "count": 6,
+    "est_tokens_total": 9162,
+    "est_tokens_by_file": {
+     "src/demo_shop/services/session_service.py": 582,
+     "src/demo_shop/repositories/cart_repo.py": 1631,
+     "src/demo_shop/services/auth_service.py": 1552,
+     "src/demo_shop/services/cart_service.py": 2442,
+     "src/demo_shop/services/checkout_service.py": 2263,
+     "src/demo_shop/api/dependencies.py": 692
+    }
+   },
+   "task_message": {
+    "chars": 2455,
+    "est_tokens": 819
+   },
+   "proxy_input_token_estimate": 13278,
+   "request": {
+    "n_messages": 10,
+    "total_chars": 38027,
+    "max_tokens_sent": 4096,
+    "split": {
+     "chars": {
+      "system": 3712,
+      "files": 28022,
+      "task": 4867,
+      "other": 1426
+     },
+     "est_tokens": {
+      "system": 1238,
+      "files": 9341,
+      "task": 1623,
+      "other": 478
+     }
+    }
+   }
+  }
+ ]
+}
