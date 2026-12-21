@@ -57,7 +57,7 @@ def test_the_worst_case_reservation_at_the_demo_ceiling_is_the_unified_figure():
 
 
 def test_the_cli_refuses_a_real_repair_before_any_stage_runs(tmp_path, monkeypatch, capsys):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(E, "key_present", lambda: False)                      # independent of the user's real environment
     monkeypatch.setattr(E, "docker_up", lambda: True)
     out = tmp_path / "run"
     assert E.main(["run", "--scenario", "hb002", "--repair", "real", "--out", str(out)]) == E.EXIT["usage"]
