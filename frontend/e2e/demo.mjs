@@ -32,7 +32,7 @@ async function shot(phase, name) {
   const dir = join(root, "docs/ui/screenshots", phase); mkdirSync(dir, { recursive: true });
   const h = await ev("Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)");
   await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: Math.min(h, 5000), deviceScaleFactor: 1, mobile: false }); await sleep(250);
-  const r = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(join(dir, name + ".png"), Buffer.from(r.data, "base64"));
+  const r = await send("Page.captureScreenshot", { format: "png" }); for (let i = 0; ; i++) { try { writeFileSync(join(dir, name + ".png"), Buffer.from(r.data, "base64")); break; } catch (e) { if (i >= 4) { console.log("  note screenshot not written (" + name + "): " + e.code); break; } await sleep(400); } }   // a file lock on the PNG (Windows) is not a test failure
   await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
 }
 
@@ -64,7 +64,7 @@ try {
   check("every stage shows STORED RESULT or FIXTURE, never LIVE RUN", tl.includes("STORED RESULT") && tl.includes("FIXTURE") && !tl.includes("LIVE RUN") && !tl.includes("MOCK"), tl.slice(0, 300));
   check("CI row is DEFERRED", t1.includes("CI verification") && t1.includes("DEFERRED"));
   check("merge never automatic stated", t1.includes("ReplaySmith never merges"));
-  check("seven validation stages", await (async () => { await clickText("Validation", "[role=tab]"); await sleep(1200); const t = await text(); return ["patch inspection", "static checks", "visible test", "demoshop suite", "failure reproduction", "final tree secret scan", "independent suite"].every((x) => t.includes(x)); })());
+  check("seven validation stages", await (async () => { for (let i = 0; i < 3; i++) { await clickText("Validation", "[role=tab]"); if (await waitText("independent suite", 6000)) break; } const t = await text(); return ["patch inspection", "static checks", "visible test", "demoshop suite", "failure reproduction", "final tree secret scan", "independent suite"].every((x) => t.includes(x)); })());
   await shot("phase_3", "demo_02_stored_validation");
   await clickText("Patch", "[role=tab]"); await sleep(1200);
   const tp = await text();

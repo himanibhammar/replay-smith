@@ -31,7 +31,7 @@ async function shot(phase, name) {
   const dir = join(root, "docs/ui/screenshots", phase); mkdirSync(dir, { recursive: true });
   const h = await ev("Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)");
   await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: Math.min(h, 5000), deviceScaleFactor: 1, mobile: false }); await sleep(250);
-  const r = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(join(dir, name + ".png"), Buffer.from(r.data, "base64"));
+  const r = await send("Page.captureScreenshot", { format: "png" }); for (let i = 0; ; i++) { try { writeFileSync(join(dir, name + ".png"), Buffer.from(r.data, "base64")); break; } catch (e) { if (i >= 4) { console.log("  note screenshot not written (" + name + "): " + e.code); break; } await sleep(400); } }   // a file lock on the PNG (Windows) is not a test failure
   await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
 }
 await send("Page.enable"); await send("DOM.enable"); await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -42,12 +42,13 @@ const forbidden = async (where) => { const t = await text(); for (const p of SEC
 try {
   console.log("Phase 1: overview, new analysis, settings, research");
   await go("/");
+  for (let i = 0; i < 60 && (await ev("document.querySelectorAll('[data-stage]').length")) !== 12; i++) await sleep(250);   // wait for the pipeline to load (a fixed 1.5 s was a first-load race); the assertions below are unchanged
   let t = await text();
   check("overview shows tagline", t.includes("Turn production failures into reproducible regression tests."));
   check("overview pipeline has 12 stages", (await ev("document.querySelectorAll('[data-stage]').length")) === 12);
   check("overview states there is no browser view", t.includes("No browser view."));
   check("statistics tiles render real numbers", /Total analyses/.test(t));
-  await click("Repair"); await sleep(300);
+  await click("Repair"); await waitText("Deferred: no model access or billing yet", 8000);
   check("stage detail says repair is deferred", (await text()).includes("Deferred: no model access or billing yet"));
   await shot("phase_1", "01_overview");
 
